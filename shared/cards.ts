@@ -1,0 +1,65 @@
+/**
+ * Card classes and cards as the panel and the CLI see them (docs/spec.md §3). A class is a folder
+ * with schema.yaml; its cards are the `PREFIX-NNN[-slug].md` files under it, outside nested classes.
+ */
+
+export const VIEWS = ["table", "kanban", "tree", "timeline"] as const;
+export type ViewKind = (typeof VIEWS)[number];
+
+/** index.yaml, defaults filled in. `relations` targets are resolved to project-relative class paths. */
+export type ClassSettings = {
+  title: string;
+  prefix: string;
+  icon: string | null;
+  order: number | null;
+  views: ViewKind[];
+  defaultView: ViewKind;
+  kanban: {field: string} | null;
+  timeline: {start: string; end: string | null} | null;
+  relations: Record<string, string>;
+  role: "human-decision" | "meeting" | null;
+};
+
+/** The part of a JSON Schema property the form reads; the full schema only validates (server side). */
+export type SchemaProperty = {
+  type?: string | string[];
+  enum?: unknown[];
+  format?: string;
+  default?: unknown;
+  description?: string;
+  items?: SchemaProperty;
+};
+
+export type CardSchema = {properties: Record<string, SchemaProperty>; required: string[]};
+
+/** `error`: schema.yaml or index.yaml could not be used; the class stays listed so it can be fixed. */
+export type CardClass = {path: string; settings: ClassSettings | null; schema: CardSchema | null; error: string | null};
+
+/** `group`: folder inside the class ("" at its root). `links`: ids it points to (relations + [[ID]]). */
+export type Card = {
+  id: string;
+  path: string;
+  classPath: string;
+  group: string;
+  slug: string;
+  title: string | null;
+  data: Record<string, unknown>;
+  modifiedAt: string;
+  errors: string[];
+  links: string[];
+};
+
+export type CardIndex = {classes: CardClass[]; cards: Card[]};
+
+export type NewCardRequest = {classPath: string; title: string};
+export type CardRef = {id: string; path: string};
+export type RenameCardRequest = {path: string; baseVersion: string};
+
+/** `SPEC-012-login-flow.md` → id `SPEC-012`, slug `login-flow`. */
+export const CARD_FILE = /^([A-Z][A-Z0-9]*-(\d+))(?:-(.*))?\.md$/;
+export const WIKI_LINK = /\[\[([A-Z][A-Z0-9]*-\d+)\]\]/g;
+
+/** "Giriş akışı: İlk adım" → "giris-akisi-ilk-adim": ASCII, at most 60 characters. */
+export const slugify = (title: string): string => title.replace(/ı/g, "i").replace(/İ/g, "I")
+  .normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase()
+  .replace(/[^a-z0-9]+/g, "-").replace(/^-+/, "").slice(0, 60).replace(/-+$/, "");

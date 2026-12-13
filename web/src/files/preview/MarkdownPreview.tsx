@@ -4,11 +4,12 @@ import rehypeSlug from "rehype-slug";
 import remarkGfm from "remark-gfm";
 import {useI18n} from "../../i18n/context";
 import {CodeBlock} from "./CodeBlock";
-import {splitMarkdown} from "./frontmatter";
+import {splitMarkdown} from "../../../../shared/markdown";
 import {FrontmatterCard} from "./FrontmatterCard";
 import {linkTarget} from "./links";
 import {MdImage} from "./MdImage";
 import {MermaidBlock} from "./MermaidBlock";
+import {remarkWikiLinks} from "./wikiLinks";
 import "../../styles/preview.css";
 import "../../styles/preview-code.css";
 
@@ -16,7 +17,8 @@ import "../../styles/preview-code.css";
  * A markdown file rendered: frontmatter as a card, then GitHub-flavoured markdown (tables, task
  * lists, strikethrough, footnotes, autolinks) with highlighted code and mermaid diagrams. Raw HTML
  * is not rendered (shown as text), so a file cannot run script in the panel. Links to other files
- * open them in the panel's file browser; "#section" links scroll within the preview.
+ * open them in the panel's file browser; "#section" links scroll within the preview; [[CARD-ID]]
+ * links open the card.
  */
 
 export type MarkdownPreviewProps = {path: string; text: string; onOpen: ((path: string) => void) | null};
@@ -48,6 +50,9 @@ const Link = ({path, href, id, root, opener, canOpen, children}: LinkProps) => {
     return <span id={id}>{children}</span>;
   }
   const target = linkTarget(path, href);
+  if (target.kind === "route") {
+    return <a id={id} className="md-link" href={target.href}>{children}</a>;
+  }
   if (target.kind === "external") {
     return <a id={id} href={target.href} target="_blank" rel="noreferrer">{children}</a>;
   }
@@ -79,7 +84,7 @@ export const MarkdownPreview = ({path, text, onOpen}: MarkdownPreviewProps) => {
   // Parsing a long doc is the expensive part: kept while the text is unchanged, so re-renders
   // redraw neither the markdown nor the mermaid diagrams in it.
   const rendered = useMemo(() => (
-    <Markdown remarkPlugins={[remarkGfm]} rehypePlugins={[[rehypeSlug, {prefix: SLUG_PREFIX}]]} components={components}>{body}</Markdown>
+    <Markdown remarkPlugins={[remarkGfm, remarkWikiLinks]} rehypePlugins={[[rehypeSlug, {prefix: SLUG_PREFIX}]]} components={components}>{body}</Markdown>
   ), [body, components]);
   return (
     <div className="md-preview" ref={root}>

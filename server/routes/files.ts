@@ -1,8 +1,9 @@
 import {Hono, type Context} from "hono";
 import {z} from "zod";
-import type {RestoreFileRequest, SaveFileRequest} from "../../shared/files.js";
+import type {DeleteFileRequest, RestoreFileRequest, SaveFileRequest, UndeleteFileRequest} from "../../shared/files.js";
 import {listHistory, readBackup} from "../files/history.js";
 import {resolveAllowed} from "../files/paths.js";
+import {deleteFile, undeleteFile} from "../files/remove.js";
 import {restoreFile, saveFile, type SaveOutcome} from "../files/save.js";
 import {listTree} from "../files/tree.js";
 import {readFileView} from "../files/view.js";
@@ -17,6 +18,10 @@ const saveSchema: z.ZodType<SaveFileRequest> = z.object({
 const restoreSchema: z.ZodType<RestoreFileRequest> = z.object({
   path: z.string().min(1), backupId: z.string().min(1), baseVersion: z.string().min(1),
 });
+
+const deleteSchema: z.ZodType<DeleteFileRequest> = z.object({path: z.string().min(1), baseVersion: z.string().min(1)});
+
+const undeleteSchema: z.ZodType<UndeleteFileRequest> = z.object({path: z.string().min(1), backupId: z.string().min(1)});
 
 const query = (c: Context, name: string): string => {
   const value = c.req.query(name);
@@ -35,4 +40,12 @@ export const fileRoutes = new Hono()
     const {rel} = await resolveAllowed(query(c, "path"));
     return c.json({text: await readBackup(rel, query(c, "id"))});
   })
-  .post("/api/files/restore", async (c) => respond(c, await restoreFile(await parseBody(c, restoreSchema))));
+  .post("/api/files/restore", async (c) => respond(c, await restoreFile(await parseBody(c, restoreSchema))))
+  .post("/api/files/delete", async (c) => {
+    const outcome = await deleteFile(await parseBody(c, deleteSchema));
+    return "conflict" in outcome ? c.json(outcome.conflict, 409) : c.json(outcome.deleted);
+  })
+  .post("/api/files/undelete", async (c) => {
+    await undeleteFile(await parseBody(c, undeleteSchema));
+    return c.json({ok: true});
+  });

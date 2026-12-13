@@ -28,8 +28,7 @@ const realOrMissing = (target: string, requested: string): Promise<string> =>
   realpath(target).catch((error: NodeJS.ErrnoException) =>
     (error.code === "ENOENT" ? fail(404, `${requested} does not exist`) : Promise.reject(error)));
 
-/** A request path inside the project, or 403: no `..` escape, no hidden names, no symlink out or to a hidden path. */
-export const resolveAllowed = async (requested: string): Promise<AllowedPath> => {
+const relOf = (requested: string): {abs: string; rel: string} => {
   const abs = path.resolve(ROOT, requested);
   const rel = path.relative(ROOT, abs).split(path.sep).join("/");
   if (rel === "" || rel.startsWith("../") || rel === ".." || path.isAbsolute(rel)) {
@@ -38,13 +37,34 @@ export const resolveAllowed = async (requested: string): Promise<AllowedPath> =>
   if (isHiddenPath(rel)) {
     fail(403, `${requested} is a hidden path`);
   }
-  const [real, realRoot] = await Promise.all([realOrMissing(abs, requested), realpath(ROOT)]);
-  if (!real.startsWith(`${realRoot}${path.sep}`)) {
+  return {abs, rel};
+};
+
+/** Refuses a resolved path outside the project, or (through an in-project link: "docs/x -> ../.env") a hidden one. */
+const checkReal = (requested: string, real: string, realRoot: string): void => {
+  if (real !== realRoot && !real.startsWith(`${realRoot}${path.sep}`)) {
     fail(403, `${requested} is a link that leads outside the project`);
   }
-  // An in-project link may still point at a hidden path ("docs/x -> ../.env"): its target must pass too.
   if (isHiddenPath(path.relative(realRoot, real).split(path.sep).join("/"))) {
     fail(403, `${requested} is a link to a hidden path`);
   }
+};
+
+/** A request path inside the project, or 403: no `..` escape, no hidden names, no symlink out or to a hidden path. */
+export const resolveAllowed = async (requested: string): Promise<AllowedPath> => {
+  const {abs, rel} = relOf(requested);
+  const [real, realRoot] = await Promise.all([realOrMissing(abs, requested), realpath(ROOT)]);
+  if (real === realRoot) {
+    fail(403, `${requested} is the project folder itself`);
+  }
+  checkReal(requested, real, realRoot);
   return {abs, real, rel};
+};
+
+/** A file to create, under the same rules; its folder must exist. Callers write with flag "wx", never over a file. */
+export const resolveNew = async (requested: string): Promise<AllowedPath> => {
+  const {abs, rel} = relOf(requested);
+  const [parent, realRoot] = await Promise.all([realOrMissing(path.dirname(abs), path.posix.dirname(rel)), realpath(ROOT)]);
+  checkReal(requested, parent, realRoot);
+  return {abs, real: path.join(parent, path.basename(abs)), rel};
 };

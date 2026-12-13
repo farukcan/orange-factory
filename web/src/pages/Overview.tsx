@@ -1,0 +1,55 @@
+import {byRecent, CardLink, Updated} from "../cards/cells";
+import {useCards} from "../cards/CardsContext";
+import {Empty, Loading, PageHead} from "../components/ui";
+import {useI18n} from "../i18n/context";
+import {cardsHref} from "../router";
+
+/** The landing page: what needs fixing (broken classes, invalid cards), then what changed lately. */
+
+const RECENT = 12;
+
+export const Overview = () => {
+  const {t} = useI18n();
+  const {index} = useCards();
+  if (index === null) {
+    return <Loading />;
+  }
+  const broken = index.classes.filter((cls) => cls.error !== null);
+  const invalid = index.cards.filter((card) => card.errors.length > 0);
+  const recent = [...index.cards].sort(byRecent).slice(0, RECENT);
+  return (
+    <>
+      <PageHead index="01" label={t.navOverview} title={t.overviewTitle} actions={null} />
+      {index.classes.length === 0 && <Empty text={t.noClassesHint} />}
+      {broken.length > 0 && (
+        <section className="panel-section">
+          <p className="label">{t.brokenClasses(broken.length)}</p>
+          {broken.map((cls) => (
+            <a key={cls.path} className="card-link" href={cardsHref(cls.path, null)}>
+              <span className="mono-id">{cls.path}/</span><span className="bad-text">{cls.error}</span>
+            </a>
+          ))}
+        </section>
+      )}
+      {invalid.length > 0 && (
+        <section className="panel-section">
+          <p className="label">{t.invalidCards(invalid.length)}</p>
+          {invalid.map((card) => (
+            <div key={card.path} className="overview-row">
+              <CardLink card={card} />
+              <ul className="error-list">{card.errors.map((error) => <li key={error}>{error}</li>)}</ul>
+            </div>
+          ))}
+        </section>
+      )}
+      {recent.length > 0 && (
+        <section className="panel-section">
+          <p className="label">{t.recentCards}</p>
+          {recent.map((card) => (
+            <div key={card.path} className="spread"><CardLink card={card} /><Updated card={card} /></div>
+          ))}
+        </section>
+      )}
+    </>
+  );
+};

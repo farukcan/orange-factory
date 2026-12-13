@@ -35,6 +35,16 @@ describe("request guard", () => {
     const form = await app.request("/api/files/file", {method: "PUT", body, headers: {...HOST, "content-type": "text/plain"}});
     expect([foreign.status, form.status]).toEqual([403, 415]);
   });
+
+  it("guards the card and delete routes the same way", async () => {
+    for (const url of ["/api/files/delete", "/api/files/undelete", "/api/cards/new", "/api/cards/rename"]) {
+      const body = JSON.stringify({path: "of-test-save.txt", baseVersion: "x", backupId: "x", classPath: "docs", title: "x"});
+      const foreign = await app.request(url, {method: "POST", body, headers: {...HOST, origin: "http://evil.test", "content-type": "application/json"}});
+      const form = await app.request(url, {method: "POST", body, headers: {...HOST, "content-type": "text/plain"}});
+      expect([url, foreign.status, form.status]).toEqual([url, 403, 415]);
+    }
+    expect((await app.request("/api/events", {headers: {...HOST, "sec-fetch-site": "cross-site"}})).status).toBe(403);
+  });
 });
 
 describe("/files", () => {

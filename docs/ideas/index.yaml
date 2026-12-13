@@ -1,0 +1,6 @@
+title: Fikirler
+prefix: IDEA
+icon: "💡"
+order: 60
+views: [table, kanban]
+kanban: {field: status}

@@ -1,32 +1,43 @@
-import {serve} from "@hono/node-server";
-import {spawn} from "node:child_process";
-import {createApp} from "./app.js";
-import {HOST, ROOT} from "./config.js";
-import {findPort} from "./port.js";
+import {HTTPException} from "hono/http-exception";
+import {createCard} from "./cards/write.js";
+import {pathArg} from "./commands/pathArg.js";
+import {serveCommand} from "./commands/serve.js";
+import {validateCommand} from "./commands/validate.js";
 
-/** `orange-factory [serve]`: the panel for the project in the current folder. */
+/** The `orange-factory` command, run in the project folder (docs/spec.md §8). */
 
-const USAGE = "usage: orange-factory [serve]";
+const USAGE = 'usage: orange-factory [serve] | validate [path] | card new <class-path> "<title>"';
 
-const openBrowser = (url: string): void => {
-  const command = process.platform === "darwin" ? "open" : process.platform === "win32" ? "explorer" : "xdg-open";
-  spawn(command, [url], {stdio: "ignore", detached: true})
-    .on("error", (error) => console.warn("orange-factory: could not open a browser; open the URL yourself", {command, error: error.message}))
-    .unref();
+const usage = (): number => {
+  console.error(USAGE);
+  return 2;
 };
 
-const command = process.argv[2] ?? "serve";
-if (command !== "serve") {
-  console.error(USAGE);
-  process.exit(2);
-}
-
-const port = await findPort(HOST, ROOT);
-const url = `http://${HOST}:${port}`;
-serve({fetch: createApp(port).fetch, hostname: HOST, port}, () => {
-  console.log(`orange-factory: ${url}  (project: ${ROOT})`);
-  // Only for a person at a terminal: a panel started by a script or an agent opens no windows.
-  if (process.stdout.isTTY) {
-    openBrowser(url);
+const run = async ([command, ...rest]: string[]): Promise<number> => {
+  switch (command ?? "serve") {
+    case "serve":
+      await serveCommand();
+      return 0;
+    case "validate":
+      return rest.length > 1 ? usage() : validateCommand(rest[0] ?? null);
+    case "card":
+      if (rest[0] !== "new" || rest.length !== 3) {
+        return usage();
+      }
+      console.log((await createCard({classPath: pathArg(rest[1]), title: rest[2]})).path);
+      return 0;
+    default:
+      return usage();
   }
-});
+};
+
+// The guards the panel answers with (404, 409, …) are the command's errors too: one line, exit 1.
+try {
+  process.exitCode = await run(process.argv.slice(2));
+} catch (error) {
+  if (!(error instanceof HTTPException)) {
+    throw error;
+  }
+  console.error(`orange-factory: ${error.message}`);
+  process.exitCode = 1;
+}

@@ -1,5 +1,7 @@
-import {describe, expect, it} from "vitest";
-import {isHiddenPath, resolveAllowed} from "../server/files/paths";
+import {rm, symlink} from "node:fs/promises";
+import {tmpdir} from "node:os";
+import {afterAll, beforeAll, describe, expect, it} from "vitest";
+import {isHiddenPath, resolveAllowed, resolveNew} from "../server/files/paths";
 
 // resolveAllowed works against process.cwd(): vitest runs from the repo root.
 describe("resolveAllowed", () => {
@@ -17,5 +19,31 @@ describe("resolveAllowed", () => {
     expect(isHiddenPath(".orange-factory/cache")).toBe(true);
     expect(isHiddenPath(".orange-factory/config.yaml")).toBe(false);
     expect(isHiddenPath("docs/environment.md")).toBe(false);
+  });
+});
+
+describe("resolveNew", () => {
+  // Folder links made in the repo root for the test, removed afterwards.
+  const LINKS: [string, string][] = [["of-test-outdir", tmpdir()], ["of-test-hiddendir", "node_modules"]];
+
+  beforeAll(async () => {
+    await Promise.all(LINKS.map(([link, target]) => symlink(target, link)));
+  });
+
+  afterAll(async () => {
+    await Promise.all(LINKS.map(([link]) => rm(link, {force: true})));
+  });
+
+  it("allows a new file in an existing project folder", async () => {
+    expect((await resolveNew("docs/of-test-new.md")).rel).toBe("docs/of-test-new.md");
+  });
+
+  it.each(["../x.md", ".env", ".git/x", "node_modules/x/y.md", ".orange-factory/cache/x", "of-test-outdir/x.md", "of-test-hiddendir/x.md"])(
+    "refuses %s with 403", async (requested) => {
+      await expect(resolveNew(requested)).rejects.toMatchObject({status: 403});
+    });
+
+  it("refuses a missing folder with 404", async () => {
+    await expect(resolveNew("no-such-folder/x.md")).rejects.toMatchObject({status: 404});
   });
 });

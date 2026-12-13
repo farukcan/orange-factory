@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useState} from "react";
+import {useCallback, useEffect, useState, type Dispatch, type SetStateAction} from "react";
 import type {FileView, SaveConflict, SaveFileResult} from "../../../shared/files";
 import {ApiError, getJson, messageOf, postJson, putJson} from "../api";
 import {useI18n} from "../i18n/context";
@@ -24,7 +24,7 @@ export type FileEditor = {
   actionError: string | null;
   notice: string | null;
   historyKey: number;
-  setText: (text: string) => void;
+  setText: Dispatch<SetStateAction<string>>; // an updater edits the latest buffer (form fields and body in turn)
   revert: () => void;
   reload: () => void;
   run: (action: FileAction) => Promise<void>;

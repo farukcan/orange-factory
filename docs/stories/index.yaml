@@ -1,0 +1,7 @@
+title: Hikâyeler
+prefix: STORY
+icon: "book-open"
+order: 40
+views: [kanban, table]
+kanban: {field: status}
+relations: {feature: features}

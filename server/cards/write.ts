@@ -1,0 +1,76 @@
+import {link, unlink} from "node:fs/promises";
+import path from "node:path";
+import {stringify} from "yaml";
+import {CARD_FILE, slugify, type Card, type CardClass, type CardRef, type NewCardRequest, type RenameCardRequest} from "../../shared/cards.js";
+import type {SaveConflict} from "../../shared/files.js";
+import {splitMarkdown} from "../../shared/markdown.js";
+import {resolveAllowed, resolveNew} from "../files/paths.js";
+import {refuseLink, writeExclusive} from "../files/remove.js";
+import {readFileView} from "../files/view.js";
+import {fail} from "../http.js";
+import {loadCardIndex} from "./load.js";
+
+/** New cards and slug renames (docs/spec.md §3.5). File names are computed here, never taken from a client. */
+
+export type NewCardFile = CardRef & {text: string};
+
+const numberOf = (id: string): number => Number(id.slice(id.lastIndexOf("-") + 1));
+
+/**
+ * The next card of a class: id = highest in the class (all groups) + 1, slug from the title, and
+ * frontmatter from the schema: title, `created` = today, `default`s, required fields left empty. Pure.
+ * shortcut: no lock, so two `card new` at the same moment can take one id (validate reports the
+ * twins); add a per-class lock file if agents create cards in parallel often.
+ */
+export const newCardFile = (cls: CardClass, cards: Card[], title: string, today: string): NewCardFile => {
+  if (cls.settings === null || cls.schema === null) {
+    return fail(400, `${cls.path} cannot take new cards until it is fixed: ${cls.error}`);
+  }
+  const {properties, required} = cls.schema;
+  const highest = Math.max(0, ...cards.filter((card) => card.classPath === cls.path).map((card) => numberOf(card.id)));
+  const id = `${cls.settings.prefix}-${String(highest + 1).padStart(3, "0")}`;
+  const data = Object.fromEntries(Object.entries(properties).flatMap(([key, property]): [string, unknown][] =>
+    key === "title" ? [[key, title]] : key === "created" ? [[key, today]]
+      : "default" in property ? [[key, property.default]] : required.includes(key) ? [[key, null]] : []));
+  const slug = slugify(title);
+  return {id, path: `${cls.path}/${slug === "" ? id : `${id}-${slug}`}.md`, text: `---\n${stringify(data, {nullStr: ""})}---\n`};
+};
+
+const localDay = (date: Date): string =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+
+export const createCard = async (request: NewCardRequest): Promise<CardRef> => {
+  const index = await loadCardIndex();
+  const cls = index.classes.find((candidate) => candidate.path === request.classPath) ?? fail(404, `no card class at ${request.classPath}`);
+  const file = newCardFile(cls, index.cards, request.title, localDay(new Date()));
+  const target = await resolveNew(file.path);
+  await writeExclusive(target.real, target.rel, file.text);
+  return {id: file.id, path: file.path};
+};
+
+export type RenameOutcome = {renamed: CardRef} | {conflict: SaveConflict};
+
+/** Renames the card file so its slug matches its title; the id, and so every link to it, stays. */
+export const renameCard = async (request: RenameCardRequest): Promise<RenameOutcome> => {
+  const target = await resolveAllowed(request.path);
+  await refuseLink(target);
+  const view = await readFileView(target.rel);
+  if (view.version !== request.baseVersion || view.text === null) {
+    return view.version === null ? fail(400, `${target.rel} is not a text file`) : {conflict: {reason: "changed_on_disk", currentVersion: view.version}};
+  }
+  const match = CARD_FILE.exec(path.posix.basename(target.rel)) ?? fail(400, `${target.rel} is not a card file`);
+  const {frontmatter} = splitMarkdown(view.text);
+  const title = frontmatter.kind === "data" && typeof (frontmatter.data as {title?: unknown} | null)?.title === "string"
+    ? (frontmatter.data as {title: string}).title : fail(400, `${target.rel} has no title to take the slug from`);
+  const slug = slugify(title);
+  const next = path.posix.join(path.posix.dirname(target.rel), slug === "" ? `${match[1]}.md` : `${match[1]}-${slug}.md`);
+  if (next === target.rel) {
+    return fail(400, `${target.rel} already matches its title`);
+  }
+  const dest = await resolveNew(next);
+  // A hard link then unlink: unlike rename it fails instead of replacing a file already at `next`.
+  await link(target.real, dest.real).catch((error: NodeJS.ErrnoException) =>
+    (error.code === "EEXIST" ? fail(409, `${next} already exists`) : Promise.reject(error)));
+  await unlink(target.real);
+  return {renamed: {id: match[1], path: next}};
+};

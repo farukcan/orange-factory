@@ -1,0 +1,7 @@
+title: Planlar
+prefix: PLAN
+icon: "calendar-range"
+order: 10
+views: [timeline, table, kanban]
+kanban: {field: status}
+timeline: {start: start, end: end}

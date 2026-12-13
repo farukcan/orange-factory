@@ -28,6 +28,15 @@ npx github:farukcan/orange-factory
 Port proje yolundan türetilir (4300–4999); aynı proje hep aynı porttan açılır. Panel verisi projede
 `.orange-factory/` altına yazılır. Ayrıntılı tasarım: [docs/spec.md](docs/spec.md).
 
+Kart sınıfı = `schema.yaml` içeren klasör (§3). Panelin yanında iki komut:
+
+```sh
+npx github:farukcan/orange-factory validate [yol]                 # hata varsa exit 1
+npx github:farukcan/orange-factory card new docs/ideas "Başlık"   # yeni kartın yolunu yazar
+```
+
+Bu repo kendi işlerini `docs/` altındaki sınıflarla (plans, features, specs, stories, jobs, ideas) takip eder.
+
 ## Geliştirme
 
 ```sh
@@ -39,7 +48,8 @@ npm run typecheck    # web + server tsconfig'leri
 
 ```mermaid
 flowchart LR
-  cli["bin/orange-factory.js"] --> server["server/ (Hono, dist/server)"]
-  server -->|"/api/*"| files["proje dosyaları"]
+  cli["bin/orange-factory.js<br/>serve · validate · card new"] --> server["server/ (Hono, dist/server)"]
+  server -->|"/api/files · /api/cards"| files["proje dosyaları + kart sınıfları"]
+  server -->|"/api/events (SSE, fs.watch)"| web
   server -->|"statik"| web["web/ (Vite + React, dist/web)"]
 ```

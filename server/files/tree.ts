@@ -8,9 +8,10 @@ import {kindByName} from "./kind.js";
 import {isHiddenName, isHiddenPath} from "./paths.js";
 
 /**
- * Every file of the project. In a git work tree git lists them (tracked + untracked, gitignore
+ * Files of the project. In a git work tree git lists them (tracked + untracked, gitignore
  * applied); a folder without git is walked breadth-first. Symbolic links are skipped and both
- * paths are capped, so no project can make the panel list forever.
+ * paths are capped, so no project can make the panel list forever. `keep` picks the files before
+ * the cap counts them: the cards' listing (only .md and schema.yaml) is not cut by the panel's.
  */
 
 const run = promisify(execFile);
@@ -41,14 +42,16 @@ const entryOf = async (rel: string): Promise<FileEntry | null> => {
   return info !== null && info.isFile() ? {path: rel, kind: kindByName(rel), bytes: info.size, modifiedAt: info.mtime.toISOString()} : null;
 };
 
-const gitTree = async (): Promise<FileTree> => {
+type Keep = (rel: string) => boolean;
+
+const gitTree = async (keep: Keep): Promise<FileTree> => {
   const {stdout} = await run("git", ["ls-files", "--cached", "--others", "--exclude-standard", "-z"], {cwd: ROOT, maxBuffer: GIT_MAX_BUFFER});
-  const paths = [...new Set(stdout.split("\0").filter((rel) => rel !== "" && !isHiddenPath(rel)))].sort();
+  const paths = [...new Set(stdout.split("\0").filter((rel) => rel !== "" && !isHiddenPath(rel) && keep(rel)))].sort();
   const entries = (await Promise.all(paths.slice(0, ENTRY_LIMIT).map(entryOf))).filter((entry) => entry !== null);
   return {entries, truncated: paths.length > ENTRY_LIMIT};
 };
 
-const walkTree = async (): Promise<FileTree> => {
+const walkTree = async (keep: Keep): Promise<FileTree> => {
   const entries: FileEntry[] = [];
   const queue = (await readdir(ROOT)).filter((name) => !isHiddenName(name)).sort();
   for (let index = 0; index < queue.length; index += 1) {
@@ -63,11 +66,13 @@ const walkTree = async (): Promise<FileTree> => {
     if (info.isDirectory()) {
       const names = (await readdir(path.join(ROOT, rel))).filter((name) => !isHiddenName(name)).sort();
       queue.push(...names.map((name) => `${rel}/${name}`));
-    } else if (info.isFile()) {
+    } else if (info.isFile() && keep(rel)) {
       entries.push({path: rel, kind: kindByName(rel), bytes: info.size, modifiedAt: info.mtime.toISOString()});
     }
   }
   return {entries, truncated: false};
 };
 
-export const listTree = async (): Promise<FileTree> => ((await isGitWorkTree()) ? gitTree() : walkTree());
+export const listFiles = async (keep: Keep): Promise<FileTree> => ((await isGitWorkTree()) ? gitTree(keep) : walkTree(keep));
+
+export const listTree = (): Promise<FileTree> => listFiles(() => true);

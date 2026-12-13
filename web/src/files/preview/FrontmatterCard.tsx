@@ -1,5 +1,5 @@
 import {useI18n} from "../../i18n/context";
-import type {Frontmatter} from "./frontmatter";
+import type {Frontmatter} from "../../../../shared/markdown";
 import {FmGrid, FmValue} from "./FrontmatterValue";
 
 /**

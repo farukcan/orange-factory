@@ -5,6 +5,7 @@ import {I18nProvider} from "./i18n/context";
 import "./styles/base.css";
 import "./styles/components.css";
 import "./styles/files.css";
+import "./styles/cards.css";
 
 const root = document.getElementById("root");
 if (root === null) {

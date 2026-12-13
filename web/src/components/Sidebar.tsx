@@ -1,13 +1,15 @@
 import type {ProjectInfo} from "../../../shared/api";
 import type {Dict} from "../i18n/tr";
+import {ClassNav} from "../cards/ClassNav";
 import {LANGS, useI18n} from "../i18n/context";
 import type {Route} from "../router";
 
-/** Fixed navigation column: brand and project, numbered pages, language switch. */
+/** Fixed navigation column: brand and project, numbered pages, card classes, language switch. */
 
 type Item = {href: string; label: (t: Dict) => string; pages: Route["page"][]};
 
 const ITEMS: Item[] = [
+  {href: "#/", label: (t) => t.navOverview, pages: ["overview"]},
   {href: "#/files", label: (t) => t.navFiles, pages: ["files"]},
 ];
 
@@ -29,6 +31,7 @@ export const Sidebar = ({route, project}: Props) => {
           </a>
         ))}
       </nav>
+      <ClassNav route={route} />
       <div className="sidebar-foot">
         <span className="mode-toggle" role="group" aria-label={t.language}>
           {LANGS.map((code) => (

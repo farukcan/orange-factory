@@ -3,8 +3,10 @@ import {Hono, type Context} from "hono";
 import path from "node:path";
 import type {ProjectInfo} from "../shared/api.js";
 import {ROOT, WEB_DIST} from "./config.js";
+import {eventStream, FileEvents} from "./events.js";
 import {resolveAllowed} from "./files/paths.js";
 import {fail, onError, requestGuard} from "./http.js";
+import {cardRoutes} from "./routes/cards.js";
 import {fileRoutes} from "./routes/files.js";
 
 /**
@@ -29,6 +31,8 @@ export const createApp = (port: number): Hono => {
   app.use("*", requestGuard(port));
   app.get("/api/project", (c) => c.json({name: path.basename(ROOT), root: ROOT} satisfies ProjectInfo));
   app.route("/", fileRoutes);
+  app.route("/", cardRoutes);
+  app.get("/api/events", eventStream(new FileEvents(ROOT)));
   // Project files for previews (range requests included): exactly the file the path rules resolved,
   // sandboxed so an HTML or SVG file opened from the panel runs no script on the panel's origin.
   app.get(`${FILES_PREFIX}*`, async (c, next) => {

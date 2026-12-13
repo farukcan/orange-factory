@@ -1,0 +1,70 @@
+import {mkdir, readFile, rm, symlink, writeFile} from "node:fs/promises";
+import {afterAll, beforeAll, describe, expect, it} from "vitest";
+import type {CardIndex, CardRef} from "../shared/cards";
+import type {FileView} from "../shared/files";
+import {createApp} from "../server/app";
+import {FileEvents} from "../server/events";
+
+// A throwaway class in the repo root (vitest's cwd, the app's project), removed afterwards.
+const DIR = "of-test-cards";
+const PORT = 4322;
+const app = createApp(PORT);
+const headers = {host: `127.0.0.1:${PORT}`, "content-type": "application/json"};
+const get = async <T>(url: string): Promise<T> => (await app.request(url, {headers})).json() as Promise<T>;
+const post = (url: string, body: unknown) => app.request(url, {method: "POST", headers, body: JSON.stringify(body)});
+const versionOf = async (path: string): Promise<string> => (await get<FileView>(`/api/files/file?path=${encodeURIComponent(path)}`)).version as string;
+
+beforeAll(async () => {
+  await mkdir(DIR);
+  await writeFile(`${DIR}/schema.yaml`, "type: object\nrequired: [title]\nproperties:\n  title: {type: string}\n  status: {enum: [todo, done], default: todo}\n");
+  await writeFile(`${DIR}/index.yaml`, "title: Test cards\nprefix: TST\nviews: [kanban]\nkanban: {field: status}\n");
+});
+
+afterAll(async () => {
+  // The delete test's backup too: only this fixture's history, never the rest of the panel's state.
+  await Promise.all([DIR, `.orange-factory/cache/history/${DIR}`].map((rel) => rm(rel, {recursive: true, force: true})));
+});
+
+describe("card writes", () => {
+  it("creates, renames, deletes and undeletes a card", async () => {
+    const created = await (await post("/api/cards/new", {classPath: DIR, title: "Önce bu"})).json() as CardRef;
+    expect(created).toEqual({id: "TST-001", path: `${DIR}/TST-001-once-bu.md`});
+    expect(await readFile(created.path, "utf8")).toBe("---\ntitle: Önce bu\nstatus: todo\n---\n");
+    expect((await get<CardIndex>("/api/cards")).cards.find((card) => card.id === "TST-001")?.errors).toEqual([]);
+
+    await writeFile(created.path, "---\ntitle: Sonra şu\nstatus: done\n---\n");
+    const renamed = await (await post("/api/cards/rename", {path: created.path, baseVersion: await versionOf(created.path)})).json() as CardRef;
+    expect(renamed.path).toBe(`${DIR}/TST-001-sonra-su.md`);
+    expect((await post("/api/cards/rename", {path: renamed.path, baseVersion: "stale"})).status).toBe(409);
+
+    const deleted = await (await post("/api/files/delete", {path: renamed.path, baseVersion: await versionOf(renamed.path)})).json() as {backupId: string};
+    await expect(readFile(renamed.path)).rejects.toMatchObject({code: "ENOENT"});
+    expect((await post("/api/files/undelete", {path: renamed.path, backupId: deleted.backupId})).status).toBe(200);
+    expect((await post("/api/files/undelete", {path: renamed.path, backupId: deleted.backupId})).status).toBe(409);
+    expect(await readFile(renamed.path, "utf8")).toContain("Sonra şu");
+  });
+
+  it("does not delete or rename through a symbolic link", async () => {
+    await writeFile(`${DIR}/TST-050-real.md`, "---\ntitle: Real\n---\n");
+    await symlink("TST-050-real.md", `${DIR}/TST-051-link.md`);
+    const version = await versionOf(`${DIR}/TST-051-link.md`);
+    expect((await post("/api/files/delete", {path: `${DIR}/TST-051-link.md`, baseVersion: version})).status).toBe(400);
+    expect((await post("/api/cards/rename", {path: `${DIR}/TST-051-link.md`, baseVersion: version})).status).toBe(400);
+    expect(await readFile(`${DIR}/TST-050-real.md`, "utf8")).toContain("Real");
+  });
+
+  it("refuses a new card in a folder that is no class", async () => {
+    expect((await post("/api/cards/new", {classPath: "docs", title: "x"})).status).toBe(404);
+  });
+});
+
+describe("file events", () => {
+  it("reports a changed project file and skips hidden ones", async () => {
+    const events = new FileEvents(process.cwd());
+    const received = new Promise<string[]>((resolve) => {
+      events.subscribe((message) => resolve(JSON.parse(message.data) as string[]));
+    });
+    await writeFile(`${DIR}/node_modules-not.txt`, "x");
+    expect(await received).toContain(`${DIR}/node_modules-not.txt`);
+  });
+});

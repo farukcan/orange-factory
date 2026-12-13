@@ -35,3 +35,8 @@ export type SaveFileResult = {version: string; modifiedAt: string; backupId: str
 export type SaveConflict = {reason: "changed_on_disk"; currentVersion: string};
 
 export type BackupEntry = {id: string; savedAt: string; bytes: number};
+
+/** Deleting keeps a backup first; `undelete` puts it back where it was, refused if a file is there again. */
+export type DeleteFileRequest = {path: string; baseVersion: string};
+export type DeleteFileResult = {backupId: string};
+export type UndeleteFileRequest = {path: string; backupId: string};

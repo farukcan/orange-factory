@@ -1,6 +1,6 @@
 import {Fragment} from "react";
 import {useI18n} from "../../i18n/context";
-import {keyLabel} from "./frontmatter";
+import {keyLabel} from "./keyLabel";
 
 /**
  * One frontmatter value, drawn by what it is: hex colours with a swatch, dates readable, web links,

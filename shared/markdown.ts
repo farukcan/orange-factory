@@ -1,0 +1,56 @@
+import {parse, parseDocument} from "yaml";
+
+/**
+ * A markdown file's YAML frontmatter split from its body, and edits to either part. Pure. Agents,
+ * skills and cards all open with one; a block that is not valid YAML is reported, never dropped.
+ */
+
+export type Frontmatter =
+  | {kind: "none"}
+  | {kind: "data"; raw: string; data: unknown}
+  | {kind: "invalid"; raw: string; error: string};
+
+export type SplitMarkdown = {frontmatter: Frontmatter; body: string};
+
+// "---" on the first line, the closing "---" on a line of its own (CRLF files included).
+const BLOCK = /^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/;
+
+export const splitMarkdown = (text: string): SplitMarkdown => {
+  const match = BLOCK.exec(text);
+  if (match === null) {
+    return {frontmatter: {kind: "none"}, body: text};
+  }
+  const raw = match[1];
+  const body = text.slice(match[0].length);
+  try {
+    return {frontmatter: {kind: "data", raw, data: parse(raw) as unknown}, body};
+  } catch (error) {
+    return {frontmatter: {kind: "invalid", raw, error: error instanceof Error ? error.message : String(error)}, body};
+  }
+};
+
+/**
+ * `text` with frontmatter fields set (`undefined` removes one), keeping comments, field order and
+ * the body as they are. Throws on frontmatter that is not valid YAML: rewriting it would lose it.
+ */
+export const withFields = (text: string, fields: Record<string, unknown>): string => {
+  const match = BLOCK.exec(text);
+  const doc = parseDocument(match === null ? "" : match[1]);
+  if (doc.errors.length > 0) {
+    throw new Error(`frontmatter is not valid YAML: ${doc.errors[0].message}`);
+  }
+  for (const [key, value] of Object.entries(fields)) {
+    if (value === undefined) {
+      doc.delete(key);
+    } else {
+      doc.set(key, value);
+    }
+  }
+  return `---\n${doc.toString({lineWidth: 0, flowCollectionPadding: false})}---\n${match === null ? text : text.slice(match[0].length)}`;
+};
+
+/** `text` with its body replaced; the frontmatter block stays byte for byte. */
+export const withBody = (text: string, body: string): string => {
+  const match = BLOCK.exec(text);
+  return match === null ? body : text.slice(0, match[0].length) + body;
+};

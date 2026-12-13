@@ -4,6 +4,7 @@ import {Dialog} from "../components/Dialog";
 import {ErrorLine, Loading} from "../components/ui";
 import {bytes, dateTime} from "../format";
 import {useI18n} from "../i18n/context";
+import {useLeaveGuard} from "../router";
 import type {Dict} from "../i18n/tr";
 import {ConflictNotice} from "./ConflictNotice";
 import {FileBody} from "./FileBody";
@@ -28,15 +29,7 @@ export const FileViewer = ({path, onDirtyChange, onOpen}: Props) => {
   const [historyOpen, setHistoryOpen] = useState(false);
   const [reverting, setReverting] = useState(false);
   useEffect(() => onDirtyChange(editor.dirty), [editor.dirty, onDirtyChange]);
-  // Closing or reloading the tab with unsaved edits asks first.
-  useEffect(() => {
-    if (!editor.dirty) {
-      return undefined;
-    }
-    const warn = (event: BeforeUnloadEvent): void => event.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [editor.dirty]);
+  useLeaveGuard(editor.dirty ? t.unsavedBody(path) : null);
   if (editor.loadError !== null) {
     return <ErrorLine error={editor.loadError} />;
   }

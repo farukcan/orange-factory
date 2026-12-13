@@ -4,7 +4,11 @@
  * inside the preview instead of navigating.
  */
 
-export type LinkTarget = {kind: "anchor"; id: string} | {kind: "file"; path: string} | {kind: "external"; href: string};
+export type LinkTarget =
+  | {kind: "anchor"; id: string}
+  | {kind: "route"; href: string} // a panel page ("#/card/SPEC-012", from a [[wiki-link]])
+  | {kind: "file"; path: string}
+  | {kind: "external"; href: string};
 
 const SCHEME = /^[a-z][a-z0-9+.-]*:/i;
 
@@ -26,6 +30,9 @@ const normalized = (joined: string): string => joined.split("/").reduce<string[]
 }, []).join("/");
 
 export const linkTarget = (fromPath: string, href: string): LinkTarget => {
+  if (href.startsWith("#/")) {
+    return {kind: "route", href};
+  }
   if (href.startsWith("#")) {
     return {kind: "anchor", id: decoded(href.slice(1))};
   }

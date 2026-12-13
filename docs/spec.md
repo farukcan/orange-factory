@@ -90,7 +90,7 @@ properties:
 # specs/index.yaml
 title: Specs
 prefix: SPEC
-icon: doc
+icon: file-text
 order: 20
 views: [table, kanban, tree, timeline]
 defaultView: kanban
@@ -100,6 +100,11 @@ relations: {feature: features}   # alan → hedef sınıf klasörü (sınıf yol
 role: null                        # null | human-decision | meeting  (özel UI açar, bkz. §5)
 ```
 
+`index.yaml` alanları: `title` ve `prefix` zorunlu. Diğerlerinin varsayılanı: `views: [table]`,
+`defaultView` = ilk view, `order` yoksa başlığa göre sona. `icon`: [Lucide](https://lucide.dev) ikon adı
+(`file-text`) **veya** emoji; yoksa sidebar'da önek gösterilir. Bozuk `index.yaml` / `schema.yaml` sınıfı
+gizlemez: sınıf hatalı işaretlenir, CLI exit 1 verir.
+
 ### 3.3 Id, ilişki, doğrulama
 
 - **Id** = dosya adının öneki: `SPEC-012-login-flow.md` → `SPEC-012`. Tek kaynak dosya adı; frontmatter'da tekrar yok.
@@ -107,16 +112,33 @@ role: null                        # null | human-decision | meeting  (özel UI a
 - **İlişkiler**: frontmatter relation alanı (`feature: FEAT-003`, hedef sınıf `index.yaml`'da) **ve** gövdede
   `[[SPEC-012]]` wiki-link. Kart detayında ikisinden de backlink listelenir.
 - **Doğrulama**: panel geçersiz kartı işaretler; `orange-factory validate` CLI'ı hata verir (exit 1).
-  Agent yazımı hook ile engellenmez.
+  Agent yazımı hook ile engellenmez. Kontroller: (1) frontmatter şemaya uyar (ajv 2020-12 + `format`'lar),
+  (2) relation alanlarındaki ve `[[ID]]` wiki-link'lerindeki id'ler var, relation hedefi doğru sınıfta.
+  (3) her id tek dosyada (aynı id'li dosyaların hepsi hatalı işaretlenir). Dosya adı formatı ve önek benzersizliği
+  kontrol edilmez; `PREFIX-NNN[-slug].md`'ye uymayan md kart sayılmaz.
 
 ### 3.4 View'lar ve kart detayı
 
 - **Tablo**: kolon = şema alanları, filtre, sıralama.
-- **Kanban**: `kanban.field` enum'u sütun; sürükle-bırak frontmatter'ı yazar.
+- **Kanban**: `kanban.field` enum'u sütun; sütun içinde son değişen üstte. Sürükle-bırak sadece alanı yazar
+  (YAML yorumları, alan sırası ve diğer alanların yazımı korunur); kendi sütununa bırakmak bir şey yazmaz.
 - **Ağaç/liste**: grup klasörleriyle.
 - **Timeline**: `timeline.start/end` tarih alanları.
-- **Kart detayı** (varsayım): üstte şemadan üretilen frontmatter formu, altta gövde (Monaco ↔ önizleme),
-  yanda ilişkiler + backlink'ler. Kaydetme version-checked (RemotionLab `files/save` gibi), yedek `cache/`'e.
+- **Kart detayı**: "Form" sekmesi (şemadan: enum → select, boolean → checkbox, `format: date` → tarih,
+  relation → id seçici; gövde Monaco ↔ önizleme) ve "Ham" sekmesi (tüm md Monaco'da). Yanda ilişkiler +
+  backlink'ler. Kaydetme Dosyalar'daki version-checked save'i kullanır, yedek `cache/`'e.
+- **Wiki-link**: önizlemede `[[SPEC-012]]` kart detayına link olur (kod bloklarında değil).
+
+### 3.5 Kart işlemleri ve canlı güncelleme
+
+- **Yeni kart** (panel ve `card new`): id = sınıftaki en büyük + 1 (3 hane), slug başlıktan. Frontmatter:
+  şemadaki `default`'lar, `title` alanı varsa başlık, `created` alanı varsa bugün (`YYYY-MM-DD`);
+  default'u olmayan zorunlu alanlar boş kalır (kart doldurulana kadar geçersiz görünür).
+- **Silme**: önce `cache/history`'ye yedek, panel "geri al" sunar.
+- **Slug yenileme**: başlık değişince dosya adındaki slug başlıkla eşitlenir; id ve wiki-link'ler değişmez.
+- Gruba taşıma ve grup oluşturma panelde yok (Dosyalar / agent yapar).
+- **Canlı**: server proje kökünü `fs.watch` (recursive) ile izler, gizli yolları eler, `/api/events`
+  SSE ile push eder. M2'deki oturum akışı da aynı kanalı kullanır.
 
 ```mermaid
 erDiagram
@@ -208,7 +230,8 @@ Sidebar iki bölüm:
 2. **Kartlar**: keşfedilen sınıflar (`index.yaml` `order`'a göre). `human-decisions` pending sayısı rozetle gösterilir.
 
 Alt kısım: "+ Yeni oturum", aktif oturumlar, dil seçici.
-Genel bakış: bekleyen insan kararları, canlı oturumlar, son değişen kartlar, geçersiz kartlar.
+Genel bakış (açılış sayfası): son değişen kartlar, geçersiz kartlar ve hatalı sınıflar (M1); bekleyen insan
+kararları (M3), canlı oturumlar (M2).
 
 **Dosyalar ve erişim kuralları** (`server/files/paths.ts`, `server/http.ts`):
 
@@ -217,6 +240,10 @@ Genel bakış: bekleyen insan kararları, canlı oturumlar, son değişen kartla
 - Gizli (listelenmez, açılmaz, yazılmaz): `.git`, `node_modules`, `.venv`, `__pycache__`, `.ds_store`,
   `.env*`, `.orange-factory/cache`. Büyük/küçük harf duyarsız; symlink'in hedefi de kontrol edilir.
 - Kayıt: diskteki versiyondan başlamalı (yoksa 409 `changed_on_disk`); eski içerik önce `cache/history`'ye yedeklenir.
+- Silme: aynı versiyon kontrolü, önce yedek; geri alma yedeği yazar, o yolda dosya varsa 409. Oluşturma
+  (yeni kart, geri alma, slug) var olan dosyanın üstüne asla yazmaz (`wx` / hard link) ve klasör zaten olmalı.
+  Symlink silinmez / taşınmaz.
+- Kartlar dosya ağacının 5000 sınırına takılmaz: sadece `.md` ve `schema.yaml` dosyaları sayılır.
 - `/files/*` (önizleme, "Aç"): `Content-Security-Policy: sandbox` ile servis edilir; proje HTML/SVG'si panel origin'inde script çalıştıramaz.
 - Tarayıcı guard'ı: başka `Host` (DNS rebinding), `Sec-Fetch-Site: cross-site|same-site` (başka site veya başka yerel panel)
   ve başka origin'den / JSON olmayan yazma reddedilir.
@@ -226,8 +253,8 @@ Genel bakış: bekleyen insan kararları, canlı oturumlar, son değişen kartla
 | Komut | İş |
 |---|---|
 | `orange-factory [serve]` | Paneli başlat (port: yol hash'i); terminalden (TTY) çalıştıysa tarayıcıyı aç |
-| `orange-factory validate [yol]` | Tüm kartları şemaya göre doğrula, hata varsa exit 1 |
-| `orange-factory card new <sınıf> "<başlık>"` | Sıradaki id ile kart dosyası oluştur, yolu yaz (`of-card` bunu kullanır) |
+| `orange-factory validate [yol]` | Kartları şemaya ve ilişkilere göre doğrula (yol verilirse sadece altındakiler); her hata bir satır, hata ya da bozuk sınıf varsa exit 1 |
+| `orange-factory card new <sınıf-yolu> "<başlık>"` | Sıradaki id ile kart dosyası oluştur, yolu yaz (`of-card` bunu kullanır). Örn. `card new docs/ideas "Fikir"` |
 
 ## 9. Milestone'lar
 
@@ -236,7 +263,7 @@ Her milestone'dan önce soru turu yapılır.
 | # | Kapsam |
 |---|---|
 | M0 | Paket iskeleti, CLI `serve`, port, tema, sidebar, i18n, Dosyalar (ağaç + Monaco + MD preview) |
-| M1 | Kart sistemi: keşif, doğrulama, 4 view, kart detayı, ilişkiler/backlink, CLI `validate` / `card new` |
+| M1 | Kart sistemi: keşif, doğrulama, 4 view, kart detayı, ilişkiler/backlink, sil / slug, SSE, Genel bakış, CLI `validate` / `card new`. Dogfood: bu repoda `docs/` altında specs, features, stories, jobs, ideas, plans |
 | M2 | Oturumlar (tamamı) + hesaplar/limitler + terminal inbox hook'ları + Git sayfası |
 | M3 | Karar sınıfları, human-decision UI + oturuma bildirim, `of-decide`, `of-meeting`, toplantı başlatma |
 | M4 | Init (form + `of-init`), katalog kopyalama, Agent & Skill sayfası + güncelleme diff'i |

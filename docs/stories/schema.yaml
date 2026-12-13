@@ -1,0 +1,8 @@
+# Frontmatter of a stories card (JSON Schema 2020-12 in YAML).
+type: object
+required: [title, status, created]
+properties:
+  title: {type: string, minLength: 1}
+  status: {enum: [todo, doing, done], default: todo}
+  created: {type: string, format: date}
+  feature: {type: string, description: "Hangi özelliğe ait (FEAT-NNN)"}
