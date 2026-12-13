@@ -1,0 +1,47 @@
+/**
+ * Where a link or image in a previewed markdown file points, resolved against the file's own
+ * project-relative path. Pure. The panel routes on the URL hash, so "#section" links must scroll
+ * inside the preview instead of navigating.
+ */
+
+export type LinkTarget = {kind: "anchor"; id: string} | {kind: "file"; path: string} | {kind: "external"; href: string};
+
+const SCHEME = /^[a-z][a-z0-9+.-]*:/i;
+
+// A "%" that starts no valid escape is a literal "%", as the browser itself reads it.
+const decoded = (value: string): string => {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+};
+
+/** Joins and collapses "." and ".." segments; a path climbing above the project keeps its ".." (the server refuses it). */
+const normalized = (joined: string): string => joined.split("/").reduce<string[]>((parts, part) => {
+  if (part === "" || part === ".") {
+    return parts;
+  }
+  return part === ".." && parts.length > 0 && parts[parts.length - 1] !== ".." ? parts.slice(0, -1) : [...parts, part];
+}, []).join("/");
+
+export const linkTarget = (fromPath: string, href: string): LinkTarget => {
+  if (href.startsWith("#")) {
+    return {kind: "anchor", id: decoded(href.slice(1))};
+  }
+  if (SCHEME.test(href) || href.startsWith("//")) {
+    return {kind: "external", href};
+  }
+  const file = decoded(href.split("#")[0].split("?")[0]);
+  const base = file.startsWith("/") ? "" : fromPath.split("/").slice(0, -1).join("/");
+  return {kind: "file", path: normalized(`${base}/${file}`)};
+};
+
+/** An image's URL: remote as written, a project file through the panel's /files route; null above the project. */
+export const imageSrc = (fromPath: string, src: string): string | null => {
+  const target = linkTarget(fromPath, src);
+  if (target.kind === "external") {
+    return target.href;
+  }
+  return target.kind === "file" && !target.path.startsWith("..") ? `/files/${target.path.split("/").map(encodeURIComponent).join("/")}` : null;
+};

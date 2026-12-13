@@ -1,0 +1,247 @@
+# Orange Factory — Spec
+
+Bir proje klasöründe `npx` ile çalışan, loopback-only agentic panel. Tema ve panel yapısı
+RemotionLab admin panelinden (industrial-mono) gelir; generic modülleri oradan port edilir.
+
+> Durum: onaylandı (2026-12-14). Kararlar soru turlarıyla alındı.
+> "Varsayım" ile işaretli maddeler soru turunda sorulmadı, itiraz edilebilir.
+
+## 1. Kararlar özeti
+
+| Konu | Karar |
+|---|---|
+| Dağıtım | Panel kodu pakette yaşar; projeye sadece veri yazılır. `npx github:<owner>/orange-factory` |
+| Kod kaynağı | RemotionLab `admin/` generic kısımları port edilir; jobs/gates/videos/channels çıkar. RemotionLab'a dokunulmaz |
+| Stack (varsayım) | Node ≥ 22, Hono, Vite + React 19 + TS. Server derlenmiş JS olarak paketlenir |
+| Editör | Monaco (+ `monaco-yaml`: schema.yaml ve frontmatter için JSON Schema autocomplete) |
+| UI dili | TR + EN (i18n, tipli sözlük, kütüphane yok) |
+| Tema (varsayım) | RemotionLab industrial-mono birebir, sadece light |
+| Port | Proje başı panel; port `4300 + sha256(yol) % 700`, doluysa sıradaki boş port (en çok 50 deneme) |
+| MVP | Kart sistemi + dosya, Claude oturumları, Init + skill/agent, Toplantı + kararlar |
+
+## 2. Mimari
+
+```mermaid
+flowchart LR
+  subgraph pkg["orange-factory paketi"]
+    cli["bin: orange-factory<br/>serve · validate · card new"]
+    server["server (Hono)<br/>cards · sessions · files · git · usage"]
+    web["web (Vite + React)<br/>Monaco · MD preview · views"]
+    tpl["templates/<br/>skills · agents · cards · hooks"]
+  end
+  subgraph proj["hedef proje"]
+    of[".orange-factory/<br/>config.yaml · hooks/ · cache/"]
+    claude[".claude/<br/>skills/of-* · agents/ · settings.json"]
+    cards["**/schema.yaml olan klasörler<br/>(kart sınıfları)"]
+  end
+  cc["Claude Code<br/>claude -p · terminal oturumları"]
+  cli --> server --> web
+  tpl -- "init: kopyala" --> of & claude & cards
+  server <--> cards
+  server <--> cc
+  cc -- "hook: inbox" --> of
+```
+
+**Hedef projede oluşan yapı**
+
+```
+<proje>/
+├── .orange-factory/
+│   ├── config.yaml     # proje adı, UI dili, kurulu şablonların sürüm/hash'i
+│   ├── hooks/          # init'te kopyalanan plain-node hook script'leri (hızlı olmalı: her tool call'da çalışır)
+│   └── cache/          # gitignore: inbox, dosya yedekleri, probe kopyaları
+├── .claude/skills/of-*/, .claude/agents/*.md, .claude/settings.json (hook kayıtları)
+└── <herhangi bir yer>/<sınıf>/schema.yaml …   # kart sınıfları
+```
+
+Hook'lar paketten değil projeye kopyalanan script'ten çalışır: `npx github:` cache yolu kalıcı değil
+ve her tool call'da npx çalıştırmak yavaş.
+
+## 3. Kart sistemi
+
+### 3.1 Keşif ve hiyerarşi
+
+- `schema.yaml` içeren **her klasör** bir kart sınıfıdır (`node_modules`, `.git`, gitignore hariç).
+- Sınıfın `schema.yaml`'sız alt klasörleri **grup**tur (aynı şema; panelde ağaç düğümü).
+- `schema.yaml`'lı alt klasör ayrı bir sınıftır, grup sayılmaz.
+- Her keşfedilen sınıf sidebar'ın "Kartlar" bölümüne otomatik eklenir.
+
+### 3.2 Sınıf klasörü
+
+| Dosya | İçerik |
+|---|---|
+| `schema.yaml` | Frontmatter şeması. [yaml-schema.net](https://yaml-schema.net/) uyumlu = YAML ile yazılmış JSON Schema (2020-12). Sadece doğrulama, UI ipucu yok |
+| `index.yaml` | Sınıf ayarları: başlık, önek, ikon, sıra, view'lar, kanban/timeline alanları, relation hedefleri, rol |
+| `index.md` | Sınıfın amacı + agent'lar için yazım kuralları (skill gibi okunur) |
+| `PREFIX-NNN-slug.md` | Kartlar: frontmatter + markdown gövde |
+
+```yaml
+# specs/schema.yaml
+type: object
+required: [title, status]
+properties:
+  title: {type: string}
+  status: {enum: [draft, review, approved, done]}
+  feature: {type: string, pattern: "^FEAT-\\d{3,}$"}
+  due: {type: string}
+```
+
+```yaml
+# specs/index.yaml
+title: Specs
+prefix: SPEC
+icon: doc
+order: 20
+views: [table, kanban, tree, timeline]
+defaultView: kanban
+kanban: {field: status}
+timeline: {start: created, end: due}
+relations: {feature: features}   # alan → hedef sınıf klasörü (sınıf yolu)
+role: null                        # null | human-decision | meeting  (özel UI açar, bkz. §5)
+```
+
+### 3.3 Id, ilişki, doğrulama
+
+- **Id** = dosya adının öneki: `SPEC-012-login-flow.md` → `SPEC-012`. Tek kaynak dosya adı; frontmatter'da tekrar yok.
+  Sıradaki numara = sınıftaki (tüm gruplar dahil) en büyük + 1. Önek proje genelinde benzersiz olmalı.
+- **İlişkiler**: frontmatter relation alanı (`feature: FEAT-003`, hedef sınıf `index.yaml`'da) **ve** gövdede
+  `[[SPEC-012]]` wiki-link. Kart detayında ikisinden de backlink listelenir.
+- **Doğrulama**: panel geçersiz kartı işaretler; `orange-factory validate` CLI'ı hata verir (exit 1).
+  Agent yazımı hook ile engellenmez.
+
+### 3.4 View'lar ve kart detayı
+
+- **Tablo**: kolon = şema alanları, filtre, sıralama.
+- **Kanban**: `kanban.field` enum'u sütun; sürükle-bırak frontmatter'ı yazar.
+- **Ağaç/liste**: grup klasörleriyle.
+- **Timeline**: `timeline.start/end` tarih alanları.
+- **Kart detayı** (varsayım): üstte şemadan üretilen frontmatter formu, altta gövde (Monaco ↔ önizleme),
+  yanda ilişkiler + backlink'ler. Kaydetme version-checked (RemotionLab `files/save` gibi), yedek `cache/`'e.
+
+```mermaid
+erDiagram
+  CLASS ||--|{ CARD : contains
+  CLASS ||--o{ GROUP : "alt klasör"
+  GROUP ||--o{ CARD : contains
+  CARD }o--o{ CARD : "relation alanı / [[wiki-link]]"
+  CLASS {
+    yaml schema
+    yaml index
+    md index
+  }
+  CARD {
+    string id "PREFIX-NNN (dosya adından)"
+    yaml frontmatter
+    md body
+  }
+```
+
+## 4. Claude oturumları
+
+RemotionLab'dan tamamı port edilir, job bağlamı çıkar:
+
+- Proje transcript'lerini listele, timeline (chat + tool kartları), panelden başlat / mesaj / durdur / resume.
+- Panel oturumları `claude -p` stream-json, `--permission-mode auto`; kalan izinler permission bridge MCP ile kart olur.
+- Başlatma dialoğu (varsayım): prompt, model, hesap, opsiyonel `--agent`.
+- Terminal oturumuna mesaj: inbox kuyruğu + `panel-inbox` / `panel-wait` hook'ları (`.orange-factory/hooks/`).
+- Çoklu hesap (`~/.claude`, `~/.claude-*`), başka hesapta devam, 5 saat / 7 gün limitleri.
+- Subagent listesi + kendi timeline'ları; context analizi modalı.
+
+## 5. Kararlar ve toplantılar
+
+Üç ayrı kart sınıfı (şablonları OF'den gelir):
+
+| Sınıf | Önek (varsayım) | Kim karar verir | Kapsam |
+|---|---|---|---|
+| `agent-decisions/` | `AD` | Tek agent | Önemsiz, agent'ın kendi alanı, geri alınabilir |
+| `meeting-decisions/` | `MD` | Toplantı | Önemli, birden çok agent'ı ilgilendirir, insan gerektirmez |
+| `human-decisions/` | `HD` | İnsan | Ürünün geleceğini etkileyen, geri alınması pahalı |
+
+Hangi kararın hangi tipe gireceğinin kuralları her sınıfın `index.md`'sinde ve `of-decide` skill'inde durur;
+init projeye özel eşikleri doldurur (varsayım).
+
+**Human-decision akışı** (agent beklemez, başka işe geçer):
+
+```mermaid
+sequenceDiagram
+  participant A as Agent oturumu
+  participant F as human-decisions/
+  participant P as Panel
+  participant U as Kullanıcı
+  A->>F: HD-007 (status: pending, options, session: <id>)
+  A->>A: karara bağlı olmayan işlere devam
+  P->>U: sidebar rozeti + Genel bakış kuyruğu
+  U->>P: seçenek + not
+  P->>F: decision, status: decided, decided_at
+  P->>A: mesaj (panel oturumu: stdin · terminal: inbox · kapalı: inbox'ta bekler / resume öner)
+```
+
+**Toplantı** (`role: meeting` sınıfı, `meetings/`, önek `MTG`):
+
+- Panelden "Toplantı başlat": gündem + katılımcı agent'lar (`.claude/agents`) → `MTG-NNN` kartı (planned) +
+  `/of-meeting MTG-NNN` ile moderatör oturumu. Agent'lar da skill'i kendileri çağırabilir.
+- Moderatör katılımcıları subagent olarak turlarla çağırır; tutanak kart gövdesine, çıkan kararlar
+  `meeting-decisions/` kartlarına (`meeting: MTG-NNN`) yazılır. İnsan gerekiyorsa HD kartı açar.
+
+## 6. Init, skill'ler, agent'lar
+
+- `.orange-factory/config.yaml` yoksa panel Init sayfasını açar.
+- **Adım 1 (form)**: proje adı, kısa ürün tanımı, hedef kitle, stack, UI dili, kurulacak kart sınıfları ve
+  kopyalanacakları klasör (varsayılan `docs/` → `docs/specs/`, `docs/human-decisions/`…), katalog agent'ları.
+- **Adım 2 (röportaj)**: panel `/of-init` oturumu başlatır. Claude eksikleri sorar, ürün bilgisini kartlara yazar,
+  proje başı kararları HD kartı olarak açar, projeye özel ek agent önerir/üretir.
+- Kopyalama işini kod yapar (deterministik), içerik işini Claude yapar.
+- Şablonlar projeye **kopyalanır**; `config.yaml` sürüm/hash tutar. "Agent & Skill" sayfası güncelleme varsa
+  diff gösterir, uygulama öncesi yedek alır.
+
+| Katalog | İçerik (taslak) |
+|---|---|
+| OF skill'leri | `of-init`, `of-card` (kart yazım kuralları, id alma), `of-decide` (karar tipi seçimi), `of-meeting` |
+| Agent rolleri | product-manager, architect, developer, qa, designer, researcher |
+| Kart sınıfları | specs, features, stories, jobs, plans, ideas, knowledge, meetings, agent-/meeting-/human-decisions (agile akışı stories + jobs + plans ile; ayrı sprint/epic sınıfı yok) |
+
+## 7. Panel yapısı
+
+Sidebar iki bölüm:
+
+1. **Sabit**: Genel bakış · Oturumlar · Agent & Skill · Dosyalar · Git · Harcama
+2. **Kartlar**: keşfedilen sınıflar (`index.yaml` `order`'a göre). `human-decisions` pending sayısı rozetle gösterilir.
+
+Alt kısım: "+ Yeni oturum", aktif oturumlar, dil seçici.
+Genel bakış: bekleyen insan kararları, canlı oturumlar, son değişen kartlar, geçersiz kartlar.
+
+**Dosyalar ve erişim kuralları** (`server/files/paths.ts`, `server/http.ts`):
+
+- Ağaç: git repo ise `git ls-files -co --exclude-standard` (gitignore uygulanır), değilse klasör taranır.
+  Gitignore'lu bir dosya ağaçta görünmez ama yoluyla doğrudan açılabilir.
+- Gizli (listelenmez, açılmaz, yazılmaz): `.git`, `node_modules`, `.venv`, `__pycache__`, `.ds_store`,
+  `.env*`, `.orange-factory/cache`. Büyük/küçük harf duyarsız; symlink'in hedefi de kontrol edilir.
+- Kayıt: diskteki versiyondan başlamalı (yoksa 409 `changed_on_disk`); eski içerik önce `cache/history`'ye yedeklenir.
+- `/files/*` (önizleme, "Aç"): `Content-Security-Policy: sandbox` ile servis edilir; proje HTML/SVG'si panel origin'inde script çalıştıramaz.
+- Tarayıcı guard'ı: başka `Host` (DNS rebinding), `Sec-Fetch-Site: cross-site|same-site` (başka site veya başka yerel panel)
+  ve başka origin'den / JSON olmayan yazma reddedilir.
+
+## 8. CLI
+
+| Komut | İş |
+|---|---|
+| `orange-factory [serve]` | Paneli başlat (port: yol hash'i); terminalden (TTY) çalıştıysa tarayıcıyı aç |
+| `orange-factory validate [yol]` | Tüm kartları şemaya göre doğrula, hata varsa exit 1 |
+| `orange-factory card new <sınıf> "<başlık>"` | Sıradaki id ile kart dosyası oluştur, yolu yaz (`of-card` bunu kullanır) |
+
+## 9. Milestone'lar
+
+Her milestone'dan önce soru turu yapılır.
+
+| # | Kapsam |
+|---|---|
+| M0 | Paket iskeleti, CLI `serve`, port, tema, sidebar, i18n, Dosyalar (ağaç + Monaco + MD preview) |
+| M1 | Kart sistemi: keşif, doğrulama, 4 view, kart detayı, ilişkiler/backlink, CLI `validate` / `card new` |
+| M2 | Oturumlar (tamamı) + hesaplar/limitler + terminal inbox hook'ları + Git sayfası |
+| M3 | Karar sınıfları, human-decision UI + oturuma bildirim, `of-decide`, `of-meeting`, toplantı başlatma |
+| M4 | Init (form + `of-init`), katalog kopyalama, Agent & Skill sayfası + güncelleme diff'i |
+
+## 10. Kapsam dışı
+
+Hosted/çok kullanıcılı kullanım, şifre/auth (loopback-only), tek panelde çoklu proje, dark mode,
+oturumların kartlara otomatik bağlanması (RemotionLab'daki job ↔ session gibi).

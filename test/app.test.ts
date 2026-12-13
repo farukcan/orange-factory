@@ -1,0 +1,67 @@
+import {rm, symlink, writeFile} from "node:fs/promises";
+import {afterAll, beforeAll, describe, expect, it} from "vitest";
+import {createApp} from "../server/app";
+
+// The app serves process.cwd(): vitest runs from the repo root, so fixtures are made there and removed.
+const PORT = 4321;
+const HOST = {host: `127.0.0.1:${PORT}`};
+const app = createApp(PORT);
+const FIXTURES = ["of-test-a&b.txt", "of-test-save.txt", "of-test-link"];
+
+beforeAll(async () => {
+  await writeFile("of-test-a&b.txt", "amp");
+  await writeFile("of-test-save.txt", "one");
+  await symlink("node_modules", "of-test-link");
+});
+
+afterAll(async () => {
+  await Promise.all(FIXTURES.map((rel) => rm(rel, {recursive: true, force: true})));
+});
+
+describe("request guard", () => {
+  it("refuses another host name", async () => {
+    expect((await app.request("/api/project", {headers: {host: "evil.test"}})).status).toBe(403);
+  });
+
+  it("refuses reads a browser marks as cross-site or same-site", async () => {
+    for (const site of ["cross-site", "same-site"]) {
+      expect((await app.request("/files/README.md", {headers: {...HOST, "sec-fetch-site": site}})).status).toBe(403);
+    }
+  });
+
+  it("refuses a cross-origin write and a non-JSON write", async () => {
+    const body = JSON.stringify({path: "of-test-save.txt", text: "x", baseVersion: "x"});
+    const foreign = await app.request("/api/files/file", {method: "PUT", body, headers: {...HOST, origin: "http://evil.test", "content-type": "application/json"}});
+    const form = await app.request("/api/files/file", {method: "PUT", body, headers: {...HOST, "content-type": "text/plain"}});
+    expect([foreign.status, form.status]).toEqual([403, 415]);
+  });
+});
+
+describe("/files", () => {
+  it("serves a project file sandboxed", async () => {
+    const response = await app.request("/files/README.md", {headers: HOST});
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-security-policy")).toBe("sandbox");
+    expect(response.headers.get("x-content-type-options")).toBe("nosniff");
+  });
+
+  it("serves a name with reserved characters from its encoded URL", async () => {
+    const response = await app.request("/files/of-test-a%26b.txt", {headers: HOST});
+    expect([response.status, await response.text()]).toEqual([200, "amp"]);
+  });
+
+  it("refuses a link into a hidden folder, a case variant of the cache, and bad encoding", async () => {
+    const statuses = await Promise.all(["/files/of-test-link/hono/package.json", "/files/.ORANGE-FACTORY/cache/x", "/files/%E0%A4%A"]
+      .map(async (url) => (await app.request(url, {headers: HOST})).status));
+    expect(statuses).toEqual([403, 403, 400]);
+  });
+});
+
+describe("save", () => {
+  it("refuses a save from a stale version with 409", async () => {
+    const body = JSON.stringify({path: "of-test-save.txt", text: "two", baseVersion: "stale"});
+    const response = await app.request("/api/files/file", {method: "PUT", body, headers: {...HOST, "content-type": "application/json"}});
+    expect(response.status).toBe(409);
+    expect(await response.json()).toMatchObject({reason: "changed_on_disk"});
+  });
+});

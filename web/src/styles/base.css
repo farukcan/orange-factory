@@ -1,0 +1,62 @@
+/* Industrial mono: one monospace family, aluminium ground, 1px ink grids, orange as fill only. */
+
+:root {
+  --ink: #0f0e12;
+  --body: #272727;
+  --muted: #4d4d4d;
+  --cell: #f6f8f7;
+  --alu: #e5e5e5;
+  --alu-dark: #bdbdbd;
+  --accent: #f05a24;
+  --on-accent: #ffffff; /* text on an orange fill is always white */
+  --blue: #0071bb;
+  --yellow: #fab413;
+  --green: #3fd97f;
+  --hatch: repeating-linear-gradient(135deg, var(--ink) 0 1px, transparent 1px 6px);
+  --edge: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(0, 0, 0, 0.12);
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--body);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: linear-gradient(165deg, #f1f1f1 0%, #e1e1e1 34%, #ececec 50%, #d5d5d5 100%);
+}
+
+h1, h2, h3, p { margin: 0; }
+a { color: inherit; }
+button, input, textarea, select { font: inherit; color: inherit; letter-spacing: 0; }
+pre { margin: 0; font: inherit; white-space: pre-wrap; word-break: break-word; }
+code { background: var(--alu); padding: 0 4px; }
+
+.app { display: grid; grid-template-columns: 232px 1fr; min-height: 100vh; }
+.main { padding: 28px 32px 48px; display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+
+/* Sidebar: a column of printed cells on the metal plate. */
+.sidebar { border-right: 1px solid var(--ink); display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; }
+.brand { padding: 22px 20px; border-bottom: 1px solid var(--ink); display: flex; flex-direction: column; gap: 6px; }
+.brand-mark { display: flex; align-items: center; gap: 10px; font-weight: 500; font-size: 14px; }
+.brand-mark span:first-child { background: var(--accent); color: var(--on-accent); padding: 1px 8px; }
+.brand-project { font-size: 11px; color: var(--ink); overflow-wrap: anywhere; }
+.nav { display: flex; flex-direction: column; }
+.nav a {
+  text-decoration: none; padding: 11px 20px; border-bottom: 1px solid var(--ink);
+  display: flex; justify-content: space-between; align-items: center; text-transform: uppercase; letter-spacing: 0.1em; font-size: 11px;
+}
+.nav a:hover { background: var(--cell); }
+.nav a.active { background: var(--ink); color: var(--cell); }
+.sidebar-foot { margin-top: auto; padding: 16px 20px; border-top: 1px solid var(--ink); display: flex; flex-direction: column; gap: 10px; }
+
+/* Page heading: label line, then a thin lowercase title. */
+.page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
+.page-head h1 { font-size: 30px; font-weight: 300; line-height: 1.1; text-transform: lowercase; margin-top: 6px; }
+.label { text-transform: uppercase; letter-spacing: 0.1em; font-size: 11px; color: var(--muted); }
+.muted { color: var(--muted); }
+.mono-id { font-size: 11px; color: var(--muted); }
+.error-line { background: var(--yellow); color: var(--ink); padding: 8px 12px; border: 1px solid var(--ink); }
