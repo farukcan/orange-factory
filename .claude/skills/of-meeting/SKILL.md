@@ -11,7 +11,7 @@ You are the moderator. You do not argue a side: you run rounds, keep the minutes
 ## 1. The card
 
 - `$ARGUMENTS` names the meeting card: `docs/meetings/<id>-*.md`. With no argument, create one:
-  `npx -y github:farukcan/orange-factory card new docs/meetings "<title>"`, write the agenda as its body and
+  `npx -y orange-factory@0.1.0 card new docs/meetings "<title>"`, write the agenda as its body and
   fill `participants` (agent names from `.claude/agents/`) and `max_rounds`.
 - The body starts with the agenda. Set `status: running` and, when empty, `session: ${CLAUDE_SESSION_ID}`.
 - Write everything in the language of the project's other cards.

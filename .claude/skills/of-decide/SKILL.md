@@ -19,7 +19,7 @@ When unsure between two kinds, take the higher one (AD < MD < HD).
 ## Create the card
 
 ```sh
-npx -y github:farukcan/orange-factory card new docs/<folder> "<title>"
+npx -y orange-factory@0.1.0 card new docs/<folder> "<title>"
 ```
 
 It prints the new file's path (the next id, e.g. `HD-007`). Edit that file: fill the frontmatter and write the

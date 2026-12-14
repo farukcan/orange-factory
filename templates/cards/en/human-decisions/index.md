@@ -20,4 +20,4 @@ does not depend on the decision.
 - `session`: the id of the session that opened the card (the panel messages it when decided). `priority`: low / normal / high.
 - Body: the context, why it matters, what waits on the decision.
 - `decision`, `note`, `decided_at` and `status: decided` are written by the panel, never by the agent.
-- New card: `npx -y github:farukcan/orange-factory card new {{dir}}/human-decisions "<title>"`.
+- New card: `{{cli}} card new {{dir}}/human-decisions "<title>"`.

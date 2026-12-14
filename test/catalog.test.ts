@@ -4,7 +4,8 @@ import path from "node:path";
 import {parse} from "yaml";
 import {afterAll, describe, expect, it} from "vitest";
 
-// ROOT is process.cwd() at import: a throwaway project, imported after the chdir.
+// ROOT is process.cwd() at import: a throwaway project, imported after the chdir. Past 100 lines on purpose: install,
+// init and update tests share that one project and build on each other's state, so they stay in one file.
 const home = process.cwd();
 const dir = await mkdtemp(path.join(tmpdir(), "of-catalog-"));
 process.chdir(dir);
@@ -82,6 +83,8 @@ describe("template updates", () => {
     const {readConfig, writeConfig} = await import("../server/catalog/config");
     const {sha256} = await import("../server/catalog/install");
     const {applyTemplateUpdate, listTemplateUpdates, skipTemplateUpdate} = await import("../server/catalog/updates");
+    const {allowCardNew} = await import("../server/catalog/install");
+    await allowCardNew();
     await installItems([agentItem("researcher"), agentItem("designer")], "docs");
     // As if both were installed from an older template: "old" then; the designer was edited locally since.
     const config = await readConfig();
@@ -99,6 +102,37 @@ describe("template updates", () => {
     expect(await readFile(path.join(dir, ".claude/agents/designer.md"), "utf8")).toBe("mine");
     expect(await listTemplateUpdates()).toEqual([]);
     await expect(applyTemplateUpdate({path: designer.path, localSha256: designer.localSha256})).rejects.toMatchObject({status: 404});
+  });
+
+  it("renders the card command pinned to this version", async () => {
+    const {CLI, VERSION} = await import("../server/config");
+    expect(CLI).toBe(`npx -y orange-factory@${VERSION}`);
+    const skill = await renderTemplate("skills/of-card/SKILL.md", "docs");
+    expect(skill).toContain(`${CLI} card new docs/<class>`);
+    expect(skill).not.toMatch(/\{\{|github:/);
+  });
+
+  it("keeps the CLAUDE.md block and the allow rule in step, applies all but what changed locally", async () => {
+    const {readConfig, writeConfig} = await import("../server/catalog/config");
+    const {CARD_NEW_RULE, sha256} = await import("../server/catalog/install");
+    const {applyAllTemplateUpdates, listTemplateUpdates, skipTemplateUpdate} = await import("../server/catalog/updates");
+    const config = await readConfig();
+    const old = (file: string) => ({...config.installed[file], sha256: sha256("old")});
+    await writeConfig({...config, project: {name: "Demo", language: "en", cardsDir: "docs"},
+      installed: {...config.installed, ".claude/agents/researcher.md": old(".claude/agents/researcher.md"), ".claude/agents/designer.md": old(".claude/agents/designer.md")}});
+    await writeFile(path.join(dir, ".claude/agents/researcher.md"), "old");
+    await writeFile(path.join(dir, "CLAUDE.md"), "# Mine\n\n<!-- orange-factory:start -->\nold\n<!-- orange-factory:end -->\n");
+    const github = "Bash(npx -y github:farukcan/orange-factory card new:*)";
+    await writeFile(path.join(dir, ".claude/settings.json"), JSON.stringify({permissions: {allow: [github, "Bash(npx -y orange-factory@0.0.1 card new:*)", "Bash(ls:*)"]}}));
+    await writeFile(path.join(dir, ".claude/agents/designer.md"), "mine again");
+    const updates = await listTemplateUpdates();
+    expect(updates.map((update) => [update.path, update.changedLocally, update.managed])).toEqual([[".claude/agents/researcher.md", false, false],
+      [".claude/agents/designer.md", true, false], ["CLAUDE.md", false, true], [".claude/settings.json", false, true]]);
+    await expect(skipTemplateUpdate({path: "CLAUDE.md", localSha256: updates[2].localSha256})).rejects.toMatchObject({status: 400});
+    expect(await applyAllTemplateUpdates()).toBe(3);
+    expect(await readFile(path.join(dir, "CLAUDE.md"), "utf8")).toMatch(/^# Mine\n\n<!-- orange-factory:start -->\n## Orange Factory[\s\S]*card new docs\/<class>/);
+    expect(JSON.parse(await readFile(path.join(dir, ".claude/settings.json"), "utf8")).permissions.allow).toEqual([github, "Bash(ls:*)", CARD_NEW_RULE]);
+    expect((await listTemplateUpdates()).map((update) => update.path)).toEqual([".claude/agents/designer.md"]);
   });
 });
 

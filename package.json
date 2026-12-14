@@ -4,6 +4,10 @@
   "description": "Agentic panel for any project folder: cards, Claude Code sessions, decisions, meetings",
   "type": "module",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/farukcan/orange-factory.git"
+  },
   "bin": {
     "orange-factory": "bin/orange-factory.js"
   },

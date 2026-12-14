@@ -8,6 +8,7 @@ const home = process.cwd();
 const dir = await mkdtemp(path.join(tmpdir(), "of-decisions-"));
 process.chdir(dir);
 const {installDecisions} = await import("../server/decisions/install");
+const {CARD_NEW_RULE} = await import("../server/catalog/install");
 const {loadCardIndex} = await import("../server/cards/load");
 const {createCard} = await import("../server/cards/write");
 const {contestMeetingDecision, decideHuman} = await import("../server/decisions/decide");
@@ -39,7 +40,7 @@ describe("decisions install", () => {
     const first = await installDecisions("kararlar", "tr");
     expect(first.created).toHaveLength(7);
     expect(JSON.parse(await readFile(path.join(dir, ".claude/settings.json"), "utf8")))
-      .toEqual({permissions: {allow: ["Bash(npx -y github:farukcan/orange-factory card new:*)"]}});
+      .toEqual({permissions: {allow: [CARD_NEW_RULE]}});
     expect(first.tracked).toEqual([]);
     expect(await readFile(path.join(dir, ".claude/skills/of-decide/SKILL.md"), "utf8")).toContain("card new kararlar/<folder>");
     const index = await loadCardIndex();

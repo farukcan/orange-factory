@@ -3,7 +3,7 @@ import {z} from "zod";
 import type {CatalogCopyRequest, NewAgentSkillRequest} from "../../shared/agent-skills.js";
 import {LANGUAGES, type InitRequest, type TemplateUpdateRequest} from "../../shared/catalog.js";
 import {initOptions, initProject} from "../catalog/init.js";
-import {applyTemplateUpdate, listTemplateUpdates, skipTemplateUpdate} from "../catalog/updates.js";
+import {applyAllTemplateUpdates, applyTemplateUpdate, listTemplateUpdates, skipTemplateUpdate} from "../catalog/updates.js";
 import {copyFromCatalog, createAgentSkill} from "../claude/create.js";
 import {listAgentSkills} from "../claude/inventory.js";
 import {listSkillFiles} from "../claude/skill-files.js";
@@ -43,6 +43,7 @@ export const catalogRoutes = (panelUrl: string): Hono => new Hono()
     await applyTemplateUpdate(await parseBody(c, updateSchema));
     return c.json({ok: true});
   })
+  .post("/api/catalog/updates/apply-all", async (c) => c.json({applied: await applyAllTemplateUpdates()}))
   .post("/api/catalog/updates/skip", async (c) => {
     await skipTemplateUpdate(await parseBody(c, updateSchema));
     return c.json({ok: true});

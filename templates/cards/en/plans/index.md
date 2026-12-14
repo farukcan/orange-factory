@@ -8,4 +8,4 @@ Milestones and release plans. Each plan is a span of time; jobs and features bel
 - `start` / `end` as `YYYY-MM-DD` when known; empty otherwise.
 - Only one plan is `active` at a time.
 - Body: scope (as a list) and the definition of done.
-- New card: `npx -y github:farukcan/orange-factory card new {{dir}}/plans "<title>"` (it picks the id and the file name).
+- New card: `{{cli}} card new {{dir}}/plans "<title>"` (it picks the id and the file name).

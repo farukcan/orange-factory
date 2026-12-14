@@ -11,4 +11,4 @@ decisions as meeting-decisions (MD) and, when needed, human-decisions (HD) cards
 - `participants`: agent names from `.claude/agents`. `max_rounds`: most rounds; it ends earlier when they agree.
 - `status`: planned → running (when the moderator starts) → done; cancelled when it stops halfway.
 - "Start a meeting" in the panel opens the card and starts the moderator. By hand: open the card, then `/of-meeting MTG-NNN`.
-- New card: `npx -y github:farukcan/orange-factory card new {{dir}}/meetings "<title>"`.
+- New card: `{{cli}} card new {{dir}}/meetings "<title>"`.

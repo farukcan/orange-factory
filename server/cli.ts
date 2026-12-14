@@ -4,13 +4,13 @@ import {createCard} from "./cards/write.js";
 import {pathArg} from "./commands/pathArg.js";
 import {serveCommand} from "./commands/serve.js";
 import {validateCommand} from "./commands/validate.js";
-import {ensureCacheDir} from "./config.js";
+import {ensureCacheDir, VERSION} from "./config.js";
 import {installDecisions} from "./decisions/install.js";
 import {hooksStatus, installHooks} from "./hooks/install.js";
 
 /** The `orange-factory` command, run in the project folder (docs/spec.md §8). */
 
-const USAGE = 'usage: orange-factory [serve] | validate [path] | card new <class-path> "<title>" | decisions install [folder] [tr|en] | hooks install';
+const USAGE = 'usage: orange-factory [serve] | validate [path] | card new <class-path> "<title>" | decisions install [folder] [tr|en] | hooks install | --version';
 
 const usage = (): number => {
   console.error(USAGE);
@@ -21,6 +21,9 @@ const run = async ([command, ...rest]: string[]): Promise<number> => {
   switch (command ?? "serve") {
     case "serve":
       await serveCommand();
+      return 0;
+    case "--version":
+      console.log(VERSION);
       return 0;
     case "validate":
       return rest.length > 1 ? usage() : validateCommand(rest[0] ?? null);

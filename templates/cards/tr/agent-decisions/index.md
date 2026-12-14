@@ -15,4 +15,4 @@ devam eder. Kayıt, sonradan "bu neden böyle?" sorusunun cevabıdır.
 - `session`: oturum id'si, `agent`: agent adı (ana oturumsa `main`).
 - Gövde: karar, gerekçe, nasıl geri alınır.
 - Geri alınırsa `status: reverted`, yerine yenisi geçerse `superseded`.
-- Yeni kart: `npx -y github:farukcan/orange-factory card new {{dir}}/agent-decisions "<başlık>"`.
+- Yeni kart: `{{cli}} card new {{dir}}/agent-decisions "<başlık>"`.

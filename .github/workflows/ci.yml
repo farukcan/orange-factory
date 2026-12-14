@@ -1,0 +1,48 @@
+# Checks every push and pull request; every push to main is released to npm as the next patch version
+# (docs/spec.md §8). npm trusts this file by name (trusted publishing, OIDC): no token is stored anywhere.
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+  release:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    # One release at a time: each bumps the version the previous one pushed.
+    concurrency: release
+    permissions:
+      contents: write # the version commit and its tag
+      id-token: write # npm trusted publishing
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      # No install scripts in a job that can push and publish; `npm publish` builds through `prepare`.
+      - run: npm ci --ignore-scripts
+      # Pushed before publishing, atomically: if main moved meanwhile neither the commit nor the tag lands and
+      # nothing is published (a lone tag would block the next release).
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          npm version patch -m "release: v%s [skip ci]"
+          git push --atomic --follow-tags origin HEAD:main
+      - run: npm publish

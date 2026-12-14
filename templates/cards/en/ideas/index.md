@@ -6,4 +6,4 @@ Suggestions and improvements left for later. An accepted idea becomes a feature 
 
 - Body: the problem, the proposal, the cost.
 - A rejected idea is not deleted: `rejected`, with the reason in the body.
-- New card: `npx -y github:farukcan/orange-factory card new {{dir}}/ideas "<title>"` (it picks the id and the file name).
+- New card: `{{cli}} card new {{dir}}/ideas "<title>"` (it picks the id and the file name).

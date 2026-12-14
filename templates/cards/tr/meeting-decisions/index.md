@@ -15,4 +15,4 @@ toplantının moderatör oturumuna mesaj gider.
 - Başlık kararın kendisi: "API sürümleri URL'de tutulacak".
 - `meeting`: kararı veren toplantı. Gövde: karar, gerekçe, katılımcıların itirazları, etkilediği işler.
 - Daha sonra değişen karar silinmez: `status: superseded` yapılır, yeni kart eskisine `[[MD-…]]` ile bağlanır.
-- Yeni kart: `npx -y github:farukcan/orange-factory card new {{dir}}/meeting-decisions "<başlık>"`.
+- Yeni kart: `{{cli}} card new {{dir}}/meeting-decisions "<başlık>"`.

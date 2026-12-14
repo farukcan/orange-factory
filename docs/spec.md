@@ -10,7 +10,7 @@ RemotionLab admin panelinden (industrial-mono) gelir; generic modülleri oradan 
 
 | Konu | Karar |
 |---|---|
-| Dağıtım | Panel kodu pakette yaşar; projeye sadece veri yazılır. `npx github:<owner>/orange-factory` |
+| Dağıtım | Panel kodu pakette yaşar; projeye sadece veri yazılır. npm'de public `orange-factory` (MIT): panel `npx orange-factory` (sürümsüz), agent'ların kart komutu `npx -y orange-factory@<sürüm>` (exact pin, HD-002). Yayın CI'dan (§8) |
 | Kod kaynağı | RemotionLab `admin/` generic kısımları port edilir; jobs/gates/videos/channels çıkar. RemotionLab'a dokunulmaz |
 | Stack (varsayım) | Node ≥ 22, Hono, Vite + React 19 + TS. Server derlenmiş JS olarak paketlenir |
 | Editör | Monaco (+ `monaco-yaml`: schema.yaml ve frontmatter için JSON Schema autocomplete) |
@@ -58,7 +58,7 @@ flowchart LR
 └── <herhangi bir yer>/<sınıf>/schema.yaml …   # kart sınıfları
 ```
 
-Hook'lar paketten değil projeye kopyalanan script'ten çalışır: `npx github:` cache yolu kalıcı değil
+Hook'lar paketten değil projeye kopyalanan script'ten çalışır: `npx` cache yolu kalıcı değil
 ve her tool call'da npx çalıştırmak yavaş.
 
 ## 3. Kart sistemi
@@ -222,9 +222,10 @@ Her karar bir karttır (AD dahil). Hangi kararın hangi tipe gireceğinin kurall
 **Kurulum** (Init aynı kodu kullanır): `orange-factory decisions install [klasör] [tr|en]` ya da Kararlar
 sayfasındaki "Kur" butonu, eksik sınıfları `<klasör>/`'e, `of-decide` / `of-meeting` skill'lerini
 `.claude/skills/`'e kopyalar. Var olan dosyanın üstüne yazmaz; şablonla birebir aynıysa takibe alır (§6). Skill'lerdeki
-sınıf yolu kurarken yazılır. Skill'ler kartı `npx -y github:farukcan/orange-factory card new <sınıf> "<başlık>"` ile açar
+sınıf yolu kurarken yazılır. Skill'ler kartı `npx -y orange-factory@<sürüm> card new <sınıf> "<başlık>"` ile açar
 (sıradaki id), oturum id'si skill'de `${CLAUDE_SESSION_ID}` ile gelir. Kurulum `.claude/settings.json`
-`permissions.allow`'a `Bash(npx -y github:farukcan/orange-factory card new:*)` ekler: agent'lar hangi permission
+`permissions.allow`'a `Bash(npx -y orange-factory@<sürüm> card new:*)` ekler (önceki sürümün kuralının yerine; npm öncesi
+`github:` kuralına dokunmaz): agent'lar hangi permission
 mode'da olursa olsun kartı sorusuz açar (yalnız bu komut; başka Bash çağrısı moda göre sorulur).
 
 **Human-decision akışı** (agent beklemez, başka işe geçer):
@@ -308,6 +309,14 @@ Kopyalama işini kod yapar (deterministik), içerik işini Claude yapar. Şablon
   "yerelde değişti" işaretiyle; uygula = yedek + üzerine yaz, atla = yerel kalır. İkisi de yeni hash'i kaydeder;
   liste okunduktan sonra yerel dosya değiştiyse 409. Kapsam: OF skill'leri, agent rolleri, kart sınıfı şablonları
   (`schema.yaml` değişince kartlar geçersiz olabilir: uygulamadan sonra geçersiz kart sayısı gösterilir).
+- Şablonlar `{{dir}}` (kart klasörü) ve `{{cli}}` (`npx -y orange-factory@<paketin sürümü>`) ile yazılır: her sürüm
+  kart komutunu değiştirdiği için her yeni sürümde takipli dosyaların hepsi güncelleme olur. Panel de sürümsüz
+  başladığı için yükseltme yolu budur: yeni panel, eski pin'li dosyaları güncelleme listesine getirir.
+- Listede iki yönetilen satır daha: `CLAUDE.md`'nin işaretli bloğu (dosyada blok varsa) ve `.claude/settings.json`'daki
+  kart komutu allow kuralı (takipli dosya varsa). Hash ile takip edilmez, uygulanır ama atlanmaz: blok panelin, kural
+  olmadan şablonlardaki komut izin sorar.
+- "Tümünü uygula": yerelde değişmemiş güncellemelerin hepsi (yönetilenler dahil) sırayla; yerelde değişenler diff
+  için listede kalır.
 
 ```mermaid
 flowchart LR
@@ -362,7 +371,25 @@ adıyla görünür, içerikleri (diff) hiç gösterilmez.
 | `orange-factory validate [yol]` | Kartları şemaya ve ilişkilere göre doğrula (yol verilirse sadece altındakiler); her hata bir satır, hata ya da bozuk sınıf varsa exit 1 |
 | `orange-factory card new <sınıf-yolu> "<başlık>"` | Sıradaki id ile kart dosyası oluştur, yolu yaz (`of-card` bunu kullanır). Örn. `card new docs/ideas "Fikir"` |
 | `orange-factory decisions install [klasör] [tr\|en]` | Karar + toplantı sınıflarını `<klasör>/`'e (varsayılan `docs`, dil `tr`), `of-decide` / `of-meeting` skill'lerini `.claude/skills/`'e kopyala, `.claude/settings.json`'a `card new` allow kuralını ekle; var olanı ezmez, şablonla aynıysa takibe alır |
+| `orange-factory --version` | Paketin sürümü (kart komutunun pin'i) |
 | `orange-factory hooks install` | Terminal inbox hook'larını `.orange-factory/hooks/`'a kopyala, `.claude/settings.local.json`'a kaydet (panelin "Kur" butonuyla aynı iş) |
+
+**Yayın** (`.github/workflows/ci.yml`): her push ve PR'da typecheck + test + build. main'e her push yeni patch
+sürümdür: CI `npm version patch` ile sürüm commit'i ve `v<sürüm>` tag'ini main'e iter, sonra `npm publish` (npm
+trusted publishing / OIDC: token yok, provenance otomatik). main o arada ilerlediyse push reddedilir ve hiçbir şey
+yayınlanmaz (`--atomic`: commit de tag de gitmez). Minor / major sürüm elle: `npm version minor` commit'i push
+edilince CI onun üstüne patch alır. İlk yayının sırası: commit → elle `npm publish` (0.1.0) → npmjs.com'da trusted
+publisher (repo `farukcan/orange-factory`, workflow `ci.yml`, doğrudan `npm publish` izni; 2 gün içinde ilk yayını
+yapmalı) → push. Sıra bozulursa CI sürüm commit'ini ve tag'i iter ama yayınlayamaz.
+
+```mermaid
+flowchart LR
+  push["main'e push"] --> check["check: typecheck · test · build"]
+  check --> bump["npm version patch<br/>commit + tag → main"]
+  bump -- "main ilerlemiş" --> stop["dur: yayın yok"]
+  bump -- "push OK" --> pub["npm publish (OIDC)"]
+  pub --> proj["projeler: npx orange-factory<br/>→ pin'li dosyalar güncelleme listesinde"]
+```
 
 ## 9. Milestone'lar
 
@@ -375,6 +402,7 @@ Her milestone'dan önce soru turu yapılır.
 | M2 | Oturumlar (tamamı) + hesaplar/limitler + terminal inbox hook'ları + Git sayfası |
 | M3 | Karar sınıfları, human-decision UI + oturuma bildirim, `of-decide`, `of-meeting`, toplantı başlatma |
 | M4 | Init (form + `of-init`), katalog kopyalama, Agent & Skill sayfası + güncelleme diff'i |
+| M5 | npm yayını: `{{cli}}` (exact pin), `--version`, LICENSE, CLAUDE.md bloğu + allow rule güncelleme listesinde, "Tümünü uygula", CI + otomatik release |
 
 ## 10. Kapsam dışı
 

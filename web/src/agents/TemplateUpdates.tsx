@@ -9,10 +9,12 @@ import {useI18n} from "../i18n/context";
 /**
  * Template updates (docs/spec.md §6): tracked class templates, agents and skills whose catalog version
  * changed. Each shows local ↔ new; apply backs up and overwrites, skip keeps the local file. A new schema
- * can make cards invalid: the count shows after applying. Nothing is shown while there is no update.
+ * can make cards invalid: the count shows after applying. Apply all takes every update not changed locally; the
+ * CLAUDE.md block and the allow rule (managed) are never skipped. Nothing is shown while there is no update.
  */
 
-const UpdateRow = ({update, onDone}: {update: TemplateUpdate; onDone: () => void}) => {
+// `locked`: Apply all is running; a row's own apply would race it on config.yaml.
+const UpdateRow = ({update, locked, onDone}: {update: TemplateUpdate; locked: boolean; onDone: () => void}) => {
   const {t} = useI18n();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -30,8 +32,8 @@ const UpdateRow = ({update, onDone}: {update: TemplateUpdate; onDone: () => void
         <span className="mono-id">{update.path} {update.changedLocally && <Chip tone="waiting">{t.changedLocally}</Chip>}</span>
         <span className="row">
           <button type="button" className="btn" aria-expanded={open} onClick={() => setOpen(!open)}>{t.showDiff}</button>
-          <button type="button" className="btn" disabled={busy} onClick={() => act("skip")}>{t.skipUpdate}</button>
-          <button type="button" className="btn btn-primary" disabled={busy} onClick={() => act("apply")}>{t.applyUpdate}</button>
+          {!update.managed && <button type="button" className="btn" disabled={busy || locked} onClick={() => act("skip")}>{t.skipUpdate}</button>}
+          <button type="button" className="btn btn-primary" disabled={busy || locked} onClick={() => act("apply")}>{t.applyUpdate}</button>
         </span>
       </div>
       <ErrorLine error={error} />
@@ -45,17 +47,32 @@ export const TemplateUpdates = () => {
   const {index} = useCards();
   const updates = usePolled<TemplateUpdate[]>("/api/catalog/updates", 0);
   const [applied, setApplied] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const invalid = index?.cards.filter((card) => card.errors.length > 0).length ?? 0;
+  const unchanged = (updates.data ?? []).filter((update) => !update.changedLocally).length;
   if ((updates.data?.length ?? 0) === 0 && !applied && updates.error === null) {
     return null;
   }
+  const applyAll = (): void => {
+    setBusy(true);
+    setError(null);
+    postJson("/api/catalog/updates/apply-all", {})
+      .then(() => setApplied(true), (failure: unknown) => setError(messageOf(failure)))
+      .finally(() => { setBusy(false); updates.reload(); });
+  };
   return (
     <section className="panel-section">
-      <p className="label">{t.templateUpdates(updates.data?.length ?? 0)}</p>
+      <div className="spread">
+        <p className="label">{t.templateUpdates(updates.data?.length ?? 0)}</p>
+        {unchanged > 0 && (
+          <button type="button" className="btn btn-primary" disabled={busy} title={t.applyAllHint} onClick={applyAll}>{t.applyAll(unchanged)}</button>
+        )}
+      </div>
       <p className="muted">{t.templateUpdatesBody}</p>
-      <ErrorLine error={updates.error} />
+      <ErrorLine error={updates.error ?? error} />
       {(updates.data ?? []).map((update) => (
-        <UpdateRow key={update.path} update={update} onDone={() => { setApplied(true); updates.reload(); }} />
+        <UpdateRow key={update.path} update={update} locked={busy} onDone={() => { setApplied(true); updates.reload(); }} />
       ))}
       {applied && <p className={invalid > 0 ? "error-line" : "muted"}>{t.afterUpdate(invalid)}</p>}
     </section>

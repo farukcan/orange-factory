@@ -35,7 +35,7 @@ export const settingsIn = async (file: string): Promise<Settings> => {
   try {
     return text === null ? {} : JSON.parse(text) as Settings;
   } catch (error) {
-    throw new Error(`${path.relative(ROOT, file)} is not valid JSON (${(error as Error).message}); fix it, then install again`);
+    throw new Error(`${path.relative(ROOT, file)} is not valid JSON (${(error as Error).message}); fix it, then try again`);
   }
 };
 

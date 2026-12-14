@@ -15,4 +15,4 @@ Important decisions that concern several agents but do not need the human. Made 
 - The title is the decision itself: "API versions live in the URL".
 - `meeting`: the meeting that decided. Body: the decision, why, the participants' objections, the work it affects.
 - A decision that changes later is not deleted: `status: superseded`, and the new card links the old with `[[MD-…]]`.
-- New card: `npx -y github:farukcan/orange-factory card new {{dir}}/meeting-decisions "<title>"`.
+- New card: `{{cli}} card new {{dir}}/meeting-decisions "<title>"`.

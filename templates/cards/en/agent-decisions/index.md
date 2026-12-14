@@ -15,4 +15,4 @@ on without waiting. The record answers "why is this so?" later.
 - `session`: the session id, `agent`: the agent's name (`main` for the main session).
 - Body: the decision, why, how to undo it.
 - When undone, `status: reverted`; when replaced, `superseded`.
-- New card: `npx -y github:farukcan/orange-factory card new {{dir}}/agent-decisions "<title>"`.
+- New card: `{{cli}} card new {{dir}}/agent-decisions "<title>"`.

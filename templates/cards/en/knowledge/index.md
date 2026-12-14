@@ -7,4 +7,4 @@ principles. Agents read it before they start. One card per topic.
 
 - The title names the topic: "Product", "Audience", "Stack", "Design principles".
 - Body short and current; an outdated card is not deleted: `status: outdated`, and the card that replaces it links it with `[[KNW-…]]`.
-- New card: `npx -y github:farukcan/orange-factory card new {{dir}}/knowledge "<title>"` (it picks the id and the file name).
+- New card: `{{cli}} card new {{dir}}/knowledge "<title>"` (it picks the id and the file name).

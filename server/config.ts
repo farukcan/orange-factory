@@ -1,3 +1,4 @@
+import {readFileSync} from "node:fs";
 import {mkdir, writeFile} from "node:fs/promises";
 import path from "node:path";
 
@@ -13,6 +14,9 @@ export const WEB_DIST = path.resolve(import.meta.dirname, "..", "web");
 const PACKAGE_DIR = path.resolve(import.meta.dirname, path.basename(path.dirname(import.meta.dirname)) === "dist" ? "../.." : "..");
 // Card classes and skills a project gets copies of (docs/spec.md §5, §6).
 export const TEMPLATES_DIR = path.join(PACKAGE_DIR, "templates");
+export const VERSION = (JSON.parse(readFileSync(path.join(PACKAGE_DIR, "package.json"), "utf8")) as {version: string}).version;
+// The command templates write for agents (`{{cli}}`): pinned, so what runs without asking is a known version (HD-002).
+export const CLI = `npx -y orange-factory@${VERSION}`;
 
 /** Creates the cache folder with a `*` .gitignore inside, so the project never commits it. */
 export const ensureCacheDir = async (): Promise<string> => {
