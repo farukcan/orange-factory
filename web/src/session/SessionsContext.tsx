@@ -2,11 +2,10 @@ import {createContext, useContext, type ReactNode} from "react";
 import type {PermissionRequest, SessionSummary} from "../../../shared/sessions";
 import {usePolled, type Loaded} from "../api";
 import {ErrorLine} from "../components/ui";
-import {useAttention} from "./useAttention";
 
 /**
  * This project's sessions and the permission prompts waiting on panel sessions, polled once for
- * every page (sidebar list, overview, sessions, spend) and for the attention signals.
+ * every page (sidebar list, overview, sessions, spend) and for the attention signals (App).
  */
 
 const POLL_MS = 3000;
@@ -18,7 +17,6 @@ const SessionsContext = createContext<Sessions | null>(null);
 export const SessionsProvider = ({children}: {children: ReactNode}) => {
   const sessions = usePolled<SessionSummary[]>("/api/sessions", POLL_MS);
   const permissions = usePolled<PermissionRequest[]>("/api/permissions", POLL_MS);
-  useAttention(sessions.data, permissions.data);
   return <SessionsContext.Provider value={{sessions, permissions}}>{children}</SessionsContext.Provider>;
 };
 

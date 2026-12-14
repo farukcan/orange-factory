@@ -8,6 +8,7 @@ import "./styles/files.css";
 import "./styles/cards.css";
 import "./styles/git.css";
 import "./styles/usage.css";
+import "./styles/decisions.css";
 
 const root = document.getElementById("root");
 if (root === null) {

@@ -1,6 +1,6 @@
 /**
  * The panel's entries in a Claude Code settings file. Pure: given the parsed settings, says whether
- * the hooks are there and returns a copy with them added, every other setting and hook kept.
+ * the hooks (or a permission rule) are there and returns a copy with them added, every other setting kept.
  */
 
 export const INBOX_COMMAND = 'sh "$CLAUDE_PROJECT_DIR/.orange-factory/hooks/panel-inbox.sh"';
@@ -8,7 +8,7 @@ export const WAIT_COMMAND = 'node "$CLAUDE_PROJECT_DIR/.orange-factory/hooks/pan
 
 type Hook = {type: "command"; command: string; asyncRewake?: boolean; timeout?: number};
 type HookGroup = {matcher?: string; hooks: Hook[]};
-export type Settings = {[key: string]: unknown; hooks?: {[event: string]: HookGroup[]}};
+export type Settings = {[key: string]: unknown; hooks?: {[event: string]: HookGroup[]}; permissions?: {[key: string]: unknown; allow?: string[]}};
 
 const inbox: Hook = {type: "command", command: INBOX_COMMAND};
 // The waiter polls for up to a day (panel-wait.mts MAX_POLLS); the timeout must not cut it short.
@@ -40,3 +40,9 @@ export const withPanelHooks = (settings: Settings): Settings => {
   }
   return {...settings, hooks};
 };
+
+export const allowsRule = (settings: Settings, rule: string): boolean => settings.permissions?.allow?.includes(rule) === true;
+
+/** Adds `rule` to permissions.allow (once). */
+export const withAllowRule = (settings: Settings, rule: string): Settings => (allowsRule(settings, rule) ? settings
+  : {...settings, permissions: {...settings.permissions, allow: [...settings.permissions?.allow ?? [], rule]}});

@@ -9,6 +9,10 @@ export const STATE_DIR = path.join(ROOT, ".orange-factory");
 export const CACHE_DIR = path.join(STATE_DIR, "cache");
 // dist/server → dist/web
 export const WEB_DIST = path.resolve(import.meta.dirname, "..", "web");
+// The package folder: this file runs from dist/server/ when built, from server/ under vitest.
+const PACKAGE_DIR = path.resolve(import.meta.dirname, path.basename(path.dirname(import.meta.dirname)) === "dist" ? "../.." : "..");
+// Card classes and skills a project gets copies of (docs/spec.md §5, §6).
+export const TEMPLATES_DIR = path.join(PACKAGE_DIR, "templates");
 
 /** Creates the cache folder with a `*` .gitignore inside, so the project never commits it. */
 export const ensureCacheDir = async (): Promise<string> => {

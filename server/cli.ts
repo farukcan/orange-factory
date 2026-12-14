@@ -4,11 +4,12 @@ import {pathArg} from "./commands/pathArg.js";
 import {serveCommand} from "./commands/serve.js";
 import {validateCommand} from "./commands/validate.js";
 import {ensureCacheDir} from "./config.js";
+import {installDecisions} from "./decisions/install.js";
 import {hooksStatus, installHooks} from "./hooks/install.js";
 
 /** The `orange-factory` command, run in the project folder (docs/spec.md §8). */
 
-const USAGE = 'usage: orange-factory [serve] | validate [path] | card new <class-path> "<title>" | hooks install';
+const USAGE = 'usage: orange-factory [serve] | validate [path] | card new <class-path> "<title>" | decisions install [folder] | hooks install';
 
 const usage = (): number => {
   console.error(USAGE);
@@ -28,6 +29,14 @@ const run = async ([command, ...rest]: string[]): Promise<number> => {
       }
       console.log((await createCard({classPath: pathArg(rest[1]), title: rest[2]})).path);
       return 0;
+    case "decisions": {
+      if (rest[0] !== "install" || rest.length > 2) {
+        return usage();
+      }
+      const report = await installDecisions(pathArg(rest[1] ?? "docs"));
+      console.log(`created: ${report.created.join(", ") || "-"}\nalready there (unchanged): ${report.existing.join(", ") || "-"}`);
+      return 0;
+    }
     case "hooks":
       if (rest[0] !== "install" || rest.length !== 1) {
         return usage();

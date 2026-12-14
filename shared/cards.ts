@@ -17,8 +17,12 @@ export type ClassSettings = {
   kanban: {field: string} | null;
   timeline: {start: string; end: string | null} | null;
   relations: Record<string, string>;
-  role: "human-decision" | "meeting" | null;
+  role: ClassRole | null;
 };
+
+/** Classes with a role get their own UI (docs/spec.md §5): decisions, the human's queue, meetings. */
+export const ROLES = ["agent-decision", "meeting-decision", "human-decision", "meeting"] as const;
+export type ClassRole = (typeof ROLES)[number];
 
 /** The part of a JSON Schema property the form reads; the full schema only validates (server side). */
 export type SchemaProperty = {

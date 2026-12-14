@@ -13,7 +13,7 @@ import {hasPanelHooks, withPanelHooks, type Settings} from "./settings.js";
 
 const HOOKS_DIR = path.join(STATE_DIR, "hooks");
 const LOCAL_SETTINGS = path.join(ROOT, ".claude", "settings.local.json");
-const SHARED_SETTINGS = path.join(ROOT, ".claude", "settings.json");
+export const SHARED_SETTINGS = path.join(ROOT, ".claude", "settings.json");
 const SCRIPTS = ["inbox.mjs", "panel-inbox.mjs", "panel-wait.mjs"];
 
 // Runs after every tool call, so node starts only while the panel has queued a message for some
@@ -30,12 +30,12 @@ const scriptFiles = async (): Promise<{name: string; text: string}[]> => [
   {name: ".gitignore", text: "*\n"},
 ];
 
-const settingsIn = async (file: string): Promise<Settings> => {
+export const settingsIn = async (file: string): Promise<Settings> => {
   const text = await textOrNull(file);
   try {
     return text === null ? {} : JSON.parse(text) as Settings;
   } catch (error) {
-    throw new Error(`${path.relative(ROOT, file)} is not valid JSON (${(error as Error).message}); fix it, then install the hooks again`);
+    throw new Error(`${path.relative(ROOT, file)} is not valid JSON (${(error as Error).message}); fix it, then install again`);
   }
 };
 

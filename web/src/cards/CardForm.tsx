@@ -17,7 +17,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> => typeof va
 
 export const CardForm = ({editor, cls, schema, index}: Props) => {
   const {t} = useI18n();
-  const [preview, setPreview] = useState(false);
+  const [preview, setPreview] = useState(true); // the body opens rendered; Source to edit it
   const path = editor.view?.path ?? "";
   const {frontmatter, body} = splitMarkdown(editor.text);
   if (frontmatter.kind === "invalid") {

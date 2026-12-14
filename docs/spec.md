@@ -52,7 +52,8 @@ flowchart LR
 │   ├── config.yaml     # proje adı, UI dili, kurulu şablonların sürüm/hash'i
 │   ├── hooks/          # panelin "Kur"duğu plain-node hook script'leri (gitignore; her tool call'da çalışır, hızlı olmalı)
 │   └── cache/          # gitignore: inbox, history (dosya yedekleri), panel-sessions, waiters, probe kopyaları
-├── .claude/skills/of-*/, .claude/agents/*.md, .claude/settings.local.json (hook kayıtları, commit edilmez)
+├── .claude/skills/of-*/, .claude/agents/*.md, .claude/settings.json (`card new` allow kuralı),
+│   .claude/settings.local.json (hook kayıtları, commit edilmez)
 └── <herhangi bir yer>/<sınıf>/schema.yaml …   # kart sınıfları
 ```
 
@@ -99,7 +100,7 @@ defaultView: kanban
 kanban: {field: status}
 timeline: {start: created, end: due}
 relations: {feature: features}   # alan → hedef sınıf klasörü (sınıf yolu)
-role: null                        # null | human-decision | meeting  (özel UI açar, bkz. §5)
+role: null                        # null | agent-decision | meeting-decision | human-decision | meeting (özel UI, bkz. §5)
 ```
 
 `index.yaml` alanları: `title` ve `prefix` zorunlu. Diğerlerinin varsayılanı: `views: [table]`,
@@ -127,7 +128,8 @@ gizlemez: sınıf hatalı işaretlenir, CLI exit 1 verir.
 - **Ağaç/liste**: grup klasörleriyle.
 - **Timeline**: `timeline.start/end` tarih alanları.
 - **Kart detayı**: "Form" sekmesi (şemadan: enum → select, boolean → checkbox, `format: date` → tarih,
-  relation → id seçici; gövde Monaco ↔ önizleme) ve "Ham" sekmesi (tüm md Monaco'da). Yanda ilişkiler +
+  relation → id seçici; gövde önizleme ↔ Monaco, önizlemeyle açılır) ve "Ham" sekmesi (tüm md Monaco'da). Kart
+  Form sekmesiyle açılır (şeması bozuk sınıfta Ham). Yanda ilişkiler +
   backlink'ler. Kaydetme Dosyalar'daki version-checked save'i kullanır, yedek `cache/`'e.
 - **Wiki-link**: önizlemede `[[SPEC-012]]` kart detayına link olur (kod bloklarında değil).
 
@@ -189,16 +191,35 @@ RemotionLab'dan tamamı port edilir, job bağlamı (job ↔ session, `link-sessi
 
 ## 5. Kararlar ve toplantılar
 
-Üç ayrı kart sınıfı (şablonları OF'den gelir):
+Üç karar sınıfı + toplantı sınıfı; şablonları `templates/cards/`'ta (paketin kendi `templates/`'i sınıf sayılmaz).
+Hepsi aynı klasöre kurulur (varsayılan `docs/`, kurarken değiştirilebilir): ilişki hedefleri kardeş klasörlerdir.
 
-| Sınıf | Önek (varsayım) | Kim karar verir | Kapsam |
-|---|---|---|---|
-| `agent-decisions/` | `AD` | Tek agent | Önemsiz, agent'ın kendi alanı, geri alınabilir |
-| `meeting-decisions/` | `MD` | Toplantı | Önemli, birden çok agent'ı ilgilendirir, insan gerektirmez |
-| `human-decisions/` | `HD` | İnsan | Ürünün geleceğini etkileyen, geri alınması pahalı |
+| Sınıf | Önek | `role` | Kim karar verir | Kapsam |
+|---|---|---|---|---|
+| `agent-decisions/` | `AD` | `agent-decision` | Tek agent | Önemsiz, agent'ın kendi alanı, geri alınabilir |
+| `meeting-decisions/` | `MD` | `meeting-decision` | Toplantı | Önemli, birden çok agent'ı ilgilendirir, insan gerektirmez |
+| `human-decisions/` | `HD` | `human-decision` | İnsan | Ürünün geleceğini etkileyen, geri alınması pahalı |
+| `meetings/` | `MTG` | `meeting` | — | Toplantı: gündem, katılımcılar, tutanak |
 
-Hangi kararın hangi tipe gireceğinin kuralları her sınıfın `index.md`'sinde ve `of-decide` skill'inde durur;
-init projeye özel eşikleri doldurur (varsayım).
+Her karar bir karttır (AD dahil). Hangi kararın hangi tipe gireceğinin kuralları sınıfların `index.md`'sinde ve
+`of-decide` skill'inde durur; init (M4) projeye özel eşikleri doldurur.
+
+**Alanlar** (şablon `schema.yaml`'ları tek kaynak):
+
+- HD: `status` pending / decided / cancelled, `priority` low / normal / high, `session` (soran oturum),
+  `meeting` (toplantıdan çıktıysa), `options` (her biri `title`, `pros[]`, `cons[]`), `recommended` (1'den başlayan
+  seçenek no), `decision` (seçilen seçeneğin başlığı ya da insanın kendi cevabı), `note`, `decided_at`.
+- MD: `status` active / contested / superseded, `meeting`, `contest_note` (insanın itirazı).
+- AD: `status` active / superseded / reverted, `session`, `agent`.
+- MTG: `status` planned / running / done / cancelled, `participants` (agent adları), `max_rounds`, `session` (moderatör).
+
+**Kurulum** (M3; M4 init aynı kodu kullanır): `orange-factory decisions install [klasör]` ya da Kararlar
+sayfasındaki "Kur" butonu, eksik sınıfları `<klasör>/`'e, `of-decide` / `of-meeting` skill'lerini
+`.claude/skills/`'e kopyalar. Var olan dosyanın üstüne yazmaz (güncelleme diff'i M4). Skill'lerdeki sınıf yolu
+kurarken yazılır. Skill'ler kartı `npx -y github:farukcan/orange-factory card new <sınıf> "<başlık>"` ile açar
+(sıradaki id), oturum id'si skill'de `${CLAUDE_SESSION_ID}` ile gelir. Kurulum `.claude/settings.json`
+`permissions.allow`'a `Bash(npx -y github:farukcan/orange-factory card new:*)` ekler: agent'lar hangi permission
+mode'da olursa olsun kartı sorusuz açar (yalnız bu komut; başka Bash çağrısı moda göre sorulur).
 
 **Human-decision akışı** (agent beklemez, başka işe geçer):
 
@@ -211,17 +232,29 @@ sequenceDiagram
   A->>F: HD-007 (status: pending, options, session: <id>)
   A->>A: karara bağlı olmayan işlere devam
   P->>U: sidebar rozeti + Genel bakış kuyruğu
-  U->>P: seçenek + not
-  P->>F: decision, status: decided, decided_at
-  P->>A: mesaj (panel oturumu: stdin · terminal: inbox · kapalı: inbox'ta bekler / resume öner)
+  U->>P: seçenek ya da kendi cevabı + not
+  P->>F: decision, note, status: decided, decided_at
+  P->>A: mesaj (panel oturumu: stdin · terminal: inbox · kapalı: inbox'ta bekler + "Panelde devam ettir")
 ```
+
+- Bekleyen HD'ler: Kararlar sayfası (02) ve Genel bakış kuyruğu (yerinde karar), HD kart sayfasında karar formu,
+  02 Kararlar rozeti, sekme başlığında sayı ve tarayıcı bildirimi. Kuyruk önceliğe, sonra yaşa göre sıralı.
+- Kapalı oturum: mesaj inbox'ta bekler (terminalde resume edilirse hook'lar teslim eder); karar ekranında
+  "Panelde devam ettir" mesajı ilk prompt yapıp oturumu panelde sürdürür (inbox'taki kopya iptal edilir).
+- MD itirazı: Kararlar sayfasında "İtiraz et" + not → `status: contested`, `contest_note`; toplantının
+  moderatör oturumuna aynı yolla mesaj gider. AD'ler sadece listelenir.
 
 **Toplantı** (`role: meeting` sınıfı, `meetings/`, önek `MTG`):
 
-- Panelden "Toplantı başlat": gündem + katılımcı agent'lar (`.claude/agents`) → `MTG-NNN` kartı (planned) +
-  `/of-meeting MTG-NNN` ile moderatör oturumu. Agent'lar da skill'i kendileri çağırabilir.
-- Moderatör katılımcıları subagent olarak turlarla çağırır; tutanak kart gövdesine, çıkan kararlar
-  `meeting-decisions/` kartlarına (`meeting: MTG-NNN`) yazılır. İnsan gerekiyorsa HD kartı açar.
+- "Toplantı başlat" (meetings sınıf sayfası + Genel bakış): başlık + gündem, katılımcı agent'lar (`.claude/agents`),
+  en fazla tur (varsayılan 3), oturum ayarları (hesap, model, permission mode, effort) → `MTG-NNN` kartı
+  (`running`, `session`) + `/of-meeting MTG-NNN` ile moderatör panel oturumu. Agent'lar da skill'i kendileri çağırabilir.
+- Moderatör her turda katılımcıları subagent olarak (Agent/Task tool, paralel, her agent kendi modeliyle) çağırır;
+  uzlaşınca `max_rounds`'tan önce bitirir. Tutanak kart gövdesine, kararlar `meeting-decisions/` kartlarına
+  (`meeting: MTG-NNN`) yazılır; insan gerekiyorsa HD kartı açar. Bitince `status: done`.
+- İnsan toplantıyı MTG kart sayfasında canlı izler (`running` iken moderatör oturumunun timeline'ı ve composer'ı
+  kartın üstünde, tutanak kart gövdesinde; bitince oturum linki) ve araya mesaj yazar; moderatör bunu sonraki
+  turda katılımcılara insan görüşü olarak verir.
 
 ## 6. Init, skill'ler, agent'lar
 
@@ -244,12 +277,13 @@ sequenceDiagram
 
 Sidebar iki bölüm:
 
-1. **Sabit**: 01 Genel bakış · 02 Oturumlar · 03 Dosyalar · 04 Git · 05 Harcama · 06 Hesaplar
-   (Agent & Skill M4'te gelir)
-2. **Kartlar**: keşfedilen sınıflar (`index.yaml` `order`'a göre). `human-decisions` pending sayısı rozetle gösterilir.
+1. **Sabit**: 01 Genel bakış · 02 Kararlar · 03 Oturumlar · 04 Dosyalar · 05 Git · 06 Harcama · 07 Hesaplar
+   (Agent & Skill M4'te gelir). 02 Kararlar: bekleyen HD'ler, verilmiş HD'ler, MD'ler (itiraz), AD'ler; filtreli.
+2. **Kartlar**: keşfedilen sınıflar (`index.yaml` `order`'a göre), kart sayılarıyla.
 
 Alt kısım: aktif oturumlar (izin bekleyen işaretli), "Bildirimleri aç" (tarayıcı izni henüz sorulmadıysa), dil seçici.
-"Yeni oturum" Oturumlar sayfasının başlığında; 02 Oturumlar rozetinde bekleyen izin sayısı.
+"Yeni oturum" Oturumlar sayfasının başlığında; 03 Oturumlar rozetinde bekleyen izin, 02 Kararlar rozetinde
+bekleyen HD sayısı.
 Genel bakış (açılış sayfası): son değişen kartlar, geçersiz kartlar ve hatalı sınıflar (M1); aktif oturumlar,
 izin bekleyenler (yerinde onay / ret), harcama özeti, hesap limitleri (M2); bekleyen insan kararları (M3).
 
@@ -279,6 +313,7 @@ adıyla görünür, içerikleri (diff) hiç gösterilmez.
 | `orange-factory [serve]` | Paneli başlat (port: yol hash'i); terminalden (TTY) çalıştıysa tarayıcıyı aç |
 | `orange-factory validate [yol]` | Kartları şemaya ve ilişkilere göre doğrula (yol verilirse sadece altındakiler); her hata bir satır, hata ya da bozuk sınıf varsa exit 1 |
 | `orange-factory card new <sınıf-yolu> "<başlık>"` | Sıradaki id ile kart dosyası oluştur, yolu yaz (`of-card` bunu kullanır). Örn. `card new docs/ideas "Fikir"` |
+| `orange-factory decisions install [klasör]` | Karar + toplantı sınıflarını `<klasör>/`'e (varsayılan `docs`), `of-decide` / `of-meeting` skill'lerini `.claude/skills/`'e kopyala, `.claude/settings.json`'a `card new` allow kuralını ekle; var olanı ezmez |
 | `orange-factory hooks install` | Terminal inbox hook'larını `.orange-factory/hooks/`'a kopyala, `.claude/settings.local.json`'a kaydet (panelin "Kur" butonuyla aynı iş) |
 
 ## 9. Milestone'lar

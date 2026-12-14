@@ -1,8 +1,12 @@
+import {useMemo} from "react";
 import type {ProjectInfo} from "../../shared/api";
 import {usePolled} from "./api";
 import {CardsProvider, useCards} from "./cards/CardsContext";
 import {Sidebar} from "./components/Sidebar";
 import {Empty, ErrorLine} from "./components/ui";
+import {pendingHumanDecisions} from "./decisions/cards";
+import {DecisionsPage} from "./decisions/DecisionsPage";
+import {NoticesProvider} from "./decisions/NoticesContext";
 import {useI18n} from "./i18n/context";
 import {CardClassPage} from "./pages/CardClassPage";
 import {CardPage} from "./pages/CardPage";
@@ -14,7 +18,8 @@ import {SessionPage} from "./pages/SessionPage";
 import {SessionsPage} from "./pages/SessionsPage";
 import {Usage} from "./pages/Usage";
 import {useRoute, type Route} from "./router";
-import {SessionsProvider} from "./session/SessionsContext";
+import {SessionsProvider, useSessions} from "./session/SessionsContext";
+import {useAttention} from "./session/useAttention";
 
 /** Shell: sidebar + the routed page, all sharing the live card index and the polled session list. */
 
@@ -23,6 +28,8 @@ const PageFor = ({route}: {route: Route}) => {
   switch (route.page) {
     case "overview":
       return <Overview />;
+    case "decisions":
+      return <DecisionsPage />;
     case "sessions":
       return <SessionsPage />;
     case "session":
@@ -55,20 +62,32 @@ const LiveErrors = () => {
   );
 };
 
+/** Tab title count and browser notifications for what waits on the person (session/useAttention.ts). */
+const Attention = () => {
+  const {sessions, permissions} = useSessions();
+  const {index} = useCards();
+  const decisions = useMemo(() => (index === null ? null : pendingHumanDecisions(index)), [index]);
+  useAttention(sessions.data, permissions.data, decisions);
+  return null;
+};
+
 export const App = () => {
   const route = useRoute();
   const project = usePolled<ProjectInfo>("/api/project", 0);
   return (
     <CardsProvider>
       <SessionsProvider>
-        <div className="app">
-          <Sidebar route={route} project={project.data} />
-          <main className="main">
-            <ErrorLine error={project.error} />
-            <LiveErrors />
-            <PageFor route={route} />
-          </main>
-        </div>
+        <NoticesProvider>
+          <Attention />
+          <div className="app">
+            <Sidebar route={route} project={project.data} />
+            <main className="main">
+              <ErrorLine error={project.error} />
+              <LiveErrors />
+              <PageFor route={route} />
+            </main>
+          </div>
+        </NoticesProvider>
       </SessionsProvider>
     </CardsProvider>
   );

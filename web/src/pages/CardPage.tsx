@@ -5,6 +5,7 @@ import {CardDetail, type DeletedCard} from "../cards/CardDetail";
 import {useCards} from "../cards/CardsContext";
 import {Dialog} from "../components/Dialog";
 import {Empty, Loading} from "../components/ui";
+import {RolePanel} from "../decisions/RolePanel";
 import {useI18n} from "../i18n/context";
 
 /**
@@ -56,7 +57,11 @@ export const CardPage = ({id}: {id: string}) => {
   }
   const card = dirty ? pinned : found;
   const cls = index.classes.find((candidate) => candidate.path === card?.classPath);
-  return card === null || cls === undefined ? <Empty text={t.cardMissing(id)} />
-    : <CardDetail key={card.path} card={card} cls={cls} index={index} movedAway={found?.path !== card.path}
-      onDirtyChange={setDirty} onDeleted={setDeleted} />;
+  return card === null || cls === undefined ? <Empty text={t.cardMissing(id)} /> : (
+    <>
+      <RolePanel card={card} index={index} />
+      <CardDetail key={card.path} card={card} cls={cls} index={index} movedAway={found?.path !== card.path}
+        onDirtyChange={setDirty} onDeleted={setDeleted} />
+    </>
+  );
 };

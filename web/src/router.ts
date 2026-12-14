@@ -9,6 +9,7 @@ import {VIEWS, type ViewKind} from "../../shared/cards";
 
 export type Route =
   | {page: "overview"}
+  | {page: "decisions"}
   | {page: "sessions"}
   | {page: "session"; id: string}
   | {page: "files"}
@@ -31,6 +32,7 @@ export const navigate = (target: string): void => {
 
 const FIXED: Record<string, Route> = {
   "/": {page: "overview"},
+  "/decisions": {page: "decisions"},
   "/sessions": {page: "sessions"},
   "/files": {page: "files"},
   "/git": {page: "git"},

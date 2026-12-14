@@ -1,0 +1,8 @@
+title: Toplantı kararları
+prefix: MD
+icon: users
+order: 11
+views: [table, kanban]
+kanban: {field: status}
+relations: {meeting: meetings}
+role: meeting-decision

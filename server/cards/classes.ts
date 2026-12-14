@@ -3,7 +3,7 @@ import addFormats from "ajv-formats";
 import path from "node:path";
 import {parse} from "yaml";
 import {z} from "zod";
-import {VIEWS, type CardClass, type CardSchema, type ClassSettings} from "../../shared/cards.js";
+import {ROLES, VIEWS, type CardClass, type CardSchema, type ClassSettings} from "../../shared/cards.js";
 
 /**
  * One card class from its folder's schema.yaml and index.yaml. Pure (given the texts). A broken
@@ -23,7 +23,7 @@ const settingsSchema = z.object({
   kanban: z.object({field: z.string().min(1)}).nullable().default(null),
   timeline: z.object({start: z.string().min(1), end: z.string().min(1).nullable().default(null)}).nullable().default(null),
   relations: z.record(z.string(), z.string().min(1)).default({}),
-  role: z.enum(["human-decision", "meeting"]).nullable().default(null),
+  role: z.enum(ROLES).nullable().default(null),
 }).strict()
   .refine((s) => s.defaultView === undefined || s.views.includes(s.defaultView), "defaultView must be one of views")
   .refine((s) => !s.views.includes("kanban") || s.kanban !== null, "the kanban view needs kanban.field")

@@ -31,7 +31,7 @@ export const SessionsPage = () => {
     .sort((a, b) => b.lastActivityAt.localeCompare(a.lastActivityAt));
   return (
     <>
-      <PageHead index="02" label={t.navSessions} title={t.sessionsTitle}
+      <PageHead index="03" label={t.navSessions} title={t.sessionsTitle}
         actions={<button type="button" className="btn btn-primary" onClick={() => setStarting(true)}>{t.newSession}</button>} />
       <div className="row">
         <input type="search" placeholder={t.searchSessions} value={query} onChange={(event) => setQuery(event.target.value)} />

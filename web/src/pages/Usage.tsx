@@ -48,7 +48,7 @@ export const Usage = () => {
   const costed = sessions.filter((session) => session.costUSD !== null).length;
   return (
     <>
-      <PageHead index="05" label={t.navUsage} title={t.usageTitle} actions={null} />
+      <PageHead index="06" label={t.navUsage} title={t.usageTitle} actions={null} />
       <div className="grid cols-4">
         <Stat index={1} label={t.total} value={usd(total)} note={t.totalNote} dot={0} />
         <Stat index={2} label={t.thisMonth} value={usd(thisMonth)} note={t.thisMonthNote} dot={1} />

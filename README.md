@@ -28,18 +28,24 @@ npx github:farukcan/orange-factory
 Port proje yolundan türetilir (4300–4999); aynı proje hep aynı porttan açılır. Panel verisi projede
 `.orange-factory/` altına yazılır. Ayrıntılı tasarım: [docs/spec.md](docs/spec.md).
 
-Kart sınıfı = `schema.yaml` içeren klasör (§3). Panelin yanında üç komut:
+Kart sınıfı = `schema.yaml` içeren klasör (§3). Panelin yanında dört komut:
 
 ```sh
 npx github:farukcan/orange-factory validate [yol]                 # hata varsa exit 1
 npx github:farukcan/orange-factory card new docs/ideas "Başlık"   # yeni kartın yolunu yazar
 npx github:farukcan/orange-factory hooks install                  # terminal oturumlarına panelden mesaj için
+npx github:farukcan/orange-factory decisions install [klasör]     # karar + toplantı sınıfları, of-decide / of-meeting skill'leri
 ```
 
 Claude Code oturumları (§4): panel projenin tüm hesaplardaki oturumlarını listeler, panelden yeni oturum
 başlatır, izin isteklerini onaylatır; terminaldeki oturuma mesaj `hooks install` ile kurulan hook'larla gider.
 
-Bu repo kendi işlerini `docs/` altındaki sınıflarla (plans, features, specs, stories, jobs, ideas) takip eder.
+Kararlar ve toplantılar (§5): agent'lar `of-decide` ile karar kartı açar; insan kararları (HD) 02 Kararlar
+sayfasında yerinde verilir ve kartı açan oturuma mesaj olarak gider. "Toplantı başlat" bir MTG kartı ve
+`/of-meeting` çalıştıran moderatör oturumu açar; toplantı kart sayfasında canlı izlenir.
+
+Bu repo kendi işlerini `docs/` altındaki sınıflarla (plans, features, specs, stories, jobs, ideas, kararlar,
+toplantılar) takip eder.
 
 ## Geliştirme
 
@@ -52,8 +58,10 @@ npm run typecheck    # web + server tsconfig'leri
 
 ```mermaid
 flowchart LR
-  cli["bin/orange-factory.js<br/>serve · validate · card new · hooks install"] --> server["server/ (Hono, dist/server)"]
+  cli["bin/orange-factory.js<br/>serve · validate · card new · hooks install · decisions install"] --> server["server/ (Hono, dist/server)"]
   server -->|"/api/files · /api/cards · /api/git"| files["proje dosyaları + kart sınıfları"]
+  server -->|"/api/decisions · /api/meetings"| files
+  templates["templates/<br/>karar sınıfları + skill'ler"] -->|"decisions install"| files
   server -->|"/api/events (SSE, fs.watch)"| web
   server -->|"statik"| web["web/ (Vite + React, dist/web)"]
   server -->|"/api/sessions: transcript oku, claude -p başlat"| claude["Claude Code<br/>~/.claude*/projects"]

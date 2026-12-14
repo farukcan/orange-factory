@@ -1,12 +1,13 @@
 import {useEffect, useRef} from "react";
+import type {Card} from "../../../shared/cards";
 import type {PermissionRequest, SessionSummary} from "../../../shared/sessions";
 import {useI18n} from "../i18n/context";
 
 /**
- * What needs the person: a new permission prompt, or a panel session that finished its turn. The
- * tab title carries the count of open prompts; each new event raises a browser notification when
- * the tab is hidden and notifications are allowed (the sidebar asks for that permission). Null is
- * a poll not answered yet: nothing to compare.
+ * What needs the person: a new permission prompt, a new pending human decision, or a panel session
+ * that finished its turn. The tab title carries the count of open prompts and decisions; each new
+ * event raises a browser notification when the tab is hidden and notifications are allowed (the
+ * sidebar asks for that permission). Null is a list not loaded yet: nothing to compare.
  */
 
 const notify = (title: string, body: string): void => {
@@ -15,23 +16,29 @@ const notify = (title: string, body: string): void => {
   }
 };
 
-export const useAttention = (sessions: SessionSummary[] | null, permissions: PermissionRequest[] | null): void => {
+/** Ids in `now` that `seen` lacks; the first list (seen still null) only records what is already open. */
+const fresh = (seen: Set<string> | null, now: string[]): string[] => (seen === null ? [] : now.filter((id) => !seen.has(id)));
+
+export const useAttention = (sessions: SessionSummary[] | null, permissions: PermissionRequest[] | null, decisions: Card[] | null): void => {
   const {t} = useI18n();
   const seenPrompts = useRef<Set<string> | null>(null);
+  const seenDecisions = useRef<Set<string> | null>(null);
   const running = useRef<Set<string> | null>(null);
   const base = useRef(document.title.replace(/^\(\d+\) /, ""));
   useEffect(() => {
-    if (permissions === null) {
+    if (permissions === null || decisions === null) {
       return;
     }
-    document.title = permissions.length === 0 ? base.current : `(${permissions.length}) ${base.current}`;
-    // The first poll only records what is already open: it is not news.
-    if (seenPrompts.current !== null) {
-      permissions.filter((request) => !seenPrompts.current?.has(request.id))
-        .forEach((request) => notify(t.notifyPermission, `${request.toolName} · ${request.sessionId.slice(0, 8)}`));
-    }
+    const count = permissions.length + decisions.length;
+    document.title = count === 0 ? base.current : `(${count}) ${base.current}`;
+    const newPrompts = fresh(seenPrompts.current, permissions.map((request) => request.id));
+    permissions.filter((request) => newPrompts.includes(request.id))
+      .forEach((request) => notify(t.notifyPermission, `${request.toolName} · ${request.sessionId.slice(0, 8)}`));
+    const newDecisions = fresh(seenDecisions.current, decisions.map((card) => card.id));
+    decisions.filter((card) => newDecisions.includes(card.id)).forEach((card) => notify(t.notifyDecision, `${card.id} · ${card.title ?? card.slug}`));
     seenPrompts.current = new Set(permissions.map((request) => request.id));
-  }, [permissions, t]);
+    seenDecisions.current = new Set(decisions.map((card) => card.id));
+  }, [permissions, decisions, t]);
   useEffect(() => {
     if (sessions === null) {
       return;

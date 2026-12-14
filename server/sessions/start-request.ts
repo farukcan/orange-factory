@@ -13,14 +13,18 @@ import {copyTranscript} from "./transcript.js";
  * a move, the transcript to copy there. The copy happens only once every other check has passed.
  */
 
-export const startSchema: z.ZodType<StartSessionRequest> = z.object({
-  prompt: z.string().min(1),
+/** What every panel start takes besides its prompt (meetings start with these too). */
+export const settingsSchema = z.object({
   configDir: z.string().nullable(),
-  resumeId: z.string().nullable(),
   model: z.enum(MODELS),
   agent: z.string().regex(AGENT_NAME).nullable(),
   permissionMode: z.enum(PERMISSION_MODES),
   effort: z.enum(EFFORTS).nullable(),
+});
+
+export const startSchema: z.ZodType<StartSessionRequest> = settingsSchema.extend({
+  prompt: z.string().min(1),
+  resumeId: z.string().nullable(),
 }).refine((request) => request.configDir !== null || request.resumeId !== null,
   "a new session needs a configDir (its Claude account); only a resumed one (resumeId) may leave it null");
 

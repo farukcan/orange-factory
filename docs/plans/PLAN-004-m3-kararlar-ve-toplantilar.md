@@ -1,6 +1,6 @@
 ---
 title: M3 · Kararlar ve toplantılar
-status: planned
+status: done
 created: 2026-12-14
 ---
 

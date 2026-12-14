@@ -79,6 +79,9 @@ export type StartSessionRequest = {
   effort: (typeof EFFORTS)[number] | null;
 };
 
+/** What every panel start takes besides its prompt (and the session it resumes). */
+export type SessionSettings = Omit<StartSessionRequest, "prompt" | "resumeId">;
+
 /** One subscription rate-limit window as Claude Code's `get_usage` reports it. */
 export type LimitWindow = {
   percent: number;

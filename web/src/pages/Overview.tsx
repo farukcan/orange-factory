@@ -1,11 +1,13 @@
 import {byRecent, CardLink, Updated} from "../cards/cells";
 import {useCards} from "../cards/CardsContext";
 import {Empty, Loading, PageHead} from "../components/ui";
+import {OverviewDecisions} from "../decisions/OverviewDecisions";
+import {StartMeetingButton} from "../decisions/StartMeeting";
 import {useI18n} from "../i18n/context";
 import {cardsHref} from "../router";
 import {OverviewSessions} from "./OverviewSessions";
 
-/** The landing page: sessions that need the person, then card problems, then what changed lately. */
+/** The landing page: decisions and sessions that need the person, then card problems, then what changed lately. */
 
 const RECENT = 12;
 
@@ -18,7 +20,8 @@ export const Overview = () => {
   const recent = [...index?.cards ?? []].sort(byRecent).slice(0, RECENT);
   return (
     <>
-      <PageHead index="01" label={t.navOverview} title={t.overviewTitle} actions={null} />
+      <PageHead index="01" label={t.navOverview} title={t.overviewTitle} actions={<StartMeetingButton classPath={null} />} />
+      <OverviewDecisions />
       <OverviewSessions />
       {index === null && <Loading />}
       {index?.classes.length === 0 && <Empty text={t.noClassesHint} />}

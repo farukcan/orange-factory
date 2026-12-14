@@ -7,6 +7,7 @@ import {Kanban} from "../cards/views/Kanban";
 import {Timeline} from "../cards/views/Timeline";
 import {TreeList} from "../cards/views/TreeList";
 import {Empty, ErrorLine, Loading, PageHead} from "../components/ui";
+import {StartMeetingButton} from "../decisions/StartMeeting";
 import {useI18n} from "../i18n/context";
 import type {Dict} from "../i18n/tr";
 import {cardsHref} from "../router";
@@ -49,7 +50,8 @@ export const CardClassPage = ({classPath, view}: {classPath: string; view: ViewK
   return (
     <>
       <PageHead index={settings.prefix} label={cls.path} title={settings.title}
-        actions={<>{toggle}<button type="button" className="btn btn-primary" onClick={() => setCreating(true)}>{t.newCard}</button></>} />
+        actions={<>{toggle}{settings.role === "meeting" && <StartMeetingButton classPath={cls.path} />}
+          <button type="button" className="btn btn-primary" onClick={() => setCreating(true)}>{t.newCard}</button></>} />
       {cards.length === 0 ? <Empty text={t.noCards} />
         : shown === "table" ? <CardTable cards={cards} schema={schema} />
           : shown === "kanban" ? <Kanban cards={cards} schema={schema} field={settings.kanban?.field ?? ""} />

@@ -1,0 +1,9 @@
+# Frontmatter of a meeting decision card (JSON Schema 2020-12 in YAML).
+type: object
+required: [title, status, created, meeting]
+properties:
+  title: {type: string, minLength: 1}
+  status: {enum: [active, contested, superseded], default: active}
+  created: {type: string, format: date}
+  meeting: {type: string, description: "Kararı veren toplantı (MTG-NNN)"}
+  contest_note: {type: string, description: "İnsanın itiraz notu"}
