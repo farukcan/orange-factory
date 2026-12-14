@@ -1,4 +1,5 @@
 import {HTTPException} from "hono/http-exception";
+import {isLanguage} from "../shared/catalog.js";
 import {createCard} from "./cards/write.js";
 import {pathArg} from "./commands/pathArg.js";
 import {serveCommand} from "./commands/serve.js";
@@ -9,7 +10,7 @@ import {hooksStatus, installHooks} from "./hooks/install.js";
 
 /** The `orange-factory` command, run in the project folder (docs/spec.md §8). */
 
-const USAGE = 'usage: orange-factory [serve] | validate [path] | card new <class-path> "<title>" | decisions install [folder] | hooks install';
+const USAGE = 'usage: orange-factory [serve] | validate [path] | card new <class-path> "<title>" | decisions install [folder] [tr|en] | hooks install';
 
 const usage = (): number => {
   console.error(USAGE);
@@ -30,11 +31,13 @@ const run = async ([command, ...rest]: string[]): Promise<number> => {
       console.log((await createCard({classPath: pathArg(rest[1]), title: rest[2]})).path);
       return 0;
     case "decisions": {
-      if (rest[0] !== "install" || rest.length > 2) {
+      const language = rest[2] ?? "tr";
+      if (rest[0] !== "install" || rest.length > 3 || !isLanguage(language)) {
         return usage();
       }
-      const report = await installDecisions(pathArg(rest[1] ?? "docs"));
-      console.log(`created: ${report.created.join(", ") || "-"}\nalready there (unchanged): ${report.existing.join(", ") || "-"}`);
+      const report = await installDecisions(pathArg(rest[1] ?? "docs"), language);
+      const line = (items: string[]): string => items.join(", ") || "-";
+      console.log(`created: ${line(report.created)}\nalready there, tracked: ${line(report.tracked)}\nalready there, own version (left as is): ${line(report.local)}`);
       return 0;
     }
     case "hooks":

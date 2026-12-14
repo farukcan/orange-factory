@@ -1,7 +1,7 @@
 title: Toplantı kararları
 prefix: MD
 icon: users
-order: 11
+order: 71
 views: [table, kanban]
 kanban: {field: status}
 relations: {meeting: meetings}

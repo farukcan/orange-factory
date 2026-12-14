@@ -1,0 +1,8 @@
+# Frontmatter of a features card (JSON Schema 2020-12 in YAML).
+type: object
+required: [title, status, created]
+properties:
+  title: {type: string, minLength: 1}
+  status: {enum: [idea, planned, building, done], default: planned}
+  created: {type: string, format: date}
+  plan: {type: string, description: "Hangi planda (PLAN-NNN)"}

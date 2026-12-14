@@ -1,11 +1,9 @@
+import type {Language} from "./catalog.js";
 import type {SessionSettings} from "./sessions.js";
 
 /** Decision and meeting card classes (docs/spec.md §5): installing them, deciding, contesting, meetings. */
 
-export type InstallDecisionsRequest = {folder: string};
-
-/** Class folders and skills `decisions install` created, and those already there (left as they were). */
-export type InstallReport = {created: string[]; existing: string[]};
+export type InstallDecisionsRequest = {folder: string; language: Language};
 
 export type DecideRequest = {id: string; decision: string; note: string};
 export type ContestRequest = {id: string; note: string};

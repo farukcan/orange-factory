@@ -8,4 +8,4 @@ Milestone'lar ve sürüm planları. Her plan bir zaman aralığıdır; işler (`
 - `start` / `end` biliniyorsa `YYYY-MM-DD`; bilinmiyorsa boş bırak.
 - `status: active` aynı anda tek planda olur.
 - Gövde: kapsam (madde madde) ve bitti tanımı.
-- Yeni kart: `orange-factory card new docs/plans "<başlık>"` (id ve dosya adını o verir).
+- Yeni kart: `npx -y github:farukcan/orange-factory card new docs/plans "<başlık>"` (id ve dosya adını o verir).

@@ -1,0 +1,9 @@
+# Frontmatter of a plans card (JSON Schema 2020-12 in YAML).
+type: object
+required: [title, status, created]
+properties:
+  title: {type: string, minLength: 1}
+  status: {enum: [planned, active, done], default: planned}
+  created: {type: string, format: date}
+  start: {type: string, format: date, description: "First day"}
+  end: {type: string, format: date, description: "Last day"}

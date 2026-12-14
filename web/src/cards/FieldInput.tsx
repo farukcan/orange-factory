@@ -49,8 +49,11 @@ const Control = ({property, value, choices, onChange}: Omit<Props, "name">) => {
   if (type === "object" || (typeof value === "object" && value !== null)) {
     return <code className="field-readonly" title={t.editInRaw}>{valueText(value, t.yes, t.no)}</code>;
   }
-  return <input type={property.format === "date" ? "date" : "text"} value={valueText(value, t.yes, t.no)}
-    onChange={(event) => onChange(event.target.value === "" ? undefined : event.target.value)} />;
+  const change = (text: string): void => onChange(text === "" ? undefined : text);
+  // Text wraps and grows (a long description stays readable); Enter does not add a line.
+  return property.format === "date" ? <input type="date" value={valueText(value, t.yes, t.no)} onChange={(event) => change(event.target.value)} />
+    : <textarea className="field-text" rows={1} value={valueText(value, t.yes, t.no)} onChange={(event) => change(event.target.value)}
+      onKeyDown={(event) => event.key === "Enter" && event.preventDefault()} />;
 };
 
 export const FieldInput = (props: Props) => (

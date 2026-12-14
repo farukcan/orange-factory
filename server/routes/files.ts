@@ -1,10 +1,10 @@
 import {Hono, type Context} from "hono";
 import {z} from "zod";
-import type {DeleteFileRequest, RestoreFileRequest, SaveFileRequest, UndeleteFileRequest} from "../../shared/files.js";
+import type {CreateFileRequest, DeleteFileRequest, RestoreFileRequest, SaveFileRequest, UndeleteFileRequest} from "../../shared/files.js";
 import {listHistory, readBackup} from "../files/history.js";
 import {resolveAllowed} from "../files/paths.js";
 import {deleteFile, undeleteFile} from "../files/remove.js";
-import {restoreFile, saveFile, type SaveOutcome} from "../files/save.js";
+import {createFile, restoreFile, saveFile, type SaveOutcome} from "../files/save.js";
 import {listTree} from "../files/tree.js";
 import {readFileView} from "../files/view.js";
 import {fail, parseBody} from "../http.js";
@@ -18,6 +18,8 @@ const saveSchema: z.ZodType<SaveFileRequest> = z.object({
 const restoreSchema: z.ZodType<RestoreFileRequest> = z.object({
   path: z.string().min(1), backupId: z.string().min(1), baseVersion: z.string().min(1),
 });
+
+const createSchema: z.ZodType<CreateFileRequest> = z.object({path: z.string().min(1), text: z.string()});
 
 const deleteSchema: z.ZodType<DeleteFileRequest> = z.object({path: z.string().min(1), baseVersion: z.string().min(1)});
 
@@ -35,6 +37,7 @@ export const fileRoutes = new Hono()
   .get("/api/files/tree", async (c) => c.json(await listTree()))
   .get("/api/files/file", async (c) => c.json(await readFileView(query(c, "path"))))
   .put("/api/files/file", async (c) => respond(c, await saveFile(await parseBody(c, saveSchema))))
+  .post("/api/files/new", async (c) => c.json(await createFile(await parseBody(c, createSchema))))
   .get("/api/files/history", async (c) => c.json(await listHistory((await resolveAllowed(query(c, "path"))).rel)))
   .get("/api/files/backup", async (c) => {
     const {rel} = await resolveAllowed(query(c, "path"));

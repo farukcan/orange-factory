@@ -34,11 +34,9 @@ export const decisionsTr = {
   colStatus: "Durum",
   colCreated: "Oluşturma",
   installTitle: "Karar ve toplantı sınıfları kurulu değil",
-  installBody: "Kur: agent-decisions, meeting-decisions, human-decisions ve meetings sınıfları seçtiğin klasöre, of-decide ve of-meeting skill'leri .claude/skills/'e kopyalanır; .claude/settings.json agent'ların kart açma komutuna (npx … card new) izin verir. Var olanlar değişmez.",
+  installBody: "Kur: agent-decisions, meeting-decisions, human-decisions ve meetings sınıfları seçtiğin klasöre, of-decide ve of-meeting skill'leri .claude/skills/'e kopyalanır; .claude/settings.json agent'ların kart açma komutuna (npx … card new) izin verir. Aynı adda olanlar değişmez; şablonla aynıysa güncellemeler için takibe alınır.",
   installFolder: "Klasör",
   install: "Kur",
-  installReport: (created: string[], existing: string[]) =>
-    `Kuruldu: ${created.length === 0 ? "-" : created.join(", ")} · Zaten vardı: ${existing.length === 0 ? "-" : existing.join(", ")}`,
   notifyDecision: "İnsan kararı bekleniyor",
   startMeeting: "Toplantı başlat",
   meetingTitle: "Başlık",

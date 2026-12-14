@@ -7,6 +7,7 @@ import {eventStream, FileEvents} from "./events.js";
 import {resolveAllowed} from "./files/paths.js";
 import {fail, onError, requestGuard} from "./http.js";
 import {cardRoutes} from "./routes/cards.js";
+import {catalogRoutes} from "./routes/catalog.js";
 import {decisionRoutes} from "./routes/decisions.js";
 import {fileRoutes} from "./routes/files.js";
 import {gitRoutes} from "./routes/git.js";
@@ -38,6 +39,7 @@ export const createApp = (port: number): Hono => {
   app.route("/", fileRoutes);
   app.route("/", cardRoutes);
   app.route("/", decisionRoutes(`http://${HOST}:${port}`));
+  app.route("/", catalogRoutes(`http://${HOST}:${port}`));
   app.route("/", sessionRoutes(`http://${HOST}:${port}`));
   app.route("/", sessionMessageRoutes);
   app.route("/", sessionStatusRoutes);

@@ -36,11 +36,9 @@ export const decisionsEn: typeof decisionsTr = {
   colStatus: "Status",
   colCreated: "Created",
   installTitle: "Decision and meeting classes are not installed",
-  installBody: "Install copies the agent-decisions, meeting-decisions, human-decisions and meetings classes into the folder you pick, and the of-decide and of-meeting skills into .claude/skills/; .claude/settings.json allows the agents' card command (npx … card new). Existing ones stay as they are.",
+  installBody: "Install copies the agent-decisions, meeting-decisions, human-decisions and meetings classes into the folder you pick, and the of-decide and of-meeting skills into .claude/skills/; .claude/settings.json allows the agents' card command (npx … card new). Ones of the same name stay as they are; identical to their template, they are tracked for updates.",
   installFolder: "Folder",
   install: "Install",
-  installReport: (created: string[], existing: string[]) =>
-    `Installed: ${created.length === 0 ? "-" : created.join(", ")} · Already there: ${existing.length === 0 ? "-" : existing.join(", ")}`,
   notifyDecision: "A human decision is waiting",
   startMeeting: "Start a meeting",
   meetingTitle: "Title",

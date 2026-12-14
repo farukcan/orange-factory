@@ -24,6 +24,7 @@ import {tailResponse} from "./transcript-io.js";
 const decisionSchema = z.discriminatedUnion("behavior", [
   z.object({behavior: z.literal("allow")}),
   z.object({behavior: z.literal("deny"), message: z.string().min(1)}),
+  z.object({behavior: z.literal("answer"), answers: z.record(z.string(), z.string().min(1)).refine((answers) => Object.keys(answers).length > 0, "no answers")}),
 ]);
 
 const renameSchema = z.object({title: z.string().trim().min(1).max(200)});

@@ -9,6 +9,7 @@ import "./styles/cards.css";
 import "./styles/git.css";
 import "./styles/usage.css";
 import "./styles/decisions.css";
+import "./styles/catalog.css";
 
 const root = document.getElementById("root");
 if (root === null) {

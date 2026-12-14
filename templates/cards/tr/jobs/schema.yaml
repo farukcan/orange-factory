@@ -1,0 +1,9 @@
+# Frontmatter of a jobs card (JSON Schema 2020-12 in YAML).
+type: object
+required: [title, status, created]
+properties:
+  title: {type: string, minLength: 1}
+  status: {enum: [todo, doing, blocked, done], default: todo}
+  created: {type: string, format: date}
+  plan: {type: string, description: "Hangi planın işi (PLAN-NNN)"}
+  story: {type: string, description: "Karşıladığı hikâye (STORY-NNN)"}

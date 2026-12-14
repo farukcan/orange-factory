@@ -1,0 +1,13 @@
+/* Init and Agent & Skill pages. */
+.init-banner { border-left: 3px solid var(--accent); }
+.init-form { display: flex; flex-direction: column; gap: 12px; max-width: 860px; }
+.init-form textarea, .init-form input[type="text"], .init-form select { width: 100%; }
+.checklist { border: 0; margin: 0; display: flex; flex-direction: column; gap: 4px; }
+/* A floated legend sits inside the cell instead of on its top line. */
+.checklist > legend { float: left; width: 100%; padding: 0; margin-bottom: 6px; }
+.agent-description { max-width: 640px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.skill-editor { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 16px; align-items: start; }
+.skill-files { display: flex; flex-direction: column; gap: 2px; border: 1px solid var(--ink); background: var(--cell); padding: 6px 0; }
+.skill-files .row { padding: 6px 8px 0; }
+.skill-files input { min-width: 0; flex: 1; }
+.update-row { display: flex; flex-direction: column; gap: 8px; padding: 8px 0; border-top: 1px solid var(--alu); }

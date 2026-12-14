@@ -1,4 +1,5 @@
 import {contextEn} from "./context.en";
+import {catalogEn} from "./catalog.en";
 import {decisionsEn} from "./decisions.en";
 import {gitEn} from "./git.en";
 import {sessionsEn} from "./sessions.en";
@@ -9,6 +10,7 @@ import type {Dict} from "./tr";
 export const en: Dict = {
   ...contextEn,
   ...decisionsEn,
+  ...catalogEn,
   ...sessionsEn,
   ...gitEn,
   locale: "en-GB",

@@ -1,9 +1,10 @@
 import {stat, writeFile} from "node:fs/promises";
-import type {RestoreFileRequest, SaveConflict, SaveFileRequest, SaveFileResult} from "../../shared/files.js";
+import type {CreateFileRequest, RestoreFileRequest, SaveConflict, SaveFileRequest, SaveFileResult} from "../../shared/files.js";
 import {fail} from "../http.js";
 import {backupFile, readBackup} from "./history.js";
 import {versionOf} from "./kind.js";
-import {resolveAllowed} from "./paths.js";
+import {resolveAllowed, resolveNew} from "./paths.js";
+import {writeExclusive} from "./remove.js";
 import {readFileView} from "./view.js";
 
 /**
@@ -35,4 +36,11 @@ export const restoreFile = async (request: RestoreFileRequest): Promise<SaveOutc
   const target = await resolveAllowed(request.path);
   const text = await readBackup(target.rel, request.backupId);
   return saveFile({path: target.rel, text, baseVersion: request.baseVersion});
+};
+
+/** Writes a new file, never over one that is there (409). Its folder must exist. */
+export const createFile = async (request: CreateFileRequest): Promise<{path: string}> => {
+  const target = await resolveNew(request.path);
+  await writeExclusive(target.real, target.rel, request.text);
+  return {path: target.rel};
 };

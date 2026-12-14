@@ -1,0 +1,6 @@
+title: Ideas
+prefix: IDEA
+icon: "lightbulb"
+order: 60
+views: [table, kanban]
+kanban: {field: status}

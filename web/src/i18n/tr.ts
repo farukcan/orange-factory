@@ -1,4 +1,5 @@
 import {contextTr} from "./context.tr";
+import {catalogTr} from "./catalog.tr";
 import {decisionsTr} from "./decisions.tr";
 import {gitTr} from "./git.tr";
 import {sessionsTr} from "./sessions.tr";
@@ -11,6 +12,7 @@ import {sessionsTr} from "./sessions.tr";
 export const tr = {
   ...contextTr,
   ...decisionsTr,
+  ...catalogTr,
   ...sessionsTr,
   ...gitTr,
   locale: "tr-TR",

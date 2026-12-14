@@ -1,0 +1,6 @@
+title: Agent decisions
+prefix: AD
+icon: bot
+order: 72
+views: [table]
+role: agent-decision

@@ -1,0 +1,28 @@
+# Frontmatter of a human decision card (JSON Schema 2020-12 in YAML).
+type: object
+required: [title, status, created, priority, options]
+properties:
+  title: {type: string, minLength: 1}
+  status: {enum: [pending, decided, cancelled], default: pending}
+  created: {type: string, format: date}
+  priority: {enum: [low, normal, high], default: normal}
+  session: {type: string, description: "Id of the Claude session that asks"}
+  meeting: {type: string, description: "MTG-NNN when it came from a meeting"}
+  options:
+    type: array
+    minItems: 2
+    description: "The options"
+    items:
+      type: object
+      required: [title]
+      additionalProperties: false
+      properties:
+        title: {type: string, minLength: 1}
+        pros: {type: array, items: {type: string}}
+        cons: {type: array, items: {type: string}}
+  recommended: {type: integer, minimum: 1, description: "Position of the recommended option (from 1)"}
+  decision: {type: string, description: "Title of the chosen option, or the human's own answer"}
+  note: {type: string, description: "The human's note"}
+  decided_at: {type: string, format: date-time}
+if: {properties: {status: {const: decided}}, required: [status]}
+then: {required: [decision, decided_at]}

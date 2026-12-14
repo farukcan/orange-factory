@@ -1,10 +1,11 @@
 import {createInterface} from "node:readline";
+import type {PermissionDecision} from "../shared/sessions.js";
 
 /**
  * Minimal stdio MCP server that panel sessions use as `--permission-prompt-tool
  * mcp__panel__approve`. Each permission prompt is filed with the panel, which shows it as a card;
  * the bridge polls until the user answers and returns Claude Code's allow/deny shape. Runs
- * as compiled JS beside the server (config.ts PERMISSION_BRIDGE), with Node built-ins only.
+ * as compiled JS beside the server (config.ts PERMISSION_BRIDGE), with Node built-ins only (type imports are erased).
  */
 
 const PANEL_URL = process.env.PANEL_URL;
@@ -17,7 +18,19 @@ if (!PANEL_URL || !SESSION_ID) {
 }
 
 type Rpc = {jsonrpc: "2.0"; id?: number | string; method: string; params?: Record<string, unknown>};
-type Decision = {behavior: "allow"} | {behavior: "deny"; message: string};
+type Decision = PermissionDecision;
+
+// AskUserQuestion takes its answers through the allowed call's input (as the Agent SDK documents).
+const resultOf = (decision: Decision, input: Record<string, unknown>): unknown => {
+  switch (decision.behavior) {
+    case "allow":
+      return {behavior: "allow", updatedInput: input};
+    case "answer":
+      return {behavior: "allow", updatedInput: {...input, answers: decision.answers}};
+    case "deny":
+      return decision;
+  }
+};
 
 const send = (message: unknown): void => {
   process.stdout.write(`${JSON.stringify(message)}\n`);
@@ -67,8 +80,7 @@ const handle = async (message: Rpc): Promise<void> => {
       process.stderr.write(`permission-bridge: ${String(error)}\n`);
       return {behavior: "deny", message: `Orange Factory panel unreachable: ${String(error)}`};
     });
-    const result = decision.behavior === "allow" ? {behavior: "allow", updatedInput: args.input} : decision;
-    send({jsonrpc: "2.0", id: message.id, result: {content: [{type: "text", text: JSON.stringify(result)}]}});
+    send({jsonrpc: "2.0", id: message.id, result: {content: [{type: "text", text: JSON.stringify(resultOf(decision, args.input))}]}});
   } else if (message.id !== undefined) {
     send({jsonrpc: "2.0", id: message.id, result: {}});
   }

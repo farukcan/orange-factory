@@ -1,6 +1,6 @@
 ---
 title: M4 · Init, skill ve agent
-status: planned
+status: done
 created: 2026-12-14
 ---
 

@@ -34,7 +34,7 @@ Kart sınıfı = `schema.yaml` içeren klasör (§3). Panelin yanında dört kom
 npx github:farukcan/orange-factory validate [yol]                 # hata varsa exit 1
 npx github:farukcan/orange-factory card new docs/ideas "Başlık"   # yeni kartın yolunu yazar
 npx github:farukcan/orange-factory hooks install                  # terminal oturumlarına panelden mesaj için
-npx github:farukcan/orange-factory decisions install [klasör]     # karar + toplantı sınıfları, of-decide / of-meeting skill'leri
+npx github:farukcan/orange-factory decisions install [klasör] [tr|en]  # karar + toplantı sınıfları, of-decide / of-meeting skill'leri
 ```
 
 Claude Code oturumları (§4): panel projenin tüm hesaplardaki oturumlarını listeler, panelden yeni oturum
@@ -44,8 +44,13 @@ Kararlar ve toplantılar (§5): agent'lar `of-decide` ile karar kartı açar; in
 sayfasında yerinde verilir ve kartı açan oturuma mesaj olarak gider. "Toplantı başlat" bir MTG kartı ve
 `/of-meeting` çalıştıran moderatör oturumu açar; toplantı kart sayfasında canlı izlenir.
 
-Bu repo kendi işlerini `docs/` altındaki sınıflarla (plans, features, specs, stories, jobs, ideas, kararlar,
-toplantılar) takip eder.
+Init ve Agent & Skill (§6): Init yapılmamışsa (`config.yaml`'da `project` yok) Genel bakış "Projeyi kur" der. Init seçilen kart sınıflarını,
+agent rollerini ve OF skill'lerini kopyalar, `CLAUDE.md`'ye işaretli blok ekler, `/of-init` röportaj oturumunu
+başlatır. 04 Agent & Skill proje ve kullanıcı seviyesindeki agent / skill'leri listeler, düzenler, yenisini açar
+(boş, katalogdan, Claude ile); paketteki şablonlar değişince diff gösterip uygulatır.
+
+Bu repo kendi işlerini `docs/` altındaki sınıflarla (plans, features, specs, stories, jobs, ideas, knowledge,
+kararlar, toplantılar) takip eder.
 
 ## Geliştirme
 
@@ -59,9 +64,11 @@ npm run typecheck    # web + server tsconfig'leri
 ```mermaid
 flowchart LR
   cli["bin/orange-factory.js<br/>serve · validate · card new · hooks install · decisions install"] --> server["server/ (Hono, dist/server)"]
+  cli -->|"decisions install"| catalog
   server -->|"/api/files · /api/cards · /api/git"| files["proje dosyaları + kart sınıfları"]
   server -->|"/api/decisions · /api/meetings"| files
-  templates["templates/<br/>karar sınıfları + skill'ler"] -->|"decisions install"| files
+  server -->|"/api/init · /api/agent-skills · /api/catalog/updates"| catalog["templates/ katalog<br/>sınıflar · agent'lar · skill'ler"]
+  catalog -->|"Init · decisions install (takipli kopya)"| files
   server -->|"/api/events (SSE, fs.watch)"| web
   server -->|"statik"| web["web/ (Vite + React, dist/web)"]
   server -->|"/api/sessions: transcript oku, claude -p başlat"| claude["Claude Code<br/>~/.claude*/projects"]

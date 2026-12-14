@@ -40,3 +40,6 @@ export type BackupEntry = {id: string; savedAt: string; bytes: number};
 export type DeleteFileRequest = {path: string; baseVersion: string};
 export type DeleteFileResult = {backupId: string};
 export type UndeleteFileRequest = {path: string; backupId: string};
+
+/** A new text file; its folder must exist and nothing may be there yet. */
+export type CreateFileRequest = {path: string; text: string};

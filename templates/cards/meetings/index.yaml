@@ -1,7 +1,0 @@
-title: Toplantılar
-prefix: MTG
-icon: messages-square
-order: 13
-views: [table, kanban]
-kanban: {field: status}
-role: meeting

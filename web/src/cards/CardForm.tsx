@@ -1,5 +1,5 @@
 import {useState} from "react";
-import type {CardClass, CardIndex, CardSchema} from "../../../shared/cards";
+import type {Card, CardSchema} from "../../../shared/cards";
 import {splitMarkdown, withBody, withFields} from "../../../shared/markdown";
 import {ErrorLine} from "../components/ui";
 import {LazyEditor} from "../files/LazyEditor";
@@ -9,13 +9,16 @@ import type {FileEditor} from "../files/useFileEditor";
 import {useI18n} from "../i18n/context";
 import {FieldInput} from "./FieldInput";
 
-/** The schema's fields as controls over the frontmatter, then the body; both edit the one file buffer. */
+/**
+ * The schema's fields as controls over the frontmatter, then the body; both edit the one file buffer.
+ * `choicesFor`: the cards a relation field picks from, null for a plain field. Agents and skills use it too.
+ */
 
-type Props = {editor: FileEditor; cls: CardClass; schema: CardSchema; index: CardIndex};
+type Props = {editor: FileEditor; schema: CardSchema; choicesFor: (field: string) => Card[] | null};
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
 
-export const CardForm = ({editor, cls, schema, index}: Props) => {
+export const CardForm = ({editor, schema, choicesFor}: Props) => {
   const {t} = useI18n();
   const [preview, setPreview] = useState(true); // the body opens rendered; Source to edit it
   const path = editor.view?.path ?? "";
@@ -28,7 +31,6 @@ export const CardForm = ({editor, cls, schema, index}: Props) => {
     return <ErrorLine error={`${t.frontmatterNotMap} · ${t.editInRaw}`} />;
   }
   const data = frontmatter.kind === "data" && isRecord(frontmatter.data) ? frontmatter.data : {};
-  const relations = cls.settings?.relations ?? {};
   const extra = Object.keys(data).filter((key) => !(key in schema.properties));
   const save = (): void => {
     if (editor.dirty && !editor.busy) {
@@ -40,7 +42,7 @@ export const CardForm = ({editor, cls, schema, index}: Props) => {
       <div className="field-grid">
         {Object.entries(schema.properties).map(([name, property]) => (
           <FieldInput key={name} name={name} property={property} value={data[name]}
-            choices={name in relations ? index.cards.filter((card) => card.classPath === relations[name]) : null}
+            choices={choicesFor(name)}
             onChange={(value) => editor.setText((text) => withFields(text, {[name]: value}))} />
         ))}
       </div>

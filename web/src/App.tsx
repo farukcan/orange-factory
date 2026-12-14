@@ -1,7 +1,10 @@
 import {useMemo} from "react";
 import type {ProjectInfo} from "../../shared/api";
 import {usePolled} from "./api";
+import {AgentSkillPage} from "./agents/AgentSkillPage";
+import {AgentSkillsPage} from "./agents/AgentSkillsPage";
 import {CardsProvider, useCards} from "./cards/CardsContext";
+import {InitPage} from "./catalog/InitPage";
 import {Sidebar} from "./components/Sidebar";
 import {Empty, ErrorLine} from "./components/ui";
 import {pendingHumanDecisions} from "./decisions/cards";
@@ -21,13 +24,22 @@ import {useRoute, type Route} from "./router";
 import {SessionsProvider, useSessions} from "./session/SessionsContext";
 import {useAttention} from "./session/useAttention";
 
-/** Shell: sidebar + the routed page, all sharing the live card index and the polled session list. */
+/**
+ * Shell: sidebar + the routed page, all sharing the live card index and the polled session list. Past 100
+ * lines on purpose: one switch case per route keeps the route → page table in one place.
+ */
 
 const PageFor = ({route}: {route: Route}) => {
   const {t} = useI18n();
   switch (route.page) {
     case "overview":
       return <Overview />;
+    case "init":
+      return <InitPage />;
+    case "agents":
+      return <AgentSkillsPage />;
+    case "agent":
+      return <AgentSkillPage key={route.path} path={route.path} />;
     case "decisions":
       return <DecisionsPage />;
     case "sessions":

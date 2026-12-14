@@ -4,11 +4,15 @@ import {VIEWS, type ViewKind} from "../../shared/cards";
 /**
  * Hash routes: the server serves one page, so links survive a reload without server routing.
  * A page with unsaved edits sets a leave guard: going to another route (or closing the tab) asks
- * first. A hash change cannot be cancelled, so a refused one is put back.
+ * first. A hash change cannot be cancelled, so a refused one is put back. Past 100 lines on purpose: the
+ * Route union, its parser and its href builders change together whenever a page is added.
  */
 
 export type Route =
   | {page: "overview"}
+  | {page: "init"}
+  | {page: "agents"}
+  | {page: "agent"; path: string}
   | {page: "decisions"}
   | {page: "sessions"}
   | {page: "session"; id: string}
@@ -24,6 +28,8 @@ export const cardsHref = (classPath: string, view: ViewKind | null): string =>
   `#/cards/${classPath.split("/").map(encodeURIComponent).join("/")}${view === null ? "" : `?view=${view}`}`;
 export const cardHref = (id: string): string => `#/card/${encodeURIComponent(id)}`;
 export const sessionHref = (sessionId: string): string => `#/sessions/${sessionId}`;
+// A file path ("~/.claude/agents/x.md") as one segment: its slashes are encoded too.
+export const agentSkillHref = (file: string): string => `#/agents/${encodeURIComponent(file)}`;
 
 /** Goes to a hash route; the leave guard still asks first. */
 export const navigate = (target: string): void => {
@@ -32,6 +38,8 @@ export const navigate = (target: string): void => {
 
 const FIXED: Record<string, Route> = {
   "/": {page: "overview"},
+  "/init": {page: "init"},
+  "/agents": {page: "agents"},
   "/decisions": {page: "decisions"},
   "/sessions": {page: "sessions"},
   "/files": {page: "files"},
@@ -54,11 +62,13 @@ const parse = (hash: string): Route => {
   const classPath = rest("/cards/");
   const id = rest("/card/");
   const sessionId = rest("/sessions/");
+  const file = rest("/agents/");
   const view = new URLSearchParams(query ?? "").get("view");
   return FIXED[route === "" ? "/" : route]
     ?? (classPath !== null ? {page: "cards", classPath, view: VIEWS.find((kind) => kind === view) ?? null}
       : id !== null ? {page: "card", id}
-        : sessionId !== null ? {page: "session", id: sessionId} : {page: "missing", hash});
+        : sessionId !== null ? {page: "session", id: sessionId}
+          : file !== null ? {page: "agent", path: file} : {page: "missing", hash});
 };
 
 let current = window.location.hash;

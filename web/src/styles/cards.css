@@ -47,4 +47,5 @@
 .field { display: flex; flex-direction: column; gap: 4px; }
 .field input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); }
 .field input[type="date"], .field input[type="number"] { border: 1px solid var(--ink); background: var(--cell); padding: 6px 10px; border-radius: 0; }
+.field-text { field-sizing: content; resize: none; min-height: 0; }
 .field-readonly { padding: 6px 10px; overflow-wrap: anywhere; }

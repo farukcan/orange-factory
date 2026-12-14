@@ -47,6 +47,9 @@ export type TimelineEvent =
 
 export type PermissionRequest = {id: string; sessionId: string; toolName: string; input: unknown; createdAt: string};
 
+/** `answer`: AskUserQuestion only, its answers (question text → chosen labels, or the human's own text); the bridge allows the call with them. */
+export type PermissionDecision = {behavior: "allow"} | {behavior: "deny"; message: string} | {behavior: "answer"; answers: Record<string, string>};
+
 export type SessionState = {sessionId: string; configDir: string; liveness: SessionLiveness; exitInfo: string | null};
 
 export type SessionStreamMessage =

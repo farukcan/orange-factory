@@ -38,7 +38,7 @@ export const GitPage = () => {
   return (
     <>
       {/* "git" as the title: titles are not uppercased, where a Turkish uppercase would print "GİT". */}
-      <PageHead index="05" label={t.gitLabel} title="git" actions={<button type="button" className="btn" onClick={status.reload}>{t.refresh}</button>} />
+      <PageHead index="06" label={t.gitLabel} title="git" actions={<button type="button" className="btn" onClick={status.reload}>{t.refresh}</button>} />
       <ErrorLine error={status.error ?? actions.error} />
       {live > 0 && <p className="notice">{t.gitLiveWarning(live)}</p>}
       {actions.notice !== null && <pre className="git-notice">{actions.notice}</pre>}

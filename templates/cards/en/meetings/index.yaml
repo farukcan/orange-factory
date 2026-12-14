@@ -1,0 +1,7 @@
+title: Meetings
+prefix: MTG
+icon: messages-square
+order: 73
+views: [table, kanban]
+kanban: {field: status}
+role: meeting

@@ -1,5 +1,5 @@
 import {randomUUID} from "node:crypto";
-import type {PermissionRequest} from "../../shared/sessions.js";
+import type {PermissionDecision, PermissionRequest} from "../../shared/sessions.js";
 import {fail} from "../http.js";
 import {publish} from "./bus.js";
 
@@ -9,9 +9,7 @@ import {publish} from "./bus.js";
  * in memory: a panel restart drops them and the bridge answers "deny" for the lost ones.
  */
 
-export type Decision = {behavior: "allow"} | {behavior: "deny"; message: string};
-
-type Pending = {request: PermissionRequest; decision: Decision | null};
+type Pending = {request: PermissionRequest; decision: PermissionDecision | null};
 
 const pending = new Map<string, Pending>();
 
@@ -23,7 +21,7 @@ export const createPermission = (sessionId: string, toolName: string, input: unk
 };
 
 /** undefined: unknown id (panel restarted); null: still waiting for the user. */
-export const permissionDecision = (id: string): Decision | null | undefined => {
+export const permissionDecision = (id: string): PermissionDecision | null | undefined => {
   const entry = pending.get(id);
   if (entry === undefined || entry.decision === null) {
     return entry === undefined ? undefined : null;
@@ -32,10 +30,13 @@ export const permissionDecision = (id: string): Decision | null | undefined => {
   return entry.decision;
 };
 
-export const decidePermission = (id: string, decision: Decision): void => {
+export const decidePermission = (id: string, decision: PermissionDecision): void => {
   const entry = pending.get(id);
   if (entry === undefined) {
     return fail(409, `permission ${id} is not pending (already answered, or the panel restarted)`);
+  }
+  if (decision.behavior === "answer" && entry.request.toolName !== "AskUserQuestion") {
+    fail(400, `answers are for AskUserQuestion; permission ${id} is for ${entry.request.toolName}`);
   }
   entry.decision = decision;
   publish(entry.request.sessionId, {type: "permission_resolved", id});

@@ -1,0 +1,8 @@
+title: Meeting decisions
+prefix: MD
+icon: users
+order: 71
+views: [table, kanban]
+kanban: {field: status}
+relations: {meeting: meetings}
+role: meeting-decision

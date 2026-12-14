@@ -1,0 +1,57 @@
+import type {InstallReport} from "../../../shared/catalog";
+import type {catalogTr} from "./catalog.tr";
+
+/** English strings of the catalog: installs, Init, Agent & Skill, template updates (spread into en.ts). */
+
+const list = (items: string[]): string => (items.length === 0 ? "-" : items.join(", "));
+
+export const catalogEn: typeof catalogTr = {
+  cardLanguage: "Card language",
+  initTitle: "Set up the project",
+  initPageTitle: "card classes, agents, interview",
+  initBannerBody: "Orange Factory is not set up in this project. Setup copies the card classes, agent roles and skills, adds a short section to CLAUDE.md, then starts the /of-init interview.",
+  initAgain: "The project is set up. Running it again installs what is missing, leaves what is there, and updates the CLAUDE.md section and the setup.",
+  initName: "Project name",
+  cardsFolder: "Card folder",
+  initProduct: "What does the product do?",
+  initAudience: "Who is it for?",
+  initStack: "Stack",
+  initClasses: "Card classes",
+  initAgents: "Agent roles",
+  initSessionHint: "After setup an /of-init session starts with these settings: it asks what is missing, writes the product knowledge as knowledge cards and opens the first human decisions.",
+  initStart: "Set up and start the interview",
+  openInterview: "Go to the interview",
+  navAgentSkills: "Agent & Skill",
+  agentSkillsTitle: "project and user level",
+  agentsHeading: "Agents",
+  skillsHeading: "Skills",
+  colName: "Name",
+  colDescription: "Description",
+  colScope: "Where",
+  scopeProject: "Project",
+  scopeUser: "User",
+  noAgentSkills: "None yet.",
+  allAgentSkills: "All",
+  newFileName: "New file name (e.g. reference.md)",
+  addFile: "Add file",
+  newAgentSkill: "New agent / skill",
+  newShort: "New",
+  newMode: {blank: "Blank", catalog: "From the catalog", claude: "Write with Claude"},
+  newKind: "Kind",
+  newPlace: "Where",
+  newName: "Name (lowercase-with-dashes)",
+  newDescription: "Description: what it does, when Claude uses it",
+  newRecipe: "What should it do? A short recipe; Claude writes the file",
+  catalogPick: "Catalog",
+  templateUpdates: (count: number) => `Template updates · ${count}`,
+  templateUpdatesBody: "The catalog version of installed class templates, agents or skills changed. Apply: the local file is backed up and the new one written. Skip: the local file stays.",
+  changedLocally: "changed locally",
+  showDiff: "Diff",
+  skipUpdate: "Skip",
+  applyUpdate: "Apply",
+  afterUpdate: (invalid: number) => (invalid === 0 ? "Every card is valid." : `${invalid} cards do not fit their schema: listed in the Overview.`),
+  catalogHint: "Copied into the project (.claude) and tracked for template updates.",
+  catalogLocalExists: (path: string) => `${path} is already there and differs from the template: left as it is.`,
+  installReport: (report: InstallReport) =>
+    `Installed: ${list(report.created)} · There, tracked: ${list(report.tracked)} · There, own version (left as is): ${list(report.local)}`,
+};

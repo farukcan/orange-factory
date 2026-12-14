@@ -1,6 +1,0 @@
-title: Agent kararları
-prefix: AD
-icon: bot
-order: 12
-views: [table]
-role: agent-decision

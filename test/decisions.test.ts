@@ -36,11 +36,11 @@ afterAll(async () => {
 
 describe("decisions install", () => {
   it("copies the four classes and two skills once, naming the chosen folder, and they load clean", async () => {
-    const first = await installDecisions("kararlar");
+    const first = await installDecisions("kararlar", "tr");
     expect(first.created).toHaveLength(7);
     expect(JSON.parse(await readFile(path.join(dir, ".claude/settings.json"), "utf8")))
       .toEqual({permissions: {allow: ["Bash(npx -y github:farukcan/orange-factory card new:*)"]}});
-    expect(first.existing).toEqual([]);
+    expect(first.tracked).toEqual([]);
     expect(await readFile(path.join(dir, ".claude/skills/of-decide/SKILL.md"), "utf8")).toContain("card new kararlar/<folder>");
     const index = await loadCardIndex();
     expect(index.classes.map((cls) => [cls.path, cls.settings?.role, cls.error]).sort()).toEqual([
@@ -49,8 +49,8 @@ describe("decisions install", () => {
       ["kararlar/meeting-decisions", "meeting-decision", null],
       ["kararlar/meetings", "meeting", null],
     ]);
-    const again = await installDecisions("kararlar");
-    expect(again).toEqual({created: [], existing: first.created});
+    const again = await installDecisions("kararlar", "tr");
+    expect(again).toEqual({created: [], tracked: first.created.slice(0, 6), local: []});
   });
 
   it("decides a pending human decision once, queueing the message for its closed session", async () => {

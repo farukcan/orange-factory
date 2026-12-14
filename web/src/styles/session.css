@@ -69,6 +69,10 @@
 /* Permission prompts, the queue for a terminal session, the composer. */
 .perm-card { margin: 10px 12px; border: 1px solid var(--ink); background: var(--yellow); padding: 12px; display: flex; flex-direction: column; gap: 8px; }
 .perm-card .tl-out { background: var(--cell); }
+.questions { display: flex; flex-direction: column; gap: 8px; }
+.questions fieldset { border: 1px solid var(--ink); padding: 10px 12px; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.questions legend { float: left; width: 100%; padding: 0; }
+.question-option { display: flex; gap: 8px; align-items: baseline; cursor: pointer; }
 .perm-head { display: flex; gap: 10px; align-items: center; }
 .perm-head .label { color: var(--ink); }
 .queue { display: flex; flex-direction: column; gap: 1px; background: var(--ink); border: 1px solid var(--ink); }

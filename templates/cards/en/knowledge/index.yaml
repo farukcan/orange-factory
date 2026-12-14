@@ -1,0 +1,5 @@
+title: Knowledge
+prefix: KNW
+icon: "library"
+order: 5
+views: [table, tree]

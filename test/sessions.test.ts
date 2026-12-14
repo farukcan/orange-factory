@@ -57,3 +57,14 @@ describe("status permission mode", () => {
     expect((await sessionStatus(ID, {configDir: "~/.claude", transcriptPath: file})).permissionMode).toBe("default");
   });
 });
+
+describe("permission answers", () => {
+  it("takes answers for AskUserQuestion only", async () => {
+    const {createPermission, decidePermission, permissionDecision} = await import("../server/sessions/permissions");
+    const bash = createPermission("s1", "Bash", {command: "ls"});
+    expect(() => decidePermission(bash.id, {behavior: "answer", answers: {q: "a"}})).toThrow(expect.objectContaining({status: 400}));
+    const ask = createPermission("s1", "AskUserQuestion", {questions: []});
+    decidePermission(ask.id, {behavior: "answer", answers: {q: "a"}});
+    expect(permissionDecision(ask.id)).toEqual({behavior: "answer", answers: {q: "a"}});
+  });
+});

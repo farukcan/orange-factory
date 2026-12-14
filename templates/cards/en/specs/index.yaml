@@ -1,0 +1,7 @@
+title: Specs
+prefix: SPEC
+icon: "file-text"
+order: 30
+views: [table, kanban, tree]
+kanban: {field: status}
+relations: {feature: features}

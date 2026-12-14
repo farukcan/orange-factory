@@ -22,6 +22,7 @@ const ITEMS: Item[] = [
   {href: "#/", label: (t) => t.navOverview, pages: ["overview"], lang: undefined},
   {href: "#/decisions", label: (t) => t.navDecisions, pages: ["decisions"], lang: undefined},
   {href: "#/sessions", label: (t) => t.navSessions, pages: ["sessions", "session"], lang: undefined},
+  {href: "#/agents", label: (t) => t.navAgentSkills, pages: ["agents", "agent", "init"], lang: "en"},
   {href: "#/files", label: (t) => t.navFiles, pages: ["files"], lang: undefined},
   {href: "#/git", label: (t) => t.navGit, pages: ["git"], lang: "en"},
   {href: "#/usage", label: (t) => t.navUsage, pages: ["usage"], lang: undefined},

@@ -1,5 +1,6 @@
 import {byRecent, CardLink, Updated} from "../cards/cells";
 import {useCards} from "../cards/CardsContext";
+import {InitBanner} from "../catalog/InitBanner";
 import {Empty, Loading, PageHead} from "../components/ui";
 import {OverviewDecisions} from "../decisions/OverviewDecisions";
 import {StartMeetingButton} from "../decisions/StartMeeting";
@@ -21,6 +22,7 @@ export const Overview = () => {
   return (
     <>
       <PageHead index="01" label={t.navOverview} title={t.overviewTitle} actions={<StartMeetingButton classPath={null} />} />
+      <InitBanner />
       <OverviewDecisions />
       <OverviewSessions />
       {index === null && <Loading />}

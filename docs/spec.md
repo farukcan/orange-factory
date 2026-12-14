@@ -49,11 +49,12 @@ flowchart LR
 ```
 <proje>/
 ├── .orange-factory/
-│   ├── config.yaml     # proje adı, UI dili, kurulu şablonların sürüm/hash'i
+│   ├── config.yaml     # proje adı, dil, kart klasörü, kurulu şablon dosyalarının sha256'sı
 │   ├── hooks/          # panelin "Kur"duğu plain-node hook script'leri (gitignore; her tool call'da çalışır, hızlı olmalı)
 │   └── cache/          # gitignore: inbox, history (dosya yedekleri), panel-sessions, waiters, probe kopyaları
 ├── .claude/skills/of-*/, .claude/agents/*.md, .claude/settings.json (`card new` allow kuralı),
 │   .claude/settings.local.json (hook kayıtları, commit edilmez)
+├── CLAUDE.md                                  # Init'in işaretli Orange Factory bloğu (`<!-- orange-factory:start -->`)
 └── <herhangi bir yer>/<sınıf>/schema.yaml …   # kart sınıfları
 ```
 
@@ -177,7 +178,8 @@ RemotionLab'dan tamamı port edilir, job bağlamı (job ↔ session, `link-sessi
 - Başlatma dialoğu: prompt, hesap, model (opus / fable / sonnet / haiku), opsiyonel `--agent`
   (`.claude/agents/` + `~/.claude/agents/`, `/api/agents`), permission mode (auto varsayılan / manual /
   acceptEdits / plan; CLI'nın eski "default"u artık "manual"), effort. auto'nun sorduğu ve diğer modların
-  izinleri permission bridge MCP ile panelde onay kartı olur. Status line modu transcript'ten okur:
+  izinleri permission bridge MCP ile panelde onay kartı olur. `AskUserQuestion` aynı yoldan soru formu olur
+  (seçenekler ya da kendi cevap; bridge cevapları `updatedInput.answers` ile döner). Status line modu transcript'ten okur:
   `-p` oturumları `permission-mode` satırı yazmaz, mod kullanıcı satırlarındaki `permissionMode` alanındadır.
 - Terminal oturumuna mesaj: inbox kuyruğu + `panel-inbox` / `panel-wait` hook'ları. Hook yoksa panel uyarır;
   "Kur" butonu ya da `orange-factory hooks install` script'leri `.orange-factory/hooks/`'a kopyalar,
@@ -213,10 +215,10 @@ Her karar bir karttır (AD dahil). Hangi kararın hangi tipe gireceğinin kurall
 - AD: `status` active / superseded / reverted, `session`, `agent`.
 - MTG: `status` planned / running / done / cancelled, `participants` (agent adları), `max_rounds`, `session` (moderatör).
 
-**Kurulum** (M3; M4 init aynı kodu kullanır): `orange-factory decisions install [klasör]` ya da Kararlar
+**Kurulum** (Init aynı kodu kullanır): `orange-factory decisions install [klasör] [tr|en]` ya da Kararlar
 sayfasındaki "Kur" butonu, eksik sınıfları `<klasör>/`'e, `of-decide` / `of-meeting` skill'lerini
-`.claude/skills/`'e kopyalar. Var olan dosyanın üstüne yazmaz (güncelleme diff'i M4). Skill'lerdeki sınıf yolu
-kurarken yazılır. Skill'ler kartı `npx -y github:farukcan/orange-factory card new <sınıf> "<başlık>"` ile açar
+`.claude/skills/`'e kopyalar. Var olan dosyanın üstüne yazmaz; şablonla birebir aynıysa takibe alır (§6). Skill'lerdeki
+sınıf yolu kurarken yazılır. Skill'ler kartı `npx -y github:farukcan/orange-factory card new <sınıf> "<başlık>"` ile açar
 (sıradaki id), oturum id'si skill'de `${CLAUDE_SESSION_ID}` ile gelir. Kurulum `.claude/settings.json`
 `permissions.allow`'a `Bash(npx -y github:farukcan/orange-factory card new:*)` ekler: agent'lar hangi permission
 mode'da olursa olsun kartı sorusuz açar (yalnız bu komut; başka Bash çağrısı moda göre sorulur).
@@ -258,27 +260,63 @@ sequenceDiagram
 
 ## 6. Init, skill'ler, agent'lar
 
-- `.orange-factory/config.yaml` yoksa panel Init sayfasını açar.
-- **Adım 1 (form)**: proje adı, kısa ürün tanımı, hedef kitle, stack, UI dili, kurulacak kart sınıfları ve
-  kopyalanacakları klasör (varsayılan `docs/` → `docs/specs/`, `docs/human-decisions/`…), katalog agent'ları.
-- **Adım 2 (röportaj)**: panel `/of-init` oturumu başlatır. Claude eksikleri sorar, ürün bilgisini kartlara yazar,
-  proje başı kararları HD kartı olarak açar, projeye özel ek agent önerir/üretir.
-- Kopyalama işini kod yapar (deterministik), içerik işini Claude yapar.
-- Şablonlar projeye **kopyalanır**; `config.yaml` sürüm/hash tutar. "Agent & Skill" sayfası güncelleme varsa
-  diff gösterir, uygulama öncesi yedek alır.
+Kopyalama işini kod yapar (deterministik), içerik işini Claude yapar. Şablonlar projeye **kopyalanır**.
 
-| Katalog | İçerik (taslak) |
+**Katalog** (`templates/`):
+
+| Katalog | İçerik |
 |---|---|
-| OF skill'leri | `of-init`, `of-card` (kart yazım kuralları, id alma), `of-decide` (karar tipi seçimi), `of-meeting` |
-| Agent rolleri | product-manager, architect, developer, qa, designer, researcher |
-| Kart sınıfları | specs, features, stories, jobs, plans, ideas, knowledge, meetings, agent-/meeting-/human-decisions (agile akışı stories + jobs + plans ile; ayrı sprint/epic sınıfı yok) |
+| Kart sınıfları (`cards/tr/`, `cards/en/`) | specs, features, stories, jobs, plans, ideas, knowledge, meetings, agent-/meeting-/human-decisions; başlık ve `index.md` kuralları Init'te seçilen dilde |
+| Agent rolleri (`agents/`, EN) | product-manager, architect (opus); developer, qa, designer, researcher (sonnet). Çıktıyı projenin dilinde yazarlar |
+| OF skill'leri (`skills/`, EN) | `of-init` (röportaj), `of-card` (kart yazım kuralları, `card new`), `of-decide`, `of-meeting` |
+
+**Init** (`.orange-factory/config.yaml`'da `project` yoksa, yani Init yapılmamışsa, Genel bakış'ta "Projeyi kur" banner'ı; panel engellenmez):
+
+- Form: proje adı, kısa ürün tanımı, hedef kitle, stack, dil (tr / en), kart klasörü (varsayılan `docs/`),
+  kart sınıfları (hepsi seçili), agent rolleri, `/of-init` oturumunun ayarları (hesap, model, mode, effort).
+- Kurulum: seçilen sınıflar `<klasör>/`'e, agent'lar `.claude/agents/`'a, OF skill'leri `.claude/skills/`'e;
+  `.claude/settings.json`'a `card new` allow kuralı; `CLAUDE.md`'ye işaretli Orange Factory bloğu (yoksa dosya
+  oluşur; blok varsa güncellenir): sınıflar nerede, kart `card new` ile açılır, kararlar `of-decide` ile.
+- Aynı adda var olan sınıf / agent / skill'e dokunulmaz: içeriği şablonla birebir aynıysa takibe alınır, değilse
+  yerel sayılır (takip edilmez).
+- Sonra panel `/of-init` oturumunu form cevaplarıyla başlatır: Claude eksikleri sorar, ürün bilgisini `knowledge`
+  kartlarına (konu başına bir kart) yazar, proje başı kararları HD kartı olarak açar, projeye özel ek agent önerir.
+- `config.yaml`: proje adı, dil, kart klasörü ve kurulan her şablon dosyasının (`{{dir}}` yazılmış hali) sha256'sı.
+- Init yalnız panelde; CLI'da `decisions install` kalır (aynı kurulum kodu, takip dahil).
+
+**Agent & Skill sayfası** (04):
+
+- Agent'lar ve skill'ler: proje (`.claude/agents`, `.claude/skills`) ve kullanıcı (`<hesap>/agents`, `<hesap>/skills`,
+  her hesap için; symlink'le aynı klasörü gösterenler bir kez). İkisi de düzenlenir. Kullanıcı dosyaları panelde
+  `~/.claude/agents/x.md` gibi yollarla açılır; yol koruyucusu `~/` yollarını yalnız bu klasörlerde kabul eder,
+  kayıt aynı version-checked + yedekli save.
+- Düzenleme kart gibi: Form (frontmatter: agent `name`, `description`, `model`, `tools`, `color`; skill `name`,
+  `description`, `allowed-tools`…) + gövde önizleme ↔ Monaco, Ham sekmesi. Skill klasörünün diğer dosyaları
+  ağaçtan seçilip Monaco'da düzenlenir, yeni dosya eklenir.
+- Yeni: boş formdan (yer: proje `.claude` ya da bir hesap; ad, açıklama), katalogdan kopyala (projeye, takipli),
+  "Claude ile yaz" (yer, ad, kısa tarif → dosyayı yazan panel oturumu).
+- Güncellemeler: takipli bir dosyanın şablonu, kurulduğu `dir` ile yazılınca `config.yaml`'daki hash'ten farklıysa
+  "güncelleme var" (sayfada yalnız o zaman görünür). Her biri yerel ↔ yeni şablon diff'i (Monaco diff) ve
+  "yerelde değişti" işaretiyle; uygula = yedek + üzerine yaz, atla = yerel kalır. İkisi de yeni hash'i kaydeder;
+  liste okunduktan sonra yerel dosya değiştiyse 409. Kapsam: OF skill'leri, agent rolleri, kart sınıfı şablonları
+  (`schema.yaml` değişince kartlar geçersiz olabilir: uygulamadan sonra geçersiz kart sayısı gösterilir).
+
+```mermaid
+flowchart LR
+  tpl["templates/ (paket)"] -- "{{dir}} yaz" --> r["şablon metni"]
+  r -- "hedef yok" --> c["yaz (wx) · takibe al"]
+  r -- "hedef birebir aynı" --> t["takibe al"]
+  r -- "hedef farklı" --> l["yerel: dokunma"]
+  t & c --> cfg[".orange-factory/config.yaml<br/>installed: hedef → template, dir, sha256"]
+  cfg -- "şablon hash'i değişti" --> u["güncelleme: diff → uygula (yedek) / atla"]
+```
 
 ## 7. Panel yapısı
 
 Sidebar iki bölüm:
 
-1. **Sabit**: 01 Genel bakış · 02 Kararlar · 03 Oturumlar · 04 Dosyalar · 05 Git · 06 Harcama · 07 Hesaplar
-   (Agent & Skill M4'te gelir). 02 Kararlar: bekleyen HD'ler, verilmiş HD'ler, MD'ler (itiraz), AD'ler; filtreli.
+1. **Sabit**: 01 Genel bakış · 02 Kararlar · 03 Oturumlar · 04 Agent & Skill · 05 Dosyalar · 06 Git · 07 Harcama ·
+   08 Hesaplar. Init sayfası banner'dan ve Agent & Skill'den açılır. 02 Kararlar: bekleyen HD'ler, verilmiş HD'ler, MD'ler (itiraz), AD'ler; filtreli.
 2. **Kartlar**: keşfedilen sınıflar (`index.yaml` `order`'a göre), kart sayılarıyla.
 
 Alt kısım: aktif oturumlar (izin bekleyen işaretli), "Bildirimleri aç" (tarayıcı izni henüz sorulmadıysa), dil seçici.
@@ -297,6 +335,8 @@ adıyla görünür, içerikleri (diff) hiç gösterilmez.
   Gitignore'lu bir dosya ağaçta görünmez ama yoluyla doğrudan açılabilir.
 - Gizli (listelenmez, açılmaz, yazılmaz): `.git`, `node_modules`, `.venv`, `__pycache__`, `.ds_store`,
   `.env*`, `.orange-factory/cache`. Büyük/küçük harf duyarsız; symlink'in hedefi de kontrol edilir.
+- Kullanıcı seviyesi: `~/` ile başlayan yol yalnız bilinen hesapların (`claudeConfigDirs`) `agents/` ve `skills/`
+  klasörlerinde kabul edilir; realpath de bu köklerden birinin içinde kalmalı (dışarı giden symlink 403).
 - Kayıt: diskteki versiyondan başlamalı (yoksa 409 `changed_on_disk`); eski içerik önce `cache/history`'ye yedeklenir.
 - Silme: aynı versiyon kontrolü, önce yedek; geri alma yedeği yazar, o yolda dosya varsa 409. Oluşturma
   (yeni kart, geri alma, slug) var olan dosyanın üstüne asla yazmaz (`wx` / hard link) ve klasör zaten olmalı.
@@ -313,7 +353,7 @@ adıyla görünür, içerikleri (diff) hiç gösterilmez.
 | `orange-factory [serve]` | Paneli başlat (port: yol hash'i); terminalden (TTY) çalıştıysa tarayıcıyı aç |
 | `orange-factory validate [yol]` | Kartları şemaya ve ilişkilere göre doğrula (yol verilirse sadece altındakiler); her hata bir satır, hata ya da bozuk sınıf varsa exit 1 |
 | `orange-factory card new <sınıf-yolu> "<başlık>"` | Sıradaki id ile kart dosyası oluştur, yolu yaz (`of-card` bunu kullanır). Örn. `card new docs/ideas "Fikir"` |
-| `orange-factory decisions install [klasör]` | Karar + toplantı sınıflarını `<klasör>/`'e (varsayılan `docs`), `of-decide` / `of-meeting` skill'lerini `.claude/skills/`'e kopyala, `.claude/settings.json`'a `card new` allow kuralını ekle; var olanı ezmez |
+| `orange-factory decisions install [klasör] [tr\|en]` | Karar + toplantı sınıflarını `<klasör>/`'e (varsayılan `docs`, dil `tr`), `of-decide` / `of-meeting` skill'lerini `.claude/skills/`'e kopyala, `.claude/settings.json`'a `card new` allow kuralını ekle; var olanı ezmez, şablonla aynıysa takibe alır |
 | `orange-factory hooks install` | Terminal inbox hook'larını `.orange-factory/hooks/`'a kopyala, `.claude/settings.local.json`'a kaydet (panelin "Kur" butonuyla aynı iş) |
 
 ## 9. Milestone'lar
