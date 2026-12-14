@@ -1,0 +1,32 @@
+/* Context analysis modal in the panel's own terms: a wide dialog, the window bar with its table, and ranked token lists. */
+.dialog:has(.ctx-modal) { width: min(1100px, 94vw); max-height: 90vh; }
+.ctx-modal { gap: 14px; }
+.ctx-meta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.ctx-modal > p.muted { margin: 0; }
+
+/* A: how full, then the window as one bar; a 2px gap keeps neighbouring segments apart. */
+.ctx-hero { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; }
+.ctx-pct { font-size: 40px; font-weight: 300; line-height: 1; }
+.ctx-window .bar { height: 26px; }
+.ctx-modal .bar > span + span, .ctx-row-bar > span + span { border-left: 2px solid var(--cell); }
+.ctx-table td .swatch { vertical-align: -1px; margin-right: 8px; }
+
+/* B, C: ranked lists, two to a row. */
+.ctx-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 28px; }
+.ctx-block { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ctx-block > .label { margin: 0; }
+.ctx-sum { text-transform: none; letter-spacing: 0; }
+.ctx-legend { display: flex; gap: 14px; align-items: center; }
+.ctx-legend > span { display: inline-flex; gap: 6px; align-items: center; text-transform: none; letter-spacing: 0; }
+.ctx-list { display: flex; flex-direction: column; gap: 3px; }
+.ctx-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) 52px; gap: 10px; align-items: center; font-size: 12px; }
+.ctx-row-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ctx-row-bar { display: flex; height: 10px; }
+.ctx-row-num { text-align: right; font-variant-numeric: tabular-nums; }
+.ctx-more { align-self: flex-start; margin-top: 4px; padding: 2px 8px; font-size: 10.5px; }
+
+/* D: the last reply's usage cells. */
+.ctx-kv { display: flex; flex-direction: column; gap: 4px; }
+.ctx-kv strong { font-size: 20px; font-weight: 300; }
+
+@media (max-width: 760px) { .ctx-cols { grid-template-columns: minmax(0, 1fr); } }

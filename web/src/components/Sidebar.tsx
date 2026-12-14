@@ -1,22 +1,56 @@
+import {useState} from "react";
 import type {ProjectInfo} from "../../../shared/api";
-import type {Dict} from "../i18n/tr";
 import {ClassNav} from "../cards/ClassNav";
+import {shortId} from "../format";
 import {LANGS, useI18n} from "../i18n/context";
-import type {Route} from "../router";
+import type {Dict} from "../i18n/tr";
+import {sessionHref, type Route} from "../router";
+import {liveSessions, useSessions} from "../session/SessionsContext";
 
-/** Fixed navigation column: brand and project, numbered pages, card classes, language switch. */
+/**
+ * Fixed navigation column: brand and project, numbered pages (Sessions carries the count of open
+ * permission prompts), card classes, the sessions working now, language and notification switches.
+ */
 
-type Item = {href: string; label: (t: Dict) => string; pages: Route["page"][]};
+// `lang`: a name that stays English in every language, so a Turkish uppercase does not print "GİT".
+type Item = {href: string; label: (t: Dict) => string; pages: Route["page"][]; lang: "en" | undefined};
 
 const ITEMS: Item[] = [
-  {href: "#/", label: (t) => t.navOverview, pages: ["overview"]},
-  {href: "#/files", label: (t) => t.navFiles, pages: ["files"]},
+  {href: "#/", label: (t) => t.navOverview, pages: ["overview"], lang: undefined},
+  {href: "#/sessions", label: (t) => t.navSessions, pages: ["sessions", "session"], lang: undefined},
+  {href: "#/files", label: (t) => t.navFiles, pages: ["files"], lang: undefined},
+  {href: "#/git", label: (t) => t.navGit, pages: ["git"], lang: "en"},
+  {href: "#/usage", label: (t) => t.navUsage, pages: ["usage"], lang: undefined},
+  {href: "#/accounts", label: (t) => t.navAccounts, pages: ["accounts"], lang: undefined},
 ];
 
-type Props = {route: Route; project: ProjectInfo | null};
+const LiveList = ({route}: {route: Route}) => {
+  const {t} = useI18n();
+  const {sessions, permissions} = useSessions();
+  const live = liveSessions(sessions.data ?? []);
+  const waiting = new Set((permissions.data ?? []).map((request) => request.sessionId));
+  return (
+    <div className="sidebar-foot">
+      <p className="label">{t.liveSessions(live.length)}</p>
+      <ul className="live-list">
+        {live.map((session) => (
+          <li key={session.sessionId}>
+            <a href={sessionHref(session.sessionId)} title={session.title ?? session.sessionId}
+              className={route.page === "session" && route.id === session.sessionId ? "active" : ""}>
+              <span className={`live-dot ${waiting.has(session.sessionId) ? "live-waiting" : `live-${session.liveness}`}`} aria-hidden="true" />
+              <span>{session.title ?? shortId(session.sessionId)}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+};
 
-export const Sidebar = ({route, project}: Props) => {
+export const Sidebar = ({route, project}: {route: Route; project: ProjectInfo | null}) => {
   const {lang, t, setLang} = useI18n();
+  const waiting = useSessions().permissions.data?.length ?? 0;
+  const [notifications, setNotifications] = useState(typeof Notification === "undefined" ? "denied" : Notification.permission);
   return (
     <aside className="sidebar">
       <div className="brand">
@@ -27,12 +61,17 @@ export const Sidebar = ({route, project}: Props) => {
       <nav className="nav">
         {ITEMS.map((item, index) => (
           <a key={item.href} href={item.href} className={item.pages.includes(route.page) ? "active" : ""}>
-            <span>{String(index + 1).padStart(2, "0")} / {item.label(t)}</span>
+            <span lang={item.lang}>{String(index + 1).padStart(2, "0")} / {item.label(t)}</span>
+            {item.href === "#/sessions" && waiting > 0 && <span className="count" title={t.permissionsWaiting(waiting)}>{waiting}</span>}
           </a>
         ))}
       </nav>
       <ClassNav route={route} />
+      <LiveList route={route} />
       <div className="sidebar-foot">
+        {notifications === "default" && (
+          <button type="button" className="btn" onClick={() => void Notification.requestPermission().then(setNotifications)}>{t.enableNotifications}</button>
+        )}
         <span className="mode-toggle" role="group" aria-label={t.language}>
           {LANGS.map((code) => (
             <button key={code} type="button" className={code === lang ? "btn btn-ink" : "btn"} aria-pressed={code === lang}

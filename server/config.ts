@@ -17,3 +17,12 @@ export const ensureCacheDir = async (): Promise<string> => {
     (error.code === "EEXIST" ? undefined : Promise.reject(error)));
   return CACHE_DIR;
 };
+
+// A transcript written to within this window belongs to a session that is still working.
+export const ACTIVE_WINDOW_MS = 120_000;
+// How often live views poll a transcript for new lines.
+export const TAIL_POLL_MS = 1000;
+// First timeline batch of a session: its newest events; the page says how many older ones it left out.
+export const INITIAL_EVENTS = 400;
+// The MCP server panel sessions ask for permissions through (dist/server/permission-bridge.js).
+export const PERMISSION_BRIDGE = path.join(import.meta.dirname, "permission-bridge.js");

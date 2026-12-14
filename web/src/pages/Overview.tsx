@@ -3,24 +3,25 @@ import {useCards} from "../cards/CardsContext";
 import {Empty, Loading, PageHead} from "../components/ui";
 import {useI18n} from "../i18n/context";
 import {cardsHref} from "../router";
+import {OverviewSessions} from "./OverviewSessions";
 
-/** The landing page: what needs fixing (broken classes, invalid cards), then what changed lately. */
+/** The landing page: sessions that need the person, then card problems, then what changed lately. */
 
 const RECENT = 12;
 
 export const Overview = () => {
   const {t} = useI18n();
   const {index} = useCards();
-  if (index === null) {
-    return <Loading />;
-  }
-  const broken = index.classes.filter((cls) => cls.error !== null);
-  const invalid = index.cards.filter((card) => card.errors.length > 0);
-  const recent = [...index.cards].sort(byRecent).slice(0, RECENT);
+
+  const broken = index?.classes.filter((cls) => cls.error !== null) ?? [];
+  const invalid = index?.cards.filter((card) => card.errors.length > 0) ?? [];
+  const recent = [...index?.cards ?? []].sort(byRecent).slice(0, RECENT);
   return (
     <>
       <PageHead index="01" label={t.navOverview} title={t.overviewTitle} actions={null} />
-      {index.classes.length === 0 && <Empty text={t.noClassesHint} />}
+      <OverviewSessions />
+      {index === null && <Loading />}
+      {index?.classes.length === 0 && <Empty text={t.noClassesHint} />}
       {broken.length > 0 && (
         <section className="panel-section">
           <p className="label">{t.brokenClasses(broken.length)}</p>

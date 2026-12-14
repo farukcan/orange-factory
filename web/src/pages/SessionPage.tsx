@@ -1,0 +1,35 @@
+import {useState} from "react";
+import {PageHead} from "../components/ui";
+import {dateTime, resumeCommand, shortId, usd} from "../format";
+import {useI18n} from "../i18n/context";
+import {navigate, sessionHref} from "../router";
+import {RenameDialog} from "../session/RenameDialog";
+import {SessionView} from "../session/SessionView";
+import {useSessions} from "../session/SessionsContext";
+
+/** One session on its own page: its name, when and where it ran, what it cost, and its live view. */
+
+export const SessionPage = ({sessionId}: {sessionId: string}) => {
+  const {t} = useI18n();
+  const {sessions} = useSessions();
+  const [renaming, setRenaming] = useState(false);
+  const summary = sessions.data?.find((session) => session.sessionId === sessionId) ?? null;
+  return (
+    <>
+      <PageHead index="02" label={`${t.navSessions} / ${summary === null ? shortId(sessionId) : t.source[summary.source]}`}
+        title={summary?.title ?? t.sessionLabel(shortId(sessionId))}
+        actions={summary !== null && <button type="button" className="btn" onClick={() => setRenaming(true)}>{t.rename}</button>} />
+      {summary !== null && (
+        <p className="muted">
+          {t.sessionMeta(dateTime(summary.firstSeenAt, t.locale), dateTime(summary.lastActivityAt, t.locale), usd(summary.costUSD), summary.configDir)}
+          {" · "}<code>{resumeCommand(sessionId, summary.configDir)}</code>
+        </p>
+      )}
+      {/* A new session (resumed from this one) starts with its own timeline and no subagent open. */}
+      <SessionView key={sessionId} sessionId={sessionId} onStarted={(id) => navigate(sessionHref(id))} />
+      {renaming && summary !== null && (
+        <RenameDialog sessionId={sessionId} title={summary.title ?? ""} onDone={sessions.reload} onClose={() => setRenaming(false)} />
+      )}
+    </>
+  );
+};

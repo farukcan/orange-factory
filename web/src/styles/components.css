@@ -38,3 +38,43 @@ input:focus, textarea:focus, select:focus { box-shadow: inset 0 0 0 1px var(--in
 /* Two or more buttons fused into one control (source/preview, language). */
 .mode-toggle { display: inline-flex; }
 .mode-toggle .btn + .btn { margin-left: -1px; }
+
+/* Grids are lines, not gaps: an ink container with 1px gaps between flat cells. */
+.grid { display: grid; background: var(--ink); gap: 1px; border: 1px solid var(--ink); }
+.cell { background: var(--cell); box-shadow: var(--edge); padding: 14px 16px; min-width: 0; }
+.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.filler { background: var(--hatch), var(--alu); box-shadow: none; }
+
+/* Section heading: letter box, uppercase title, rule to the edge. */
+.section-title { display: flex; align-items: center; gap: 12px; font-size: 13px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; }
+.section-title .letter { background: var(--accent); color: var(--on-accent); padding: 1px 8px; }
+.section-title .rule { flex: 1; height: 2px; background: var(--ink); }
+
+/* Stat cell: label + synth-button dot + thin big number. */
+.stat { display: flex; flex-direction: column; gap: 10px; }
+.stat-top { display: flex; justify-content: space-between; align-items: center; }
+.dot { width: 14px; height: 14px; border-radius: 50%; flex: none; }
+.dot-0 { background: var(--accent); } .dot-1 { background: var(--blue); } .dot-2 { background: var(--yellow); }
+.dot-3 { background: var(--alu); border: 1px solid var(--ink); }
+.stat-value { font-size: 34px; font-weight: 300; line-height: 1; }
+
+.chip { display: inline-block; padding: 2px 8px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; border: 1px solid var(--ink); white-space: nowrap; }
+.chip-waiting { background: var(--accent); color: var(--on-accent); font-weight: 500; }
+.chip-live { background: var(--green); color: var(--ink); }
+.chip-neutral { background: var(--alu); color: var(--ink); }
+
+textarea { resize: vertical; min-height: 72px; }
+.table tr.link-row { cursor: pointer; }
+.table tr.link-row:hover td { background: var(--alu); }
+
+.tabs { display: flex; border: 1px solid var(--ink); background: var(--ink); gap: 1px; }
+.tabs button { flex: 1; border: 0; background: var(--cell); padding: 9px 10px; cursor: pointer; text-transform: uppercase; letter-spacing: 0.08em; font-size: 11px; }
+.tabs button.active { background: var(--ink); color: var(--cell); }
+
+.bar { display: flex; height: 12px; border: 1px solid var(--ink); background: var(--hatch), var(--alu); }
+.bar > span { height: 100%; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.swatch { width: 12px; height: 12px; border: 1px solid var(--ink); display: inline-block; }

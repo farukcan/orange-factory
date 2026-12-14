@@ -9,7 +9,12 @@ import {VIEWS, type ViewKind} from "../../shared/cards";
 
 export type Route =
   | {page: "overview"}
+  | {page: "sessions"}
+  | {page: "session"; id: string}
   | {page: "files"}
+  | {page: "git"}
+  | {page: "usage"}
+  | {page: "accounts"}
   | {page: "cards"; classPath: string; view: ViewKind | null}
   | {page: "card"; id: string}
   | {page: "missing"; hash: string};
@@ -17,6 +22,21 @@ export type Route =
 export const cardsHref = (classPath: string, view: ViewKind | null): string =>
   `#/cards/${classPath.split("/").map(encodeURIComponent).join("/")}${view === null ? "" : `?view=${view}`}`;
 export const cardHref = (id: string): string => `#/card/${encodeURIComponent(id)}`;
+export const sessionHref = (sessionId: string): string => `#/sessions/${sessionId}`;
+
+/** Goes to a hash route; the leave guard still asks first. */
+export const navigate = (target: string): void => {
+  window.location.hash = target;
+};
+
+const FIXED: Record<string, Route> = {
+  "/": {page: "overview"},
+  "/sessions": {page: "sessions"},
+  "/files": {page: "files"},
+  "/git": {page: "git"},
+  "/usage": {page: "usage"},
+  "/accounts": {page: "accounts"},
+};
 
 const decoded = (value: string): string | null => {
   try {
@@ -31,11 +51,12 @@ const parse = (hash: string): Route => {
   const rest = (prefix: string): string | null => (route.startsWith(prefix) && route.length > prefix.length ? decoded(route.slice(prefix.length)) : null);
   const classPath = rest("/cards/");
   const id = rest("/card/");
+  const sessionId = rest("/sessions/");
   const view = new URLSearchParams(query ?? "").get("view");
-  return route === "" || route === "/" ? {page: "overview"}
-    : route === "/files" ? {page: "files"}
-      : classPath !== null ? {page: "cards", classPath, view: VIEWS.find((kind) => kind === view) ?? null}
-        : id !== null ? {page: "card", id} : {page: "missing", hash};
+  return FIXED[route === "" ? "/" : route]
+    ?? (classPath !== null ? {page: "cards", classPath, view: VIEWS.find((kind) => kind === view) ?? null}
+      : id !== null ? {page: "card", id}
+        : sessionId !== null ? {page: "session", id: sessionId} : {page: "missing", hash});
 };
 
 let current = window.location.hash;

@@ -1,6 +1,6 @@
 ---
 title: Oturum izleme ve müdahale
-status: planned
+status: done
 created: 2026-12-14
 plan: PLAN-003
 ---

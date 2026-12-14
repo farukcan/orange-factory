@@ -1,9 +1,16 @@
+import {contextTr} from "./context.tr";
+import {gitTr} from "./git.tr";
+import {sessionsTr} from "./sessions.tr";
+
 /**
  * Turkish UI strings; the shape every other language must match (see en.ts). Technical terms stay
  * English. Past 100 lines on purpose: flat data, one language in one place to translate side by side.
  */
 
 export const tr = {
+  ...contextTr,
+  ...sessionsTr,
+  ...gitTr,
   locale: "tr-TR",
   brandLabel: "Agentic panel",
   navFiles: "Dosyalar",

@@ -1,8 +1,14 @@
+import {contextEn} from "./context.en";
+import {gitEn} from "./git.en";
+import {sessionsEn} from "./sessions.en";
 import type {Dict} from "./tr";
 
 /** English UI strings. Past 100 lines on purpose, like tr.ts: one flat dictionary per language. */
 
 export const en: Dict = {
+  ...contextEn,
+  ...sessionsEn,
+  ...gitEn,
   locale: "en-GB",
   brandLabel: "Agentic panel",
   navFiles: "Files",

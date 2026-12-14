@@ -2,12 +2,16 @@ import {serveStatic} from "@hono/node-server/serve-static";
 import {Hono, type Context} from "hono";
 import path from "node:path";
 import type {ProjectInfo} from "../shared/api.js";
-import {ROOT, WEB_DIST} from "./config.js";
+import {HOST, ROOT, WEB_DIST} from "./config.js";
 import {eventStream, FileEvents} from "./events.js";
 import {resolveAllowed} from "./files/paths.js";
 import {fail, onError, requestGuard} from "./http.js";
 import {cardRoutes} from "./routes/cards.js";
 import {fileRoutes} from "./routes/files.js";
+import {gitRoutes} from "./routes/git.js";
+import {sessionMessageRoutes} from "./routes/session-messages.js";
+import {sessionStatusRoutes} from "./routes/session-status.js";
+import {sessionRoutes} from "./routes/sessions.js";
 
 /**
  * The panel: API routes, project files for media previews, and the built web UI. Loopback only and
@@ -32,6 +36,10 @@ export const createApp = (port: number): Hono => {
   app.get("/api/project", (c) => c.json({name: path.basename(ROOT), root: ROOT} satisfies ProjectInfo));
   app.route("/", fileRoutes);
   app.route("/", cardRoutes);
+  app.route("/", sessionRoutes(`http://${HOST}:${port}`));
+  app.route("/", sessionMessageRoutes);
+  app.route("/", sessionStatusRoutes);
+  app.route("/", gitRoutes);
   app.get("/api/events", eventStream(new FileEvents(ROOT)));
   // Project files for previews (range requests included): exactly the file the path rules resolved,
   // sandboxed so an HTML or SVG file opened from the panel runs no script on the panel's origin.

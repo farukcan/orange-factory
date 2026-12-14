@@ -6,6 +6,8 @@ import "./styles/base.css";
 import "./styles/components.css";
 import "./styles/files.css";
 import "./styles/cards.css";
+import "./styles/git.css";
+import "./styles/usage.css";
 
 const root = document.getElementById("root");
 if (root === null) {

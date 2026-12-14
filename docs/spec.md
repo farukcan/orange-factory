@@ -24,19 +24,21 @@ RemotionLab admin panelinden (industrial-mono) gelir; generic modülleri oradan 
 ```mermaid
 flowchart LR
   subgraph pkg["orange-factory paketi"]
-    cli["bin: orange-factory<br/>serve · validate · card new"]
+    cli["bin: orange-factory<br/>serve · validate · card new · hooks install"]
     server["server (Hono)<br/>cards · sessions · files · git · usage"]
     web["web (Vite + React)<br/>Monaco · MD preview · views"]
-    tpl["templates/<br/>skills · agents · cards · hooks"]
+    tpl["templates/<br/>skills · agents · cards"]
+    hk["dist/server/hooks/<br/>derlenmiş hook script'leri"]
   end
   subgraph proj["hedef proje"]
     of[".orange-factory/<br/>config.yaml · hooks/ · cache/"]
-    claude[".claude/<br/>skills/of-* · agents/ · settings.json"]
+    claude[".claude/<br/>skills/of-* · agents/ · settings.local.json"]
     cards["**/schema.yaml olan klasörler<br/>(kart sınıfları)"]
   end
   cc["Claude Code<br/>claude -p · terminal oturumları"]
   cli --> server --> web
-  tpl -- "init: kopyala" --> of & claude & cards
+  tpl -- "init: kopyala" --> claude & cards
+  hk -- "hooks install: kopyala" --> of
   server <--> cards
   server <--> cc
   cc -- "hook: inbox" --> of
@@ -48,9 +50,9 @@ flowchart LR
 <proje>/
 ├── .orange-factory/
 │   ├── config.yaml     # proje adı, UI dili, kurulu şablonların sürüm/hash'i
-│   ├── hooks/          # init'te kopyalanan plain-node hook script'leri (hızlı olmalı: her tool call'da çalışır)
-│   └── cache/          # gitignore: inbox, dosya yedekleri, probe kopyaları
-├── .claude/skills/of-*/, .claude/agents/*.md, .claude/settings.json (hook kayıtları)
+│   ├── hooks/          # panelin "Kur"duğu plain-node hook script'leri (gitignore; her tool call'da çalışır, hızlı olmalı)
+│   └── cache/          # gitignore: inbox, history (dosya yedekleri), panel-sessions, waiters, probe kopyaları
+├── .claude/skills/of-*/, .claude/agents/*.md, .claude/settings.local.json (hook kayıtları, commit edilmez)
 └── <herhangi bir yer>/<sınıf>/schema.yaml …   # kart sınıfları
 ```
 
@@ -160,14 +162,30 @@ erDiagram
 
 ## 4. Claude oturumları
 
-RemotionLab'dan tamamı port edilir, job bağlamı çıkar:
+RemotionLab'dan tamamı port edilir, job bağlamı (job ↔ session, `link-session` hook'u) çıkar:
 
-- Proje transcript'lerini listele, timeline (chat + tool kartları), panelden başlat / mesaj / durdur / resume.
-- Panel oturumları `claude -p` stream-json, `--permission-mode auto`; kalan izinler permission bridge MCP ile kart olur.
-- Başlatma dialoğu (varsayım): prompt, model, hesap, opsiyonel `--agent`.
-- Terminal oturumuna mesaj: inbox kuyruğu + `panel-inbox` / `panel-wait` hook'ları (`.orange-factory/hooks/`).
-- Çoklu hesap (`~/.claude`, `~/.claude-*`), başka hesapta devam, 5 saat / 7 gün limitleri.
+- Liste: sadece proje kökünde başlayan oturumlar (`<config>/projects/<kodlanmış kök yolu>/*.jsonl`, tüm hesaplar).
+  Alt klasör / worktree oturumları listelenmez.
+- Oturum adı: son `custom-title` (`/rename`), yoksa Claude Code'un kendi başlığı (`ai-title`), yoksa ilk
+  kullanıcı mesajının başı. Panelden yeniden adlandırma transcript'e `custom-title` satırı ekler (dosyanın
+  mtime'ı korunur: rename etkinlik sayılmaz).
+- Timeline (chat + tool kartları, diff, görseller), panelden başlat / mesaj / durdur / resume.
+- Panel oturumları `claude -p` stream-json, panelin child process'i: panel kapanınca durur, sonra
+  panelden ya da `claude --resume <id>` ile devam edilir.
+- Başlatma dialoğu: prompt, hesap, model (opus / fable / sonnet / haiku), opsiyonel `--agent`
+  (`.claude/agents/` + `~/.claude/agents/`, `/api/agents`), permission mode (auto varsayılan / manual /
+  acceptEdits / plan; CLI'nın eski "default"u artık "manual"), effort. auto'nun sorduğu ve diğer modların
+  izinleri permission bridge MCP ile panelde onay kartı olur. Status line modu transcript'ten okur:
+  `-p` oturumları `permission-mode` satırı yazmaz, mod kullanıcı satırlarındaki `permissionMode` alanındadır.
+- Terminal oturumuna mesaj: inbox kuyruğu + `panel-inbox` / `panel-wait` hook'ları. Hook yoksa panel uyarır;
+  "Kur" butonu ya da `orange-factory hooks install` script'leri `.orange-factory/hooks/`'a kopyalar,
+  `.claude/settings.local.json`'a kaydeder (var olan ayarlar korunur).
+- Çoklu hesap (`~/.claude`, `~/.claude-*`), başka hesapta devam, 5 saat / 7 gün limitleri (Hesaplar sayfası).
+- Maliyet: transcript'teki `cost-state` (API eşdeğeri). Oturum başına (liste + status line) ve Harcama sayfası
+  (toplam, bu ay, model bazlı token/maliyet, oturum tablosu).
 - Subagent listesi + kendi timeline'ları; context analizi modalı.
+- Bildirim: izin bekleyen / turu biten panel oturumu sidebar canlı listesinde rozetle, sekme başlığında
+  işaretle ve tarayıcı bildirimiyle (Notification API, izin istenir) haber verilir.
 
 ## 5. Kararlar ve toplantılar
 
@@ -226,12 +244,18 @@ sequenceDiagram
 
 Sidebar iki bölüm:
 
-1. **Sabit**: Genel bakış · Oturumlar · Agent & Skill · Dosyalar · Git · Harcama
+1. **Sabit**: 01 Genel bakış · 02 Oturumlar · 03 Dosyalar · 04 Git · 05 Harcama · 06 Hesaplar
+   (Agent & Skill M4'te gelir)
 2. **Kartlar**: keşfedilen sınıflar (`index.yaml` `order`'a göre). `human-decisions` pending sayısı rozetle gösterilir.
 
-Alt kısım: "+ Yeni oturum", aktif oturumlar, dil seçici.
-Genel bakış (açılış sayfası): son değişen kartlar, geçersiz kartlar ve hatalı sınıflar (M1); bekleyen insan
-kararları (M3), canlı oturumlar (M2).
+Alt kısım: aktif oturumlar (izin bekleyen işaretli), "Bildirimleri aç" (tarayıcı izni henüz sorulmadıysa), dil seçici.
+"Yeni oturum" Oturumlar sayfasının başlığında; 02 Oturumlar rozetinde bekleyen izin sayısı.
+Genel bakış (açılış sayfası): son değişen kartlar, geçersiz kartlar ve hatalı sınıflar (M1); aktif oturumlar,
+izin bekleyenler (yerinde onay / ret), harcama özeti, hesap limitleri (M2); bekleyen insan kararları (M3).
+
+**Git sayfası** (M2, RemotionLab'dan tam port): değişiklikler + diff, stage / commit, push, branch değiştir /
+oluştur, geçmiş (log + commit diff'i). Gizli yollar (aşağıda) değişiklik listesinde ve commit'in dosya listesinde
+adıyla görünür, içerikleri (diff) hiç gösterilmez.
 
 **Dosyalar ve erişim kuralları** (`server/files/paths.ts`, `server/http.ts`):
 
@@ -255,6 +279,7 @@ kararları (M3), canlı oturumlar (M2).
 | `orange-factory [serve]` | Paneli başlat (port: yol hash'i); terminalden (TTY) çalıştıysa tarayıcıyı aç |
 | `orange-factory validate [yol]` | Kartları şemaya ve ilişkilere göre doğrula (yol verilirse sadece altındakiler); her hata bir satır, hata ya da bozuk sınıf varsa exit 1 |
 | `orange-factory card new <sınıf-yolu> "<başlık>"` | Sıradaki id ile kart dosyası oluştur, yolu yaz (`of-card` bunu kullanır). Örn. `card new docs/ideas "Fikir"` |
+| `orange-factory hooks install` | Terminal inbox hook'larını `.orange-factory/hooks/`'a kopyala, `.claude/settings.local.json`'a kaydet (panelin "Kur" butonuyla aynı iş) |
 
 ## 9. Milestone'lar
 

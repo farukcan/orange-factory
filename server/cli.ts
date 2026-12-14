@@ -3,10 +3,12 @@ import {createCard} from "./cards/write.js";
 import {pathArg} from "./commands/pathArg.js";
 import {serveCommand} from "./commands/serve.js";
 import {validateCommand} from "./commands/validate.js";
+import {ensureCacheDir} from "./config.js";
+import {hooksStatus, installHooks} from "./hooks/install.js";
 
 /** The `orange-factory` command, run in the project folder (docs/spec.md §8). */
 
-const USAGE = 'usage: orange-factory [serve] | validate [path] | card new <class-path> "<title>"';
+const USAGE = 'usage: orange-factory [serve] | validate [path] | card new <class-path> "<title>" | hooks install';
 
 const usage = (): number => {
   console.error(USAGE);
@@ -25,6 +27,14 @@ const run = async ([command, ...rest]: string[]): Promise<number> => {
         return usage();
       }
       console.log((await createCard({classPath: pathArg(rest[1]), title: rest[2]})).path);
+      return 0;
+    case "hooks":
+      if (rest[0] !== "install" || rest.length !== 1) {
+        return usage();
+      }
+      await ensureCacheDir();
+      await installHooks();
+      console.log(`hooks ${await hooksStatus()}: .orange-factory/hooks/, .claude/settings.local.json (new sessions get them)`);
       return 0;
     default:
       return usage();

@@ -28,12 +28,16 @@ npx github:farukcan/orange-factory
 Port proje yolundan türetilir (4300–4999); aynı proje hep aynı porttan açılır. Panel verisi projede
 `.orange-factory/` altına yazılır. Ayrıntılı tasarım: [docs/spec.md](docs/spec.md).
 
-Kart sınıfı = `schema.yaml` içeren klasör (§3). Panelin yanında iki komut:
+Kart sınıfı = `schema.yaml` içeren klasör (§3). Panelin yanında üç komut:
 
 ```sh
 npx github:farukcan/orange-factory validate [yol]                 # hata varsa exit 1
 npx github:farukcan/orange-factory card new docs/ideas "Başlık"   # yeni kartın yolunu yazar
+npx github:farukcan/orange-factory hooks install                  # terminal oturumlarına panelden mesaj için
 ```
+
+Claude Code oturumları (§4): panel projenin tüm hesaplardaki oturumlarını listeler, panelden yeni oturum
+başlatır, izin isteklerini onaylatır; terminaldeki oturuma mesaj `hooks install` ile kurulan hook'larla gider.
 
 Bu repo kendi işlerini `docs/` altındaki sınıflarla (plans, features, specs, stories, jobs, ideas) takip eder.
 
@@ -48,8 +52,11 @@ npm run typecheck    # web + server tsconfig'leri
 
 ```mermaid
 flowchart LR
-  cli["bin/orange-factory.js<br/>serve · validate · card new"] --> server["server/ (Hono, dist/server)"]
-  server -->|"/api/files · /api/cards"| files["proje dosyaları + kart sınıfları"]
+  cli["bin/orange-factory.js<br/>serve · validate · card new · hooks install"] --> server["server/ (Hono, dist/server)"]
+  server -->|"/api/files · /api/cards · /api/git"| files["proje dosyaları + kart sınıfları"]
   server -->|"/api/events (SSE, fs.watch)"| web
   server -->|"statik"| web["web/ (Vite + React, dist/web)"]
+  server -->|"/api/sessions: transcript oku, claude -p başlat"| claude["Claude Code<br/>~/.claude*/projects"]
+  claude -->|"permission bridge MCP"| server
+  hooks[".orange-factory/hooks<br/>panel-inbox · panel-wait"] -->|"inbox kuyruğu"| claude
 ```

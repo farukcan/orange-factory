@@ -59,6 +59,16 @@ export const parseBody = async <T>(c: Context, schema: z.ZodType<T>): Promise<T>
   return result.data as T;
 };
 
+const SESSION_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+/** A Claude Code session id (UUID): it names files and goes on command lines, so nothing else passes. */
+export const requireSessionId = (sessionId: string): string => {
+  if (!SESSION_ID.test(sessionId)) {
+    fail(400, `not a session id: ${sessionId}`);
+  }
+  return sessionId;
+};
+
 /** JSON error body for every failure; unexpected errors keep their message for the UI's error line. */
 export const onError = (error: Error, c: Context): Response => {
   if (error instanceof HTTPException) {
