@@ -2,9 +2,8 @@ import {execFile} from "node:child_process";
 import {lstat, readdir} from "node:fs/promises";
 import path from "node:path";
 import {promisify} from "node:util";
-import type {FileEntry, FileTree} from "../../shared/files.js";
+import {kindByName, type FileEntry, type FileTree} from "../../shared/files.js";
 import {ROOT} from "../config.js";
-import {kindByName} from "./kind.js";
 import {isHiddenName, isHiddenPath} from "./paths.js";
 
 /**

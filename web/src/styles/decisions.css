@@ -8,3 +8,5 @@
 .decision-points { display: flex; flex-direction: column; gap: 2px; margin-top: 4px; font-size: 13px; }
 .contest { display: inline-flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .meeting-agents { border: 1px solid var(--ink); padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; }
+.decision-context { border: 1px solid var(--alu); background: var(--cell); padding: 6px 10px; }
+.decision-context summary { cursor: pointer; }

@@ -1,8 +1,9 @@
-import {useState} from "react";
+import {useState, type ReactNode} from "react";
 import type {Card} from "../../../shared/cards";
 import type {DecisionNotice} from "../../../shared/decisions";
 import {messageOf, postJson} from "../api";
 import {Chip, ErrorLine} from "../components/ui";
+import {MediaGallery} from "../files/preview/MediaView";
 import {useI18n} from "../i18n/context";
 import {cardHref} from "../router";
 import {fieldText, optionsOf} from "./cards";
@@ -10,12 +11,13 @@ import {useNotices} from "./NoticesContext";
 
 /**
  * A pending human decision answered in place: one of the agent's options (its recommendation
- * marked, nothing chosen for the human) or the human's own answer, with an optional note.
+ * marked, nothing chosen for the human) or the human's own answer, with an optional note. Each option shows
+ * its media; `children` go under the title (the card's context where the card itself is not on screen).
  */
 
 const OWN = -1;
 
-export const HumanDecisionForm = ({card}: {card: Card}) => {
+export const HumanDecisionForm = ({card, children}: {card: Card; children: ReactNode}) => {
   const {t} = useI18n();
   const {add} = useNotices();
   const options = optionsOf(card);
@@ -40,6 +42,7 @@ export const HumanDecisionForm = ({card}: {card: Card}) => {
         {priority !== "" && <Chip tone={priority === "high" ? "waiting" : "neutral"}>{t.priority[priority] ?? priority}</Chip>}
       </p>
       <h3>{card.title ?? card.slug}</h3>
+      {children}
       {options.length === 0 && <p className="muted">{t.noOptions}</p>}
       {options.map((option, index) => (
         <label key={option.title} className={`decision-option${choice === index ? " chosen" : ""}`}>
@@ -50,6 +53,7 @@ export const HumanDecisionForm = ({card}: {card: Card}) => {
               {option.pros.map((point) => <span key={`+${point}`}><span className="label">{t.pros}</span> {point}</span>)}
               {option.cons.map((point) => <span key={`-${point}`}><span className="label">{t.cons}</span> {point}</span>)}
             </span>
+            {option.media.length > 0 && <MediaGallery sources={option.media} />}
           </span>
         </label>
       ))}

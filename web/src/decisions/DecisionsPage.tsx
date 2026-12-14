@@ -5,6 +5,7 @@ import {Empty, Loading, PageHead, Tabs} from "../components/ui";
 import {useI18n} from "../i18n/context";
 import {cardsWithRole, fieldText, pendingHumanDecisions} from "./cards";
 import {AgentDecisionTable, DecidedTable, MeetingDecisionTable} from "./DecisionTables";
+import {DecisionContext} from "./DecisionContext";
 import {HumanDecisionForm} from "./HumanDecisionForm";
 import {InstallDecisions} from "./InstallDecisions";
 import {NoticeList} from "./NoticesContext";
@@ -33,7 +34,7 @@ export const DecisionsPage = () => {
         {id: "meeting", label: t.tabMeeting}, {id: "agent", label: t.tabAgent},
       ]} />
       {tab === "pending" && (pending.length === 0 ? <Empty text={t.noPending} />
-        : pending.map((card) => <HumanDecisionForm key={card.path} card={card} />))}
+        : pending.map((card) => <HumanDecisionForm key={card.path} card={card}><DecisionContext card={card} /></HumanDecisionForm>))}
       {tab === "decided" && <DecidedTable cards={decided} />}
       {tab === "meeting" && <MeetingDecisionTable cards={cardsWithRole(index, "meeting-decision").sort(byRecent)} />}
       {tab === "agent" && <AgentDecisionTable cards={cardsWithRole(index, "agent-decision").sort(byRecent)} />}

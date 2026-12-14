@@ -35,7 +35,7 @@ export const RolePanel = ({card, index}: {card: Card; index: CardIndex}) => {
   return (
     <>
       <NoticeList />
-      {role === "human-decision" && card.data.status === "pending" && <HumanDecisionForm card={card} />}
+      {role === "human-decision" && card.data.status === "pending" && <HumanDecisionForm card={card}>{null}</HumanDecisionForm>}
       {role === "meeting-decision" && card.data.status === "active" && <div className="row"><ContestButton card={card} /></div>}
     </>
   );

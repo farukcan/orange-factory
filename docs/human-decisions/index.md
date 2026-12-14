@@ -14,6 +14,8 @@ birini önerir ve kararı panelde insana bırakır. Beklerken karara bağlı olm
 
 - Başlık soru gibi: "Ödeme sağlayıcısı hangisi olsun?"
 - `options`: en az iki seçenek, her birinde `pros` / `cons`. `recommended`: önerilen seçeneğin sırası (1'den).
+- Seçenek görülerek seçilecekse (görsel stil, animasyon, ses) `media`: proje köküne göre yollar ya da URL'ler
+  (png / jpg / gif / webp, mp4 / webm, mp3 / wav / ogg); panel seçeneğin altında gösterir. Gövdede `![](/yol)` de olur (baştaki `/` proje kökü).
 - `session`: kartı açan oturumun id'si (karar verilince panel o oturuma mesaj atar). `priority`: low / normal / high.
 - Gövde: bağlam, neden önemli, karar beklerken neyin durduğu.
 - `decision`, `note`, `decided_at` ve `status: decided` alanlarını panel yazar; agent yazmaz.

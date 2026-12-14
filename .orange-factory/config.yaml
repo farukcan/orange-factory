@@ -1,3 +1,7 @@
+project:
+  name: Orange Factory
+  language: tr
+  cardsDir: docs
 installed:
   docs/agent-decisions/schema.yaml:
     template: cards/tr/agent-decisions/schema.yaml
@@ -26,7 +30,7 @@ installed:
   docs/human-decisions/schema.yaml:
     template: cards/tr/human-decisions/schema.yaml
     dir: docs
-    sha256: f0b884fa68c6c1f8d77b7de2206953ff4e6aa43264a97a163b7e9e0782a7fc3c
+    sha256: 2e09d5be693e2f923e60258862e766fa9466b80593e0b848190d17fb51e64b0c
   docs/human-decisions/index.yaml:
     template: cards/tr/human-decisions/index.yaml
     dir: docs
@@ -34,7 +38,7 @@ installed:
   docs/human-decisions/index.md:
     template: cards/tr/human-decisions/index.md
     dir: docs
-    sha256: 66accaf4b8a05e193ca966d9f70267b0b943472447e9f242c4440fde68a6a957
+    sha256: 59b1bb9df1e329ed3171768180fa0f4647ad9428ca707f70a8e38af305f24cf3
   docs/ideas/schema.yaml:
     template: cards/tr/ideas/schema.yaml
     dir: docs
@@ -150,7 +154,7 @@ installed:
   .claude/skills/of-decide/SKILL.md:
     template: skills/of-decide/SKILL.md
     dir: docs
-    sha256: 08f54fca0b9d06ad182429cb3365c86715d869522de3e477e388bd61fe9df5f8
+    sha256: 2361b6d15af71e3a197eff3ef6058d0a440a3cd171c041ae6d305aa4f1858f6b
   .claude/skills/of-init/SKILL.md:
     template: skills/of-init/SKILL.md
     dir: docs
@@ -158,8 +162,4 @@ installed:
   .claude/skills/of-meeting/SKILL.md:
     template: skills/of-meeting/SKILL.md
     dir: docs
-    sha256: 8f50072387d3e77af4a6e40202c0171f7092adf2aba246ae948e38c7b5d8524f
-project:
-  name: Orange Factory
-  language: tr
-  cardsDir: docs
+    sha256: d2d06852a5948e367ea451af98345bf42ee7f58001700983b03a849a3ecfaefc

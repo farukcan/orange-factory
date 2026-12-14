@@ -6,11 +6,12 @@ import {createApp} from "../server/app";
 const PORT = 4321;
 const HOST = {host: `127.0.0.1:${PORT}`};
 const app = createApp(PORT);
-const FIXTURES = ["of-test-a&b.txt", "of-test-save.txt", "of-test-link"];
+const FIXTURES = ["of-test-a&b.txt", "of-test-save.txt", "of-test-link", "of-test-sound.wav"];
 
 beforeAll(async () => {
   await writeFile("of-test-a&b.txt", "amp");
   await writeFile("of-test-save.txt", "one");
+  await writeFile("of-test-sound.wav", "RIFF");
   await symlink("node_modules", "of-test-link");
 });
 
@@ -53,6 +54,10 @@ describe("/files", () => {
     expect(response.status).toBe(200);
     expect(response.headers.get("content-security-policy")).toBe("sandbox");
     expect(response.headers.get("x-content-type-options")).toBe("nosniff");
+  });
+
+  it("serves media hono has no type for with its type, so the browser plays it", async () => {
+    expect((await app.request("/files/of-test-sound.wav", {headers: HOST})).headers.get("content-type")).toBe("audio/wav");
   });
 
   it("serves a name with reserved characters from its encoded URL", async () => {

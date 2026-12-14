@@ -23,7 +23,9 @@ For each round, up to `max_rounds`:
 1. Call every participant in parallel with the Agent (Task) tool (`subagent_type` = the participant's name). Give
    each the agenda, the minutes so far and any human message since the last round. Ask for a short answer:
    their proposal, their concerns, and where they agree or disagree with the others.
-2. Append the round to the card body under a minutes heading: one short paragraph per participant.
+2. Append the round to the card body under a minutes heading: one short paragraph per participant. Media a
+   participant points to (images, videos, sounds) go in as `![](/path)` (a leading `/` is the project root) or
+   `![](url)`; the panel shows them.
 3. Stop early when they agree, or when only the human can settle the question.
 
 A user message that arrives during the meeting is the human's view: add it to the minutes and give it to

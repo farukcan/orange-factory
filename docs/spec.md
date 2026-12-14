@@ -133,6 +133,9 @@ gizlemez: sınıf hatalı işaretlenir, CLI exit 1 verir.
   Form sekmesiyle açılır (şeması bozuk sınıfta Ham). Yanda ilişkiler +
   backlink'ler. Kaydetme Dosyalar'daki version-checked save'i kullanır, yedek `cache/`'e.
 - **Wiki-link**: önizlemede `[[SPEC-012]]` kart detayına link olur (kod bloklarında değil).
+- **Medya**: önizlemede `![](…)` uzantıya göre görsel, video (mp4 / mov / webm / m4v) ya da ses (mp3 / wav / m4a /
+  ogg / flac / aac) oynatıcısı olur. Yol dosyaya göre, baştaki `/` proje köküne göre; http(s) URL olduğu gibi,
+  başka şema (javascript:, data:) gösterilmez.
 
 ### 3.5 Kart işlemleri ve canlı güncelleme
 
@@ -179,7 +182,8 @@ RemotionLab'dan tamamı port edilir, job bağlamı (job ↔ session, `link-sessi
   (`.claude/agents/` + `~/.claude/agents/`, `/api/agents`), permission mode (auto varsayılan / manual /
   acceptEdits / plan; CLI'nın eski "default"u artık "manual"), effort. auto'nun sorduğu ve diğer modların
   izinleri permission bridge MCP ile panelde onay kartı olur. `AskUserQuestion` aynı yoldan soru formu olur
-  (seçenekler ya da kendi cevap; bridge cevapları `updatedInput.answers` ile döner). Status line modu transcript'ten okur:
+  (seçenekler ya da kendi cevap; bridge cevapları `updatedInput.answers` ile döner). Seçeneğin `preview`'u (markdown:
+  mockup, kod, proje görselleri) seçeneğin altında gösterilir. Status line modu transcript'ten okur:
   `-p` oturumları `permission-mode` satırı yazmaz, mod kullanıcı satırlarındaki `permissionMode` alanındadır.
 - Terminal oturumuna mesaj: inbox kuyruğu + `panel-inbox` / `panel-wait` hook'ları. Hook yoksa panel uyarır;
   "Kur" butonu ya da `orange-factory hooks install` script'leri `.orange-factory/hooks/`'a kopyalar,
@@ -209,7 +213,7 @@ Her karar bir karttır (AD dahil). Hangi kararın hangi tipe gireceğinin kurall
 **Alanlar** (şablon `schema.yaml`'ları tek kaynak):
 
 - HD: `status` pending / decided / cancelled, `priority` low / normal / high, `session` (soran oturum),
-  `meeting` (toplantıdan çıktıysa), `options` (her biri `title`, `pros[]`, `cons[]`), `recommended` (1'den başlayan
+  `meeting` (toplantıdan çıktıysa), `options` (her biri `title`, `pros[]`, `cons[]`, `media[]`), `recommended` (1'den başlayan
   seçenek no), `decision` (seçilen seçeneğin başlığı ya da insanın kendi cevabı), `note`, `decided_at`.
 - MD: `status` active / contested / superseded, `meeting`, `contest_note` (insanın itirazı).
 - AD: `status` active / superseded / reverted, `session`, `agent`.
@@ -241,6 +245,10 @@ sequenceDiagram
 
 - Bekleyen HD'ler: Kararlar sayfası (02) ve Genel bakış kuyruğu (yerinde karar), HD kart sayfasında karar formu,
   02 Kararlar rozeti, sekme başlığında sayı ve tarayıcı bildirimi. Kuyruk önceliğe, sonra yaşa göre sıralı.
+- Medya (oyun projelerinde stil, karakter, animasyon, ses kararları): seçeneğin `media`'sı (proje köküne göre yol ya
+  da URL; görsel, video, ses; birden çok) seçeneğin altında galeri olur, her biri adıyla tam boy açılır. Kararlar ve
+  Genel bakış'taki formda kartın gövdesi "Bağlam" altında açılır; gövdedeki medya da görünür. Ayrı medya klasörü
+  kuralı yok: agent projenin kendi asset'ine bağlanır.
 - Kapalı oturum: mesaj inbox'ta bekler (terminalde resume edilirse hook'lar teslim eder); karar ekranında
   "Panelde devam ettir" mesajı ilk prompt yapıp oturumu panelde sürdürür (inbox'taki kopya iptal edilir).
 - MD itirazı: Kararlar sayfasında "İtiraz et" + not → `status: contested`, `contest_note`; toplantının

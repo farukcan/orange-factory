@@ -45,7 +45,7 @@ export const sessionsEn: typeof sessionsTr = {
   permissionRequest: "Permission request",
   denyDefault: "The user denied it from the panel.",
   denyReason: "Reason for denying (optional, Claude reads it)",
-  ownAnswer: "Your own answer (replaces the options)",
+  questionOwnAnswer: "Your own answer (replaces the options)",
   sendAnswers: "Answer",
   allow: "Allow",
   deny: "Deny",

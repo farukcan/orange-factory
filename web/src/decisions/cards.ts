@@ -2,7 +2,8 @@ import type {Card, CardIndex, ClassRole} from "../../../shared/cards";
 
 /** Reading decision cards out of the card index (docs/spec.md §5). Pure. */
 
-export type DecisionOption = {title: string; pros: string[]; cons: string[]};
+/** `media`: images, videos or sounds of the option (project paths from the root, or URLs). */
+export type DecisionOption = {title: string; pros: string[]; cons: string[]; media: string[]};
 
 const PRIORITY_RANK: Record<string, number> = {high: 0, normal: 1, low: 2};
 
@@ -28,6 +29,6 @@ const strings = (value: unknown): string[] => (Array.isArray(value) ? value.filt
 export const optionsOf = (card: Card): DecisionOption[] =>
   (Array.isArray(card.data.options) ? card.data.options : []).flatMap((option: unknown): DecisionOption[] => {
     const value = typeof option === "object" && option !== null ? option as Record<string, unknown> : {};
-    return typeof value.title === "string" && value.title !== "" ? [{title: value.title, pros: strings(value.pros), cons: strings(value.cons)}] : [];
+    return typeof value.title === "string" && value.title !== "" ? [{title: value.title, pros: strings(value.pros), cons: strings(value.cons), media: strings(value.media)}] : [];
   });
 

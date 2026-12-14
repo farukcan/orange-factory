@@ -6,6 +6,29 @@
 
 export type FileKind = "text" | "image" | "video" | "audio" | "binary";
 
+const BY_EXTENSION: Record<string, FileKind> = {
+  ".png": "image", ".jpg": "image", ".jpeg": "image", ".gif": "image", ".webp": "image",
+  ".mp4": "video", ".mov": "video", ".webm": "video", ".m4v": "video",
+  ".mp3": "audio", ".wav": "audio", ".m4a": "audio", ".ogg": "audio", ".flac": "audio", ".aac": "audio",
+  ".ttf": "binary", ".otf": "binary", ".woff": "binary", ".woff2": "binary", ".pdf": "binary", ".zip": "binary",
+  ".pyc": "binary", ".bin": "binary", ".npy": "binary", ".pt": "binary",
+};
+
+// As path.extname: the last "." of the last segment, not a leading one (".env" has none).
+const extensionOf = (name: string): string => {
+  const base = name.slice(name.lastIndexOf("/") + 1);
+  const dot = base.lastIndexOf(".");
+  return dot > 0 ? base.slice(dot).toLowerCase() : "";
+};
+
+/**
+ * By extension; anything not known to be media or binary is assumed text until its bytes say
+ * otherwise. SVG counts as text: it is source here (icons, diagrams), edited rather than viewed.
+ */
+export const kindByName = (name: string): FileKind => BY_EXTENSION[extensionOf(name)] ?? "text";
+
+export const isMedia = (kind: FileKind): boolean => kind === "image" || kind === "video" || kind === "audio";
+
 export type FileEntry = {path: string; kind: FileKind; bytes: number; modifiedAt: string};
 
 /** `truncated`: the listing stopped at the entry limit; the rest of the project is not shown. */

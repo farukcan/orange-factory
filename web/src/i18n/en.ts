@@ -73,7 +73,7 @@ export const en: Dict = {
   mermaidFailed: (message) => `Mermaid diagram failed: ${message}`,
   mermaidDrawing: "drawing diagram…",
   mermaidSource: "source",
-  imageOutside: (what) => `[image: ${what} · outside the project]`,
+  mediaOff: (what) => `[media: ${what} · outside the project or not http(s)]`,
   linkOnlyInBrowser: (path) => `${path} · opens only in the file browser`,
   navOverview: "Overview",
   navCards: "Cards",

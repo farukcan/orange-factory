@@ -1,13 +1,15 @@
 import {useState} from "react";
+import {LazyPreview} from "../files/preview/LazyPreview";
 import {useI18n} from "../i18n/context";
 
 /**
  * AskUserQuestion in a panel session: each question with its options (one, or several when multiSelect)
  * and the human's own answer. The answer of a question is its chosen labels joined by ", ", or the own
- * text when there is one, keyed by the question text (the Agent SDK's shape).
+ * text when there is one, keyed by the question text (the Agent SDK's shape). An option's `preview` (markdown:
+ * a mockup, a snippet, images from the project) shows under it.
  */
 
-type Question = {question: string; header: string; multiSelect: boolean; options: {label: string; description: string}[]};
+type Question = {question: string; header: string; multiSelect: boolean; options: {label: string; description: string; preview?: string}[]};
 
 const isQuestion = (value: unknown): value is Question => {
   const item = value as Partial<Question> | null;
@@ -43,13 +45,16 @@ export const QuestionsForm = ({id, questions, busy, onAnswer}: {id: string; ques
           <legend className="label">{question.header}</legend>
           <p>{question.question}</p>
           {question.options.map((option) => (
-            <label key={option.label} className="question-option">
-              <input type={question.multiSelect ? "checkbox" : "radio"} name={`${id}:${question.question}`}
-                checked={choices[index].picked.includes(option.label)} onChange={() => toggle(index, question, option.label)} />
-              <span><strong>{option.label}</strong> <span className="muted">{option.description}</span></span>
-            </label>
+            <div key={option.label}>
+              <label className="question-option">
+                <input type={question.multiSelect ? "checkbox" : "radio"} name={`${id}:${question.question}`}
+                  checked={choices[index].picked.includes(option.label)} onChange={() => toggle(index, question, option.label)} />
+                <span><strong>{option.label}</strong> <span className="muted">{option.description}</span></span>
+              </label>
+              {typeof option.preview === "string" && option.preview !== "" && <div className="question-preview"><LazyPreview path="" text={option.preview} onOpen={null} /></div>}
+            </div>
           ))}
-          <input type="text" placeholder={t.ownAnswer} value={choices[index].own}
+          <input type="text" placeholder={t.questionOwnAnswer} value={choices[index].own}
             onChange={(event) => update(index, {...choices[index], own: event.target.value})} />
         </fieldset>
       ))}

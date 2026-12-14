@@ -20,6 +20,7 @@ properties:
         title: {type: string, minLength: 1}
         pros: {type: array, items: {type: string}}
         cons: {type: array, items: {type: string}}
+        media: {type: array, items: {type: string, minLength: 1}, description: "Images, videos, sounds: a path from the project root or a URL"}
   recommended: {type: integer, minimum: 1, description: "Position of the recommended option (from 1)"}
   decision: {type: string, description: "Title of the chosen option, or the human's own answer"}
   note: {type: string, description: "The human's note"}

@@ -15,6 +15,7 @@ export const decisionsTr = {
   pros: "artı",
   cons: "eksi",
   ownAnswer: "Kendi cevabım",
+  decisionContext: "Bağlam",
   ownAnswerPlaceholder: "Seçeneklerin dışında bir karar",
   decisionNote: "Not (isteğe bağlı)",
   decide: "Karar ver",

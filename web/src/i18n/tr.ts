@@ -131,7 +131,7 @@ export const tr = {
   mermaidFailed: (message: string): string => `Mermaid diyagramı çizilemedi: ${message}`,
   mermaidDrawing: "diyagram çiziliyor…",
   mermaidSource: "kaynak",
-  imageOutside: (what: string): string => `[görsel: ${what} · proje dışında]`,
+  mediaOff: (what: string): string => `[medya: ${what} · proje dışında ya da http(s) değil]`,
   linkOnlyInBrowser: (path: string): string => `${path} · yalnızca dosya tarayıcısında açılır`,
 };
 

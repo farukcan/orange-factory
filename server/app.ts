@@ -4,6 +4,7 @@ import path from "node:path";
 import type {ProjectInfo} from "../shared/api.js";
 import {HOST, ROOT, WEB_DIST} from "./config.js";
 import {eventStream, FileEvents} from "./events.js";
+import {EXTRA_MEDIA_TYPES} from "./files/kind.js";
 import {resolveAllowed} from "./files/paths.js";
 import {fail, onError, requestGuard} from "./http.js";
 import {cardRoutes} from "./routes/cards.js";
@@ -51,7 +52,12 @@ export const createApp = (port: number): Hono => {
     const file = await resolveAllowed(filesRel(c));
     c.header("Content-Security-Policy", "sandbox");
     c.header("X-Content-Type-Options", "nosniff");
-    return serveStatic({path: file.real})(c, next);
+    const response = await serveStatic({path: file.real})(c, next);
+    const type = EXTRA_MEDIA_TYPES[path.extname(file.real).toLowerCase()];
+    if (response instanceof Response && type !== undefined) {
+      response.headers.set("Content-Type", type);
+    }
+    return response;
   });
   app.use("*", serveStatic({root: WEB_DIST}));
   return app;

@@ -1,7 +1,7 @@
 import {readFile, stat} from "node:fs/promises";
-import type {FileView} from "../../shared/files.js";
+import {isMedia, kindByName, type FileView} from "../../shared/files.js";
 import {fail} from "../http.js";
-import {fileUrl, isMedia, kindByName, looksBinary, MAX_TEXT_BYTES, versionOf} from "./kind.js";
+import {fileUrl, looksBinary, MAX_TEXT_BYTES, versionOf} from "./kind.js";
 import {resolveAllowed} from "./paths.js";
 
 /** A file as the panel opens it: media gets a URL, text gets its content and the version to save from. */

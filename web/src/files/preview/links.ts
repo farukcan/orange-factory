@@ -44,11 +44,14 @@ export const linkTarget = (fromPath: string, href: string): LinkTarget => {
   return {kind: "file", path: normalized(`${base}/${file}`)};
 };
 
-/** An image's URL: remote as written, a project file through the panel's /files route; null above the project. */
+/**
+ * A media URL: http(s) as written, a project file through the panel's /files route; null above the project or for
+ * another scheme (card fields skip react-markdown's URL filter, and agents write them).
+ */
 export const imageSrc = (fromPath: string, src: string): string | null => {
   const target = linkTarget(fromPath, src);
   if (target.kind === "external") {
-    return target.href;
+    return /^(https?:)?\/\//i.test(target.href) ? target.href : null;
   }
   return target.kind === "file" && !target.path.startsWith("..") ? `/files/${target.path.split("/").map(encodeURIComponent).join("/")}` : null;
 };

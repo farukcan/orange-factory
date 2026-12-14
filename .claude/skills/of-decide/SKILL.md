@@ -38,9 +38,11 @@ question as the agenda and the agents it concerns as participants.
 ## Human decision
 
 1. Fill `session: ${CLAUDE_SESSION_ID}`, `priority` (low / normal / high), `options` (at least two, each with
-   `title`, `pros`, `cons`) and `recommended` (the number of the option you recommend, from 1). Body: context,
-   why it matters, what waits for it. Never write `decision`, `note`, `decided_at` or `status: decided`: the
-   panel writes them.
+   `title`, `pros`, `cons`) and `recommended` (the number of the option you recommend, from 1). When the human
+   should see or hear an option to choose (art style, character, animation, sound, UI), give it `media`: paths from
+   the project root or URLs of images, videos or sounds (several are fine); use the project's own assets when they
+   exist. Body: context, why it matters, what waits for it; `![](/path)` shows media there too (a leading `/` is
+   the project root). Never write `decision`, `note`, `decided_at` or `status: decided`: the panel writes them.
 2. Do not wait. Tell the human in one line that HD-NNN needs them, then go on with work that does not depend
    on it. If nothing is left, end your turn.
 3. The panel sends you a message when the human decides, starting with `[human-decision] HD-NNN`. It carries

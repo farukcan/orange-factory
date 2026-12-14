@@ -1,6 +1,7 @@
 import {useCards} from "../cards/CardsContext";
 import {useI18n} from "../i18n/context";
 import {pendingHumanDecisions} from "./cards";
+import {DecisionContext} from "./DecisionContext";
 import {HumanDecisionForm} from "./HumanDecisionForm";
 import {NoticeList} from "./NoticesContext";
 
@@ -15,7 +16,7 @@ export const OverviewDecisions = () => {
       {pending.length > 0 && (
         <section className="panel-section">
           <p className="label">{t.decisionsWaiting(pending.length)}</p>
-          {pending.map((card) => <HumanDecisionForm key={card.path} card={card} />)}
+          {pending.map((card) => <HumanDecisionForm key={card.path} card={card}><DecisionContext card={card} /></HumanDecisionForm>)}
         </section>
       )}
     </>

@@ -46,7 +46,7 @@ export const sessionsTr = {
   permissionRequest: "İzin isteği",
   denyDefault: "Kullanıcı panelden reddetti.",
   denyReason: "Ret gerekçesi (isteğe bağlı, Claude okur)",
-  ownAnswer: "Kendi cevabın (seçeneklerin yerine geçer)",
+  questionOwnAnswer: "Kendi cevabın (seçeneklerin yerine geçer)",
   sendAnswers: "Cevapla",
   allow: "İzin ver",
   deny: "Reddet",

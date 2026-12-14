@@ -73,6 +73,7 @@
 .questions fieldset { border: 1px solid var(--ink); padding: 10px 12px; margin: 0; display: flex; flex-direction: column; gap: 6px; }
 .questions legend { float: left; width: 100%; padding: 0; }
 .question-option { display: flex; gap: 8px; align-items: baseline; cursor: pointer; }
+.question-preview { margin: 4px 0 4px 24px; border: 1px solid var(--alu); background: var(--cell); padding: 4px 10px; max-height: 360px; overflow: auto; }
 .perm-head { display: flex; gap: 10px; align-items: center; }
 .perm-head .label { color: var(--ink); }
 .queue { display: flex; flex-direction: column; gap: 1px; background: var(--ink); border: 1px solid var(--ink); }

@@ -15,6 +15,8 @@ does not depend on the decision.
 
 - The title as a question: "Which payment provider?"
 - `options`: at least two, each with `pros` / `cons`. `recommended`: the position of the recommended option (from 1).
+- When an option is chosen by seeing it (a visual style, an animation, a sound), `media`: paths from the project root or
+  URLs (png / jpg / gif / webp, mp4 / webm, mp3 / wav / ogg); the panel shows them under the option. `![](/path)` works in the body too (a leading `/` is the project root).
 - `session`: the id of the session that opened the card (the panel messages it when decided). `priority`: low / normal / high.
 - Body: the context, why it matters, what waits on the decision.
 - `decision`, `note`, `decided_at` and `status: decided` are written by the panel, never by the agent.

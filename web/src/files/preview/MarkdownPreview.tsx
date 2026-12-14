@@ -7,7 +7,7 @@ import {CodeBlock} from "./CodeBlock";
 import {splitMarkdown} from "../../../../shared/markdown";
 import {FrontmatterCard} from "./FrontmatterCard";
 import {linkTarget} from "./links";
-import {MdImage} from "./MdImage";
+import {MediaView} from "./MediaView";
 import {MermaidBlock} from "./MermaidBlock";
 import {remarkWikiLinks} from "./wikiLinks";
 import "../../styles/preview.css";
@@ -78,7 +78,7 @@ export const MarkdownPreview = ({path, text, onOpen}: MarkdownPreviewProps) => {
   const components = useMemo((): Components => ({
     a: ({href, id, children}) => <Link path={path} href={href ?? ""} id={id} root={root} opener={opener} canOpen={canOpen}>{children}</Link>,
     pre: FencedBlock,
-    img: ({src, alt}) => <MdImage path={path} src={typeof src === "string" ? src : undefined} alt={alt} />,
+    img: ({src, alt}) => (typeof src === "string" ? <MediaView fromPath={path} src={src} alt={alt ?? ""} /> : null),
     table: ({children}) => <div className="md-table"><table>{children}</table></div>,
   }), [path, canOpen]);
   // Parsing a long doc is the expensive part: kept while the text is unchanged, so re-renders

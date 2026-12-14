@@ -19,6 +19,8 @@ export const DiffEditor = ({path, original, modified}: DiffEditorProps) => {
     const editor = monaco.editor.createDiffEditor(host.current, {
       readOnly: true, theme: THEME, automaticLayout: true, minimap: {enabled: false}, scrollBeyondLastLine: false,
       fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 13, lineHeight: 20, wordWrap: "on",
+      // As in CodeEditor: Turkish letters are text, not suspicious.
+      unicodeHighlight: {nonBasicASCII: false, allowedLocales: {tr: true, en: true}},
     });
     editor.setModel(models);
     return () => {

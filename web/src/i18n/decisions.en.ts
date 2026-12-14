@@ -17,6 +17,7 @@ export const decisionsEn: typeof decisionsTr = {
   pros: "pro",
   cons: "con",
   ownAnswer: "My own answer",
+  decisionContext: "Context",
   ownAnswerPlaceholder: "A decision outside the options",
   decisionNote: "Note (optional)",
   decide: "Decide",
