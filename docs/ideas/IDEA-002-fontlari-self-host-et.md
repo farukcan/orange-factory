@@ -1,6 +1,6 @@
 ---
 title: IBM Plex Mono'yu self-host et
-status: new
+status: accepted
 created: 2026-12-14
 ---
 

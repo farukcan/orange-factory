@@ -13,11 +13,12 @@ import {fail} from "../http.js";
  */
 
 const HIDDEN_NAMES: ReadonlySet<string> = new Set([".ds_store", "node_modules", ".venv", "__pycache__", ".git"]);
-const ENV_FILE = /^\.env(\..+)?$/i;
+// Files that usually hold a secret: env files, package registry and login tokens, keys and certificates.
+const SECRET_FILE = /^(\.env(\..+)?|\.npmrc|\.netrc|id_(rsa|dsa|ecdsa|ed25519)(\.pub)?|.+\.(pem|key|p12|pfx))$/is;
 const CACHE_REL = ".orange-factory/cache";
 
 // Lowercased: APFS matches names case-insensitively, so ".GIT" opens ".git".
-export const isHiddenName = (name: string): boolean => HIDDEN_NAMES.has(name.toLowerCase()) || ENV_FILE.test(name);
+export const isHiddenName = (name: string): boolean => HIDDEN_NAMES.has(name.toLowerCase()) || SECRET_FILE.test(name);
 
 /** A project-relative path (forward slashes) that must never be listed or opened. */
 export const isHiddenPath = (rel: string): boolean => {

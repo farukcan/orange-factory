@@ -372,14 +372,17 @@ izin bekleyenler (yerinde onay / ret), harcama özeti, hesap limitleri (M2); bek
 
 **Git sayfası** (M2, RemotionLab'dan tam port): değişiklikler + diff, stage / commit, push, branch değiştir /
 oluştur, geçmiş (log + commit diff'i). Gizli yollar (aşağıda) değişiklik listesinde ve commit'in dosya listesinde
-adıyla görünür, içerikleri (diff) hiç gösterilmez.
+adıyla görünür, içerikleri (diff) hiç gösterilmez; gizli bir yoldan yeniden adlandırılan dosyanın diff'i de.
 
 **Dosyalar ve erişim kuralları** (`server/files/paths.ts`, `server/http.ts`):
 
 - Ağaç: git repo ise `git ls-files -co --exclude-standard` (gitignore uygulanır), değilse klasör taranır.
   Gitignore'lu bir dosya ağaçta görünmez ama yoluyla doğrudan açılabilir.
 - Gizli (listelenmez, açılmaz, yazılmaz): `.git`, `node_modules`, `.venv`, `__pycache__`, `.ds_store`,
-  `.env*`, `.orange-factory/cache`. Büyük/küçük harf duyarsız; symlink'in hedefi de kontrol edilir.
+  `.orange-factory/cache` ve sır dosyaları: `.env*`, `.npmrc`, `.netrc`, `*.pem`, `*.key`, `*.p12`, `*.pfx`,
+  `id_rsa` / `id_dsa` / `id_ecdsa` / `id_ed25519` (`.pub` dahil). Büyük/küçük harf duyarsız; symlink'in hedefi de
+  kontrol edilir. Gitignore'lu ama sır olmayan dosyalar ağaçta görünmez ama yolu bilinirse açılır (önizlemedeki
+  render çıktıları gibi).
 - Kullanıcı seviyesi: `~/` ile başlayan yol yalnız bilinen hesapların (`claudeConfigDirs`) `agents/` ve `skills/`
   klasörlerinde kabul edilir; realpath de bu köklerden birinin içinde kalmalı (dışarı giden symlink 403).
 - Kayıt: diskteki versiyondan başlamalı (yoksa 409 `changed_on_disk`); eski içerik önce `cache/history`'ye yedeklenir.
@@ -435,6 +438,7 @@ Her milestone'dan önce soru turu yapılır.
 | M4 | Init (form + `of-init`), katalog kopyalama, Agent & Skill sayfası + güncelleme diff'i |
 | M5 | npm yayını: `{{cli}}` (exact pin), `--version`, LICENSE, CLAUDE.md bloğu + allow rule güncelleme listesinde, "Tümünü uygula", CI + otomatik release |
 | M6 | Oturumlar arası arama (§4): ad + kullanıcı + Claude metni, subagent'lar dahil; tüm kelimeler; ilk 3 parça; mesaja atlama ve pencere görünümü |
+| M7 | Sır dosyaları gizli yollara (§7); IBM Plex Mono pakete (`@fontsource`), Google Fonts isteği yok |
 
 ## 10. Kapsam dışı
 

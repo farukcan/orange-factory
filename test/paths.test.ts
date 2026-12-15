@@ -19,6 +19,12 @@ describe("resolveAllowed", () => {
     expect(isHiddenPath(".orange-factory/cache")).toBe(true);
     expect(isHiddenPath(".orange-factory/config.yaml")).toBe(false);
     expect(isHiddenPath("docs/environment.md")).toBe(false);
+    for (const secret of [".npmrc", "app/.NETRC", "certs/server.pem", "tls.KEY", "a.p12", "b.pfx", "id_rsa", "ssh/id_ed25519.pub"]) {
+      expect(isHiddenPath(secret)).toBe(true);
+    }
+    for (const lookAlike of ["keys.md", "docs/key.ts", "id_rsa.md", "npmrc.md", "my.pem.md"]) {
+      expect(isHiddenPath(lookAlike)).toBe(false);
+    }
   });
 });
 

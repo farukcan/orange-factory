@@ -41,6 +41,9 @@ export const fileDiff = async (path: string, side: DiffSide): Promise<GitDiff> =
   if (change === null || !hasSide(change, side)) {
     return fail(404, `git reports no ${side} change at ${path}`);
   }
+  if (change.origPath !== null && isHiddenPath(change.origPath)) {
+    fail(403, `${path} was renamed from the hidden ${change.origPath}; look at its diff in the terminal`);
+  }
   const {args, okCodes} = argsFor(side, change.path, side === "staged" ? change.origPath : null);
   const {stdout, truncated} = await repo.read(diffRun(args, okCodes));
   return diffOf(stdout, truncated);

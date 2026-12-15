@@ -16,6 +16,7 @@ git("add", "-A");
 git("commit", "-qm", "init");
 process.chdir(dir);
 const {readCommit} = await import("../server/git/log");
+const {fileDiff} = await import("../server/git/diff");
 
 afterAll(async () => {
   process.chdir(home);
@@ -28,5 +29,18 @@ describe("commit view", () => {
     expect(detail.files.map((file) => file.path).sort()).toEqual([".env", "a.txt"]);
     expect(JSON.stringify(detail.diff)).toContain("visible");
     expect(JSON.stringify(detail.diff)).not.toContain("SECRET");
+  });
+
+  it("leaves out a secret renamed to a visible name, in the commit and in the staged diff", async () => {
+    // Similar enough for -M to pair them: only the removed secret line must stay out.
+    await writeFile(path.join(dir, "server.key"), "KEYLINE\nshared 1\nshared 2\nshared 3\n");
+    git("add", "-A");
+    git("commit", "-qm", "key");
+    git("mv", "server.key", "server.key.old");
+    await writeFile(path.join(dir, "server.key.old"), "shared 1\nshared 2\nshared 3\nnew\n");
+    git("add", "-A");
+    await expect(fileDiff("server.key.old", "staged")).rejects.toMatchObject({status: 403});
+    git("commit", "-qm", "rename");
+    expect(JSON.stringify((await readCommit(git("rev-parse", "HEAD").trim())).diff)).not.toContain("KEYLINE");
   });
 });

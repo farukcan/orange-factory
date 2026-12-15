@@ -52,9 +52,12 @@ const commitSha = async (sha: string): Promise<string> => {
   return resolved.stdout.trim();
 };
 
-/** Pathspecs that leave hidden paths (.env*, …) out of a commit's patch: their names stay listed, never their content. */
+/**
+ * Pathspecs that leave hidden paths (.env*, …) out of a commit's patch: their names stay listed, never their content.
+ * Without renames, so a secret renamed to a visible name (x.key → x.key.old) has its old path excluded too.
+ */
 const visiblePaths = async (sha: string): Promise<string[]> => {
-  const names = (await repo.read(readRun(["show", "--name-only", "-z", "-M", "--format=", sha]))).stdout.split("\0");
+  const names = (await repo.read(readRun(["show", "--name-only", "-z", "--no-renames", "--format=", sha]))).stdout.split("\0");
   return [":/", ...names.filter((name) => name !== "" && isHiddenPath(name)).map((name) => `:(exclude,literal,top)${name}`)];
 };
 
