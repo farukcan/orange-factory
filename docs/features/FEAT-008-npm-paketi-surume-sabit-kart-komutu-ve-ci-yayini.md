@@ -1,6 +1,6 @@
 ---
 title: npm paketi, sürüme sabit kart komutu ve CI yayını
-status: building
+status: done
 created: 2026-12-15
 plan: PLAN-007
 ---

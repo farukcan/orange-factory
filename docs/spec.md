@@ -381,6 +381,9 @@ yayınlanmaz (`--atomic`: commit de tag de gitmez). Minor / major sürüm elle: 
 edilince CI onun üstüne patch alır. İlk yayının sırası: commit → elle `npm publish` (0.1.0) → npmjs.com'da trusted
 publisher (repo `farukcan/orange-factory`, workflow `ci.yml`, doğrudan `npm publish` izni; 2 gün içinde ilk yayını
 yapmalı) → push. Sıra bozulursa CI sürüm commit'ini ve tag'i iter ama yayınlayamaz.
+Bu repo'nun kendi içinde `npx -y orange-factory@<package.json'daki sürüm>` `command not found` verir: npm kök
+paketi o sürümün kurulu hâli sayar, bin'i `node_modules/.bin`'de arar. Repo içinde `node bin/orange-factory.js`
+kullanılır; buradaki pin güncellemeleri ancak bir sonraki release commit'i çekildikten sonra çalışır.
 
 ```mermaid
 flowchart LR

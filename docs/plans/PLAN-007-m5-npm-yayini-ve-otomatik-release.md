@@ -1,6 +1,6 @@
 ---
 title: "M5: npm yayını ve otomatik release"
-status: active
+status: done
 created: 2026-12-15
 ---
 
