@@ -1,4 +1,4 @@
-import {useState, type ReactNode} from "react";
+import {Fragment, useState, type ReactNode} from "react";
 import type {Card} from "../../../shared/cards";
 import type {DecisionNotice} from "../../../shared/decisions";
 import {messageOf, postJson} from "../api";
@@ -45,17 +45,20 @@ export const HumanDecisionForm = ({card, children}: {card: Card; children: React
       {children}
       {options.length === 0 && <p className="muted">{t.noOptions}</p>}
       {options.map((option, index) => (
-        <label key={option.title} className={`decision-option${choice === index ? " chosen" : ""}`}>
-          <input type="radio" name={card.id} checked={choice === index} onChange={() => setChoice(index)} />
-          <span>
-            <strong>{option.title}</strong> {index === recommended && <span className="tl-tag">{t.recommended}</span>}
-            <span className="decision-points">
-              {option.pros.map((point) => <span key={`+${point}`}><span className="label">{t.pros}</span> {point}</span>)}
-              {option.cons.map((point) => <span key={`-${point}`}><span className="label">{t.cons}</span> {point}</span>)}
+        <Fragment key={option.title}>
+          <label className={`decision-option${choice === index ? " chosen" : ""}`}>
+            <input type="radio" name={card.id} checked={choice === index} onChange={() => setChoice(index)} />
+            <span>
+              <strong>{option.title}</strong> {index === recommended && <span className="tl-tag">{t.recommended}</span>}
+              <span className="decision-points">
+                {option.pros.map((point) => <span key={`+${point}`}><span className="label">{t.pros}</span> {point}</span>)}
+                {option.cons.map((point) => <span key={`-${point}`}><span className="label">{t.cons}</span> {point}</span>)}
+              </span>
             </span>
-            {option.media.length > 0 && <MediaGallery sources={option.media} />}
-          </span>
-        </label>
+          </label>
+          {/* After the label, not in it: a zoomable image is a button, which a label may not hold. */}
+          {option.media.length > 0 && <div className="decision-media"><MediaGallery sources={option.media} /></div>}
+        </Fragment>
       ))}
       <label className={`decision-option${choice === OWN ? " chosen" : ""}`}>
         <input type="radio" name={card.id} checked={choice === OWN} onChange={() => setChoice(OWN)} />

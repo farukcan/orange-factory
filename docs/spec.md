@@ -125,17 +125,20 @@ gizlemez: sınıf hatalı işaretlenir, CLI exit 1 verir.
 
 - **Tablo**: kolon = şema alanları, filtre, sıralama.
 - **Kanban**: `kanban.field` enum'u sütun; sütun içinde son değişen üstte. Sürükle-bırak sadece alanı yazar
-  (YAML yorumları, alan sırası ve diğer alanların yazımı korunur); kendi sütununa bırakmak bir şey yazmaz.
+  (YAML yorumları, alan sırası ve diğer alanların yazımı korunur); kendi sütununa bırakmak bir şey yazmaz. Klavyeyle:
+  kart linki odaktayken Alt+←/→ komşu sütuna taşır, odak kartta kalır ve taşıma ekran okuyucuya duyurulur.
 - **Ağaç/liste**: grup klasörleriyle.
 - **Timeline**: `timeline.start/end` tarih alanları.
 - **Kart detayı**: "Form" sekmesi (şemadan: enum → select, boolean → checkbox, `format: date` → tarih,
   relation → id seçici; gövde önizleme ↔ Monaco, önizlemeyle açılır) ve "Ham" sekmesi (tüm md Monaco'da). Kart
   Form sekmesiyle açılır (şeması bozuk sınıfta Ham). Yanda ilişkiler +
-  backlink'ler. Kaydetme Dosyalar'daki version-checked save'i kullanır, yedek `cache/`'e.
+  backlink'ler. Kaydetme Dosyalar'daki version-checked save'i kullanır, yedek `cache/`'e; "Yedekler" düğmesi
+  Dosyalar'daki yedek listesini (göster, geri yükle) editörün altında açar.
 - **Wiki-link**: önizlemede `[[SPEC-012]]` kart detayına link olur (kod bloklarında değil).
 - **Medya**: önizlemede `![](…)` uzantıya göre görsel, video (mp4 / mov / webm / m4v) ya da ses (mp3 / wav / m4a /
   ogg / flac / aac) oynatıcısı olur. Yol dosyaya göre, baştaki `/` proje köküne göre; http(s) URL olduğu gibi,
-  başka şema (javascript:, data:) gösterilmez.
+  başka şema (javascript:, data:) gösterilmez. Görsele tıklamak onu modal'da büyük açar (ad + "Yeni sekmede aç";
+  Esc ya da arka plan kapatır); kart galerisi ve karar formundaki görseller de.
 
 ### 3.5 Kart işlemleri ve canlı güncelleme
 
@@ -439,6 +442,7 @@ Her milestone'dan önce soru turu yapılır.
 | M5 | npm yayını: `{{cli}}` (exact pin), `--version`, LICENSE, CLAUDE.md bloğu + allow rule güncelleme listesinde, "Tümünü uygula", CI + otomatik release |
 | M6 | Oturumlar arası arama (§4): ad + kullanıcı + Claude metni, subagent'lar dahil; tüm kelimeler; ilk 3 parça; mesaja atlama ve pencere görünümü |
 | M7 | Sır dosyaları gizli yollara (§7); IBM Plex Mono pakete (`@fontsource`), Google Fonts isteği yok |
+| M8 | Kanban'da Alt+←/→ ile taşıma, kart sayfasında yedekler, görsel lightbox (§3) |
 
 ## 10. Kapsam dışı
 

@@ -4,6 +4,7 @@ import {ErrorLine, Loading} from "../components/ui";
 import {ConflictNotice} from "../files/ConflictNotice";
 import {FileBody} from "../files/FileBody";
 import {FormRawControls, type EditTab} from "../files/FormRawControls";
+import {HistoryList} from "../files/HistoryList";
 import {useFileEditor} from "../files/useFileEditor";
 import {dateTime} from "../format";
 import {useI18n} from "../i18n/context";
@@ -15,7 +16,7 @@ import {CardLinks} from "./CardLinks";
 /**
  * A card: the "Form" tab (fields from the schema, body in an editor or rendered) and the "Raw" tab
  * (the whole file), one edit buffer under both, saved like any file (version-checked, backed up).
- * Beside it: validation errors, links and backlinks, rename and delete.
+ * Beside it: validation errors, links and backlinks, rename and delete; below it, on demand, its backups.
  */
 
 export type DeletedCard = {path: string; backupId: string};
@@ -38,6 +39,7 @@ export const CardDetail = ({card, cls, index, movedAway, onDirtyChange, onDelete
   const {t} = useI18n();
   const editor = useFileEditor(card.path);
   const [tab, setTab] = useState<EditTab>(cls.schema === null ? "raw" : "form");
+  const [historyOpen, setHistoryOpen] = useState(false);
   useLeaveGuard(editor.dirty ? t.unsavedBody(card.path) : null);
   useEffect(() => onDirtyChange(editor.dirty), [editor.dirty, onDirtyChange]);
   // Someone else wrote it (an agent, the kanban) and nothing is pending here: show their version.
@@ -62,7 +64,10 @@ export const CardDetail = ({card, cls, index, movedAway, onDirtyChange, onDelete
             <a href={cardsHref(cls.path, null)}>{cls.settings?.title ?? cls.path}</a> · {card.path} · {dateTime(editor.view.modifiedAt, t.locale)}
           </p>
         </div>
-        <FormRawControls editor={editor} path={card.path} tab={tab} formDisabled={cls.schema === null} onTab={setTab} />
+        <div className="row">
+          <button type="button" className={historyOpen ? "btn btn-ink" : "btn"} aria-pressed={historyOpen} onClick={() => setHistoryOpen(!historyOpen)}>{t.backups}</button>
+          <FormRawControls editor={editor} path={card.path} tab={tab} formDisabled={cls.schema === null} onTab={setTab} />
+        </div>
       </div>
       {movedAway && <p className="conflict">{t.cardMovedOnDisk(card.path)}</p>}
       <ConflictNotice editor={editor} />
@@ -84,6 +89,7 @@ export const CardDetail = ({card, cls, index, movedAway, onDirtyChange, onDelete
           <CardActions card={card} editor={editor} onDeleted={onDeleted} />
         </aside>
       </div>
+      {historyOpen && <HistoryList path={card.path} historyKey={editor.historyKey} onRestore={(id) => editor.run({kind: "restore", backupId: id})} />}
     </div>
   );
 };

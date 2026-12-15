@@ -90,7 +90,8 @@ export const tr = {
   noCards: "Bu sınıfta henüz kart yok",
   filterCards: (count: number): string => `${count} kartta süz`,
   updated: "Değişti",
-  kanbanHint: (field: string): string => `Kartı sütuna sürükle: sadece "${field}" alanı yazılır`,
+  kanbanHint: (field: string): string => `Kartı sütuna sürükle ya da linkindeyken Alt+←/→: sadece "${field}" alanı yazılır`,
+  movedTo: (title: string, column: string): string => `${title} → ${column}`,
   moveFailed: (path: string, message: string): string => `${path} taşınamadı: ${message}`,
   groupRoot: "(sınıf kökü)",
   noDates: (field: string): string => `Hiçbir kartta "${field}" tarihi yok (YYYY-MM-DD).`,
@@ -132,6 +133,8 @@ export const tr = {
   mermaidDrawing: "diyagram çiziliyor…",
   mermaidSource: "kaynak",
   mediaOff: (what: string): string => `[medya: ${what} · proje dışında ya da http(s) değil]`,
+  zoomImage: (what: string): string => `Büyüt: ${what}`,
+  openInNewTab: "Yeni sekmede aç",
   linkOnlyInBrowser: (path: string): string => `${path} · yalnızca dosya tarayıcısında açılır`,
 };
 

@@ -1,6 +1,6 @@
 ---
 title: Kart detayında yedek geçmişi
-status: new
+status: accepted
 created: 2026-12-14
 ---
 

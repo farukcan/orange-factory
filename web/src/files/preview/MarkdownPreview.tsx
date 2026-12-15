@@ -10,6 +10,7 @@ import {linkTarget} from "./links";
 import {MediaView} from "./MediaView";
 import {MermaidBlock} from "./MermaidBlock";
 import {remarkWikiLinks} from "./wikiLinks";
+import {InsideLink} from "./ZoomImage";
 import "../../styles/preview.css";
 import "../../styles/preview-code.css";
 
@@ -76,7 +77,7 @@ export const MarkdownPreview = ({path, text, onOpen}: MarkdownPreviewProps) => {
   const canOpen = onOpen !== null;
   const {frontmatter, body} = useMemo(() => splitMarkdown(text), [text]);
   const components = useMemo((): Components => ({
-    a: ({href, id, children}) => <Link path={path} href={href ?? ""} id={id} root={root} opener={opener} canOpen={canOpen}>{children}</Link>,
+    a: ({href, id, children}) => <InsideLink.Provider value><Link path={path} href={href ?? ""} id={id} root={root} opener={opener} canOpen={canOpen}>{children}</Link></InsideLink.Provider>,
     pre: FencedBlock,
     img: ({src, alt}) => (typeof src === "string" ? <MediaView fromPath={path} src={src} alt={alt ?? ""} /> : null),
     table: ({children}) => <div className="md-table"><table>{children}</table></div>,

@@ -1,6 +1,6 @@
 ---
 title: Önizlemede görsel lightbox
-status: new
+status: accepted
 created: 2026-12-14
 ---
 

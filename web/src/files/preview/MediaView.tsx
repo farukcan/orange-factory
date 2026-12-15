@@ -1,6 +1,7 @@
 import {kindByName} from "../../../../shared/files";
 import {useI18n} from "../../i18n/context";
 import {imageSrc} from "./links";
+import {ZoomImage} from "./ZoomImage";
 
 /**
  * An image, video or sound from a markdown file (`![](…)`) or a card field: a project file, resolved against
@@ -22,7 +23,7 @@ export const MediaView = ({fromPath, src, alt}: Props) => {
     case "audio":
       return <audio className="media-audio" src={url} controls preload="metadata" aria-label={alt === "" ? src : alt} />;
     default:
-      return <img className="media" src={url} alt={alt} />;
+      return <ZoomImage url={url} alt={alt} name={src.split(/[?#]/)[0].split("/").pop() ?? src} />;
   }
 };
 

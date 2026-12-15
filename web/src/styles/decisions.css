@@ -5,6 +5,7 @@
 .decision-option { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--ink); background: var(--cell); padding: 8px 10px; cursor: pointer; }
 .decision-option.chosen { outline: 2px solid var(--accent); outline-offset: -2px; }
 .decision-option input { margin-top: 3px; }
+.decision-media { margin: -6px 0 0 34px; }
 .decision-points { display: flex; flex-direction: column; gap: 2px; margin-top: 4px; font-size: 13px; }
 .contest { display: inline-flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .meeting-agents { border: 1px solid var(--ink); padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; }
