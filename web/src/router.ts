@@ -15,7 +15,7 @@ export type Route =
   | {page: "agent"; path: string}
   | {page: "decisions"}
   | {page: "sessions"}
-  | {page: "session"; id: string}
+  | {page: "session"; id: string; focus: EventFocus | null}
   | {page: "files"}
   | {page: "git"}
   | {page: "usage"}
@@ -28,6 +28,10 @@ export const cardsHref = (classPath: string, view: ViewKind | null): string =>
   `#/cards/${classPath.split("/").map(encodeURIComponent).join("/")}${view === null ? "" : `?view=${view}`}`;
 export const cardHref = (id: string): string => `#/card/${encodeURIComponent(id)}`;
 export const sessionHref = (sessionId: string): string => `#/sessions/${sessionId}`;
+/** A session opened on one of its events (a search hit); `agent`: the event is in that subagent's timeline. */
+export type EventFocus = {event: string; agent: string | null};
+export const eventHref = (sessionId: string, focus: EventFocus): string =>
+  `${sessionHref(sessionId)}?event=${encodeURIComponent(focus.event)}${focus.agent === null ? "" : `&agent=${encodeURIComponent(focus.agent)}`}`;
 // A file path ("~/.claude/agents/x.md") as one segment: its slashes are encoded too.
 export const agentSkillHref = (file: string): string => `#/agents/${encodeURIComponent(file)}`;
 
@@ -63,11 +67,13 @@ const parse = (hash: string): Route => {
   const id = rest("/card/");
   const sessionId = rest("/sessions/");
   const file = rest("/agents/");
-  const view = new URLSearchParams(query ?? "").get("view");
+  const params = new URLSearchParams(query ?? "");
+  const view = params.get("view");
+  const event = params.get("event");
   return FIXED[route === "" ? "/" : route]
     ?? (classPath !== null ? {page: "cards", classPath, view: VIEWS.find((kind) => kind === view) ?? null}
       : id !== null ? {page: "card", id}
-        : sessionId !== null ? {page: "session", id: sessionId}
+        : sessionId !== null ? {page: "session", id: sessionId, focus: event === null ? null : {event, agent: params.get("agent")}}
           : file !== null ? {page: "agent", path: file} : {page: "missing", hash});
 };
 

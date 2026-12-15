@@ -41,3 +41,16 @@ export const listSubagents = async (transcriptPath: string, parentEnded: boolean
   const live = (summary: SubagentSummary): number => (summary.status === "running" ? 0 : 1);
   return summaries.sort((a, b) => live(a) - live(b) || b.startedAt.localeCompare(a.startedAt));
 };
+
+/** Every subagent transcript beside a session's that has its meta (as requireSubagent wants), with the agent's id. */
+export const subagentFiles = async (transcriptPath: string): Promise<{agentId: string; file: string}[]> => {
+  const dir = subagentsDir(transcriptPath);
+  if (await statOrNull(dir) === null) {
+    return [];
+  }
+  const names = new Set(await readdir(dir));
+  return [...names].filter((name) => name.startsWith("agent-") && name.endsWith(META_SUFFIX))
+    .map((name) => name.slice("agent-".length, -META_SUFFIX.length))
+    .filter((agentId) => AGENT_ID.test(agentId) && names.has(`agent-${agentId}.jsonl`))
+    .map((agentId) => ({agentId, file: path.join(dir, `agent-${agentId}.jsonl`)}));
+};

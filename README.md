@@ -39,7 +39,8 @@ npx orange-factory --version                      # agent'ların kart komutu bu 
 ```
 
 Claude Code oturumları (§4): panel projenin tüm hesaplardaki oturumlarını listeler, panelden yeni oturum
-başlatır, izin isteklerini onaylatır; terminaldeki oturuma mesaj `hooks install` ile kurulan hook'larla gider.
+başlatır, izin isteklerini onaylatır; terminaldeki oturuma mesaj `hooks install` ile kurulan hook'larla gider. Arama
+kutusu adın yanında mesajlarda da arar (subagent'lar dahil); bir sonuç o mesaja atlar.
 
 Kararlar ve toplantılar (§5): agent'lar `of-decide` ile karar kartı açar; insan kararları (HD) 02 Kararlar
 sayfasında yerinde verilir ve kartı açan oturuma mesaj olarak gider. "Toplantı başlat" bir MTG kartı ve

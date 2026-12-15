@@ -3,8 +3,9 @@ import {streamSSE} from "hono/streaming";
 import type {SessionStreamMessage} from "../../shared/sessions.js";
 import {fail} from "../http.js";
 import {ImageNotFoundError, transcriptImage} from "../transcripts/images.js";
+import {eventWindow} from "../transcripts/window.js";
 
-/** Route halves shared by a session and its subagents: a transcript's live stream and its pictures. */
+/** Route halves shared by a session and its subagents: a transcript's live stream, its pictures and an event window. */
 
 type Tail = (send: (message: SessionStreamMessage) => void, signal: AbortSignal) => Promise<void>;
 
@@ -41,4 +42,13 @@ export const imageResponse = async (c: Context, file: string): Promise<Response>
     }
     throw error;
   }
+};
+
+/** The events around `?around=<event id>` in the transcript `locate` finds (after the id is checked): a jump to an old message. */
+export const windowResponse = async (c: Context, locate: () => Promise<string>, imageBase: string): Promise<Response> => {
+  const around = c.req.query("around") ?? "";
+  if (around === "" || around.length > 200) {
+    fail(400, `around must name an event id, got "${around}"`);
+  }
+  return c.json(await eventWindow(await locate(), imageBase, around));
 };

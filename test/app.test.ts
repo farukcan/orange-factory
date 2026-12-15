@@ -19,6 +19,15 @@ afterAll(async () => {
   await Promise.all(FIXTURES.map((rel) => rm(rel, {recursive: true, force: true})));
 });
 
+describe("session search routes", () => {
+  it("refuse a query too short or too long and a window without an event", async () => {
+    const get = (url: string): Promise<Response> => app.request(url, {headers: HOST});
+    expect((await get("/api/sessions/search?q=%20a%20")).status).toBe(400);
+    expect((await get(`/api/sessions/search?q=${"x".repeat(201)}`)).status).toBe(400);
+    expect((await get("/api/sessions/11111111-2222-3333-4444-555555555555/window")).status).toBe(400);
+  });
+});
+
 describe("request guard", () => {
   it("refuses another host name", async () => {
     expect((await app.request("/api/project", {headers: {host: "evil.test"}})).status).toBe(403);

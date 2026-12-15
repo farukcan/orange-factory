@@ -139,3 +139,12 @@ export type SessionStatus = {
 
 /** The inbox hooks of this project (server/hooks/install.ts). */
 export type HooksStatus = "missing" | "outdated" | "installed";
+
+/** A message a session search found (docs/spec.md §4 "Arama"); `agentId`: in that subagent's transcript. */
+export type SearchHit = {agentId: string | null; eventId: string; at: string; kind: "user" | "assistant"; snippet: string};
+
+/** A session with matching messages: how many, and the first few. */
+export type SessionSearchResult = {sessionId: string; total: number; hits: SearchHit[]};
+
+/** The events around one event, for a jump to an old message; `hidden`: the older ones left out. */
+export type EventWindow = {events: TimelineEvent[]; hidden: number};

@@ -9,6 +9,8 @@ import type {PermissionRequest, QueuedMessage, SessionState, SessionStreamMessag
 export type StreamView = {
   events: TimelineEvent[];
   hidden: number;
+  // The first batch of events has come: an event not among them is older than the live view.
+  loaded: boolean;
   state: SessionState | null;
   permissions: PermissionRequest[];
   queue: QueuedMessage[];
@@ -18,7 +20,7 @@ export type StreamView = {
 
 type Action = {kind: "message"; message: SessionStreamMessage} | {kind: "connected"; value: boolean} | {kind: "reset"};
 
-const EMPTY: StreamView = {events: [], hidden: 0, state: null, permissions: [], queue: [], connected: false, streamError: null};
+const EMPTY: StreamView = {events: [], hidden: 0, loaded: false, state: null, permissions: [], queue: [], connected: false, streamError: null};
 
 const reduce = (view: StreamView, action: Action): StreamView => {
   if (action.kind === "reset") {
@@ -33,7 +35,7 @@ const reduce = (view: StreamView, action: Action): StreamView => {
       // A reconnect replays the newest events; ids keep the list free of duplicates.
       const known = new Set(view.events.map((event) => event.id));
       const fresh = message.events.filter((event) => !known.has(event.id));
-      return {...view, events: [...view.events, ...fresh], hidden: Math.max(view.hidden, message.hidden)};
+      return {...view, events: [...view.events, ...fresh], hidden: Math.max(view.hidden, message.hidden), loaded: true};
     }
     case "state":
       return {...view, state: message.state};

@@ -1,23 +1,29 @@
 import {useState} from "react";
 import type {SessionLiveness, SessionSummary} from "../../../shared/sessions";
-import {Chip, Empty, Loading, PageHead} from "../components/ui";
+import {foldText, matchesAll, queryWords} from "../../../shared/search";
+import {Chip, Empty, ErrorLine, Loading, PageHead} from "../components/ui";
 import {dateTime, shortId, usd} from "../format";
 import {useI18n} from "../i18n/context";
 import {navigate, sessionHref} from "../router";
 import {RenameDialog} from "../session/RenameDialog";
+import {SearchHits} from "../session/SearchHits";
 import {SessionsError, useSessions} from "../session/SessionsContext";
 import {StartDialog} from "../session/StartDialog";
+import {useSessionSearch} from "../session/useSessionSearch";
 
 /**
  * Every session of this project on every Claude account, newest first: name, state, where it runs,
- * account, last activity and cost. Filter by text or state; start a new one, or rename one.
+ * account, last activity and cost. Filter by state and by text: name, id and account at once, the
+ * messages once typing pauses (docs/spec.md §4 "Arama"). Start a new one, or rename one.
  */
 
 type Filter = SessionLiveness | "all" | "live";
 
-const matches = (session: SessionSummary, filter: Filter, query: string): boolean =>
-  (filter === "all" || (filter === "live" ? session.liveness !== "inactive" : session.liveness === filter))
-  && `${session.title ?? ""} ${session.sessionId} ${session.configDir}`.toLowerCase().includes(query.toLowerCase());
+const inState = (session: SessionSummary, filter: Filter): boolean =>
+  filter === "all" || (filter === "live" ? session.liveness !== "inactive" : session.liveness === filter);
+
+const named = (session: SessionSummary, words: string[]): boolean =>
+  matchesAll(foldText(`${session.title ?? ""} ${session.sessionId} ${session.configDir}`), words);
 
 export const SessionsPage = () => {
   const {t} = useI18n();
@@ -26,8 +32,11 @@ export const SessionsPage = () => {
   const [filter, setFilter] = useState<Filter>("all");
   const [starting, setStarting] = useState(false);
   const [renaming, setRenaming] = useState<SessionSummary | null>(null);
+  const search = useSessionSearch(query);
+  const words = queryWords(query);
   const waiting = new Set((permissions.data ?? []).map((request) => request.sessionId));
-  const shown = (sessions.data ?? []).filter((session) => matches(session, filter, query))
+  const shown = (sessions.data ?? []).filter((session) => inState(session, filter)
+    && (named(session, words) || search.results?.has(session.sessionId) === true))
     .sort((a, b) => b.lastActivityAt.localeCompare(a.lastActivityAt));
   return (
     <>
@@ -40,7 +49,9 @@ export const SessionsPage = () => {
           <option value="live">{t.filterLive}</option>
           {(Object.keys(t.liveness) as SessionLiveness[]).map((state) => <option key={state} value={state}>{t.liveness[state]}</option>)}
         </select>
+        {search.searching && <span className="label">{t.searchingMessages}</span>}
       </div>
+      <ErrorLine error={search.error} />
       <SessionsError />
       {sessions.data === null ? <Loading /> : shown.length === 0 ? <Empty text={t.noSessions} /> : (
         <table className="table">
@@ -49,7 +60,10 @@ export const SessionsPage = () => {
           <tbody>
             {shown.map((session) => (
               <tr key={session.sessionId} className="link-row" onClick={() => navigate(sessionHref(session.sessionId))}>
-                <td>{session.title ?? <span className="muted">{shortId(session.sessionId)}</span>}</td>
+                <td>
+                  {session.title ?? <span className="muted">{shortId(session.sessionId)}</span>}
+                  <SearchHits sessionId={session.sessionId} result={search.results?.get(session.sessionId) ?? null} words={words} />
+                </td>
                 <td>{waiting.has(session.sessionId) ? <Chip tone="waiting">{t.permissionRequest}</Chip>
                   : <Chip tone={session.liveness === "inactive" ? "neutral" : "live"}>{t.liveness[session.liveness]}</Chip>}</td>
                 <td>{t.source[session.source]}</td>

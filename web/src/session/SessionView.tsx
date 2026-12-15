@@ -1,14 +1,15 @@
-import {useMemo, useState} from "react";
+import {useEffect, useMemo, useState} from "react";
 import type {SessionStatus} from "../../../shared/sessions";
 import {usePolled} from "../api";
 import {Chip, ErrorLine} from "../components/ui";
 import {shortId} from "../format";
 import {useI18n} from "../i18n/context";
+import {navigate, sessionHref, type EventFocus} from "../router";
 import {Composer} from "./Composer";
+import {FocusTimeline} from "./FocusTimeline";
 import {PermissionCard} from "./PermissionCard";
 import {StatusLine} from "./StatusLine";
 import {SubagentLinksContext, type SubagentLinks} from "./subagent-links";
-import {Timeline} from "./timeline/Timeline";
 import {useFollowBottom} from "./useFollowBottom";
 import {useSessionStream} from "./useSessionStream";
 
@@ -16,20 +17,27 @@ import {useSessionStream} from "./useSessionStream";
  * Live session: timeline that follows new events while you are at the bottom, prompts, message
  * box, status line. A subagent picked in the status line (or from its Agent card) takes the
  * timeline's place; the session's permission prompts stay under it, since a subagent's land there.
+ * `focus` (a search hit) opens the subagent it is in and the timeline on it.
  */
 
 const STATUS_POLL_MS = 3000;
 
-type Props = {sessionId: string; onStarted: (sessionId: string) => void};
+type Props = {sessionId: string; focus: EventFocus | null; onStarted: (sessionId: string) => void};
 
-export const SessionView = ({sessionId, onStarted}: Props) => {
+export const SessionView = ({sessionId, focus, onStarted}: Props) => {
   const {t} = useI18n();
   const view = useSessionStream(`/api/sessions/${sessionId}/stream`);
   const status = usePolled<SessionStatus>(`/api/sessions/${sessionId}/status`, STATUS_POLL_MS);
-  const [agentId, setAgentId] = useState<string | null>(null);
+  const [agentId, setAgentId] = useState<string | null>(focus?.agent ?? null);
+  // Another hit of the same session (Back / Forward) may be in another timeline.
+  useEffect(() => { if (focus !== null) { setAgentId(focus.agent); } }, [focus?.event, focus?.agent]);
   const agentView = useSessionStream(agentId === null ? null : `/api/sessions/${sessionId}/subagents/${agentId}/stream`);
   const shown = agentId === null ? view : agentView;
-  const {scroller, following, onScroll, jump} = useFollowBottom(`${agentId}:${shown.events.length}:${view.permissions.length}:${view.queue.length}`);
+  const focused = focus !== null && focus.agent === agentId ? focus.event : null;
+  // Opened on a search hit, the view never follows new events; going to the end leaves the hit.
+  const {scroller, following, onScroll, jump} = useFollowBottom(focused !== null ? `focus:${focused}`
+    : `${agentId}:${shown.events.length}:${view.permissions.length}:${view.queue.length}`);
+  const latest = (): void => { navigate(sessionHref(sessionId)); jump(); };
   const subagents = status.data?.subagents ?? [];
   const agent = subagents.find((item) => item.agentId === agentId) ?? null;
   // Rebuilt only when the call → subagent pairs change, not on every status poll.
@@ -56,7 +64,7 @@ export const SessionView = ({sessionId, onStarted}: Props) => {
           <span className="mono-id">{t.sessionLabel(shortId(sessionId))}{view.state === null ? "" : ` · ${view.state.configDir}`}</span>
           {!view.connected && <span className="mono-id">{t.awaitingConnection}</span>}
         </div>
-        {!following && <button type="button" className="btn" onClick={jump}>{t.jumpToEnd}</button>}
+        {(!following || focused !== null) && <button type="button" className="btn" onClick={focused !== null ? latest : jump}>{t.jumpToEnd}</button>}
       </div>
       {agentId !== null && (
         <div className="subagent-bar">
@@ -70,9 +78,10 @@ export const SessionView = ({sessionId, onStarted}: Props) => {
       {agentId !== null && <ErrorLine error={agentView.streamError} />}
       <div className="session-scroll" ref={scroller} onScroll={onScroll}>
         <SubagentLinksContext.Provider value={links}>
-          {agentId === null
-            ? <Timeline key="session" events={view.events} hidden={view.hidden} working={working} userLabel={t.you} />
-            : <Timeline key={agentId} events={agentView.events} hidden={agentView.hidden} working={agent?.status === "running"} userLabel={t.task} />}
+          <FocusTimeline key={agentId ?? "session"} stream={shown} focus={focused}
+            windowUrl={`/api/sessions/${sessionId}${agentId === null ? "" : `/subagents/${agentId}`}/window`}
+            working={agentId === null ? working : agent?.status === "running"} userLabel={agentId === null ? t.you : t.task}
+            onLatest={latest} />
         </SubagentLinksContext.Provider>
         {view.permissions.map((request) => <PermissionCard key={request.id} request={request} />)}
       </div>

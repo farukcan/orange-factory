@@ -45,7 +45,7 @@ const PageFor = ({route}: {route: Route}) => {
     case "sessions":
       return <SessionsPage />;
     case "session":
-      return <SessionPage key={route.id} sessionId={route.id} />;
+      return <SessionPage key={route.id} sessionId={route.id} focus={route.focus} />;
     case "files":
       return <ProjectFiles />;
     case "git":

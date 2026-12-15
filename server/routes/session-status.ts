@@ -5,11 +5,11 @@ import {locateSession} from "../sessions/liveness.js";
 import {sessionStatus} from "../sessions/status.js";
 import {requireSubagent} from "../sessions/subagents.js";
 import {tailSubagent} from "../transcripts/tail.js";
-import {imageResponse, tailResponse} from "./transcript-io.js";
+import {imageResponse, tailResponse, windowResponse} from "./transcript-io.js";
 
 /**
  * A session's status line (folder, branch, model, context, mode, subagents), the context window
- * breakdown of the session or of one of its subagents, and its subagents' timelines.
+ * breakdown of the session or of one of its subagents, and its subagents' timelines (live, or a window).
  */
 
 export const sessionStatusRoutes = new Hono()
@@ -31,6 +31,12 @@ export const sessionStatusRoutes = new Hono()
     const file = await requireSubagent((await locateSession(sessionId)).transcriptPath, agentId);
     return tailResponse(c, {sessionId, agentId, transcriptPath: file},
       (send, signal) => tailSubagent(file, `/api/sessions/${sessionId}/subagents/${agentId}`, send, signal));
+  })
+  .get("/api/sessions/:id/subagents/:agentId/window", async (c) => {
+    const sessionId = requireSessionId(c.req.param("id"));
+    const agentId = c.req.param("agentId");
+    return windowResponse(c, async () => requireSubagent((await locateSession(sessionId)).transcriptPath, agentId),
+      `/api/sessions/${sessionId}/subagents/${agentId}`);
   })
   .get("/api/sessions/:id/subagents/:agentId/images/:offset/:index", async (c) => {
     const sessionId = requireSessionId(c.req.param("id"));

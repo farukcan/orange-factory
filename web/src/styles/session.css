@@ -7,6 +7,9 @@
 .tl-row { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 10px; padding: 6px 12px; }
 .tl-time { font-size: 10.5px; color: var(--muted); padding-top: 5px; }
 .tl-row-user, .tl-row-assistant { padding-top: 12px; padding-bottom: 12px; }
+/* A search hit opened on the timeline; the bar of a window of older events. */
+.tl-row-focus { box-shadow: inset 3px 0 0 var(--accent); background: #fff3ec; }
+.tl-window-bar { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--ink); background: var(--alu); }
 .tl-plain { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink); }
 
 /* The person's message: an ink-edged sheet; one sent from the panel says so on an orange tab. */
@@ -81,3 +84,10 @@
 .queue-text { background: var(--cell); padding: 2px 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .composer { border-top: 1px solid var(--ink); padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
 .composer .composer-hint { text-transform: none; letter-spacing: 0; }
+
+/* Session search hits under a row's name: who and when, then the snippet with the words marked. */
+.hits { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; min-width: 300px; }
+.hit { display: flex; flex-direction: column; gap: 1px; padding: 4px 8px; border-left: 2px solid var(--alu-dark); color: var(--body); text-decoration: none; }
+.hit:hover { border-left-color: var(--accent); background: var(--alu); }
+.hit-text { overflow-wrap: anywhere; }
+.hit-text mark { background: #ffd9c7; color: var(--ink); }

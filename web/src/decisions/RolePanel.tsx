@@ -20,7 +20,7 @@ const MeetingSession = ({card}: {card: Card}) => {
     return null;
   }
   return card.data.status === "running"
-    ? <SessionView key={sessionId} sessionId={sessionId} onStarted={(id) => navigate(sessionHref(id))} />
+    ? <SessionView key={sessionId} sessionId={sessionId} focus={null} onStarted={(id) => navigate(sessionHref(id))} />
     : <p className="muted"><a href={sessionHref(sessionId)}>{t.moderatorSession(shortId(sessionId))}</a></p>;
 };
 

@@ -194,6 +194,34 @@ RemotionLab'dan tamamı port edilir, job bağlamı (job ↔ session, `link-sessi
 - Subagent listesi + kendi timeline'ları; context analizi modalı.
 - Bildirim: izin bekleyen / turu biten panel oturumu sidebar canlı listesinde rozetle, sekme başlığında
   işaretle ve tarayıcı bildirimiyle (Notification API, izin istenir) haber verilir.
+- Arama (M6): Oturumlar sayfasının arama kutusu oturum adının yanında mesajlarda da arar. Aranan: kullanıcının
+  yazdıkları (panel mesajları dahil) ve Claude'un metin cevapları; ana oturumlar ve subagent transcript'leri.
+  Thinking, tool çağrıları ve tool sonuçları aranmaz.
+  - Eşleşme: sorgu boşluklarla kelimelere bölünür, her kelime aynı mesajda (ya da adda) geçmeli, sıra önemsiz.
+    Büyük/küçük harf duyarsız; i, ı, İ, I aynı harf sayılır. Mesaj araması en az 2 karakterle başlar.
+  - Liste sırası aynı kalır (son etkinlik). Eşleşen oturumun satırında en fazla 3 parça (kim · zaman · eşleşmenin
+    çevresi, kelimeler vurgulu) ve toplam eşleşme sayısı. Parçaya tıklamak o mesaja atlar:
+    `#/sessions/<id>?event=<olay id>` (subagent'ta `&agent=<agent id>`).
+  - Atlama: mesaj canlı görünümde yüklüyse (en yeni 400 olay) oraya kayar ve vurgular. Değilse pencere görünümü:
+    mesajın 200 öncesi ve 200 sonrası, canlı değil; üstte "En yeniye dön". Olay bulunamazsa hata satırı.
+  - Index yok: mesaj metinleri bellekte tutulur, transcript'ler başlıktaki gibi kaldığı yerden okunur. Panel
+    açıldıktan sonraki ilk arama tüm transcript'leri okur (büyük projede birkaç saniye).
+
+```mermaid
+sequenceDiagram
+  participant U as Oturumlar sayfası
+  participant S as Server
+  participant V as Oturum sayfası
+  U->>S: GET /api/sessions/search?q=
+  S-->>U: oturum başına toplam + ilk 3 parça (olay id'li)
+  U->>V: #/sessions/<id>?event=<olay id>
+  alt olay canlı görünümde
+    V->>V: kaydır + vurgula
+  else daha eski
+    V->>S: GET …/window?around=<olay id>
+    S-->>V: ±200 olay
+  end
+```
 
 ## 5. Kararlar ve toplantılar
 
@@ -406,6 +434,7 @@ Her milestone'dan önce soru turu yapılır.
 | M3 | Karar sınıfları, human-decision UI + oturuma bildirim, `of-decide`, `of-meeting`, toplantı başlatma |
 | M4 | Init (form + `of-init`), katalog kopyalama, Agent & Skill sayfası + güncelleme diff'i |
 | M5 | npm yayını: `{{cli}}` (exact pin), `--version`, LICENSE, CLAUDE.md bloğu + allow rule güncelleme listesinde, "Tümünü uygula", CI + otomatik release |
+| M6 | Oturumlar arası arama (§4): ad + kullanıcı + Claude metni, subagent'lar dahil; tüm kelimeler; ilk 3 parça; mesaja atlama ve pencere görünümü |
 
 ## 10. Kapsam dışı
 

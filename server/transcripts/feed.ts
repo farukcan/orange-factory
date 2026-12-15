@@ -15,7 +15,7 @@ export type Send = (message: SessionStreamMessage) => void;
 type Parsed = {events: TimelineEvent[]; errors: string[]};
 
 /** One bad line (a corrupt write) is reported and skipped; it must not end the stream for good. */
-const toEvents = (imageBase: string, lines: {text: string; offset: number}[]): Parsed => {
+export const toEvents = (imageBase: string, lines: {text: string; offset: number}[]): Parsed => {
   const results = lines.filter((line) => line.text.includes('"type":"user"') || line.text.includes('"type":"assistant"')
     || line.text.includes('"hook_additional_context"'))
     .map((line): TimelineEvent[] | string => {

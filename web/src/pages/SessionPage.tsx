@@ -2,14 +2,14 @@ import {useState} from "react";
 import {PageHead} from "../components/ui";
 import {dateTime, resumeCommand, shortId, usd} from "../format";
 import {useI18n} from "../i18n/context";
-import {navigate, sessionHref} from "../router";
+import {navigate, sessionHref, type EventFocus} from "../router";
 import {RenameDialog} from "../session/RenameDialog";
 import {SessionView} from "../session/SessionView";
 import {useSessions} from "../session/SessionsContext";
 
-/** One session on its own page: its name, when and where it ran, what it cost, and its live view. */
+/** One session on its own page: its name, when and where it ran, what it cost, and its live view (opened on `focus`, if set). */
 
-export const SessionPage = ({sessionId}: {sessionId: string}) => {
+export const SessionPage = ({sessionId, focus}: {sessionId: string; focus: EventFocus | null}) => {
   const {t} = useI18n();
   const {sessions} = useSessions();
   const [renaming, setRenaming] = useState(false);
@@ -26,7 +26,7 @@ export const SessionPage = ({sessionId}: {sessionId: string}) => {
         </p>
       )}
       {/* A new session (resumed from this one) starts with its own timeline and no subagent open. */}
-      <SessionView key={sessionId} sessionId={sessionId} onStarted={(id) => navigate(sessionHref(id))} />
+      <SessionView key={sessionId} sessionId={sessionId} focus={focus} onStarted={(id) => navigate(sessionHref(id))} />
       {renaming && summary !== null && (
         <RenameDialog sessionId={sessionId} title={summary.title ?? ""} onDone={sessions.reload} onClose={() => setRenaming(false)} />
       )}
