@@ -1,15 +1,23 @@
 import * as monaco from "monaco-editor/editor/editor.api";
 import EditorWorker from "monaco-editor/editor/editor.worker?worker";
+import JsonWorker from "monaco-editor/languages/features/json/json.worker?worker";
 import "monaco-editor/features/register.all";
 import "monaco-editor/languages/definitions/register.all";
+import {jsonDefaults} from "monaco-editor/languages/features/json/register";
 
 /**
- * Monaco with every editor feature and syntax colouring for every language, but no language
- * services (TypeScript, JSON, CSS workers): one small worker, and the panel edits files rather than
- * type-checks them. Themed in the panel's industrial-mono palette.
+ * Monaco with every editor feature and syntax colouring for every language. JSON has no colouring of
+ * its own, so it comes with its language service (worker loaded on the first JSON file); the others
+ * (TypeScript, CSS, HTML) stay without one: the panel edits files rather than type-checks them.
+ * Themed in the panel's industrial-mono palette.
  */
 
-window.MonacoEnvironment = {getWorker: () => new EditorWorker()};
+window.MonacoEnvironment = {getWorker: (_id, label) => label === "json" ? new JsonWorker() : new EditorWorker()};
+// tsconfig.json, .vscode/*.json and the like are JSONC: comments and trailing commas there are not errors.
+// Schemas are never fetched (no network from the panel), so a `$schema` link is not a warning either.
+jsonDefaults.setDiagnosticsOptions({
+  ...jsonDefaults.diagnosticsOptions, comments: "ignore", trailingCommas: "ignore", schemaRequest: "ignore",
+});
 
 export const THEME = "orange-mono";
 

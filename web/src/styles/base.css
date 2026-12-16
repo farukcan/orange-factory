@@ -36,7 +36,8 @@ pre { margin: 0; font: inherit; white-space: pre-wrap; word-break: break-word; }
 code { background: var(--alu); padding: 0 4px; }
 
 .app { display: grid; grid-template-columns: 232px 1fr; min-height: 100vh; }
-.main { padding: 28px 32px 48px; display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+/* `main.main`, not `.main`: Monaco's suggest rows are `div.main` too. */
+main.main { padding: 28px 32px 48px; display: flex; flex-direction: column; gap: 24px; min-width: 0; }
 
 /* Sidebar: a column of printed cells on the metal plate. */
 .sidebar { border-right: 1px solid var(--ink); display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; }

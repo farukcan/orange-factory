@@ -13,7 +13,7 @@ RemotionLab admin panelinden (industrial-mono) gelir; generic modülleri oradan 
 | Dağıtım | Panel kodu pakette yaşar; projeye sadece veri yazılır. npm'de public `orange-factory` (MIT): panel `npx orange-factory` (sürümsüz), agent'ların kart komutu `npx -y orange-factory@<sürüm>` (exact pin, HD-002). Yayın CI'dan (§8) |
 | Kod kaynağı | RemotionLab `admin/` generic kısımları port edilir; jobs/gates/videos/channels çıkar. RemotionLab'a dokunulmaz |
 | Stack (varsayım) | Node ≥ 22, Hono, Vite + React 19 + TS. Server derlenmiş JS olarak paketlenir |
-| Editör | Monaco (+ `monaco-yaml`: schema.yaml ve frontmatter için JSON Schema autocomplete) |
+| Editör | Monaco: her dilde renklendirme. Language service yalnız JSON'da (renk + sözdizimi hatası; worker ilk JSON dosyasında yüklenir); TS / CSS / HTML / YAML'da yok |
 | UI dili | TR + EN (i18n, tipli sözlük, kütüphane yok) |
 | Tema (varsayım) | RemotionLab industrial-mono birebir, sadece light |
 | Port | Proje başı panel; port `4300 + sha256(yol) % 700`, doluysa sıradaki boş port (en çok 50 deneme) |
