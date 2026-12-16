@@ -3,7 +3,7 @@ import EditorWorker from "monaco-editor/editor/editor.worker?worker";
 import JsonWorker from "monaco-editor/languages/features/json/json.worker?worker";
 import "monaco-editor/features/register.all";
 import "monaco-editor/languages/definitions/register.all";
-import {jsonDefaults} from "monaco-editor/languages/features/json/register";
+import {getWorker as getJsonWorker, jsonDefaults} from "monaco-editor/languages/features/json/register";
 
 /**
  * Monaco with every editor feature and syntax colouring for every language. JSON has no colouring of
@@ -40,5 +40,20 @@ monaco.editor.defineTheme(THEME, {
 
 /** Prose wraps; code keeps its lines. */
 export const wraps = (path: string): boolean => /\.(md|markdown|mdx|txt)$/i.test(path) || !/\.[^/]+$/.test(path);
+
+/**
+ * The language of a file, picked from its name the way the editor picks it, ready to colorize. JSON's
+ * tokenizer comes with its language service, set up from a chunk of its own once a JSON model exists:
+ * the throwaway model starts that, and the worker getter resolves after it.
+ */
+export const colorizerLanguage = async (path: string): Promise<string> => {
+  const model = monaco.editor.createModel("", undefined, monaco.Uri.file(`/${crypto.randomUUID()}/${path}`));
+  const language = model.getLanguageId();
+  model.dispose();
+  if (language === "json") {
+    await getJsonWorker();
+  }
+  return language;
+};
 
 export {monaco};

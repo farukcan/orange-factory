@@ -25,6 +25,7 @@ export const gitEn: typeof gitTr = {
   gitNoDiff: "No diff (maybe only a mode change or an empty file)",
   gitBinary: "Binary file: no line diff to show.",
   gitDiffTruncated: "Diff is longer than 512 KB: showing its start.",
+  gitDiffColorFailed: (error: string) => `Could not colour the diff: ${error}`,
   gitCommitPlaceholder: "Commit message (first line is the title)",
   gitCommitMessage: "Commit message",
   gitNothingStaged: "Nothing staged",

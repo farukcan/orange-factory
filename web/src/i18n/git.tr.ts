@@ -23,6 +23,7 @@ export const gitTr = {
   gitNoDiff: "Fark yok (yalnızca mod ya da boş dosya değişikliği olabilir)",
   gitBinary: "İkili dosya: satır farkı gösterilemez.",
   gitDiffTruncated: "Fark 512 KB'tan uzun: ilk kısmı gösteriliyor.",
+  gitDiffColorFailed: (error: string) => `Fark renklendirilemedi: ${error}`,
   gitCommitPlaceholder: "Commit mesajı (ilk satır başlık)",
   gitCommitMessage: "Commit mesajı",
   gitNothingStaged: "Stage'de dosya yok",

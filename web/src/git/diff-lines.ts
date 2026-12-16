@@ -40,3 +40,36 @@ export const diffRows = (text: string): DiffRow[] => {
   }
   return rows;
 };
+
+/**
+ * One side of a hunk as code: its lines (without the +/-/space mark) tokenized together, so a
+ * multi-line comment or string keeps its state, and the row each line colours. Context lines are on
+ * both sides but coloured from the new one (`null` on the old side).
+ */
+export type DiffSide = {file: string; lines: string[]; rows: (number | null)[]};
+
+export const diffSides = (rows: DiffRow[]): DiffSide[] => {
+  const sides: DiffSide[] = [];
+  let file = "";
+  let hunk: [DiffSide, DiffSide] | null = null;
+  for (const [index, row] of rows.entries()) {
+    // A lone \r would split the line in two when Monaco tokenizes the side.
+    const line = row.text.slice(1).replace(/\r/g, "");
+    if (row.kind === "file") {
+      // Only the name's end matters (it picks the language): the last word of "diff --git a/x b/x".
+      file = row.text.slice(row.text.lastIndexOf(" ") + 1).replace(/"/g, "");
+      hunk = null;
+    } else if (row.kind === "hunk") {
+      hunk = [{file, lines: [], rows: []}, {file, lines: [], rows: []}];
+      sides.push(...hunk);
+    } else if (hunk !== null && (row.kind === "context" || row.kind === "del")) {
+      hunk[0].lines.push(line);
+      hunk[0].rows.push(row.kind === "del" ? index : null);
+    }
+    if (hunk !== null && (row.kind === "context" || row.kind === "add")) {
+      hunk[1].lines.push(line);
+      hunk[1].rows.push(index);
+    }
+  }
+  return sides;
+};

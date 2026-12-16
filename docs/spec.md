@@ -373,7 +373,8 @@ bekleyen HD sayısı.
 Genel bakış (açılış sayfası): son değişen kartlar, geçersiz kartlar ve hatalı sınıflar (M1); aktif oturumlar,
 izin bekleyenler (yerinde onay / ret), harcama özeti, hesap limitleri (M2); bekleyen insan kararları (M3).
 
-**Git sayfası** (M2, RemotionLab'dan tam port): değişiklikler + diff, stage / commit, push, branch değiştir /
+**Git sayfası** (M2, RemotionLab'dan tam port): değişiklikler + diff (Monaco'nun editördeki renkleriyle; her hunk
+tarafı tek metin olarak renklenir), stage / commit, push, branch değiştir /
 oluştur, geçmiş (log + commit diff'i). Gizli yollar (aşağıda) değişiklik listesinde ve commit'in dosya listesinde
 adıyla görünür, içerikleri (diff) hiç gösterilmez; gizli bir yoldan yeniden adlandırılan dosyanın diff'i de.
 
