@@ -76,7 +76,7 @@ export const CardDetail = ({card, cls, index, movedAway, onDirtyChange, onDelete
       <div className="card-detail">
         <div className="card-main">
           {tab === "form" && cls.schema !== null ? <CardForm editor={editor} schema={cls.schema} choicesFor={(name) => choicesFor(name, cls, index)} />
-            : <FileBody editor={editor} preview={false} onOpen={() => undefined /* the raw tab never previews */} />}
+            : <FileBody editor={editor} preview={false} reveal={null} onOpen={() => undefined /* the raw tab never previews */} />}
         </div>
         <aside className="card-side">
           {card.errors.length > 0 && (

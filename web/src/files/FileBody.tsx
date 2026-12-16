@@ -1,14 +1,15 @@
 import {Empty, Loading} from "../components/ui";
 import {useI18n} from "../i18n/context";
+import type {EditorReveal} from "./CodeEditor";
 import {LazyEditor} from "./LazyEditor";
 import {LazyPreview} from "./preview/LazyPreview";
 import type {FileEditor} from "./useFileEditor";
 
 /** A file's content by kind: media in a player, text in the editor or (markdown) rendered. */
 
-type Props = {editor: FileEditor; preview: boolean; onOpen: (path: string) => void};
+type Props = {editor: FileEditor; preview: boolean; reveal: EditorReveal | null; onOpen: (path: string) => void};
 
-export const FileBody = ({editor, preview, onOpen}: Props) => {
+export const FileBody = ({editor, preview, reveal, onOpen}: Props) => {
   const {t} = useI18n();
   const view = editor.view;
   if (view === null) {
@@ -28,7 +29,7 @@ export const FileBody = ({editor, preview, onOpen}: Props) => {
         <>
           {/* Kept mounted while the preview shows: its undo history survives a look at the result. */}
           <div className="editor-box" hidden={preview}>
-            <LazyEditor key={`${view.path}:${editor.docKey}`} path={view.path} initial={editor.text} readOnly={false}
+            <LazyEditor key={`${view.path}:${editor.docKey}`} path={view.path} initial={editor.text} readOnly={false} reveal={reveal}
               onChange={editor.setText} onSave={() => {
                 if (editor.dirty && !editor.busy) {
                   void editor.run({kind: "save"});

@@ -378,6 +378,24 @@ tarafı tek metin olarak renklenir), stage / commit, push, branch değiştir /
 oluştur, geçmiş (log + commit diff'i). Gizli yollar (aşağıda) değişiklik listesinde ve commit'in dosya listesinde
 adıyla görünür, içerikleri (diff) hiç gösterilmez; gizli bir yoldan yeniden adlandırılan dosyanın diff'i de.
 
+**İçerik araması** (`server/files/search.ts`, `GET /api/files/search`): Dosyalar'daki arama kutusunda Ad / İçerik
+anahtarı. İçerik modu yalnız ağacın listelediği dosyaları okur, her birini açarken uygulanan erişim kontrolüyle (gizli ve
+gitignore'lu dosyalar aranmaz); binary ve 2 MB üstü dosyalar atlanır. Dış araç (rg, git grep) ve ağ isteği yok.
+Seçenekler: büyük/küçük harf (Aa), tam kelime (ab; her alfabenin harf ve rakamları), regex (JS `u` sözdizimi,
+hatalısı 400). Her satırın ilk eşleşmesi gösterilir, en çok 500 satır; sınıra ulaşılınca daraltma uyarısı çıkar.
+Sonuca tıklamak dosyayı açar, satırı ortalar ve eşleşmeyi seçer (markdown kaynak görünümüne geçer). Kaydedilmemiş
+düzenleme varsa başka dosyaya geçmeden önce sorulur; aynı dosyada yalnız imleç taşınır. Değiştirme (replace) yok.
+
+```mermaid
+flowchart LR
+  box["Arama kutusu<br/>Ad / İçerik"] -- "300 ms sonra" --> api["GET /api/files/search"]
+  api --> tree["listTree()<br/>ağacın dosyaları"]
+  tree --> read["resolveAllowed + oku<br/>binary / 2 MB üstü atla"]
+  read --> hits["satır başına ilk eşleşme<br/>en çok 500"]
+  hits --> list["sonuç listesi"] -- tıkla --> open["openAt(dosya, yer)<br/>kirliyse sor"]
+  open --> editor["Monaco: satıra git,<br/>eşleşmeyi seç"]
+```
+
 **Dosyalar ve erişim kuralları** (`server/files/paths.ts`, `server/http.ts`):
 
 - Ağaç: git repo ise `git ls-files -co --exclude-standard` (gitignore uygulanır), değilse klasör taranır.

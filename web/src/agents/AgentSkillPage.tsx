@@ -21,7 +21,7 @@ const SkillEditor = ({folder}: {folder: string}) => {
     <div className="skill-editor">
       <SkillFiles folder={folder} shown={shown} files={files} />
       {shown === skillFile ? <FrontmatterEditor key={skillFile} path={skillFile} schema={SKILL_SCHEMA} onDirtyChange={files.onDirtyChange} />
-        : <FileViewer key={shown} path={shown} onDirtyChange={files.onDirtyChange} onOpen={files.open} />}
+        : <FileViewer key={shown} path={shown} reveal={null} onDirtyChange={files.onDirtyChange} onOpen={files.open} />}
       {files.dialog}
     </div>
   );

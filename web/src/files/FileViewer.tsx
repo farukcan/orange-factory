@@ -6,6 +6,7 @@ import {bytes, dateTime} from "../format";
 import {useI18n} from "../i18n/context";
 import {useLeaveGuard} from "../router";
 import type {Dict} from "../i18n/tr";
+import type {EditorReveal} from "./CodeEditor";
 import {ConflictNotice} from "./ConflictNotice";
 import {FileBody} from "./FileBody";
 import {HistoryList} from "./HistoryList";
@@ -14,18 +15,25 @@ import {useFileEditor} from "./useFileEditor";
 
 /**
  * One file: text in the editor with save / revert / backups (markdown also rendered, its links
- * opening through `onOpen`), media in a player, anything else described.
+ * opening through `onOpen`), media in a player, anything else described. A `reveal` shows the source
+ * with that place selected.
  */
 
 const kindLabel = (kind: FileKind, t: Dict): string =>
   ({text: t.kindText, image: t.kindImage, video: t.kindVideo, audio: t.kindAudio, binary: t.kindBinary})[kind];
 
-type Props = {path: string; onDirtyChange: (dirty: boolean) => void; onOpen: (path: string) => void};
+type Props = {path: string; reveal: EditorReveal | null; onDirtyChange: (dirty: boolean) => void; onOpen: (path: string) => void};
 
-export const FileViewer = ({path, onDirtyChange, onOpen}: Props) => {
+export const FileViewer = ({path, reveal, onDirtyChange, onOpen}: Props) => {
   const {t} = useI18n();
   const editor = useFileEditor(path);
-  const [preview, setPreview] = useState(isMarkdown(path));
+  const [preview, setPreview] = useState(isMarkdown(path) && reveal === null);
+  // React's "adjust state on prop change" pattern: a hit in this file shows the source.
+  const [revealed, setRevealed] = useState(reveal);
+  if (reveal !== revealed) {
+    setRevealed(reveal);
+    setPreview(false);
+  }
   const [historyOpen, setHistoryOpen] = useState(false);
   const [reverting, setReverting] = useState(false);
   useEffect(() => onDirtyChange(editor.dirty), [editor.dirty, onDirtyChange]);
@@ -62,7 +70,7 @@ export const FileViewer = ({path, onDirtyChange, onOpen}: Props) => {
       <ConflictNotice editor={editor} />
       <ErrorLine error={editor.actionError} />
       {editor.notice !== null && <p className="notice">{editor.notice}</p>}
-      <FileBody editor={editor} preview={preview && isMarkdown(view.path)} onOpen={onOpen} />
+      <FileBody editor={editor} preview={preview && isMarkdown(view.path)} reveal={reveal} onOpen={onOpen} />
       {reverting && (
         <Dialog title={t.revertTitle} confirmLabel={t.revertConfirm} destructive onConfirm={async () => editor.revert()} onClose={() => setReverting(false)}>
           <p>{t.revertBody(view.path)}</p>

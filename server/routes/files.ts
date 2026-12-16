@@ -1,15 +1,17 @@
 import {Hono, type Context} from "hono";
 import {z} from "zod";
-import type {CreateFileRequest, DeleteFileRequest, RestoreFileRequest, SaveFileRequest, UndeleteFileRequest} from "../../shared/files.js";
+import {CONTENT_SEARCH_MIN, type ContentQuery, type CreateFileRequest, type DeleteFileRequest, type RestoreFileRequest, type SaveFileRequest,
+  type UndeleteFileRequest} from "../../shared/files.js";
 import {listHistory, readBackup} from "../files/history.js";
 import {resolveAllowed} from "../files/paths.js";
 import {deleteFile, undeleteFile} from "../files/remove.js";
+import {searchContent} from "../files/search.js";
 import {createFile, restoreFile, saveFile, type SaveOutcome} from "../files/save.js";
 import {listTree} from "../files/tree.js";
 import {readFileView} from "../files/view.js";
 import {fail, parseBody} from "../http.js";
 
-/** Project files: the tree, a file's content, guarded saves, and backups to go back to. */
+/** Project files: the tree, a content search, a file's content, guarded saves, and backups to go back to. */
 
 const saveSchema: z.ZodType<SaveFileRequest> = z.object({
   path: z.string().min(1), text: z.string(), baseVersion: z.string().min(1),
@@ -30,11 +32,26 @@ const query = (c: Context, name: string): string => {
   return value === undefined || value === "" ? fail(400, `query parameter "${name}" is required`) : value;
 };
 
+const FLAG = z.enum(["0", "1"]);
+
+// Not trimmed: a leading or trailing space is part of what is searched.
+const searchSchema = z.object({q: z.string().min(CONTENT_SEARCH_MIN).max(200), case: FLAG, word: FLAG, regex: FLAG});
+
+const contentQuery = (c: Context): ContentQuery => {
+  const result = searchSchema.safeParse(c.req.query());
+  if (!result.success) {
+    return fail(400, result.error.issues.map((issue) => `${issue.path.join(".")}: ${issue.message}`).join("; "));
+  }
+  const {q, case: caseSensitive, word, regex} = result.data;
+  return {text: q, caseSensitive: caseSensitive === "1", wholeWord: word === "1", regex: regex === "1"};
+};
+
 const respond = (c: Context, outcome: SaveOutcome): Response =>
   ("conflict" in outcome ? c.json(outcome.conflict, 409) : c.json(outcome.saved));
 
 export const fileRoutes = new Hono()
   .get("/api/files/tree", async (c) => c.json(await listTree()))
+  .get("/api/files/search", async (c) => c.json(await searchContent(contentQuery(c))))
   .get("/api/files/file", async (c) => c.json(await readFileView(query(c, "path"))))
   .put("/api/files/file", async (c) => respond(c, await saveFile(await parseBody(c, saveSchema))))
   .post("/api/files/new", async (c) => c.json(await createFile(await parseBody(c, createSchema))))

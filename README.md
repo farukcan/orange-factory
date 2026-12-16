@@ -19,7 +19,7 @@ Ayrıntılı tasarım ve kararlar: [docs/spec.md](docs/spec.md).
 | **02 Kararlar** | Bekleyen insan kararları formla yerinde verilir; karar, kartı açan oturuma mesaj olarak gider. Toplantı ve agent kararları. |
 | **03 Oturumlar** | Projenin tüm Claude hesaplarındaki oturumları: timeline (mesajlar, tool kartları, diff'ler, görseller), subagent'lar, context analizi. Panelden oturum başlatma (hesap, model, agent, izin modu), izin ve soru onayları, terminaldeki oturuma mesaj. Ad ve mesajlarda arama; bir sonuç o mesaja atlar. |
 | **04 Agent & Skill** | Proje ve kullanıcı seviyesindeki agent ve skill'leri listeler, düzenler; boş, katalogdan ya da Claude ile yenisini açar. Paket güncellenince değişen şablonları diff'le gösterir, "Tümünü uygula" ile günceller. |
-| **05 Dosyalar** | Proje ağacı, Monaco editör, markdown önizleme (frontmatter kartı, mermaid, kod renklendirme, görsel/video/ses, lightbox), kayıt öncesi yedek ve geri yükleme. |
+| **05 Dosyalar** | Proje ağacı, ad ve içerik araması (Aa / tam kelime / regex; sonuç satırı seçili açılır), Monaco editör, markdown önizleme (frontmatter kartı, mermaid, kod renklendirme, görsel/video/ses, lightbox), kayıt öncesi yedek ve geri yükleme. |
 | **06 Git** | Değişiklikler ve diff, stage, commit, push, branch, geçmiş. |
 | **07 Harcama · 08 Hesaplar** | Oturum ve model bazında token/maliyet; hesapların 5 saatlik ve 7 günlük limitleri. |
 

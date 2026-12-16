@@ -53,7 +53,7 @@ export const CardForm = ({editor, schema, choicesFor}: Props) => {
       </div>
       {/* Kept mounted while the preview shows: its undo history survives a look at the result. */}
       <div className="editor-box short" hidden={preview}>
-        <LazyEditor key={`${path}:${editor.docKey}`} path="body.md" initial={body} readOnly={false}
+        <LazyEditor key={`${path}:${editor.docKey}`} path="body.md" initial={body} readOnly={false} reveal={null}
           onChange={(next) => editor.setText((text) => withBody(text, next))} onSave={save} />
       </div>
       {preview && <LazyPreview path={path} text={body} onOpen={null} />}

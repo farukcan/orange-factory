@@ -1,31 +1,43 @@
+import {useState} from "react";
 import type {FileTree as Tree} from "../../../shared/files";
 import {usePolled} from "../api";
 import {Empty, ErrorLine, Loading} from "../components/ui";
 import {useI18n} from "../i18n/context";
+import {ContentSearch} from "./ContentSearch";
 import {FileTree} from "./FileTree";
 import {FileViewer} from "./FileViewer";
 import type {GuardedOpen} from "./useGuardedOpen";
 
-/** The project's files beside the open one. Selection lives in the owner's `useGuardedOpen`. */
+/**
+ * The project's files beside the open one, found by name (the tree) or by content. Both stay mounted
+ * so a switch keeps each one's search. Selection lives in the owner's `useGuardedOpen`.
+ */
 
 export const FileBrowser = ({files}: {files: GuardedOpen}) => {
   const {t} = useI18n();
   const tree = usePolled<Tree>("/api/files/tree", 0);
+  const [byContent, setByContent] = useState(false);
   return (
     <div className="file-browser">
       <div className="file-side">
+        <span className="mode-toggle" role="group" aria-label={t.searchMode}>
+          <button type="button" className={byContent ? "btn" : "btn btn-ink"} aria-pressed={!byContent} onClick={() => setByContent(false)}>{t.searchByName}</button>
+          <button type="button" className={byContent ? "btn btn-ink" : "btn"} aria-pressed={byContent} onClick={() => setByContent(true)}>{t.searchByContent}</button>
+        </span>
         <ErrorLine error={tree.error} />
-        {tree.data === null ? <Loading /> : (
-          <>
-            <FileTree entries={tree.data.entries} selected={files.selected} onSelect={files.open} />
-            {tree.data.truncated && <p className="muted">{t.treeTruncated}</p>}
-          </>
-        )}
-        <button type="button" className="btn" onClick={tree.reload}>{t.refreshList}</button>
+        {/* The content search reads the tree's list: past its cap both miss the same files. */}
+        {tree.data?.truncated === true && <p className="muted">{t.treeTruncated}</p>}
+        <div className="file-pane" hidden={byContent}>
+          {tree.data === null ? <Loading /> : <FileTree entries={tree.data.entries} selected={files.selected} onSelect={files.open} />}
+          <button type="button" className="btn" onClick={tree.reload}>{t.refreshList}</button>
+        </div>
+        <div className="file-pane" hidden={!byContent}>
+          <ContentSearch selected={files.selected} reveal={files.reveal} onOpenAt={files.openAt} />
+        </div>
       </div>
       <div className="file-main">
         {files.selected === null ? <Empty text={t.pickFile} />
-          : <FileViewer key={files.selected} path={files.selected} onDirtyChange={files.onDirtyChange} onOpen={files.open} />}
+          : <FileViewer key={files.selected} path={files.selected} reveal={files.reveal} onDirtyChange={files.onDirtyChange} onOpen={files.open} />}
       </div>
     </div>
   );

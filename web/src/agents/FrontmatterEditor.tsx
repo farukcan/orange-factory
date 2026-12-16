@@ -39,7 +39,7 @@ export const FrontmatterEditor = ({path, schema, onDirtyChange}: Props) => {
       <ErrorLine error={editor.actionError} />
       {editor.notice !== null && <p className="notice">{editor.notice}</p>}
       {tab === "form" ? <CardForm editor={editor} schema={schema} choicesFor={() => null} />
-        : <FileBody editor={editor} preview={false} onOpen={() => undefined /* the raw tab never previews */} />}
+        : <FileBody editor={editor} preview={false} reveal={null} onOpen={() => undefined /* the raw tab never previews */} />}
     </div>
   );
 };

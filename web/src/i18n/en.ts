@@ -1,3 +1,4 @@
+import {contentEn} from "./content.en";
 import {contextEn} from "./context.en";
 import {catalogEn} from "./catalog.en";
 import {decisionsEn} from "./decisions.en";
@@ -8,6 +9,7 @@ import type {Dict} from "./tr";
 /** English UI strings. Past 100 lines on purpose, like tr.ts: one flat dictionary per language. */
 
 export const en: Dict = {
+  ...contentEn,
   ...contextEn,
   ...decisionsEn,
   ...catalogEn,
@@ -24,7 +26,7 @@ export const en: Dict = {
   filesTitle: "project files",
   searchFiles: (count) => `Search ${count} files`,
   searchLimited: (limit) => `Showing the first ${limit} matches.`,
-  treeTruncated: "The list hit its limit; not every file is shown.",
+  treeTruncated: "The list hit its limit; not every file is shown or searched.",
   refreshList: "Refresh list",
   pickFile: "Pick a file on the left",
   kindText: "text",

@@ -1,3 +1,4 @@
+import {contentTr} from "./content.tr";
 import {contextTr} from "./context.tr";
 import {catalogTr} from "./catalog.tr";
 import {decisionsTr} from "./decisions.tr";
@@ -10,6 +11,7 @@ import {sessionsTr} from "./sessions.tr";
  */
 
 export const tr = {
+  ...contentTr,
   ...contextTr,
   ...decisionsTr,
   ...catalogTr,
@@ -27,7 +29,7 @@ export const tr = {
   filesTitle: "proje dosyaları",
   searchFiles: (count: number): string => `${count} dosyada ara`,
   searchLimited: (limit: number): string => `İlk ${limit} eşleşme gösteriliyor.`,
-  treeTruncated: "Liste sınıra ulaştı; dosyaların hepsi gösterilmiyor.",
+  treeTruncated: "Liste sınıra ulaştı; dosyaların hepsi gösterilmiyor ve içerik aramasına girmiyor.",
   refreshList: "Listeyi yenile",
   pickFile: "Soldan bir dosya seç",
   kindText: "metin",

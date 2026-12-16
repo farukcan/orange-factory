@@ -66,3 +66,21 @@ export type UndeleteFileRequest = {path: string; backupId: string};
 
 /** A new text file; its folder must exist and nothing may be there yet. */
 export type CreateFileRequest = {path: string; text: string};
+
+/** A content search over the project's files (docs/spec.md §7 "İçerik araması"). */
+export type ContentQuery = {text: string; caseSensitive: boolean; wholeWord: boolean; regex: boolean};
+
+/** A content search starts at this many characters. */
+export const CONTENT_SEARCH_MIN = 2;
+
+/**
+ * A line's first match: `line` and `column` 1-based in UTF-16 units, as the editor counts. `before`,
+ * `hit` and `after` are the line around it without its indentation, cut short on long (minified) lines;
+ * a cut lead starts with "…".
+ */
+export type ContentMatch = {line: number; column: number; length: number; before: string; hit: string; after: string};
+
+export type ContentFile = {path: string; matches: ContentMatch[]};
+
+/** `truncated`: the match limit was reached, more files may match. */
+export type ContentSearchResult = {files: ContentFile[]; truncated: boolean};
