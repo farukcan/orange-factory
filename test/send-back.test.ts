@@ -132,7 +132,8 @@ describe("sending work back", () => {
     await vi.waitFor(() => expect(panelState(sessionId)?.liveness).toBe("inactive"));
   });
 
-  it("hands a finished turn to review, unless another session has the work by then", async () => {
+  // Two waits of 2 s: too near vitest's 5 s on a busy machine.
+  it("hands a finished turn to review, unless another session has the work by then", {timeout: 20_000}, async () => {
     const doing = (): void => writeFileSync(card, "---\ntitle: X\nstatus: doing\n---\n");
     const {sessionId: done} = await back(null, "finish");
     await idle(done);
