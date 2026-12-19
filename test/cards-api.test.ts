@@ -1,5 +1,5 @@
 import {mkdir, readFile, rm, symlink, writeFile} from "node:fs/promises";
-import {afterAll, beforeAll, describe, expect, it} from "vitest";
+import {afterAll, beforeAll, describe, expect, it, vi} from "vitest";
 import type {CardIndex, CardRef} from "../shared/cards";
 import type {FileView} from "../shared/files";
 import {createApp} from "../server/app";
@@ -61,10 +61,11 @@ describe("card writes", () => {
 describe("file events", () => {
   it("reports a changed project file and skips hidden ones", async () => {
     const events = new FileEvents(process.cwd());
-    const received = new Promise<string[]>((resolve) => {
-      events.subscribe((message) => resolve(JSON.parse(message.data) as string[]));
-    });
+    const changed: string[] = [];
+    // Other tests write to the project root meanwhile, so the first batch may hold only their files.
+    const unsubscribe = events.subscribe((message) => changed.push(...JSON.parse(message.data) as string[]));
     await writeFile(`${DIR}/node_modules-not.txt`, "x");
-    expect(await received).toContain(`${DIR}/node_modules-not.txt`);
+    await vi.waitFor(() => expect(changed).toContain(`${DIR}/node_modules-not.txt`), {timeout: 4000});
+    unsubscribe();
   });
 });
