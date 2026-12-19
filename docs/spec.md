@@ -102,12 +102,20 @@ kanban: {field: status}
 timeline: {start: created, end: due}
 relations: {feature: features}   # alan → hedef sınıf klasörü (sınıf yolu)
 role: null                        # null | agent-decision | meeting-decision | human-decision | meeting (özel UI, bkz. §5)
+work:                             # opsiyonel: karttan çalışırken panelin yaptığı statü geçişleri (eski: yeni)
+  field: status
+  start: {draft: review}          # anahtarlar: start, review, send_back, merge, discard
 ```
 
 `index.yaml` alanları: `title` ve `prefix` zorunlu. Diğerlerinin varsayılanı: `views: [table]`,
 `defaultView` = ilk view, `order` yoksa başlığa göre sona. `icon`: [Lucide](https://lucide.dev) ikon adı
 (`file-text`) **veya** emoji; yoksa sidebar'da önek gösterilir. Bozuk `index.yaml` / `schema.yaml` sınıfı
 gizlemez: sınıf hatalı işaretlenir, CLI exit 1 verir.
+
+`work:` (SPEC-003): panel yalnız kartın şu anki değeri haritada anahtarsa yazar; agent kartı başka yere taşıdıysa
+ezmez. Her yazım gövdenin sonuna iz satırı bırakır (`- panel: todo → doing · work.start · 2026-12-17 22:06`). Harita
+yoksa panel karta dokunmaz. Bilinmeyen anahtar ya da şema enum'unda olmayan değer sınıfı hatalı yapar. Bugün `start`
+(Başlat) ve `review` ("İncelemeye al") yazılır; diğer üçü inceleme ve merge aşamalarının.
 
 ### 3.3 Id, ilişki, doğrulama
 
@@ -173,8 +181,9 @@ erDiagram
 
 RemotionLab'dan tamamı port edilir, job bağlamı (job ↔ session, `link-session` hook'u) çıkar:
 
-- Liste: sadece proje kökünde başlayan oturumlar (`<config>/projects/<kodlanmış kök yolu>/*.jsonl`, tüm hesaplar).
-  Alt klasör / worktree oturumları listelenmez.
+- Liste: proje kökünde ve projenin git worktree'lerinde (`git worktree list`) başlayan oturumlar
+  (`<config>/projects/<kodlanmış yol>/*.jsonl`, tüm hesaplar), agent adı ve worktree'nin kartı ya da branch'iyle.
+  Panelin açmadığı ya da silinmiş worktree'nin oturumu salt okunurdur. Alt klasör oturumları listelenmez.
 - Oturum adı: son `custom-title` (`/rename`), yoksa Claude Code'un kendi başlığı (`ai-title`), yoksa ilk
   kullanıcı mesajının başı. Panelden yeniden adlandırma transcript'e `custom-title` satırı ekler (dosyanın
   mtime'ı korunur: rename etkinlik sayılmaz).
@@ -191,10 +200,15 @@ RemotionLab'dan tamamı port edilir, job bağlamı (job ↔ session, `link-sessi
 - Terminal oturumuna mesaj: inbox kuyruğu + `panel-inbox` / `panel-wait` hook'ları. Hook yoksa panel uyarır;
   "Kur" butonu ya da `orange-factory hooks install` script'leri `.orange-factory/hooks/`'a kopyalar,
   `.claude/settings.local.json`'a kaydeder (var olan ayarlar korunur).
+  Oturum, onu açık tutan bir process (`<hesap>/sessions/<pid>.json`) varsa ve son 2 dakikada yazdıysa "terminalde
+  aktif"tir; kapanan oturuma mesaj kuyruklanmaz, panelden devam ettirilir.
 - Çoklu hesap (`~/.claude`, `~/.claude-*`), başka hesapta devam, 5 saat / 7 gün limitleri (Hesaplar sayfası).
 - Maliyet: transcript'teki `cost-state` (API eşdeğeri). Oturum başına (liste + status line) ve Harcama sayfası
   (toplam, bu ay, model bazlı token/maliyet, oturum tablosu).
 - Subagent listesi + kendi timeline'ları; context analizi modalı.
+- **Tur sonu** rozeti (oturum satırı, kart, kanban): "Tur bitti · 4 dosya", "Durduruldu · 3 dosya", "Hata ile bitti",
+  "Bilinmiyor" (panel yeniden açılınca ya da oturum terminalde sürünce: panel turun bittiğini görmedi). Agent insanı bekliyor demektir,
+  iş bitti değil. Hiçbir yere yazılmaz; çalışan ya da sessiz subagent, bekleyen izin / soru ya da boş diff varsa çıkmaz.
 - Bildirim: izin bekleyen / turu biten panel oturumu sidebar canlı listesinde rozetle, sekme başlığında
   işaretle ve tarayıcı bildirimiyle (Notification API, izin istenir) haber verilir.
 - Arama (M6): Oturumlar sayfasının arama kutusu oturum adının yanında mesajlarda da arar. Aranan: kullanıcının
@@ -224,6 +238,39 @@ sequenceDiagram
     V->>S: GET …/window?around=<olay id>
     S-->>V: ±200 olay
   end
+```
+
+### Karttan çalışma (worktree)
+
+Her kartta "Başlat" (SPEC-003 A1). Yer seçilir: **worktree** (varsayılan) ya da ana klasör (o zaman branch ve klasör
+açılmaz).
+
+- Worktree: branch `of/<KART>`, klasör `~/.orange-factory/worktrees/<proje>-<hash>/<KART>` (proje dışında). Ana
+  klasörün son commit'inden açılır; commit'lenmemiş değişiklikler ve agent dosyaları gelmez (eksik agent 409). Base
+  branch git config'te: `branch.of/<KART>.ofbase`. Panel ayrı kayıt tutmaz.
+- Kurulum: `.orange-factory/config.yaml`'da `worktree: {setup: npm ci}`; yeni worktree'de bir kez, 10 dakika sınırıyla
+  çalışır, ana klasörün yolu `$ORANGE_FACTORY_ROOT`'ta. Hata verirse oturum başlamaz, yarım worktree kalmaz.
+- Worktree kartına klasörüyle bağlıdır: oturum branch değiştirse ya da rebase'de kalsa da kartın sayılır.
+- Bir worktree'de aynı anda tek panel oturumu (ikincisi 409); sırayla farklı agent'lar çalışabilir.
+- Kartlar ortaktır: agent ana klasördeki kart sınıflarını okur ve yazar, branch'te yalnız kod değişir.
+- Koruma (`server/hooks/worktree-settings.ts`, `--settings` ile): Edit guard ana klasörde yalnız kart sınıflarına,
+  worktree'de kart kopyaları dışına izin verir; Bash Claude Code sandbox'ında çalışır (kurulamazsa oturum açılmaz).
+  Sandbox'ta `gh`, docker, watchman ve commit imzalama çalışmaz; projenin ek izinleri `.claude/settings.json`'da
+  (`sandbox`). Kazayı önler, güvenlik sınırı değildir: oturum ortak `.git`'te yeni branch açabilir.
+- Ana klasörde `git clean -ffdx` worktree'lere dokunmaz ama commit'lenmemiş yeni kartları siler.
+- İnceleme ekranı (A2) ve merge / discard (A3) henüz yok: merge git ile elle, sonra `git worktree remove <yol>` ve
+  `git branch -d of/<KART>`.
+
+```mermaid
+flowchart LR
+  card["Kart: Başlat"] --> place{"Yer"}
+  place -- "ana klasör" --> main["oturum, proje kökünde"]
+  place -- worktree --> open["of/KART + klasör<br/>(varsa aynısı)"]
+  open --> setup["worktree.setup<br/>(bir kez)"]
+  setup -- hata --> undo["worktree silinir,<br/>oturum yok"]
+  setup --> run["oturum: Edit guard + sandbox"]
+  run -- "kartları yaz" --> cards["ana klasördeki kartlar"]
+  run --> badge["Tur bitti rozeti"] -- "İncelemeye al" --> review["work.review"]
 ```
 
 ## 5. Kararlar ve toplantılar
@@ -347,7 +394,7 @@ Kopyalama işini kod yapar (deterministik), içerik işini Claude yapar. Şablon
   kart komutu allow kuralı (takipli dosya varsa). Hash ile takip edilmez, uygulanır ama atlanmaz: blok panelin, kural
   olmadan şablonlardaki komut izin sorar.
 - "Tümünü uygula": yerelde değişmemiş güncellemelerin hepsi (yönetilenler dahil) sırayla; yerelde değişenler diff
-  için listede kalır.
+  için listede kalır. `work:` haritası yerelde değişmiş `schema.yaml`'da olmayan bir statü kullanan `index.yaml` da kalır.
 
 ```mermaid
 flowchart LR
@@ -438,6 +485,9 @@ Bu repo'nun kendi içinde `npx -y orange-factory@<package.json'daki sürüm>` `c
 paketi o sürümün kurulu hâli sayar, bin'i `node_modules/.bin`'de arar. Repo içinde `node bin/orange-factory.js`
 kullanılır; buradaki pin güncellemeleri ancak bir sonraki release commit'i çekildikten sonra çalışır.
 
+Bir kartın worktree'sinde çalıştırılan komut ana klasörü kullanır (git common dir'den bulur) ve `card new` o zaman tam
+yol basar. Aynı anda iki `card new` aynı id'yi alamaz (sınıf başına `.card-new.lock`).
+
 ```mermaid
 flowchart LR
   push["main'e push"] --> check["check: typecheck · test · build"]
@@ -462,6 +512,7 @@ Her milestone'dan önce soru turu yapılır.
 | M6 | Oturumlar arası arama (§4): ad + kullanıcı + Claude metni, subagent'lar dahil; tüm kelimeler; ilk 3 parça; mesaja atlama ve pencere görünümü |
 | M7 | Sır dosyaları gizli yollara (§7); IBM Plex Mono pakete (`@fontsource`), Google Fonts isteği yok |
 | M8 | Kanban'da Alt+←/→ ile taşıma, kart sayfasında yedekler, görsel lightbox (§3) |
+| M9 | Worktree ile paralel işler (SPEC-003). A1: karttan başlat ve gör (§4). A2 inceleme ve A3 merge / discard ayrı insan onayı bekler |
 
 ## 10. Kapsam dışı
 

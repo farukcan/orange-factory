@@ -24,7 +24,7 @@ type Props = {
 export const StartDialog = ({title, resumeId, account, initialPrompt, onStarted, onClose}: Props) => {
   const {t} = useI18n();
   const [prompt, setPrompt] = useState(initialPrompt);
-  const fields = useSessionFields(account);
+  const fields = useSessionFields(account, null);
   const start = async (): Promise<void> => {
     const body: StartSessionRequest = {...fields.settings(), prompt: prompt.trim(), resumeId};
     onStarted((await postJson<{sessionId: string}>("/api/sessions", body)).sessionId);

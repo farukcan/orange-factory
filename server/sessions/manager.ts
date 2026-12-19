@@ -1,13 +1,14 @@
 import {spawn} from "node:child_process";
 import {randomUUID} from "node:crypto";
 import {claudeEnv} from "../claude/config.js";
-import type {SessionState, StartSessionRequest} from "../../shared/sessions.js";
-import {PERMISSION_BRIDGE, ROOT} from "../config.js";
+import type {SessionState, StartSessionRequest, TurnResult} from "../../shared/sessions.js";
+import {PERMISSION_BRIDGE} from "../config.js";
 import {fail} from "../http.js";
 import type {ControlRequest} from "./control-answer.js";
 import {askProcess} from "./panel-control.js";
-import {setLiveness, stateOf, watchProcess, type PanelProcess} from "./panel-process.js";
+import {beginTurn, stateOf, watchProcess, type PanelProcess} from "./panel-process.js";
 import {notePanelSession} from "./source.js";
+import type {SessionFolder} from "../work/worktrees.js";
 
 /**
  * Headless Claude Code sessions started from the panel: `claude -p` with stream-json in and out,
@@ -17,6 +18,7 @@ import {notePanelSession} from "./source.js";
  * resumed session's transcript is in. What the start dialog's permission mode still asks goes to
  * the panel as a card through the MCP bridge. These processes are children of the panel: stopping
  * the panel stops them, and `claude --resume <id>` (on the same account) continues any of them later.
+ * Past 100 lines on purpose: only this file touches the table of processes.
  */
 
 const processes = new Map<string, PanelProcess>();
@@ -44,26 +46,36 @@ export const sendMessage = (sessionId: string, text: string): void => {
     throw new Error(`session ${sessionId} is not running in the panel; resume it first`);
   }
   proc.child.stdin.write(`${JSON.stringify({type: "user", message: {role: "user", content: text}})}\n`);
-  setLiveness(proc, "panel_running");
+  beginTurn(proc);
 };
 
 /**
- * `configDir`: the account to run on — the request's for a new session, the transcript's for a
- * resumed one. `panelUrl`: where the permission bridge files its requests.
+ * Where a session runs: `configDir` is its account (the request's for a new session, the
+ * transcript's for a resumed one), `folder` its working folder, `args` what that folder adds to
+ * the command line (work/session-args.ts).
  */
-export const startSession = (request: StartSessionRequest, configDir: string, panelUrl: string): string => {
+export type SessionPlace = {configDir: string; folder: SessionFolder; args: string[]};
+
+/** `panelUrl`: where the permission bridge files its requests. */
+export const startSession = (request: StartSessionRequest, {configDir, folder, args}: SessionPlace, panelUrl: string): string => {
   const sessionId = request.resumeId ?? randomUUID();
   if (running(sessionId) !== null) {
     throw new Error(`session ${sessionId} is already running in the panel; send it a message instead`);
   }
+  // Two agents in one worktree would edit the same files; an idle one can be sent a message at any moment.
+  const other = folder.worktree === null ? undefined
+    : [...processes.values()].find((proc) => proc.endedAt === null && proc.folder.path === folder.path);
+  if (other !== undefined) {
+    fail(409, `session ${other.sessionId} is open in ${folder.path}; stop it first, a worktree runs one session at a time`);
+  }
   // Noted before the spawn: a failed write must not leave an unlisted process behind.
   notePanelSession(sessionId);
-  const child = spawn("claude", argsFor(sessionId, request, panelUrl), {
-    cwd: ROOT,
+  const child = spawn("claude", [...args, ...argsFor(sessionId, request, panelUrl)], {
+    cwd: folder.path,
     env: claudeEnv(configDir, {...process.env, MCP_TOOL_TIMEOUT: "86400000"}),
   });
-  const proc: PanelProcess = {sessionId, configDir, child, liveness: "panel_running", endedAt: null,
-    exitInfo: null, stderrTail: [], waiters: new Map()};
+  const proc: PanelProcess = {sessionId, configDir, folder, child, liveness: "panel_running", endedAt: null,
+    exitInfo: null, stderrTail: [], waiters: new Map(), turn: null, stopping: false, started: false, startWaiters: []};
   processes.set(sessionId, proc);
   watchProcess(proc);
   sendMessage(sessionId, request.prompt);
@@ -84,8 +96,28 @@ export const stopSession = (sessionId: string): void => {
   if (proc === null) {
     return fail(409, `session ${sessionId} is not running in the panel`);
   }
+  proc.stopping = true;
   proc.child.kill("SIGTERM");
 };
+
+const START_TIMEOUT_MS = 120_000;
+
+/** Settles once a session just started runs its first turn; rejects with why it did not (an unknown agent, no sandbox). */
+export const sessionStarted = (sessionId: string): Promise<void> => new Promise((resolve, reject) => {
+  const proc = processes.get(sessionId);
+  if (proc === undefined || proc.started || proc.endedAt !== null) {
+    return proc?.started === true ? resolve() : reject(new Error(`session ${sessionId} is not running: ${proc?.exitInfo ?? "the panel never started it"}`));
+  }
+  const timer = setTimeout(() => {
+    // Left running, it would hold the worktree against the next try.
+    proc.child.kill("SIGTERM");
+    reject(new Error(`session ${sessionId} did not start in ${START_TIMEOUT_MS} ms`));
+  }, START_TIMEOUT_MS);
+  proc.startWaiters.push({
+    resolve: () => { clearTimeout(timer); resolve(); },
+    reject: (error) => { clearTimeout(timer); reject(error); },
+  });
+});
 
 /** The panel's view of one of its sessions, or null when the panel never started it. */
 export const panelState = (sessionId: string): SessionState | null => {
@@ -93,8 +125,21 @@ export const panelState = (sessionId: string): SessionState | null => {
   return proc === undefined ? null : stateOf(proc);
 };
 
+/** The folder the panel started a session in, or null when the panel never started it. */
+export const panelFolder = (sessionId: string): SessionFolder | null => processes.get(sessionId)?.folder ?? null;
+
+/** How a panel session's last turn ended; "running" while one runs, null when this panel never started it. */
+export const panelTurn = (sessionId: string): TurnResult | "running" | null => {
+  const proc = processes.get(sessionId);
+  return proc === undefined ? null : proc.turn ?? "running";
+};
+
 /** When the panel's process for a session ended; null while it runs or when the panel never started it. */
 export const panelEndedAt = (sessionId: string): number | null => processes.get(sessionId)?.endedAt ?? null;
+
+/** Whether a session of the panel works in `folder` right now (an idle one does not count). */
+export const panelRunsIn = (folder: string): boolean =>
+  [...processes.values()].some((proc) => proc.endedAt === null && proc.folder.path === folder && proc.liveness === "panel_running");
 
 export const livePanelSessions = (): SessionState[] =>
   [...processes.values()].filter((proc) => proc.endedAt === null).map(stateOf);

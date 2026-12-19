@@ -1,4 +1,5 @@
 import {z} from "zod";
+import {ROOT} from "../config.js";
 import {probeControl} from "./control-probe.js";
 
 /**
@@ -20,7 +21,7 @@ export type UsageReport = z.infer<typeof usageSchema>;
 export type UsageWindow = z.infer<typeof windowSchema>;
 
 export const probeUsage = async (configDir: string): Promise<UsageReport> => {
-  const payload = await probeControl(configDir, [], {subtype: "get_usage", skip_behaviors: true});
+  const payload = await probeControl(configDir, ROOT, [], {subtype: "get_usage", skip_behaviors: true});
   const report = usageSchema.safeParse(payload);
   if (!report.success) {
     throw new Error(`get_usage on ${configDir}: unexpected answer shape (${report.error.message}): ${JSON.stringify(payload).slice(0, 600)}`);

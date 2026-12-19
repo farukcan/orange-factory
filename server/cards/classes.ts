@@ -3,7 +3,7 @@ import addFormats from "ajv-formats";
 import path from "node:path";
 import {parse} from "yaml";
 import {z} from "zod";
-import {ROLES, VIEWS, type CardClass, type CardSchema, type ClassSettings} from "../../shared/cards.js";
+import {ROLES, VIEWS, WORK_EVENTS, type CardClass, type CardSchema, type ClassSettings} from "../../shared/cards.js";
 
 /**
  * One card class from its folder's schema.yaml and index.yaml. Pure (given the texts). A broken
@@ -12,6 +12,8 @@ import {ROLES, VIEWS, type CardClass, type CardSchema, type ClassSettings} from 
 
 export type ClassSource = {path: string; schemaText: string; indexText: string | null};
 export type LoadedClass = CardClass & {validate: ValidateFunction | null};
+
+const moves = z.record(z.string(), z.string()).nullable().default(null);
 
 const settingsSchema = z.object({
   title: z.string().min(1),
@@ -24,6 +26,7 @@ const settingsSchema = z.object({
   timeline: z.object({start: z.string().min(1), end: z.string().min(1).nullable().default(null)}).nullable().default(null),
   relations: z.record(z.string(), z.string().min(1)).default({}),
   role: z.enum(ROLES).nullable().default(null),
+  work: z.object({field: z.string().min(1), start: moves, review: moves, send_back: moves, merge: moves, discard: moves}).strict().nullable().default(null),
 }).strict()
   .refine((s) => s.defaultView === undefined || s.views.includes(s.defaultView), "defaultView must be one of views")
   .refine((s) => !s.views.includes("kanban") || s.kanban !== null, "the kanban view needs kanban.field")
@@ -49,6 +52,22 @@ const formSchemaOf = (schema: Record<string, unknown>): CardSchema => ({
   required: Array.isArray(schema.required) ? schema.required.filter((key): key is string => typeof key === "string") : [],
 });
 
+/** Every status a `work` map names must be one the schema allows: a typo would write an invalid card later. */
+const checkWork = ({work}: ClassSettings, schema: CardSchema): void => {
+  if (work === null) {
+    return;
+  }
+  const allowed = schema.properties[work.field]?.enum;
+  if (allowed === undefined) {
+    throw new Error(`index.yaml: work.field "${work.field}" is not an enum field of schema.yaml`);
+  }
+  const unknown = WORK_EVENTS.flatMap((event) => Object.entries(work[event] ?? {}).flat()
+    .filter((value) => !allowed.includes(value)).map((value) => `work.${event} "${value}"`));
+  if (unknown.length > 0) {
+    throw new Error(`index.yaml: ${unknown.join(", ")} not in the enum of "${work.field}" (${allowed.join(", ")})`);
+  }
+};
+
 export const loadClass = (ajv: Ajv2020, source: ClassSource): LoadedClass => {
   try {
     const schema: unknown = parse(source.schemaText);
@@ -59,7 +78,9 @@ export const loadClass = (ajv: Ajv2020, source: ClassSource): LoadedClass => {
       throw new Error("index.yaml is missing (title and prefix are required)");
     }
     const settings = settingsOf(source.path, source.indexText);
-    return {path: source.path, settings, schema: formSchemaOf(schema), error: null, validate: ajv.compile(schema)};
+    const form = formSchemaOf(schema);
+    checkWork(settings, form);
+    return {path: source.path, settings, schema: form, error: null, validate: ajv.compile(schema)};
   } catch (error) {
     return {path: source.path, settings: null, schema: null, error: error instanceof Error ? error.message : String(error), validate: null};
   }

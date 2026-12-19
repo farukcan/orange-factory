@@ -9,6 +9,7 @@ import "./styles/base.css";
 import "./styles/components.css";
 import "./styles/files.css";
 import "./styles/cards.css";
+import "./styles/work.css";
 import "./styles/git.css";
 import "./styles/usage.css";
 import "./styles/decisions.css";

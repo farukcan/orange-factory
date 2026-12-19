@@ -15,6 +15,7 @@ import {gitRoutes} from "./routes/git.js";
 import {sessionMessageRoutes} from "./routes/session-messages.js";
 import {sessionStatusRoutes} from "./routes/session-status.js";
 import {sessionRoutes} from "./routes/sessions.js";
+import {workRoutes} from "./routes/work.js";
 
 /**
  * The panel: API routes, project files for media previews, and the built web UI. Loopback only and
@@ -45,6 +46,7 @@ export const createApp = (port: number): Hono => {
   app.route("/", sessionMessageRoutes);
   app.route("/", sessionStatusRoutes);
   app.route("/", gitRoutes);
+  app.route("/", workRoutes(`http://${HOST}:${port}`));
   app.get("/api/events", eventStream(new FileEvents(ROOT)));
   // Project files for previews (range requests included): exactly the file the path rules resolved,
   // sandboxed so an HTML or SVG file opened from the panel runs no script on the panel's origin.

@@ -1,3 +1,5 @@
+import type {Worktree} from "./work.js";
+
 /**
  * HTTP contract of Claude Code sessions, accounts and hooks: plain data, shared by server and web UI.
  * Past 100 lines on purpose: one contract file is easier to keep in step than several.
@@ -20,6 +22,15 @@ export type ModelUsage = {
   costUSD: number;
 };
 
+/** How a panel session's last turn ended. */
+export type TurnResult = "done" | "stopped" | "error";
+
+/**
+ * A session waiting for the human after a turn that changed files (docs/spec.md §4 "Tur sonu");
+ * `unknown`: the panel did not see the turn end. `files`: how many it left changed, null when git could not say.
+ */
+export type SessionTurn = {state: TurnResult | "unknown"; files: number | null};
+
 export type SessionSummary = {
   sessionId: string;
   source: SessionSource;
@@ -27,9 +38,14 @@ export type SessionSummary = {
   configDir: string;
   // Custom title (/rename or the panel), else Claude Code's own title, else the first prompt; null before any.
   title: string | null;
+  // The agent it last ran as (`--agent`); null for none.
+  agent: string | null;
+  // The worktree it runs in; null in the project's main folder.
+  worktree: Worktree | null;
   firstSeenAt: string;
   lastActivityAt: string;
   liveness: SessionLiveness;
+  turn: SessionTurn | null;
   costUSD: number | null;
   models: ModelUsage[];
 };

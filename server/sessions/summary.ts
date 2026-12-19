@@ -2,31 +2,40 @@ import {stat} from "node:fs/promises";
 import path from "node:path";
 import type {SessionSummary} from "../../shared/sessions.js";
 import {sessionCost} from "../transcripts/cost.js";
-import {sessionTitle} from "../transcripts/title.js";
-import {sessionLiveness} from "./liveness.js";
+import {sessionNames} from "../transcripts/title.js";
+import {turnOver} from "../work/turn.js";
+import {livenessOf} from "./liveness.js";
 import {panelState} from "./manager.js";
 import {sessionSource} from "./source.js";
 import {allTranscripts, type FoundTranscript} from "./transcript.js";
 
-/** Every session of this project as the panel lists it: account, name, activity, liveness and cost. */
+/** Every session of this project and its worktrees as the panel lists it: account, name, agent, activity, liveness, turn and cost. */
 
-const summarize = async (found: FoundTranscript): Promise<SessionSummary> => {
+type Listed = {summary: Omit<SessionSummary, "turn">; transcriptPath: string};
+
+const summarize = async (found: FoundTranscript): Promise<Listed> => {
   const sessionId = path.basename(found.path, ".jsonl");
-  const [info, cost, title, liveness] = await Promise.all([
-    stat(found.path), sessionCost(found.path), sessionTitle(found.path), sessionLiveness(sessionId),
+  const [info, cost, names, liveness] = await Promise.all([
+    stat(found.path), sessionCost(found.path), sessionNames(found.path), livenessOf(sessionId, found),
   ]);
-  return {
+  const summary = {
     sessionId,
     source: sessionSource(sessionId),
     configDir: panelState(sessionId)?.configDir ?? found.configDir,
-    title,
+    ...names,
+    worktree: found.folder.worktree,
     firstSeenAt: info.birthtime.toISOString(),
     lastActivityAt: info.mtime.toISOString(),
     liveness,
     costUSD: cost?.totalCostUSD ?? null,
     models: cost?.models ?? [],
   };
+  return {summary, transcriptPath: found.path};
 };
+
+/** The session that wrote last in its worktree; each one in the main folder, where a turn is counted by the session's own edits. */
+const speaksForFolder = ({summary}: Listed, all: Listed[]): boolean => summary.worktree === null
+  || !all.some((other) => other.summary.worktree?.path === summary.worktree?.path && other.summary.lastActivityAt > summary.lastActivityAt);
 
 // Batches bound the memory of a first listing, when every transcript's title is read from the start.
 // shortcut: fixed batches, not a pool; a slow file holds up its batch, fine for a 3 s poll.
@@ -34,11 +43,12 @@ const BATCH = 8;
 
 const listAll = async (): Promise<SessionSummary[]> => {
   const found = await allTranscripts();
-  const summaries: SessionSummary[] = [];
+  const listed: Listed[] = [];
   for (let start = 0; start < found.length; start += BATCH) {
-    summaries.push(...await Promise.all(found.slice(start, start + BATCH).map(summarize)));
+    listed.push(...await Promise.all(found.slice(start, start + BATCH).map(summarize)));
   }
-  return summaries;
+  return Promise.all(listed.map(async (item) =>
+    ({...item.summary, turn: speaksForFolder(item, listed) ? await turnOver(item.summary, item.transcriptPath) : null})));
 };
 
 // Polls that overlap (several tabs, or a slow first listing) share one listing.

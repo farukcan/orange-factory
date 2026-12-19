@@ -6,8 +6,10 @@ import {navigate, sessionHref, type EventFocus} from "../router";
 import {RenameDialog} from "../session/RenameDialog";
 import {SessionView} from "../session/SessionView";
 import {useSessions} from "../session/SessionsContext";
+import {SessionOrigin} from "../work/SessionOrigin";
+import {TurnBadge} from "../work/TurnBadge";
 
-/** One session on its own page: its name, when and where it ran, what it cost, and its live view (opened on `focus`, if set). */
+/** One session on its own page: its name, card and agent, when and where it ran, what it cost, and its live view (opened on `focus`, if set). */
 
 export const SessionPage = ({sessionId, focus}: {sessionId: string; focus: EventFocus | null}) => {
   const {t} = useI18n();
@@ -20,9 +22,12 @@ export const SessionPage = ({sessionId, focus}: {sessionId: string; focus: Event
         title={summary?.title ?? t.sessionLabel(shortId(sessionId))}
         actions={summary !== null && <button type="button" className="btn" onClick={() => setRenaming(true)}>{t.rename}</button>} />
       {summary !== null && (
+        <div className="row"><SessionOrigin session={summary} /><TurnBadge turn={summary.turn} short={false} /></div>
+      )}
+      {summary !== null && (
         <p className="muted">
           {t.sessionMeta(dateTime(summary.firstSeenAt, t.locale), dateTime(summary.lastActivityAt, t.locale), usd(summary.costUSD), summary.configDir)}
-          {" · "}<code>{resumeCommand(sessionId, summary.configDir)}</code>
+          {summary.worktree?.present !== false && <>{" · "}<code>{resumeCommand(sessionId, summary.configDir, summary.worktree?.path ?? null)}</code></>}
         </p>
       )}
       {/* A new session (resumed from this one) starts with its own timeline and no subagent open. */}

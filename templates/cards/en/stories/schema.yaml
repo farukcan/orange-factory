@@ -3,6 +3,6 @@ type: object
 required: [title, status, created]
 properties:
   title: {type: string, minLength: 1}
-  status: {enum: [todo, doing, done], default: todo}
+  status: {enum: [todo, doing, review, done], default: todo}
   created: {type: string, format: date}
   feature: {type: string, description: "The feature it belongs to (FEAT-NNN)"}

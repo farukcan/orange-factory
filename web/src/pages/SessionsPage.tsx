@@ -10,11 +10,13 @@ import {SearchHits} from "../session/SearchHits";
 import {SessionsError, useSessions} from "../session/SessionsContext";
 import {StartDialog} from "../session/StartDialog";
 import {useSessionSearch} from "../session/useSessionSearch";
+import {SessionOrigin} from "../work/SessionOrigin";
+import {TurnBadge} from "../work/TurnBadge";
 
 /**
- * Every session of this project on every Claude account, newest first: name, state, where it runs,
- * account, last activity and cost. Filter by state and by text: name, id and account at once, the
- * messages once typing pauses (docs/spec.md §4 "Arama"). Start a new one, or rename one.
+ * Every session of this project and its worktrees on every Claude account, newest first: name, card
+ * and agent, state, where it runs, account, last activity and cost. Filter by state and by text: name,
+ * id, card, agent and account at once, the messages once typing pauses (docs/spec.md §4 "Arama"). Start a new one, or rename one.
  */
 
 type Filter = SessionLiveness | "all" | "live";
@@ -23,7 +25,7 @@ const inState = (session: SessionSummary, filter: Filter): boolean =>
   filter === "all" || (filter === "live" ? session.liveness !== "inactive" : session.liveness === filter);
 
 const named = (session: SessionSummary, words: string[]): boolean =>
-  matchesAll(foldText(`${session.title ?? ""} ${session.sessionId} ${session.configDir}`), words);
+  matchesAll(foldText(`${session.title ?? ""} ${session.sessionId} ${session.worktree?.cardId ?? ""} ${session.agent ?? ""} ${session.configDir}`), words);
 
 export const SessionsPage = () => {
   const {t} = useI18n();
@@ -62,10 +64,16 @@ export const SessionsPage = () => {
               <tr key={session.sessionId} className="link-row" onClick={() => navigate(sessionHref(session.sessionId))}>
                 <td>
                   {session.title ?? <span className="muted">{shortId(session.sessionId)}</span>}
+                  <SessionOrigin session={session} />
                   <SearchHits sessionId={session.sessionId} result={search.results?.get(session.sessionId) ?? null} words={words} />
                 </td>
-                <td>{waiting.has(session.sessionId) ? <Chip tone="waiting">{t.permissionRequest}</Chip>
-                  : <Chip tone={session.liveness === "inactive" ? "neutral" : "live"}>{t.liveness[session.liveness]}</Chip>}</td>
+                <td>
+                  <span className="row">
+                    {waiting.has(session.sessionId) ? <Chip tone="waiting">{t.permissionRequest}</Chip>
+                      : <Chip tone={session.liveness === "inactive" ? "neutral" : "live"}>{t.liveness[session.liveness]}</Chip>}
+                    <TurnBadge turn={session.turn} short={false} />
+                  </span>
+                </td>
                 <td>{t.source[session.source]}</td>
                 <td className="mono-id">{session.configDir}</td>
                 <td className="num">{dateTime(session.lastActivityAt, t.locale)}</td>

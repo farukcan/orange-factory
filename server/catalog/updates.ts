@@ -2,6 +2,7 @@ import {mkdir, writeFile} from "node:fs/promises";
 import path from "node:path";
 import {HTTPException} from "hono/http-exception";
 import type {TemplateUpdate, TemplateUpdateRequest} from "../../shared/catalog.js";
+import {loadClass, newAjv} from "../cards/classes.js";
 import {ROOT, TEMPLATES_DIR} from "../config.js";
 import {backupFile} from "../files/history.js";
 import {resolveAllowed, resolveNew} from "../files/paths.js";
@@ -16,6 +17,7 @@ import {managedUpdates} from "./managed.js";
  * matches the recorded sha256. Applying backs the local file up and writes the new version; skipping keeps the
  * local file. Both record the new template's hash. A local file changed since the list was read is refused (409).
  * The CLAUDE.md block and the allow rule come from managed.ts: applied like the others, never skipped.
+ * Past 100 lines on purpose: list, apply and skip share one notion of a pending update.
  */
 
 // shortcut: a template removed from the package, or a tracked file whose folder is gone, is not reported; list them if that ever confuses.
@@ -81,14 +83,25 @@ const writeUpdate = async (update: TemplateUpdate): Promise<void> => {
 
 export const applyTemplateUpdate = async (request: TemplateUpdateRequest): Promise<void> => writeUpdate(await pendingUpdate(request));
 
-/** Applies every update whose local file is as installed; the ones changed locally stay for their diff. */
+/** An index.yaml whose `work` map names a status that the schema.yaml beside it, changed locally, does not have would break the class. */
+const breaksClass = async (update: TemplateUpdate): Promise<boolean> => {
+  const folder = path.posix.dirname(update.path);
+  const schemaText = path.posix.basename(update.path) === "index.yaml" ? await textOrNull(path.join(ROOT, folder, "schema.yaml")) : null;
+  return schemaText !== null && loadClass(newAjv(), {path: folder, schemaText, indexText: update.next}).error !== null;
+};
+
+/** Applies every update whose local file is as installed; the ones changed locally, or that would break their class, stay for their diff. */
 export const applyAllTemplateUpdates = async (): Promise<number> => {
   const updates = (await listTemplateUpdates()).filter((update) => !update.changedLocally);
   // One at a time: each apply read-modify-writes config.yaml.
+  let applied = 0;
   for (const update of updates) {
-    await writeUpdate(update);
+    if (!await breaksClass(update)) {
+      await writeUpdate(update);
+      applied += 1;
+    }
   }
-  return updates.length;
+  return applied;
 };
 
 export const skipTemplateUpdate = async (request: TemplateUpdateRequest): Promise<void> => {

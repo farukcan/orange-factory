@@ -4,6 +4,7 @@ import {loadCardIndex} from "../cards/load.js";
 import {rewriteCard} from "../cards/rewrite.js";
 import {createCard} from "../cards/write.js";
 import {listAgents} from "../claude/agents.js";
+import {ROOT} from "../config.js";
 import {fail} from "../http.js";
 import {planStart, startPlanned} from "../sessions/start-request.js";
 
@@ -17,7 +18,7 @@ export const startMeeting = async (request: StartMeetingRequest, panelUrl: strin
   if (!index.classes.some((cls) => cls.path === request.classPath && cls.settings?.role === "meeting")) {
     fail(400, `${request.classPath} is not a meeting class (index.yaml role: meeting)`);
   }
-  const known = await listAgents();
+  const known = await listAgents(ROOT);
   const unknown = request.participants.filter((name) => !known.includes(name));
   if (unknown.length > 0) {
     fail(400, `unknown agents: ${unknown.join(", ")}; known: ${known.join(", ")}`);

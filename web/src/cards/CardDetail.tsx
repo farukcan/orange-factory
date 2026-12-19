@@ -9,6 +9,7 @@ import {useFileEditor} from "../files/useFileEditor";
 import {dateTime} from "../format";
 import {useI18n} from "../i18n/context";
 import {cardsHref, useLeaveGuard} from "../router";
+import {WorkPanel} from "../work/WorkPanel";
 import {CardActions} from "./CardActions";
 import {CardForm} from "./CardForm";
 import {CardLinks} from "./CardLinks";
@@ -16,7 +17,7 @@ import {CardLinks} from "./CardLinks";
 /**
  * A card: the "Form" tab (fields from the schema, body in an editor or rendered) and the "Raw" tab
  * (the whole file), one edit buffer under both, saved like any file (version-checked, backed up).
- * Beside it: validation errors, links and backlinks, rename and delete; below it, on demand, its backups.
+ * Beside it: validation errors, the work on it, links and backlinks, rename and delete; below it, on demand, its backups.
  */
 
 export type DeletedCard = {path: string; backupId: string};
@@ -85,6 +86,7 @@ export const CardDetail = ({card, cls, index, movedAway, onDirtyChange, onDelete
               <ul className="error-list">{card.errors.map((error) => <li key={error}>{error}</li>)}</ul>
             </section>
           )}
+          <WorkPanel card={card} cls={cls} />
           <CardLinks card={card} index={index} />
           <CardActions card={card} editor={editor} onDeleted={onDeleted} />
         </aside>

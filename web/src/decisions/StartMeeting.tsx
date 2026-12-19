@@ -22,7 +22,7 @@ const StartMeetingDialog = ({classPath, onClose}: {classPath: string; onClose: (
   const [participants, setParticipants] = useState<string[]>([]);
   const [maxRounds, setMaxRounds] = useState(DEFAULT_ROUNDS);
   const agents = usePolled<string[]>("/api/agents", 0);
-  const fields = useSessionFields({kind: "pick", exclude: null});
+  const fields = useSessionFields({kind: "pick", exclude: null}, null);
   const toggle = (name: string): void =>
     setParticipants((list) => (list.includes(name) ? list.filter((item) => item !== name) : [...list, name]));
   const start = async (): Promise<void> => {

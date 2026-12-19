@@ -1,0 +1,57 @@
+import {useState} from "react";
+import type {Card, CardClass} from "../../../shared/cards";
+import type {StartedWork, StartWorkRequest, WorkInfo} from "../../../shared/work";
+import {postJson} from "../api";
+import {Dialog} from "../components/Dialog";
+import {useI18n} from "../i18n/context";
+import {useSessionFields} from "../session/SessionFields";
+import {cardMove} from "./card-work";
+import {WorkPlace, type Place} from "./WorkPlace";
+
+/**
+ * Starts a session from a card: where it runs, its settings, the first message and whether the card
+ * moves once it runs. The message names the card and nothing about statuses: those are the panel's
+ * to write, from the class's `work` map (SPEC-003).
+ */
+
+type Props = {
+  card: Card;
+  cls: CardClass;
+  info: WorkInfo;
+  lastAgent: string | null;
+  onStarted: (started: StartedWork) => void;
+  onClose: () => void;
+};
+
+export const StartWorkDialog = ({card, cls, info, lastAgent, onStarted, onClose}: Props) => {
+  const {t} = useI18n();
+  const [place, setPlace] = useState<Place>(info.blocked === null ? "worktree" : "main");
+  const [prompt, setPrompt] = useState(t.workPrompt(card.id, `${info.root}/${card.path}`));
+  const [moveCard, setMoveCard] = useState(true);
+  const [starting, setStarting] = useState(false);
+  const fields = useSessionFields({kind: "pick", exclude: null}, lastAgent);
+  const move = cardMove(cls, card, "start");
+  const start = async (): Promise<void> => {
+    const body: StartWorkRequest = {place, moveCard: moveCard && move !== null, prompt: prompt.trim(), session: fields.settings()};
+    setStarting(true);
+    try {
+      onStarted(await postJson<StartedWork>(`/api/work/${card.id}/start`, body));
+    } finally {
+      setStarting(false);
+    }
+  };
+  return (
+    <Dialog title={t.startWorkOn(card.id)} confirmLabel={t.start} destructive={false} onConfirm={start} onClose={onClose}>
+      <WorkPlace cardId={card.id} info={info} place={place} onPlace={setPlace} />
+      <label className="label" htmlFor="work-prompt">{t.message}</label>
+      <textarea id="work-prompt" rows={3} value={prompt} onChange={(event) => setPrompt(event.target.value)} />
+      {fields.view}
+      {move !== null && (
+        <label className="work-move">
+          <input type="checkbox" checked={moveCard} onChange={(event) => setMoveCard(event.target.checked)} /> {t.moveCard(move.from, move.to)}
+        </label>
+      )}
+      <p className="muted" role="status">{starting && place === "worktree" ? t.worktreeOpening : ""}</p>
+    </Dialog>
+  );
+};

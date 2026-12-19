@@ -3,32 +3,35 @@ import {useState} from "react";
 import {EFFORTS, MODELS, PERMISSION_MODES, type SessionSettings, type StartSessionRequest} from "../../../shared/sessions";
 import {usePolled} from "../api";
 import {useI18n} from "../i18n/context";
-import {ConfigDirSelect, requireConfigDir, useConfigDir, type AccountMode} from "./ConfigDirField";
+import {AccountLimit, ConfigDirSelect, requireConfigDir, useConfigDir, type AccountMode} from "./ConfigDirField";
 
 /**
  * The settings every panel start takes, whatever the prompt: the account (when it is picked here),
- * model, permission mode, agent and effort. An empty agent or effort leaves them to Claude Code.
+ * model, permission mode, agent and effort. An empty agent or effort leaves them to Claude Code;
+ * `firstAgent` is the one picked when the form opens (null: none).
  */
 
 type Model = StartSessionRequest["model"];
 type Mode = StartSessionRequest["permissionMode"];
 
-export const useSessionFields = (account: AccountMode): {view: ReactNode; settings: () => SessionSettings} => {
+export const useSessionFields = (account: AccountMode, firstAgent: string | null): {view: ReactNode; settings: () => SessionSettings} => {
   const {t} = useI18n();
   const [model, setModel] = useState<Model>("opus");
-  const [agent, setAgent] = useState("");
+  const [agent, setAgent] = useState(firstAgent ?? "");
   const [permissionMode, setPermissionMode] = useState<Mode>("auto");
   const [effort, setEffort] = useState("");
   const agents = usePolled<string[]>("/api/agents", 0);
   const choice = useConfigDir(account.kind === "pick" ? account.exclude : null);
   const settings = (): SessionSettings => ({configDir: account.kind === "pick" ? requireConfigDir(choice, t) : null, model,
-    agent: agent === "" ? null : agent, permissionMode, effort: EFFORTS.find((level) => level === effort) ?? null});
+    // An agent the project no longer has is not in the list, so it is not sent either; until the list is here, the one picked is.
+    agent: agent !== "" && agents.data?.includes(agent) !== false ? agent : null, permissionMode, effort: EFFORTS.find((level) => level === effort) ?? null});
   const view = (
     <>
       {account.kind === "pick" && (
         <>
           <label className="label" htmlFor="start-config">{t.claudeAccount}</label>
           <ConfigDirSelect id="start-config" choice={choice} />
+          <AccountLimit configDir={choice.value} />
         </>
       )}
       <div className="grid cols-2">

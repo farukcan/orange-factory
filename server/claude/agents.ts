@@ -2,11 +2,11 @@ import {readdir, readFile} from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import {splitMarkdown} from "../../shared/markdown.js";
-import {ROOT} from "../config.js";
 
 /**
  * Agents a new session can start as (`claude --agent <name>`): the project's .claude/agents/ and
  * the user's ~/.claude/agents/. An agent is named by its frontmatter `name`, else its file name.
+ * `folder` is the main folder or a worktree, which has only the agents committed in its branch.
  */
 
 /** An agent name goes on the command line: a plain name only, never something that reads as a flag. */
@@ -24,7 +24,7 @@ const agentsIn = async (dir: string): Promise<string[]> => {
   return Promise.all(files.map(async (file) => nameOf(file, await readFile(file, "utf8"))));
 };
 
-export const listAgents = async (): Promise<string[]> => {
-  const found = await Promise.all([path.join(ROOT, ".claude", "agents"), path.join(os.homedir(), ".claude", "agents")].map(agentsIn));
+export const listAgents = async (folder: string): Promise<string[]> => {
+  const found = await Promise.all([path.join(folder, ".claude", "agents"), path.join(os.homedir(), ".claude", "agents")].map(agentsIn));
   return [...new Set(found.flat())].filter((name) => AGENT_NAME.test(name)).sort();
 };

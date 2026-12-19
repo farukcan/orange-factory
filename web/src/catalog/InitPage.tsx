@@ -25,7 +25,7 @@ const InitForm = ({options}: {options: InitOptions}) => {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<InitResult | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const fields = useSessionFields({kind: "pick", exclude: null});
+  const fields = useSessionFields({kind: "pick", exclude: null}, null);
   const run = (): void => {
     setError(null);
     setBusy(true);

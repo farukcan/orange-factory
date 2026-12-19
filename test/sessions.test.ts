@@ -5,7 +5,7 @@ import {afterAll, describe, expect, it} from "vitest";
 import {startSchema} from "../server/sessions/start-request";
 import {sessionStatus} from "../server/sessions/status";
 import {readLinesUpTo} from "../server/transcripts/read";
-import {renameSession, sessionTitle} from "../server/transcripts/title";
+import {renameSession, sessionNames} from "../server/transcripts/title";
 
 const ID = "11111111-2222-3333-4444-555555555555";
 const dir = await mkdtemp(path.join(tmpdir(), "of-sessions-"));
@@ -18,13 +18,13 @@ describe("session title", () => {
     const file = path.join(dir, `${ID}.jsonl`);
     await writeFile(file, line({type: "user", isMeta: true, message: {content: "<local-command-caveat>x"}})
       + line({type: "user", message: {content: "<system-reminder>r</system-reminder>Kartları   düzelt\nlütfen"}}));
-    expect(await sessionTitle(file)).toBe("Kartları düzelt lütfen");
+    expect((await sessionNames(file)).title).toBe("Kartları düzelt lütfen");
     await appendFile(file, line({type: "ai-title", aiTitle: "Kart düzeltme", sessionId: ID}));
-    expect(await sessionTitle(file)).toBe("Kart düzeltme");
+    expect((await sessionNames(file)).title).toBe("Kart düzeltme");
     const {mtimeMs} = await stat(file);
     await renameSession(file, ID, "Benim adım");
     await renameSession(file, ID, "Son ad");
-    expect(await sessionTitle(file)).toBe("Son ad");
+    expect((await sessionNames(file)).title).toBe("Son ad");
     expect((await stat(file)).mtimeMs).toBe(mtimeMs); // a rename is not activity
   });
 });

@@ -1,0 +1,52 @@
+import type {SessionSettings} from "./sessions.js";
+
+/**
+ * Work started from a card (docs/spec.md §4 "Worktree"): its workspace is a git worktree on the
+ * branch `of/<CARD>` plus the sessions that ran there. Nothing about it is stored: git and the
+ * transcripts say it all.
+ */
+
+/** A git worktree of the project other than its main folder. */
+export type Worktree = {
+  path: string;
+  branch: string | null;
+  // The card whose branch it is; null for a worktree the panel did not open (read-only in the panel).
+  cardId: string | null;
+  // The branch it was opened from.
+  base: string | null;
+  // False once its folder is gone (merged and removed): its sessions stay listed, read-only.
+  present: boolean;
+};
+
+/**
+ * Why a project cannot open a worktree: no git repository; the panel does not run in the repository's
+ * main folder; HEAD is on no branch; nothing is committed yet.
+ */
+export type WorkBlock = "no_git" | "not_main_folder" | "detached_head" | "no_commit";
+
+/** What the start dialog and the card show before and after a worktree is opened. */
+export type WorkInfo = {
+  // The project's main folder, where the cards are.
+  root: string;
+  path: string;
+  branch: string;
+  base: string | null;
+  open: boolean;
+  // `worktree.setup` of .orange-factory/config.yaml, run once in a new worktree.
+  setup: string | null;
+  // ~/.orange-factory does not exist yet: opening the worktree creates it.
+  createsHome: boolean;
+  // Null when this project can open a worktree.
+  blocked: WorkBlock | null;
+};
+
+export const PLACES = ["worktree", "main"] as const;
+
+/** `moveCard`: apply the class's `work.start` once the session runs. */
+export type StartWorkRequest = {place: (typeof PLACES)[number]; moveCard: boolean; prompt: string; session: SessionSettings};
+
+/** `cardError`: the session runs, but the card could not be moved. */
+export type StartedWork = {sessionId: string; cardError: string | null};
+
+/** A status the panel wrote on a card, or null when the class's `work` map has no move for it. */
+export type CardMove = {from: string; to: string} | null;

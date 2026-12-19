@@ -3,10 +3,11 @@ import {ROOT} from "../config.js";
 import {GitCommandError} from "./errors.js";
 
 /**
- * The git CLI, run in the project root. Reads run at once; writes queue one after another so two
- * clicks never race for .git/index.lock. Every run has a time limit and never prompts (a push that
- * needs credentials fails instead of hanging). A class because it is the connector to an external
- * program and owns the write queue.
+ * The git CLI, run in one folder: the project root, or a worktree of it. Reads run at once; a
+ * folder's writes queue one after another so two clicks never race for its index.lock. Every run has
+ * a time limit and never prompts (a push that needs credentials fails instead of hanging). A class
+ * because it is the connector to an external program and owns the write queue. Past 100 lines on
+ * purpose: how a git child starts, times out and settles stays in one place.
  */
 
 export type GitRun = {
@@ -33,9 +34,9 @@ const ENV = {...process.env, GIT_TERMINAL_PROMPT: "0", LC_ALL: "C", GIT_PAGER: "
  * index.lock, before the next queued write runs. stdin EPIPE means git exited without reading the
  * message (a held index.lock, a failing hook): its exit code reports that, the pipe error does not.
  */
-const spawnGit = (run: GitRun): Promise<GitOutput> => new Promise((resolve, reject) => {
+const spawnGit = (cwd: string, run: GitRun): Promise<GitOutput> => new Promise((resolve, reject) => {
   // Paths in diff headers and --numstat stay readable (Turkish letters) instead of octal-escaped.
-  const child = spawn("git", ["-c", "core.quotePath=false", ...run.args], {cwd: ROOT, env: ENV, stdio: ["pipe", "pipe", "pipe"]});
+  const child = spawn("git", ["-c", "core.quotePath=false", ...run.args], {cwd, env: ENV, stdio: ["pipe", "pipe", "pipe"]});
   const chunks: Buffer[] = [];
   let size = 0;
   let stderr = "";
@@ -83,16 +84,27 @@ const spawnGit = (run: GitRun): Promise<GitOutput> => new Promise((resolve, reje
 class GitRepo {
   private queue: Promise<unknown> = Promise.resolve();
 
+  constructor(private readonly cwd: string) {}
+
   read(run: GitRun): Promise<GitOutput> {
-    return spawnGit({...run, args: ["--no-optional-locks", ...run.args]});
+    return spawnGit(this.cwd, {...run, args: ["--no-optional-locks", ...run.args]});
   }
 
   write(run: GitRun): Promise<GitOutput> {
-    const next = this.queue.then(() => spawnGit(run));
+    const next = this.queue.then(() => spawnGit(this.cwd, run));
     // The caller gets the failure through `next`; the queue only must not stall on it.
     this.queue = next.catch(() => undefined);
     return next;
   }
 }
 
-export const repo = new GitRepo();
+const repos = new Map<string, GitRepo>();
+
+/** The runner of `folder`, always the same one: it owns the folder's write queue. */
+export const repoAt = (folder: string): GitRepo => {
+  const known = repos.get(folder) ?? new GitRepo(folder);
+  repos.set(folder, known);
+  return known;
+};
+
+export const repo = repoAt(ROOT);

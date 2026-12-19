@@ -2,6 +2,7 @@ import {useState, type KeyboardEvent} from "react";
 import type {Card, CardSchema} from "../../../../shared/cards";
 import {ErrorLine} from "../../components/ui";
 import {useI18n} from "../../i18n/context";
+import {CardTurn} from "../../work/TurnBadge";
 import {byRecent, CardLink, Updated, valueText} from "../cells";
 import {isMoveKey, keyTarget, NONE} from "./kanbanColumns";
 import {useKanbanMove} from "./useKanbanMove";
@@ -61,6 +62,7 @@ export const Kanban = ({cards, schema, field}: {cards: Card[]; schema: CardSchem
                   onKeyDown={(event) => onKey(card, event)}>
                   <CardLink card={card} />
                   <Updated card={card} />
+                  <CardTurn cardId={card.id} />
                 </div>
               ))}
             </section>

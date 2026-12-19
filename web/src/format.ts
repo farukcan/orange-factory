@@ -23,9 +23,11 @@ export const shortId = (id: string): string => id.slice(0, 8);
 // Mirrors DEFAULT_CONFIG_DIR in server/claude/config.ts, a node module the web build cannot import.
 const DEFAULT_CONFIG_DIR = "~/.claude";
 
-/** The terminal command that resumes a session on its own account (the default one is never named). */
-export const resumeCommand = (sessionId: string, configDir: string): string =>
-  `${configDir === DEFAULT_CONFIG_DIR ? "" : `CLAUDE_CONFIG_DIR=${configDir} `}claude --resume ${sessionId}`;
+const shellQuoted = (text: string): string => `'${text.replaceAll("'", "'\\''")}'`;
+
+/** The terminal command that resumes a session on its own account (the default one is never named), in its worktree if it has one. */
+export const resumeCommand = (sessionId: string, configDir: string, worktree: string | null): string =>
+  `${worktree === null ? "" : `cd ${shellQuoted(worktree)} && `}${configDir === DEFAULT_CONFIG_DIR ? "" : `CLAUDE_CONFIG_DIR=${configDir} `}claude --resume ${sessionId}`;
 
 export type LimitLevel = "ok" | "warn" | "high";
 

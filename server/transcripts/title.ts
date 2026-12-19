@@ -1,24 +1,20 @@
 import {appendFile, stat, utimes} from "node:fs/promises";
-import {readLinesUpTo} from "./read.js";
+import {transcriptFold} from "./fold.js";
 import {userText} from "./user-text.js";
 
 /**
- * A session's name for the list: its last custom title (`/rename`, or the panel's rename), else
- * Claude Code's own title, else the start of the first prompt. Transcripts only grow, so each read
- * goes on from where the last one stopped; a file that shrank (replaced by a move) is read again.
+ * A session's name and agent for the list. The name: its last custom title (`/rename`, or the
+ * panel's rename), else Claude Code's own title, else the start of the first prompt. The agent: the
+ * last one it ran as (`--agent`), null when none was set.
  */
 
-type TitleState = {offset: number; size: number; custom: string | null; ai: string | null; prompt: string | null};
+type Names = {custom: string | null; ai: string | null; prompt: string | null; agent: string | null};
 
 const PROMPT_CHARS = 120;
-// A first read of a 100 MB transcript goes in chunks so it never sits in memory whole.
-const CHUNK_BYTES = 8 * 1024 * 1024;
-// shortcut: past 64 chunks (512 MB) in one call the rest waits for the next poll; fine for transcripts.
-const MAX_CHUNKS = 64;
 const CUSTOM = '{"type":"custom-title"';
 const AI = '{"type":"ai-title"';
-
-const states = new Map<string, TitleState>();
+// shortcut: an undocumented line; if Claude Code stops writing it, agent names go blank and nothing else breaks.
+const AGENT = '{"type":"agent-setting"';
 
 const firstPrompt = (line: string): string | null => {
   const parsed = JSON.parse(line) as {type?: string; isMeta?: boolean; message?: {content?: unknown}};
@@ -29,29 +25,24 @@ const firstPrompt = (line: string): string | null => {
   return text === null ? null : text.replace(/\s+/g, " ").slice(0, PROMPT_CHARS);
 };
 
-const step = (state: TitleState, line: string): TitleState => {
+const step = (names: Names, line: string): Names => {
   if (line.startsWith(CUSTOM)) {
-    return {...state, custom: (JSON.parse(line) as {customTitle: string}).customTitle};
+    return {...names, custom: (JSON.parse(line) as {customTitle: string}).customTitle};
   }
   if (line.startsWith(AI)) {
-    return {...state, ai: (JSON.parse(line) as {aiTitle: string}).aiTitle};
+    return {...names, ai: (JSON.parse(line) as {aiTitle: string}).aiTitle};
   }
-  return state.prompt === null && line.includes('"type":"user"') ? {...state, prompt: firstPrompt(line)} : state;
+  if (line.startsWith(AGENT)) {
+    return {...names, agent: (JSON.parse(line) as {agentSetting?: string}).agentSetting ?? null};
+  }
+  return names.prompt === null && line.includes('"type":"user"') ? {...names, prompt: firstPrompt(line)} : names;
 };
 
-export const sessionTitle = async (file: string): Promise<string | null> => {
-  const {size} = await stat(file);
-  const known = states.get(file);
-  let state = known !== undefined && known.size <= size ? {...known, size} : {offset: 0, size, custom: null, ai: null, prompt: null};
-  for (let count = 0; count < MAX_CHUNKS && state.offset < size; count += 1) {
-    const chunk = await readLinesUpTo(file, state.offset, CHUNK_BYTES);
-    if (chunk.nextOffset === state.offset) {
-      break;
-    }
-    state = chunk.lines.reduce((current, line) => step(current, line.text), {...state, offset: chunk.nextOffset});
-  }
-  states.set(file, state);
-  return state.custom ?? state.ai ?? state.prompt;
+const readNames = transcriptFold<Names>({custom: null, ai: null, prompt: null, agent: null}, step);
+
+export const sessionNames = async (file: string): Promise<{title: string | null; agent: string | null}> => {
+  const {custom, ai, prompt, agent} = await readNames(file);
+  return {title: custom ?? ai ?? prompt, agent};
 };
 
 /** Names a session the way `/rename` does: a custom-title line appended to its transcript. */

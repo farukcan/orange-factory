@@ -1,6 +1,8 @@
 import {useState} from "react";
+import type {AccountUsage, LimitWindow} from "../../../shared/sessions";
 import {usePolled} from "../api";
 import {ErrorLine} from "../components/ui";
+import {useI18n} from "../i18n/context";
 import type {Dict} from "../i18n/tr";
 
 /**
@@ -28,6 +30,20 @@ export const requireConfigDir = (choice: ConfigDirChoice, t: Dict): string => {
     return choice.value;
   }
   throw new Error(choice.error ?? (choice.dirs === null ? t.accountsLoading : t.noAccounts));
+};
+
+/** How full the chosen account's plan windows are, so a session is not started on one that is used up. */
+export const AccountLimit = ({configDir}: {configDir: string | null}) => {
+  const {t} = useI18n();
+  const usage = usePolled<AccountUsage[]>("/api/claude-configs/usage", 0);
+  const account = usage.data?.find((candidate) => candidate.configDir === configDir);
+  const percent = (limit: LimitWindow | null): string => (limit === null ? "—" : `%${Math.round(limit.percent)}`);
+  return (
+    <p className="muted">
+      {usage.error !== null || account?.status === "error" ? t.limitsUnreadable : account === undefined ? t.readingLimits
+        : account.status === "no_plan" ? t.noPlan : `${t.fiveHours} ${percent(account.fiveHour)} · ${t.sevenDays} ${percent(account.sevenDay)}`}
+    </p>
+  );
 };
 
 export const ConfigDirSelect = ({id, choice}: {id: string; choice: ConfigDirChoice}) => (

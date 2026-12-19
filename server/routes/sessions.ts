@@ -3,6 +3,7 @@ import {z} from "zod";
 import {MESSAGE_SEARCH_MIN} from "../../shared/search.js";
 import {listAgents} from "../claude/agents.js";
 import {claudeConfigDirs} from "../claude/config.js";
+import {ROOT} from "../config.js";
 import {hooksStatus, installHooks} from "../hooks/install.js";
 import {fail, parseBody, requireSessionId} from "../http.js";
 import {accountsUsage} from "../sessions/account-usage.js";
@@ -42,7 +43,7 @@ const requireQuery = (value: string | undefined): string => {
 export const sessionRoutes = (panelUrl: string): Hono => new Hono()
   .get("/api/claude-configs", (c) => c.json(claudeConfigDirs()))
   .get("/api/claude-configs/usage", async (c) => c.json(await accountsUsage()))
-  .get("/api/agents", async (c) => c.json(await listAgents()))
+  .get("/api/agents", async (c) => c.json(await listAgents(ROOT)))
   .get("/api/sessions", async (c) => c.json(await allSessions()))
   .get("/api/sessions/search", async (c) => c.json(await searchSessions(requireQuery(c.req.query("q")))))
   .post("/api/sessions", async (c) => {

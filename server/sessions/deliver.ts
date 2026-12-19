@@ -6,15 +6,19 @@ import {hooksStatus} from "../hooks/install.js";
 import {fail} from "../http.js";
 import {sessionLiveness} from "./liveness.js";
 import {sendMessage} from "./manager.js";
+import {findTranscript} from "./transcript.js";
 
 /**
  * A message from the panel's composer. A session the panel hosts takes it on stdin at once; one
  * open in a terminal gets it through the panel-inbox hook (server/hooks/panel-inbox.mts), after its
  * next tool call or at the end of its turn, which needs the hooks installed: without them a queued
- * message would never arrive. A closed session has to be resumed first.
+ * message would never arrive. One open in a terminal in a worktree has no hooks of ours (the panel
+ * writes no settings file there): it is read-only. A closed session has to be resumed first.
  */
 
 const HOOKS_MISSING = "a terminal session gets panel messages through the inbox hooks, which this project lacks; install them from the panel or with `orange-factory hooks install`, then restart that session";
+
+const inWorktree = async (sessionId: string): Promise<boolean> => (await findTranscript(sessionId))?.folder.worktree != null;
 
 export const deliverMessage = async (sessionId: string, text: string): Promise<MessageDelivery> => {
   const liveness = await sessionLiveness(sessionId);
@@ -24,6 +28,9 @@ export const deliverMessage = async (sessionId: string, text: string): Promise<M
       sendMessage(sessionId, text);
       return {delivery: "stdin"};
     case "terminal_active":
+      if (await inWorktree(sessionId)) {
+        fail(409, `session ${sessionId} is open in a terminal in a worktree: read-only here; write to it there, or close it and resume it in the panel`);
+      }
       if (await hooksStatus() === "missing") {
         fail(409, HOOKS_MISSING);
       }
@@ -35,7 +42,7 @@ export const deliverMessage = async (sessionId: string, text: string): Promise<M
 
 /** For a decision: refuses before the card is written when the message could not reach a terminal session. */
 export const requireReachable = async (sessionId: string): Promise<void> => {
-  if (await sessionLiveness(sessionId) === "terminal_active" && await hooksStatus() === "missing") {
+  if (await sessionLiveness(sessionId) === "terminal_active" && !await inWorktree(sessionId) && await hooksStatus() === "missing") {
     fail(409, HOOKS_MISSING);
   }
 };
@@ -48,5 +55,6 @@ export const notifySession = async (sessionId: string, text: string): Promise<De
     return {kind: "sent", sessionId};
   }
   const message = enqueueMessage(ROOT, sessionId, text);
-  return liveness === "terminal_active" ? {kind: "sent", sessionId} : {kind: "waiting", sessionId, messageId: message.id, text};
+  // A worktree's terminal session has no inbox hook: the message waits until the panel resumes it.
+  return liveness === "terminal_active" && !await inWorktree(sessionId) ? {kind: "sent", sessionId} : {kind: "waiting", sessionId, messageId: message.id, text};
 };

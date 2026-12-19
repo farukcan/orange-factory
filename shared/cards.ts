@@ -6,6 +6,14 @@
 export const VIEWS = ["table", "kanban", "tree", "timeline"] as const;
 export type ViewKind = (typeof VIEWS)[number];
 
+/**
+ * The moves the panel may make on a card's status (docs/spec.md §3.2): `field` is written only when
+ * its value is a key of the event's map. A class without one is never written to.
+ */
+export const WORK_EVENTS = ["start", "review", "send_back", "merge", "discard"] as const;
+export type WorkEvent = (typeof WORK_EVENTS)[number];
+export type WorkMap = {field: string} & Record<WorkEvent, Record<string, string> | null>;
+
 /** index.yaml, defaults filled in. `relations` targets are resolved to project-relative class paths. */
 export type ClassSettings = {
   title: string;
@@ -18,6 +26,7 @@ export type ClassSettings = {
   timeline: {start: string; end: string | null} | null;
   relations: Record<string, string>;
   role: ClassRole | null;
+  work: WorkMap | null;
 };
 
 /** Classes with a role get their own UI (docs/spec.md §5): decisions, the human's queue, meetings. */

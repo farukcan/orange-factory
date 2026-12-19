@@ -1,27 +1,39 @@
 import type {ChildProcessWithoutNullStreams} from "node:child_process";
 import {createInterface} from "node:readline";
-import type {SessionLiveness, SessionState} from "../../shared/sessions.js";
+import type {SessionLiveness, SessionState, TurnResult} from "../../shared/sessions.js";
+import type {SessionFolder} from "../work/worktrees.js";
 import {publish} from "./bus.js";
 import {settleWaiter, type ControlWaiter} from "./panel-control.js";
 import {dropSession} from "./permissions.js";
 
 /**
- * One `claude -p` child of the panel and how its state follows the process: stdout `result` ends
- * a turn, and the process's end (exit or a spawn/pipe error) makes it inactive for good. Once
+ * One `claude -p` child of the panel and how its state follows the process: stdout `init` starts a
+ * turn (Claude Code starts one by itself when a background subagent ends), `result` ends it and says how it went, and the process's end (exit or a spawn/pipe error) makes it inactive for good. Once
  * ended, nothing a late stdout line says can bring it back to life. A `control_response` settles
- * the waiter its `request_id` names (panel-control.ts); the end rejects every waiter left.
+ * the waiter its `request_id` names (panel-control.ts); the end rejects every waiter left. Past 100
+ * lines on purpose: one process's whole life is read in one place.
  */
 
 export type PanelProcess = {
   sessionId: string;
   configDir: string;
+  folder: SessionFolder;
   child: ChildProcessWithoutNullStreams;
   liveness: SessionLiveness;
   endedAt: number | null;
   exitInfo: string | null;
   stderrTail: string[];
   waiters: Map<string, ControlWaiter>;
+  /** How its last turn ended; null while one runs. */
+  turn: TurnResult | null;
+  /** The panel asked it to stop: ending in the middle of a turn is then no error. */
+  stopping: boolean;
+  /** Claude Code has started its first turn, so its arguments, agent and sandbox were accepted. */
+  started: boolean;
+  startWaiters: StartWaiter[];
 };
+
+export type StartWaiter = {resolve: () => void; reject: (error: Error) => void};
 
 const STDERR_LINES = 20;
 
@@ -36,6 +48,11 @@ export const setLiveness = (proc: PanelProcess, liveness: SessionLiveness): void
   publish(proc.sessionId, {type: "state", state: stateOf(proc)});
 };
 
+export const beginTurn = (proc: PanelProcess): void => {
+  proc.turn = null;
+  setLiveness(proc, "panel_running");
+};
+
 const remember = (proc: PanelProcess, line: string): void => {
   proc.stderrTail = [...proc.stderrTail, line].slice(-STDERR_LINES);
 };
@@ -48,28 +65,40 @@ const end = (proc: PanelProcess, reason: string): void => {
   proc.exitInfo = `${reason}${proc.stderrTail.length > 0 ? `: ${proc.stderrTail.join("\n")}` : ""}`;
   proc.liveness = "inactive";
   proc.endedAt = Date.now();
+  proc.turn ??= proc.stopping ? "stopped" : "error";
+  proc.startWaiters.forEach((waiter) => waiter.reject(new Error(`session ${proc.sessionId} ended before it started: ${proc.exitInfo}`)));
   proc.waiters.forEach((waiter) => waiter.reject(new Error(`session ${proc.sessionId} ended before answering: ${proc.exitInfo}`)));
   proc.waiters.clear();
   dropSession(proc.sessionId);
   publish(proc.sessionId, {type: "state", state: stateOf(proc)});
 };
 
+type Message = {type?: unknown; subtype?: unknown; is_error?: unknown; terminal_reason?: unknown};
+
+/** shortcut: `terminal_reason` is undocumented; an interrupted turn that stops carrying "aborted…" would read as an error. */
+const turnResult = (result: Message): TurnResult => (String(result.terminal_reason).startsWith("aborted") ? "stopped"
+  : result.subtype === "success" && result.is_error !== true ? "done" : "error");
+
 const onStdoutLine = (proc: PanelProcess, line: string): void => {
-  let message: unknown;
-  let type: unknown;
+  let message: Message;
   try {
-    message = JSON.parse(line);
-    type = (message as {type?: unknown}).type;
+    message = JSON.parse(line) as Message;
   } catch (error) {
     // Not stream-json (a warning printed by a tool or by Claude Code itself): kept for exitInfo.
     console.warn("panel session stdout line is not JSON", {sessionId: proc.sessionId, error: (error as Error).message, line});
     remember(proc, `stdout: ${line}`);
     return;
   }
-  if (type === "result") {
+  if (message.type === "system" && message.subtype === "init") {
+    beginTurn(proc);
+    proc.started = true;
+    proc.startWaiters.splice(0).forEach((waiter) => waiter.resolve());
+  }
+  if (message.type === "result") {
+    proc.turn = turnResult(message);
     setLiveness(proc, "panel_idle");
   }
-  if (type === "control_response") {
+  if (message.type === "control_response") {
     settleWaiter(proc, message, line);
   }
 };

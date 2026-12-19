@@ -3,13 +3,13 @@ import {mkdir, readdir, readFile, rm, writeFile} from "node:fs/promises";
 import path from "node:path";
 import {z} from "zod";
 import {transcriptsDir} from "../claude/config.js";
-import {CACHE_DIR, ROOT} from "../config.js";
+import {CACHE_DIR} from "../config.js";
 import {readLinesFrom} from "../transcripts/read.js";
 import {parseOrThrow} from "./last-reply.js";
 
 /**
  * A subagent's transcript copied as a session of its own for a context probe to resume: `claude
- * --resume <id>` looks only in the account's folder for this project, and only at a session's own
+ * --resume <id>` looks only in the account's folder for the working folder, and only at a session's own
  * (non-sidechain) lines. Each copy is noted first in a ledger on disk, one file per copy holding
  * its path, so the session list skips it while it exists, and a panel stopped mid-probe removes it
  * on its next start.
@@ -26,9 +26,9 @@ const ledgerIds = async (): Promise<string[]> =>
 export const subagentCopyIds = async (): Promise<Set<string>> => new Set(await ledgerIds());
 
 /** Runs `run` with the copy's session id; the copy and its ledger entry are removed afterwards. */
-export const withSubagentAsSession = async <T>(subagentFile: string, configDir: string, run: (sessionId: string) => Promise<T>): Promise<T> => {
+export const withSubagentAsSession = async <T>(subagentFile: string, configDir: string, cwd: string, run: (sessionId: string) => Promise<T>): Promise<T> => {
   const sessionId = randomUUID();
-  const target = path.join(transcriptsDir(configDir, ROOT), `${sessionId}.jsonl`);
+  const target = path.join(transcriptsDir(configDir, cwd), `${sessionId}.jsonl`);
   const entry = path.join(LEDGER_DIR, sessionId);
   // Complete lines only: a running subagent's last line may be half-written.
   const {lines} = await readLinesFrom(subagentFile, 0);

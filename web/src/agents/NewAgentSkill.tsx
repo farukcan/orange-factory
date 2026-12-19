@@ -27,7 +27,7 @@ const NewDialog = ({onClose}: {onClose: () => void}) => {
   const [picked, setPicked] = useState("");
   const accounts = usePolled<string[]>("/api/claude-configs", 0);
   const catalog = usePolled<InitOptions>("/api/init", 0);
-  const fields = useSessionFields({kind: "pick", exclude: null});
+  const fields = useSessionFields({kind: "pick", exclude: null}, null);
   const catalogNames = (kind === "agent" ? catalog.data?.agents : catalog.data?.skills) ?? [];
   const confirm = async (): Promise<void> => {
     if (mode === "blank") {

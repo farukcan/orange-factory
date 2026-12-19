@@ -25,14 +25,19 @@ type Ask = () => Promise<unknown>;
 // Before its first reply a transcript has no model of its own; the CLI's default is what a resume runs.
 const modelArgs = (model: string | null): string[] => (model === null ? [] : ["--model", model]);
 
+/** The session's own folder, where its resumed copy must start; a worktree that is gone has none. */
+const cwdOf = ({folder}: SessionLocation): string => (folder.worktree?.present === false
+  ? fail(409, `the session's worktree ${folder.path} is gone: its context cannot be measured`) : folder.path);
+
 /** A session the panel does not run: its own transcript, resumed by id. */
 export const sessionProbe = async (sessionId: string, location: SessionLocation): Promise<Ask> => {
+  const cwd = cwdOf(location);
   if (await statOrNull(location.transcriptPath) === null) {
     fail(409, `session ${sessionId} has no transcript yet (${location.transcriptPath}): nothing to measure`);
   }
   const reply = await lastSessionReply(location.transcriptPath);
   const args = ["--resume", sessionId, "--settings", NO_HOOKS, ...modelArgs(reply?.message.model ?? null)];
-  return () => probeControl(location.configDir, args, CONTEXT_REQUEST);
+  return () => probeControl(location.configDir, cwd, args, CONTEXT_REQUEST);
 };
 
 /**
@@ -41,6 +46,7 @@ export const sessionProbe = async (sessionId: string, location: SessionLocation)
  * so the system prompt and tools are that agent's. The total comes from its last reply's usage.
  */
 export const subagentProbe = async (agentId: string, location: SessionLocation): Promise<Ask> => {
+  const cwd = cwdOf(location);
   const file = await requireSubagent(location.transcriptPath, agentId);
   if (await statOrNull(file) === null) {
     fail(409, `subagent ${agentId} has no transcript yet (${file}): nothing to measure`);
@@ -48,6 +54,6 @@ export const subagentProbe = async (agentId: string, location: SessionLocation):
   const meta = await readMeta(file.replace(/\.jsonl$/, META_SUFFIX));
   const reply = await lastSubagentReply(file);
   const args = ["--settings", NO_HOOKS, "--agent", meta.agentType, ...modelArgs(reply?.message.model ?? null)];
-  return () => withSubagentAsSession(file, location.configDir,
-    (copyId) => probeControl(location.configDir, ["--resume", copyId, ...args], CONTEXT_REQUEST));
+  return () => withSubagentAsSession(file, location.configDir, cwd,
+    (copyId) => probeControl(location.configDir, cwd, ["--resume", copyId, ...args], CONTEXT_REQUEST));
 };

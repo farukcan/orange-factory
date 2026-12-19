@@ -134,6 +134,21 @@ describe("template updates", () => {
     expect(JSON.parse(await readFile(path.join(dir, ".claude/settings.json"), "utf8")).permissions.allow).toEqual([github, "Bash(ls:*)", CARD_NEW_RULE]);
     expect((await listTemplateUpdates()).map((update) => update.path)).toEqual([".claude/agents/designer.md"]);
   });
+
+  it("leaves an index.yaml alone when the class's own schema.yaml does not have the statuses it names", async () => {
+    const {readConfig, writeConfig} = await import("../server/catalog/config");
+    const {sha256} = await import("../server/catalog/install");
+    const {applyAllTemplateUpdates} = await import("../server/catalog/updates");
+    const [schema, index] = ["tr/jobs/schema.yaml", "tr/jobs/index.yaml"];
+    const oldIndex = "title: İşler\nprefix: JOB\n";
+    await writeFile(path.join(dir, schema), (await readFile(path.join(dir, schema), "utf8")).replace("review, ", ""));
+    await writeFile(path.join(dir, index), oldIndex);
+    const config = await readConfig();
+    await writeConfig({...config, installed: {...config.installed, [index]: {...config.installed[index], sha256: sha256(oldIndex)}}});
+    expect(await applyAllTemplateUpdates()).toBe(0);
+    expect(await readFile(path.join(dir, index), "utf8")).toBe(oldIndex);
+    expect((await loadCardIndex()).classes.find((cls) => cls.path === "tr/jobs")?.error).toBeNull();
+  });
 });
 
 describe("config.yaml", () => {

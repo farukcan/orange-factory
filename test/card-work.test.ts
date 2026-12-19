@@ -1,0 +1,113 @@
+import {execFile, spawnSync} from "node:child_process";
+import {mkdtempSync, readFileSync, realpathSync, rmSync, statSync} from "node:fs";
+import {mkdir, readdir, writeFile} from "node:fs/promises";
+import {tmpdir} from "node:os";
+import path from "node:path";
+import {afterAll, describe, expect, it} from "vitest";
+import {stringify} from "yaml";
+import type {WorkEvent} from "../shared/cards";
+
+// ROOT is process.cwd() at import: a throwaway project, imported after the chdir. Past 100 lines on purpose: the cases
+// share that project and its card classes.
+const before = process.cwd();
+const root = realpathSync(mkdtempSync(path.join(tmpdir(), "of-cards-")));
+process.chdir(root);
+const {loadCardIndex} = await import("../server/cards/load");
+const {applyWork} = await import("../server/cards/work");
+const {createCard} = await import("../server/cards/write");
+
+afterAll(() => {
+  process.chdir(before);
+  rmSync(root, {recursive: true, force: true});
+});
+
+/** A class of its own per case: `statuses` as its enum, `work` as its map (null: the class has none). */
+const cardClass = async (dir: string, statuses: string[], work: Record<string, unknown> | null): Promise<void> => {
+  await mkdir(dir);
+  await writeFile(`${dir}/schema.yaml`, stringify({type: "object", required: ["title"], properties: {title: {type: "string"}, status: {enum: statuses, default: statuses[0]}}}));
+  await writeFile(`${dir}/index.yaml`, stringify({title: dir, prefix: dir.toUpperCase(), ...(work === null ? {} : {work})}));
+};
+
+const classOf = async (dir: string) => (await loadCardIndex()).classes.find((cls) => cls.path === dir)!;
+const move = async (dir: string, card: string, event: WorkEvent) => applyWork(await classOf(dir), card, event);
+
+describe("work map", () => {
+  it("moves a card through a flow of the project's own statuses and leaves a trace", async () => {
+    await cardClass("flow", ["fikir", "yapılıyor", "bakılıyor"], {field: "status", start: {fikir: "yapılıyor"}, review: {"yapılıyor": "bakılıyor"}});
+    const {path: card} = await createCard({classPath: "flow", title: "İş"});
+    await writeFile(card, `${readFileSync(card, "utf8")}\nGövde.\n`);
+    expect(await move("flow", card, "start")).toEqual({from: "fikir", to: "yapılıyor"});
+    expect(await move("flow", card, "review")).toEqual({from: "yapılıyor", to: "bakılıyor"});
+    expect(readFileSync(card, "utf8")).toMatch(new RegExp("^---\\ntitle: İş\\nstatus: bakılıyor\\n---\\n\\nGövde\\.\\n\\n"
+      + "- panel: fikir → yapılıyor · work\\.start · \\d{4}-\\d\\d-\\d\\d \\d\\d:\\d\\d\\n- panel: yapılıyor → bakılıyor · work\\.review · .*\\n$"));
+  });
+
+  it("writes nothing when the status is not in the map: an agent moved the card elsewhere", async () => {
+    const card = "flow/FLOW-050-x.md";
+    await writeFile(card, "---\ntitle: X\nstatus: bakılıyor\n---\n");
+    const {mtimeMs} = statSync(card);
+    expect(await move("flow", card, "start")).toBeNull();
+    expect(await move("flow", card, "merge")).toBeNull();
+    expect(statSync(card).mtimeMs).toBe(mtimeMs);
+  });
+
+  it("never touches a card of a class without a map", async () => {
+    await cardClass("plain", ["todo", "doing"], null);
+    const text = "---\n# kept\ntitle:   'X'\nstatus: todo\n---\nbody";
+    await writeFile("plain/PLAIN-001-x.md", text);
+    expect(await move("plain", "plain/PLAIN-001-x.md", "start")).toBeNull();
+    expect(readFileSync("plain/PLAIN-001-x.md", "utf8")).toBe(text);
+  });
+
+  it("reports a map that names an unknown status, event or field", async () => {
+    await cardClass("bad1", ["todo", "doing"], {field: "status", start: {todo: "dooing"}});
+    await cardClass("bad2", ["todo", "doing"], {field: "status", begin: {todo: "doing"}});
+    await cardClass("bad3", ["todo", "doing"], {field: "title", start: {todo: "doing"}});
+    expect((await classOf("bad1")).error).toContain('work.start "dooing" not in the enum of "status" (todo, doing)');
+    expect((await classOf("bad2")).error).toContain("begin");
+    expect((await classOf("bad3")).error).toContain('"title" is not an enum field');
+  });
+});
+
+describe("card new", () => {
+  it("gives parallel calls different ids and leaves no lock", async () => {
+    await cardClass("many", ["todo"], null);
+    const cards = await Promise.all(Array.from({length: 8}, (_, i) => createCard({classPath: "many", title: `Kart ${i}`})));
+    expect(new Set(cards.map((card) => card.id)).size).toBe(8);
+    expect((await readdir("many")).filter((name) => name.startsWith("."))).toEqual([]);
+  });
+
+  it("says which file to delete when a lock was left behind", async () => {
+    await writeFile("many/.card-new.lock", "");
+    await expect(createCard({classPath: "many", title: "X"})).rejects.toMatchObject({status: 409, message: expect.stringContaining("many/.card-new.lock")});
+    rmSync("many/.card-new.lock");
+  }, 10_000);
+});
+
+describe("the CLI in a worktree", () => {
+  const run = (cwd: string, command: string, ...args: string[]): Promise<{stdout: string; stderr: string}> => new Promise((resolve, reject) =>
+    execFile(command, args, {cwd}, (error, stdout, stderr) => (error === null ? resolve({stdout, stderr}) : reject(new Error(`${error.message}\n${stderr}`)))));
+
+  it("creates and validates the main folder's cards", async () => {
+    // The built CLI: run `npm run build` after changing it (npm ci builds too).
+    const cli = path.join(before, "bin/orange-factory.js");
+    const repo = path.join(root, "repo");
+    await mkdir(repo);
+    await run(repo, "git", "init", "-q", "-b", "main");
+    await cardClass("repo/job", ["todo"], null);
+    await writeFile("repo/job/index.yaml", "title: Jobs\nprefix: JOB\n");
+    await run(repo, "git", "add", ".");
+    await run(repo, "git", "-c", "user.name=T", "-c", "user.email=t@example.com", "commit", "-qm", "x");
+    await run(repo, "git", "worktree", "add", "-q", path.join(root, "tree"));
+    for (const classPath of ["job", path.join(repo, "job")]) {
+      const {stdout} = await run(path.join(root, "tree"), process.execPath, cli, "card", "new", classPath, "Kart");
+      expect(stdout.trim().startsWith(path.join(repo, "job/JOB-00"))).toBe(true);
+    }
+    const {stdout, stderr} = await run(path.join(root, "tree"), process.execPath, cli, "validate");
+    expect(stdout).toContain("2 cards in 1 classes: 0 invalid");
+    expect(stderr).toContain(repo);
+    await writeFile("repo/job/JOB-009-bad.md", "---\nstatus: todo\n---\n");
+    expect(spawnSync(process.execPath, [cli, "validate"], {cwd: path.join(root, "tree"), encoding: "utf8"}))
+      .toMatchObject({status: 1, stdout: expect.stringContaining(`${path.join(repo, "job/JOB-009-bad.md")}: `)});
+  });
+});

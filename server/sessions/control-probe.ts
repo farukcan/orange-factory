@@ -2,7 +2,6 @@ import {spawn} from "node:child_process";
 import {randomUUID} from "node:crypto";
 import {createInterface} from "node:readline";
 import {claudeEnv} from "../claude/config.js";
-import {ROOT} from "../config.js";
 import {controlLine, parseAnswer, payloadOf, type ControlRequest} from "./control-answer.js";
 
 /**
@@ -21,11 +20,11 @@ const BASE_ARGS = ["-p", "--no-session-persistence", "--strict-mcp-config",
 const isAnswerTo = (line: string, requestId: string): boolean =>
   line.includes("\"control_response\"") && line.includes(`"${requestId}"`);
 
-/** The payload `request` gets from a `claude` run on `configDir` with `extraArgs` after the base flags. */
-export const probeControl = (configDir: string, extraArgs: string[], request: ControlRequest): Promise<unknown> =>
+/** The payload `request` gets from a `claude` run on `configDir` in `cwd` with `extraArgs` after the base flags. */
+export const probeControl = (configDir: string, cwd: string, extraArgs: string[], request: ControlRequest): Promise<unknown> =>
   new Promise((resolve, reject) => {
     const requestId = randomUUID();
-    const child = spawn("claude", [...BASE_ARGS, ...extraArgs], {cwd: ROOT, env: claudeEnv(configDir, process.env)});
+    const child = spawn("claude", [...BASE_ARGS, ...extraArgs], {cwd, env: claudeEnv(configDir, process.env)});
     const output: string[] = [];
     let settled = false;
     const settle = (outcome: () => void): void => {

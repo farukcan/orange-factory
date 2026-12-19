@@ -1,8 +1,9 @@
 import path from "node:path";
 import type {JsonValue} from "../../shared/sessions.js";
 import {ROOT} from "../config.js";
+import {WORKTREES_DIR, worktreeDir} from "../work/paths.js";
 
-/** A tool call's arguments as the timeline shows them: long strings cut, project paths relative. */
+/** A tool call's arguments as the timeline shows them: long strings cut, paths relative to the project or to the card's worktree. */
 
 const STRING_LIMIT = 6000;
 // Tool arguments are shallow; deeper values are shown as one JSON string.
@@ -28,8 +29,16 @@ const shown = (value: unknown, depth: number): JsonValue => {
   return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, shown(item, depth + 1)]));
 };
 
-const relative = (key: string, value: JsonValue): JsonValue =>
-  (PATH_KEYS.has(key) && typeof value === "string" && value.startsWith(`${ROOT}${path.sep}`) ? path.relative(ROOT, value) : value);
+/** The project or the card's worktree that `file` is in; null for a path elsewhere. */
+const folderOf = (file: string): string | null => {
+  const root = [ROOT, WORKTREES_DIR].find((dir) => file.startsWith(`${dir}${path.sep}`)) ?? null;
+  return root === WORKTREES_DIR ? worktreeDir(path.relative(root, file).split(path.sep)[0]) : root;
+};
+
+const relative = (key: string, value: JsonValue): JsonValue => {
+  const folder = PATH_KEYS.has(key) && typeof value === "string" ? folderOf(value) : null;
+  return folder === null ? value : path.relative(folder, value as string);
+};
 
 export const toolInput = (raw: unknown): {[key: string]: JsonValue} => {
   const value = shown(raw ?? {}, 0);

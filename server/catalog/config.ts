@@ -10,7 +10,8 @@ import {textOrNull} from "../fs-utils.js";
 /**
  * .orange-factory/config.yaml (docs/spec.md §6): the project as Init set it up (absent before Init) and every
  * template file installed from the catalog, keyed by its project path: the template it came from, the
- * `{{dir}}` written into it and the sha256 it had then. Updates compare against that hash.
+ * `{{dir}}` written into it and the sha256 it had then. Updates compare against that hash. The human may add
+ * `worktree.setup`.
  */
 
 export const CONFIG_FILE = path.join(STATE_DIR, "config.yaml");
@@ -23,6 +24,8 @@ const installedSchema = z.object({template: z.string().regex(TEMPLATE), dir: pro
 const configSchema = z.object({
   project: z.object({name: z.string().min(1), language: z.enum(LANGUAGES), cardsDir: projectPath}).optional(),
   installed: z.record(projectPath, installedSchema),
+  // `setup`: a shell command run once in every new worktree (SPEC-003), e.g. "npm ci".
+  worktree: z.object({setup: z.string().trim().min(1)}).optional(),
 });
 
 export type InstalledFile = z.infer<typeof installedSchema>;

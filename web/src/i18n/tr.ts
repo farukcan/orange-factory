@@ -4,6 +4,7 @@ import {catalogTr} from "./catalog.tr";
 import {decisionsTr} from "./decisions.tr";
 import {gitTr} from "./git.tr";
 import {sessionsTr} from "./sessions.tr";
+import {workTr} from "./work.tr";
 
 /**
  * Turkish UI strings; the shape every other language must match (see en.ts). Technical terms stay
@@ -17,6 +18,7 @@ export const tr = {
   ...catalogTr,
   ...sessionsTr,
   ...gitTr,
+  ...workTr,
   locale: "tr-TR",
   brandLabel: "Agentic panel",
   navFiles: "Dosyalar",

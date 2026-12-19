@@ -1,7 +1,7 @@
 import {link, unlink} from "node:fs/promises";
 import path from "node:path";
 import {stringify} from "yaml";
-import {CARD_FILE, slugify, type Card, type CardClass, type CardRef, type NewCardRequest, type RenameCardRequest} from "../../shared/cards.js";
+import {CARD_FILE, slugify, type Card, type CardClass, type CardIndex, type CardRef, type NewCardRequest, type RenameCardRequest} from "../../shared/cards.js";
 import type {SaveConflict} from "../../shared/files.js";
 import {splitMarkdown} from "../../shared/markdown.js";
 import {resolveAllowed, resolveNew} from "../files/paths.js";
@@ -9,6 +9,7 @@ import {refuseLink, writeExclusive} from "../files/remove.js";
 import {readFileView} from "../files/view.js";
 import {fail} from "../http.js";
 import {loadCardIndex} from "./load.js";
+import {withClassLock} from "./lock.js";
 
 /** New cards and slug renames (docs/spec.md §3.5). File names are computed here, never taken from a client. */
 
@@ -19,8 +20,7 @@ const numberOf = (id: string): number => Number(id.slice(id.lastIndexOf("-") + 1
 /**
  * The next card of a class: id = highest in the class (all groups) + 1, slug from the title, and
  * frontmatter from the schema: title, `created` = today, `default`s, required fields left empty. Pure.
- * shortcut: no lock, so two `card new` at the same moment can take one id (validate reports the
- * twins); add a per-class lock file if agents create cards in parallel often.
+ * Callers hold the class's lock from reading the cards to writing the file.
  */
 export const newCardFile = (cls: CardClass, cards: Card[], title: string, today: string): NewCardFile => {
   if (cls.settings === null || cls.schema === null) {
@@ -39,13 +39,22 @@ export const newCardFile = (cls: CardClass, cards: Card[], title: string, today:
 const localDay = (date: Date): string =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 
-export const createCard = async (request: NewCardRequest): Promise<CardRef> => {
+const classIn = (index: CardIndex, classPath: string): CardClass =>
+  index.classes.find((candidate) => candidate.path === classPath) ?? fail(404, `no card class at ${classPath}`);
+
+const createLocked = async (request: NewCardRequest): Promise<CardRef> => {
   const index = await loadCardIndex();
-  const cls = index.classes.find((candidate) => candidate.path === request.classPath) ?? fail(404, `no card class at ${request.classPath}`);
+  const cls = classIn(index, request.classPath);
   const file = newCardFile(cls, index.cards, request.title, localDay(new Date()));
   const target = await resolveNew(file.path);
   await writeExclusive(target.real, target.rel, file.text);
   return {id: file.id, path: file.path};
+};
+
+export const createCard = async (request: NewCardRequest): Promise<CardRef> => {
+  // Checked before locking too: the lock file goes into the class's folder.
+  classIn(await loadCardIndex(), request.classPath);
+  return withClassLock(request.classPath, () => createLocked(request));
 };
 
 export type RenameOutcome = {renamed: CardRef} | {conflict: SaveConflict};
