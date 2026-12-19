@@ -140,8 +140,8 @@ describe("sending work back", () => {
     writeFileSync(path.join(folder, "new.txt"), "x\n");
     transcriptOf(done);
     doing();
-    await reviewWhenOver(done, "JOB-001");
-    expect(status()).toBe("review");
+    // By the session's own turn end: a call from here would race it for the same write.
+    await vi.waitFor(() => expect(status()).toBe("review"), {timeout: 10_000});
     const {sessionId: other} = await back(null, "work");
     expect(status()).toBe("doing");
     await reviewWhenOver(done, "JOB-001");
