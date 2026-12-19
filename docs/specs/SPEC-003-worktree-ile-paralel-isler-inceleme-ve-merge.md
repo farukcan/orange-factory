@@ -4,7 +4,7 @@ status: approved
 created: 2026-12-16
 ---
 
-> **Onaylandı (insan, 2026-12-17).** [[HD-003]] kararının tasarımı; [[MTG-003]] ve [[MTG-004]] toplantılarının kararlarıyla güncel. Uygulama aşama aşama: A1 yapıldı ([[PLAN-011]], sonuçlar "A1 denemesi"nde); A2 ve A3 ayrı insan onayı bekler.
+> **Onaylandı (insan, 2026-12-17).** [[HD-003]] kararının tasarımı; [[MTG-003]] ve [[MTG-004]] toplantılarının kararlarıyla güncel. Uygulama aşama aşama: A1 ([[PLAN-011]]) ve A2 ([[PLAN-012]], insan onayı 2026-12-19) yapıldı, sonuçlar "A1 denemesi" ve "A2 denemesi"nde; A3 ayrı insan onayı bekler.
 
 ## Amaç
 
@@ -47,7 +47,7 @@ Kart statüsü oklarda `work:` haritası varsa değişir; diyagram statü göste
 - **Git işlemleri** klasör başına çalışır: `server/git/repo.ts` bugün cwd'yi proje köküne sabitliyor ve tek yazma kuyruğu tutuyor; kuyruk anahtarı klasör olur.
 - **Hook'lar:** panel, başlattığı ya da devam ettirdiği worktree oturumuna hook'larını (inbox, wait, Edit guard, sandbox) `--settings` ile verir; komutlar mutlak ana klasör yolunu ve `CLAUDE_PROJECT_DIR=<ana klasör>` kullanır. Bugünkü hook'lar `$CLAUDE_PROJECT_DIR`'den okuyor (`server/hooks/settings.ts`, `panel-inbox.mts`, `panel-wait.mts`); worktree'de bu değer worktree olur ve mesaj ulaşmaz. Worktree'ye settings ya da hook dosyası yazılmaz, çünkü discard onu commit'ler. ([[MD-011]])
 - **Farklı agent'lar:** iş alanında sırayla farklı agent'lar çalışabilir. Başlatma agent seçer (`--agent`; varsayılan kartın son oturumundaki agent). Kartın oturumları başlama sırasıyla listelenir ([[MD-005]]) ve her satırda agent adı görünür; ad transcript'teki son `agent-setting` kaydından okunur (belgesiz format, `shortcut:`; kayıt yoksa boş; subagent için `.meta.json` `agentType`). Aynı anda yalnız biri çalışır.
-- **Geri gönder:** inceleme notu tek mesaj olarak gider; hedef seçilir: iş alanının oturumlarından biri (varsayılan son oturum) ya da aynı worktree'de agent seçilerek yeni oturum. Hedef oturum kapandıysa panel onu devam ettirir.
+- **Geri gönder:** inceleme notu tek mesaj olarak gider; hedef seçilir: iş alanının oturumlarından biri (varsayılan son oturum) ya da aynı worktree'de agent seçilerek yeni oturum. Hedef oturum kapandıysa panel onu devam ettirir. Boştaki diğer oturum kapatılır; arka planda işi sürüyorsa kapatılmaz, 409.
 - **Kararlar:** HD kartındaki `session` bir worktree oturumuysa karar mesajı yukarıdaki hook'larla ona ulaşır.
 - **Panel kapanınca** panel oturumları bugünkü gibi durur. Worktree ve branch kalır, kaldığı yerden devam edilir.
 - **Merge ya da discard'dan sonra** transcript'ler silinmez, oturum salt okunur listelenir.
@@ -178,11 +178,27 @@ Claude Code ile, geçici bir repo'da, panelden başlatılan gerçek oturumlarla 
 | Worktree'de olmayan (commit'lenmemiş) agent | Claude Code uyarmadan agent'sız çalışıyor; panel bu yüzden 409 verir |
 | Ana klasörde `npm test` ve `git clean -ffdx` | `npm test` worktree'lere dokunmadı. `clean` yalnız dry run (`-n`) ile bakıldı: listede worktree yok, commit'lenmemiş yeni kartlar var |
 
-**A2 için not:** arka planda süren Bash komutu (`run_in_background`) rozeti engellemiyor, çünkü [[MD-016]] yalnız subagent'ı
-sayıyor. A2'de `review` otomatik yazılacağı için orada yeniden bakılmalı.
-
 Sandbox ölçütleri geçti: varsayılan `auto` + sandbox + Edit guard ([[HD-005]]'in yedek yolu gerekmedi). Sandbox'ın hiç
 kurulamadığı bir makine denenmedi (`failIfUnavailable: true`).
+
+### A2 denemesi (2026-12-19)
+
+Geçici bir repo'da, panelden başlatılan gerçek oturumlarla (Haiku, `acceptEdits`) ve tarayıcıda:
+
+| Deneme | Sonuç |
+|---|---|
+| Dosya yazan tur bitti | Kart ~2 sn sonra kendiliğinden `review`'a geçti, iz satırı yazıldı |
+| Hiç dosya değiştirmeyen tur | Kart yerinde kaldı |
+| Arka planda `sleep` sürerken `result` | Rozet çıktı, `review` yazılmadı; komut bitince Claude Code'un açtığı tur bitince yazıldı. Bilgi stdout'taki `system/background_tasks_changed`'den (belgelenmemiş) |
+| Geri gönder: boşta, kapalı (resume) ve yeni oturum | Üçü de notu aldı; kart `review → doing → review`; yeni oturum açılınca boştaki eski oturum kapandı |
+| Oturum çalışırken geri gönder | Buton kapalı, API 409 |
+| Panel yeniden başladı | Kartlar bayt düzeyinde aynı kaldı |
+| `work:` haritası olmayan sınıf | Başlat, incele, geri gönder çalıştı; kart bayt düzeyinde aynı kaldı |
+| Binary, silinen, rename, untracked, symlink, CRLF, boşluklu ve `ğüş` içeren yol, 6000 satırlık dosya | Doğru satır ve diff; büyük dosya kapalı geldi |
+| 1101 dosya | Liste 0,4 sn'de geldi, gövdeler kapalı, 1000'den sonrası "Daha fazla" ile |
+
+Eşik sınırları, `-diff`, gizli yol ve `renameLimit` testlerde (`test/review.test.ts`). Bilinen: tek satırlık 300 KB'lık
+minified dosya eşiğin altında kalır, açık gelir ve çok uzun görünür.
 
 ## Aşamalar
 
