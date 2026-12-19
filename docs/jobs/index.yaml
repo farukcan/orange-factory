@@ -5,3 +5,11 @@ order: 50
 views: [kanban, table]
 kanban: {field: status}
 relations: {plan: plans, story: stories}
+# Moves the panel makes on the status of a card worked on from it; every status must be in schema.yaml's enum.
+work:
+  field: status
+  start: {todo: doing}
+  review: {doing: review}
+  send_back: {review: doing}
+  merge: {review: done}
+  discard: {doing: todo, review: todo}
