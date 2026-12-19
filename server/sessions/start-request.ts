@@ -4,6 +4,7 @@ import {EFFORTS, MODELS, PERMISSION_MODES, type StartSessionRequest} from "../..
 import {fail, requireSessionId} from "../http.js";
 import {AGENT_NAME, listAgents} from "../claude/agents.js";
 import {ROOT} from "../config.js";
+import {reviewWhenOver} from "../work/auto-review.js";
 import {worktreeArgs} from "../work/session-args.js";
 import {MAIN_FOLDER, type SessionFolder} from "../work/worktrees.js";
 import {locateSession, sessionLiveness} from "./liveness.js";
@@ -31,7 +32,11 @@ export const startSchema: z.ZodType<StartSessionRequest> = settingsSchema.extend
 }).refine((request) => request.configDir !== null || request.resumeId !== null,
   "a new session needs a configDir (its Claude account); only a resumed one (resumeId) may leave it null");
 
-export type StartPlan = {configDir: string; folder: SessionFolder; move: {sessionId: string; from: string} | null};
+/**
+ * `cardId`: the card the session works on, moved to review when its turn ends; null for none.
+ * shortcut: one started from a card in the main folder loses it when resumed (nothing records it); "İncelemeye al" stays.
+ */
+export type StartPlan = {configDir: string; folder: SessionFolder; cardId: string | null; move: {sessionId: string; from: string} | null};
 
 /** The panel only runs sessions in the project and in the worktrees it opened (SPEC-003). */
 const requireWritable = ({path, worktree}: SessionFolder): void => {
@@ -49,7 +54,7 @@ const knownConfigDir = (configDir: string): string => {
 };
 
 /** Claude Code runs without the agent, and says nothing, when its file is missing: one not committed yet is not in a worktree. */
-const requireAgent = async (agent: string | null, {path, worktree}: SessionFolder): Promise<void> => {
+export const requireAgent = async (agent: string | null, {path, worktree}: SessionFolder): Promise<void> => {
   if (agent !== null && worktree !== null && !(await listAgents(path)).includes(agent) && (await listAgents(ROOT)).includes(agent)) {
     fail(409, `the agent ${agent} is not in ${path}: commit its file in .claude/agents/ there, or start in the main folder`);
   }
@@ -57,7 +62,7 @@ const requireAgent = async (agent: string | null, {path, worktree}: SessionFolde
 
 export const planStart = async (request: StartSessionRequest): Promise<StartPlan> => {
   if (request.resumeId === null) {
-    return {configDir: knownConfigDir(request.configDir ?? fail(400, "a new session needs a configDir")), folder: MAIN_FOLDER, move: null};
+    return {configDir: knownConfigDir(request.configDir ?? fail(400, "a new session needs a configDir")), folder: MAIN_FOLDER, cardId: null, move: null};
   }
   const resumeId = requireSessionId(request.resumeId);
   const liveness = await sessionLiveness(resumeId);
@@ -67,13 +72,14 @@ export const planStart = async (request: StartSessionRequest): Promise<StartPlan
   }
   const own = await locateSession(resumeId);
   requireWritable(own.folder);
+  const cardId = own.folder.worktree?.cardId ?? null;
   if (request.configDir === null || request.configDir === own.configDir) {
-    return {configDir: own.configDir, folder: own.folder, move: null};
+    return {configDir: own.configDir, folder: own.folder, cardId, move: null};
   }
   if (liveness !== "inactive") {
     return fail(409, `session ${resumeId} is running in the panel on ${own.configDir}; stop it before moving it to ${request.configDir}`);
   }
-  return {configDir: knownConfigDir(request.configDir), folder: own.folder, move: {sessionId: resumeId, from: own.transcriptPath}};
+  return {configDir: knownConfigDir(request.configDir), folder: own.folder, cardId, move: {sessionId: resumeId, from: own.transcriptPath}};
 };
 
 /** Copies a moved session to its new account, then starts it there; the session id is returned. */
@@ -83,5 +89,10 @@ export const startPlanned = async (request: StartSessionRequest, plan: StartPlan
     await copyTranscript(plan.move.sessionId, plan.move.from, plan.configDir, plan.folder.path);
   }
   const args = plan.folder.worktree === null ? [] : await worktreeArgs(plan.folder.worktree);
-  return startSession(request, {configDir: plan.configDir, folder: plan.folder, args}, panelUrl);
+  const {configDir, folder, cardId} = plan;
+  return startSession(request, {configDir, folder, args, onTurnDone: (sessionId) => {
+    if (cardId !== null) {
+      void reviewWhenOver(sessionId, cardId);
+    }
+  }}, panelUrl);
 };

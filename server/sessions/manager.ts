@@ -1,5 +1,6 @@
 import {spawn} from "node:child_process";
 import {randomUUID} from "node:crypto";
+import {once} from "node:events";
 import {claudeEnv} from "../claude/config.js";
 import type {SessionState, StartSessionRequest, TurnResult} from "../../shared/sessions.js";
 import {PERMISSION_BRIDGE} from "../config.js";
@@ -52,12 +53,12 @@ export const sendMessage = (sessionId: string, text: string): void => {
 /**
  * Where a session runs: `configDir` is its account (the request's for a new session, the
  * transcript's for a resumed one), `folder` its working folder, `args` what that folder adds to
- * the command line (work/session-args.ts).
+ * the command line (work/session-args.ts). `onTurnDone`: what follows a turn that ended well.
  */
-export type SessionPlace = {configDir: string; folder: SessionFolder; args: string[]};
+export type SessionPlace = {configDir: string; folder: SessionFolder; args: string[]; onTurnDone: (sessionId: string) => void};
 
 /** `panelUrl`: where the permission bridge files its requests. */
-export const startSession = (request: StartSessionRequest, {configDir, folder, args}: SessionPlace, panelUrl: string): string => {
+export const startSession = (request: StartSessionRequest, {configDir, folder, args, onTurnDone}: SessionPlace, panelUrl: string): string => {
   const sessionId = request.resumeId ?? randomUUID();
   if (running(sessionId) !== null) {
     throw new Error(`session ${sessionId} is already running in the panel; send it a message instead`);
@@ -75,7 +76,8 @@ export const startSession = (request: StartSessionRequest, {configDir, folder, a
     env: claudeEnv(configDir, {...process.env, MCP_TOOL_TIMEOUT: "86400000"}),
   });
   const proc: PanelProcess = {sessionId, configDir, folder, child, liveness: "panel_running", endedAt: null,
-    exitInfo: null, stderrTail: [], waiters: new Map(), turn: null, stopping: false, started: false, startWaiters: []};
+    exitInfo: null, stderrTail: [], waiters: new Map(), turn: null, stopping: false, started: false, startWaiters: [],
+    backgroundTasks: 0, onTurnDone: () => onTurnDone(sessionId)};
   processes.set(sessionId, proc);
   watchProcess(proc);
   sendMessage(sessionId, request.prompt);
@@ -98,6 +100,25 @@ export const stopSession = (sessionId: string): void => {
   }
   proc.stopping = true;
   proc.child.kill("SIGTERM");
+};
+
+const CLOSE_TIMEOUT_MS = 15_000;
+
+/**
+ * Stops the folder's waiting sessions other than `keep`, and waits until they are gone: a worktree runs one at a
+ * time. Refused, before any is stopped, while one works or left something running that would die with it.
+ */
+export const closeOthers = async (folder: string, keep: string | null): Promise<void> => {
+  const others = [...processes.values()].filter((proc) => proc.endedAt === null && proc.folder.path === folder && proc.sessionId !== keep);
+  const busy = others.find((proc) => proc.liveness === "panel_running" || proc.backgroundTasks > 0);
+  if (busy !== undefined) {
+    fail(409, `session ${busy.sessionId} in ${folder} ${busy.liveness === "panel_running" ? "is working" : `still runs ${busy.backgroundTasks} background task(s)`}; wait for it or stop it first`);
+  }
+  await Promise.all(others.map(async (proc) => {
+    const closed = once(proc.child, "close", {signal: AbortSignal.timeout(CLOSE_TIMEOUT_MS)});
+    stopSession(proc.sessionId);
+    await closed.catch((error: Error) => fail(409, `session ${proc.sessionId} in ${folder} did not close in ${CLOSE_TIMEOUT_MS} ms: ${error.message}`));
+  }));
 };
 
 const START_TIMEOUT_MS = 120_000;

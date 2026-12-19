@@ -18,6 +18,8 @@ export type GitRun = {
   limit: number;
   timeoutMs: number;
   stdin: string | null;
+  /** An index to use instead of the folder's own (GIT_INDEX_FILE), else null. */
+  indexFile: string | null;
 };
 
 /** stderr is kept on success too: switch, push and pull report there. */
@@ -36,7 +38,7 @@ const ENV = {...process.env, GIT_TERMINAL_PROMPT: "0", LC_ALL: "C", GIT_PAGER: "
  */
 const spawnGit = (cwd: string, run: GitRun): Promise<GitOutput> => new Promise((resolve, reject) => {
   // Paths in diff headers and --numstat stay readable (Turkish letters) instead of octal-escaped.
-  const child = spawn("git", ["-c", "core.quotePath=false", ...run.args], {cwd, env: ENV, stdio: ["pipe", "pipe", "pipe"]});
+  const child = spawn("git", ["-c", "core.quotePath=false", ...run.args], {cwd, env: run.indexFile === null ? ENV : {...ENV, GIT_INDEX_FILE: run.indexFile}, stdio: ["pipe", "pipe", "pipe"]});
   const chunks: Buffer[] = [];
   let size = 0;
   let stderr = "";

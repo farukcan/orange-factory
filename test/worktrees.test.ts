@@ -65,7 +65,7 @@ describe("worktrees", () => {
     writeFileSync(path.join(root, ".claude/agents/new.md"), "---\nname: fresh\n---\n");
     const worktree = await openWorktree("JOB-001");
     const request = {configDir: "~/.claude", model: "haiku", agent: "fresh", permissionMode: "auto", effort: null, prompt: "x", resumeId: null} as const;
-    await expect(startPlanned(request, {configDir: "~/.claude", folder: {path: worktree.path, worktree}, move: null}, "http://127.0.0.1:1"))
+    await expect(startPlanned(request, {configDir: "~/.claude", folder: {path: worktree.path, worktree}, cardId: "JOB-001", move: null}, "http://127.0.0.1:1"))
       .rejects.toMatchObject({status: 409, message: expect.stringContaining("the agent fresh is not in")});
     rmSync(path.join(root, ".claude"), {recursive: true});
   });

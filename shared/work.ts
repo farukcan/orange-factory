@@ -45,6 +45,9 @@ export const PLACES = ["worktree", "main"] as const;
 /** `moveCard`: apply the class's `work.start` once the session runs. */
 export type StartWorkRequest = {place: (typeof PLACES)[number]; moveCard: boolean; prompt: string; session: SessionSettings};
 
+/** `target`: a session of the card's worktree, or null for a new one there. `session`: its settings when it has to be started or resumed. */
+export type SendBackRequest = {target: string | null; message: string; session: SessionSettings};
+
 /** `cardError`: the session runs, but the card could not be moved. */
 export type StartedWork = {sessionId: string; cardError: string | null};
 

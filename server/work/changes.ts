@@ -4,7 +4,7 @@ import {readRun} from "../git/runs.js";
 
 /**
  * How many files a worktree has changed since it left its base: committed, uncommitted and untracked.
- * shortcut: a renamed file that is not staged yet counts twice (gone and new); the review screen (A2, MD-017) reads a snapshot tree instead.
+ * shortcut: a renamed file that is not staged yet counts twice (gone and new); a snapshot tree (review.ts) would not, but is too much work for a list polled every 3 s.
  */
 export const changedCount = async (worktree: Worktree): Promise<number> => {
   const git = repoAt(worktree.path);

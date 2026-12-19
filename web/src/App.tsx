@@ -17,6 +17,7 @@ import {AccountsPage} from "./pages/AccountLimits";
 import {GitPage} from "./pages/GitPage";
 import {Overview} from "./pages/Overview";
 import {ProjectFiles} from "./pages/ProjectFiles";
+import {ReviewPage} from "./pages/ReviewPage";
 import {SessionPage} from "./pages/SessionPage";
 import {SessionsPage} from "./pages/SessionsPage";
 import {Usage} from "./pages/Usage";
@@ -58,6 +59,8 @@ const PageFor = ({route}: {route: Route}) => {
       return <CardClassPage key={route.classPath} classPath={route.classPath} view={route.view} />;
     case "card":
       return <CardPage key={route.id} id={route.id} />;
+    case "review":
+      return <ReviewPage key={route.id} id={route.id} />;
     case "missing":
       return <Empty text={t.pageMissing(route.hash)} />;
   }

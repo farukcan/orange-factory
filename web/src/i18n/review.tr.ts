@@ -1,0 +1,43 @@
+/** Turkish strings of a worktree's review: its diff and sending it back (spread into tr.ts). */
+
+const count = (value: number): string => value.toLocaleString("tr-TR");
+
+export const reviewTr = {
+  review: "İncele",
+  reviewTitle: "Kartın kriterleri ve branch'in diff'i; notla geri gönderme",
+  backToCard: "Karta dön",
+  reviewNoWorktree: (cardId: string) => `${cardId} için açık worktree yok: incelenecek bir şey yok.`,
+  reviewCriteria: "Kriterler",
+  reviewSummary: (files: number, added: number, deleted: number) => `${count(files)} dosya · +${count(added)} −${count(deleted)}`,
+  reviewAgainst: (base: string) => `${base} branch'inden ayrıldığı yere göre; commit'lenmemiş ve yeni dosyalar dahil`,
+  reviewNothing: "Değişiklik yok.",
+  reviewWorking: "Bir oturum çalışıyor: bu, son okunan hali; tur bitince yenilenir.",
+  reviewCards: (files: number) => `Bu branch ${count(files)} kart dosyasını değiştirmiş. Kartlar ana klasörde ortaktır; buradaki kopyalar merge'de onların üstüne gelir.`,
+  reviewListOnly: {files: "300'den fazla dosya var, yalnız liste gösteriliyor.", lines: "20.000'den fazla satır değişti, yalnız liste gösteriliyor."},
+  reviewShow: "Göster",
+  reviewHide: "Gizle",
+  reviewMore: (files: number) => `Daha fazla (${count(files)} dosya kaldı)`,
+  reviewCount: count,
+  reviewLines: (lines: number) => `${count(lines)} satır`,
+  reviewLarge: (size: string) => `Büyük dosya · ${size}`,
+  reviewDeleted: (size: string) => `silindi, ${size}`,
+  reviewBinary: (from: string | null, to: string | null) => ["binary", [from, to].filter((size) => size !== null).join(" → ")].filter((part) => part !== "").join(" · "),
+  reviewBinaryTitle: "Binary dosya ya da .gitattributes'ta -diff işaretli",
+  reviewHidden: "gizli dosya, panel içeriğini göstermez",
+  reviewEolOnly: "yalnız satır sonu",
+  reviewFull: "Tamamı için:",
+  sendBack: "Geri gönder",
+  sendBackNote: "Not",
+  sendBackPlaceholder: "Ne düzeltilsin? Tek mesaj olarak gider.",
+  sendBackTo: "Kime",
+  sendBackNew: "Yeni oturum (aynı worktree)",
+  sendBackPrompt: (cardId: string, path: string, note: string) =>
+    `${cardId} kartındaki iş bu worktree'de yapıldı ve incelendi. Kart: ${path}\nBranch'teki değişikliklere bak ve inceleme notuna göre düzelt:\n\n${note}`,
+  sendBackNewHint: "Yeni oturuma kartın yolu ve not birlikte gider.",
+  sendBackResumes: "Bu oturum kapalı: bu ayarlarla devam ettirilir.",
+  sendBackCloses: "Worktree'de boşta bekleyen diğer oturum kapatılır; sonra devam ettirilebilir.",
+  sendBackWorking: "Bir oturum çalışıyor: turun bitmesini bekle ya da oturumu durdur.",
+  sendBackMoves: (from: string, to: string) => `Kartın statüsü: ${from} → ${to}`,
+  sendBackUnsent: "Not gönderilmedi. Sayfadan ayrılırsan silinir.",
+  outsideFlow: (status: string) => `Statü akışa uymuyor (${status}): panel bu kartı incelemeye kendisi almaz.`,
+};

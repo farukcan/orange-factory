@@ -31,6 +31,10 @@ export type PanelProcess = {
   /** Claude Code has started its first turn, so its arguments, agent and sandbox were accepted. */
   started: boolean;
   startWaiters: StartWaiter[];
+  /** Commands and agents it left running in the background: Claude Code starts a turn by itself when one ends. */
+  backgroundTasks: number;
+  /** Called when a turn ends well with nothing left running. */
+  onTurnDone: () => void;
 };
 
 export type StartWaiter = {resolve: () => void; reject: (error: Error) => void};
@@ -73,7 +77,7 @@ const end = (proc: PanelProcess, reason: string): void => {
   publish(proc.sessionId, {type: "state", state: stateOf(proc)});
 };
 
-type Message = {type?: unknown; subtype?: unknown; is_error?: unknown; terminal_reason?: unknown};
+type Message = {type?: unknown; subtype?: unknown; is_error?: unknown; terminal_reason?: unknown; tasks?: unknown};
 
 /** shortcut: `terminal_reason` is undocumented; an interrupted turn that stops carrying "aborted…" would read as an error. */
 const turnResult = (result: Message): TurnResult => (String(result.terminal_reason).startsWith("aborted") ? "stopped"
@@ -97,6 +101,13 @@ const onStdoutLine = (proc: PanelProcess, line: string): void => {
   if (message.type === "result") {
     proc.turn = turnResult(message);
     setLiveness(proc, "panel_idle");
+    if (proc.turn === "done" && proc.backgroundTasks === 0) {
+      proc.onTurnDone();
+    }
+  }
+  // shortcut: undocumented message; should Claude Code stop sending it, a turn with a command still running counts as done.
+  if (message.type === "system" && message.subtype === "background_tasks_changed" && Array.isArray(message.tasks)) {
+    proc.backgroundTasks = message.tasks.length;
   }
   if (message.type === "control_response") {
     settleWaiter(proc, message, line);

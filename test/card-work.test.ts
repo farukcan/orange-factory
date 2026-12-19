@@ -3,18 +3,22 @@ import {mkdtempSync, readFileSync, realpathSync, rmSync, statSync} from "node:fs
 import {mkdir, readdir, writeFile} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import path from "node:path";
-import {afterAll, describe, expect, it} from "vitest";
+import {afterAll, describe, expect, it, vi} from "vitest";
 import {stringify} from "yaml";
 import type {WorkEvent} from "../shared/cards";
+import type {SessionTurn} from "../shared/sessions";
 
 // ROOT is process.cwd() at import: a throwaway project, imported after the chdir. Past 100 lines on purpose: the cases
 // share that project and its card classes.
+const turns = vi.hoisted(() => new Map<string, unknown>());
+vi.mock("../server/sessions/summary", () => ({sessionTurn: async (id: string) => turns.get(id) ?? null}));
 const before = process.cwd();
 const root = realpathSync(mkdtempSync(path.join(tmpdir(), "of-cards-")));
 process.chdir(root);
 const {loadCardIndex} = await import("../server/cards/load");
 const {applyWork} = await import("../server/cards/work");
 const {createCard} = await import("../server/cards/write");
+const {reviewWhenOver} = await import("../server/work/auto-review");
 
 afterAll(() => {
   process.chdir(before);
@@ -66,6 +70,23 @@ describe("work map", () => {
     expect((await classOf("bad1")).error).toContain('work.start "dooing" not in the enum of "status" (todo, doing)');
     expect((await classOf("bad2")).error).toContain("begin");
     expect((await classOf("bad3")).error).toContain('"title" is not an enum field');
+  });
+});
+
+describe("the end of a turn", () => {
+  it("hands the card to review only when the session waits after a good turn, and only where the flow has the move", async () => {
+    await cardClass("auto", ["todo", "doing", "review"], {field: "status", review: {doing: "review"}});
+    await cardClass("none", ["todo", "doing"], null);
+    const card = async (id: string, status: string, turn: SessionTurn | null): Promise<string> => {
+      const file = `${id.split("-")[0].toLowerCase()}/${id}-x.md`;
+      await writeFile(file, `---\ntitle: X\nstatus: ${status}\n---\n`);
+      turns.set(id, turn);
+      await reviewWhenOver(id, id);
+      return /status: (.*)/.exec(readFileSync(file, "utf8"))![1];
+    };
+    expect(await Promise.all([card("AUTO-001", "doing", {state: "done", files: 2}), card("AUTO-002", "doing", null), card("AUTO-003", "doing", {state: "stopped", files: 2}),
+      card("AUTO-004", "doing", {state: "unknown", files: null}), card("AUTO-005", "todo", {state: "done", files: 2}), card("NONE-001", "doing", {state: "done", files: 2})]))
+      .toEqual(["review", "doing", "doing", "doing", "todo", "doing"]);
   });
 });
 

@@ -6,9 +6,9 @@ import {useCards} from "../cards/CardsContext";
 import {Chip, ErrorLine} from "../components/ui";
 import {shortId} from "../format";
 import {useI18n} from "../i18n/context";
-import {navigate, sessionHref} from "../router";
+import {navigate, reviewHref, sessionHref} from "../router";
 import {useSessions} from "../session/SessionsContext";
-import {cardMove, workSessions} from "./card-work";
+import {cardMove, isWorking, outsideFlow, workSessions} from "./card-work";
 import {FolderPath} from "./FolderPath";
 import {StartWorkDialog} from "./StartWorkDialog";
 import {TurnBadge} from "./TurnBadge";
@@ -29,7 +29,7 @@ export const WorkPanel = ({card, cls}: {card: Card; cls: CardClass}) => {
   const [error, setError] = useState<string | null>(null);
   const sessions = workSessions(useSessions().sessions.data ?? [], card.id);
   const review = cardMove(cls, card, "review");
-  const working = sessions.some((session) => session.liveness === "panel_running" || session.liveness === "terminal_active");
+  const outside = outsideFlow(cls, card);
   const started = (result: StartedWork): void => {
     if (result.cardError === null) {
       return navigate(sessionHref(result.sessionId));
@@ -45,7 +45,8 @@ export const WorkPanel = ({card, cls}: {card: Card; cls: CardClass}) => {
       <p className="label">{t.work}</p>
       <div className="row">
         <button type="button" className="btn btn-primary" disabled={info.data === null} onClick={() => setOpen(true)}>{t.startWork}</button>
-        {review !== null && !working && (
+        {info.data?.open === true && <a className="btn" href={reviewHref(card.id)} title={t.reviewTitle}>{t.review}</a>}
+        {review !== null && !isWorking(sessions) && (
           <button type="button" className="btn" title={t.toReviewTitle(review.from, review.to)} onClick={toReview}>{t.toReview}</button>
         )}
       </div>
@@ -57,6 +58,7 @@ export const WorkPanel = ({card, cls}: {card: Card; cls: CardClass}) => {
         <>
           <p className="mono-id">{info.data.branch} → {info.data.base ?? "—"}</p>
           <FolderPath cardId={card.id} path={info.data.path} exists />
+          {outside !== null && <p className="muted">{t.outsideFlow(outside)}</p>}
         </>
       )}
       {sessions.map((session) => (

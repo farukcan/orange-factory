@@ -4,6 +4,7 @@ import {catalogTr} from "./catalog.tr";
 import {decisionsTr} from "./decisions.tr";
 import {gitTr} from "./git.tr";
 import {sessionsTr} from "./sessions.tr";
+import {reviewTr} from "./review.tr";
 import {workTr} from "./work.tr";
 
 /**
@@ -19,6 +20,7 @@ export const tr = {
   ...sessionsTr,
   ...gitTr,
   ...workTr,
+  ...reviewTr,
   locale: "tr-TR",
   brandLabel: "Agentic panel",
   navFiles: "Dosyalar",

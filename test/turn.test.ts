@@ -118,7 +118,7 @@ describe("how a turn ended", () => {
   const read = async (lines: object[], stopping: boolean): Promise<{proc: PanelProcess; child: EventEmitter}> => {
     const child = Object.assign(new EventEmitter(), {stdin: new PassThrough(), stdout: new PassThrough(), stderr: new PassThrough()});
     const proc = {sessionId: ID, child, liveness: "panel_running", endedAt: null, exitInfo: null, stderrTail: [], waiters: new Map(),
-      turn: null, stopping, started: false, startWaiters: []} as unknown as PanelProcess;
+      turn: null, stopping, started: false, startWaiters: [], backgroundTasks: 0, onTurnDone: vi.fn()} as unknown as PanelProcess;
     watchProcess(proc);
     lines.forEach((line) => child.stdout.write(`${JSON.stringify(line)}\n`));
     child.stdout.end();
@@ -137,6 +137,17 @@ describe("how a turn ended", () => {
     expect((await read([init, done, speaks], false)).proc).toMatchObject({turn: "done", liveness: "panel_idle"});
     expect((await read([init, done, speaks, init], false)).proc).toMatchObject({turn: null, liveness: "panel_running"});
     expect((await read([init, done, init, done], false)).proc).toMatchObject({turn: "done", liveness: "panel_idle"});
+  });
+
+  it("reports a turn as done only when it ended well with nothing left in the background", async () => {
+    const done = {type: "result", subtype: "success", is_error: false};
+    const tasks = (...running: string[]): object => ({type: "system", subtype: "background_tasks_changed", tasks: running.map((task) => ({task_id: task}))});
+    const reports = async (...lines: object[]): Promise<number> => vi.mocked((await read(lines, false)).proc.onTurnDone).mock.calls.length;
+    expect(await reports(done)).toBe(1);
+    expect(await reports({...done, is_error: true})).toBe(0);
+    expect(await reports({...done, terminal_reason: "aborted_tools"})).toBe(0);
+    expect(await reports(tasks("sleep"), done)).toBe(0);
+    expect(await reports(tasks("sleep"), done, tasks(), {type: "system", subtype: "init"}, done)).toBe(1);
   });
 
   it("tells done, interrupted and failed apart, and keeps it once the process ends", async () => {

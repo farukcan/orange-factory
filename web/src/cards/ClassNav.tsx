@@ -6,7 +6,7 @@ import {useCards} from "./CardsContext";
 /** The sidebar's "Cards" section: every class found in the project, with its card and invalid counts. */
 
 const activeClass = (route: Route, cardClass: (id: string) => string | null): string | null =>
-  route.page === "cards" ? route.classPath : route.page === "card" ? cardClass(route.id) : null;
+  route.page === "cards" ? route.classPath : route.page === "card" || route.page === "review" ? cardClass(route.id) : null;
 
 export const ClassNav = ({route}: {route: Route}) => {
   const {t} = useI18n();

@@ -17,8 +17,9 @@ const BINARY = /^Binary files .* differ$/m;
 export const diffOf = (stdout: string, truncated: boolean): GitDiff =>
   ({text: stdout, truncated, binary: BINARY.test(stdout)});
 
-const diffRun = (args: string[], okCodes: number[]): GitRun =>
-  ({args: ["--literal-pathspecs", ...args], okCodes, limit: DIFF_LIMIT, timeoutMs: 15_000, stdin: null});
+/** A diff for the page: literal paths, cut at DIFF_LIMIT. */
+export const diffRun = (args: string[], okCodes: number[]): GitRun =>
+  ({args: ["--literal-pathspecs", ...args], okCodes, limit: DIFF_LIMIT, timeoutMs: 15_000, stdin: null, indexFile: null});
 
 const argsFor = (side: DiffSide, path: string, origPath: string | null): {args: string[]; okCodes: number[]} => {
   const paths = origPath === null ? [path] : [origPath, path];

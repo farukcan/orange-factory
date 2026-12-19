@@ -29,6 +29,10 @@ const shellQuoted = (text: string): string => `'${text.replaceAll("'", "'\\''")}
 export const resumeCommand = (sessionId: string, configDir: string, worktree: string | null): string =>
   `${worktree === null ? "" : `cd ${shellQuoted(worktree)} && `}${configDir === DEFAULT_CONFIG_DIR ? "" : `CLAUDE_CONFIG_DIR=${configDir} `}claude --resume ${sessionId}`;
 
+/** The terminal command that prints one file's whole diff between two trees. */
+export const diffCommand = (folder: string, from: string, tree: string, paths: string[]): string =>
+  `git -C ${shellQuoted(folder)} --literal-pathspecs diff -M ${from.slice(0, 12)} ${tree.slice(0, 12)} -- ${paths.map(shellQuoted).join(" ")}`;
+
 export type LimitLevel = "ok" | "warn" | "high";
 
 /** How full a plan-limit window is, on the thresholds of Claude Code's own status line (85 / 60 %). */

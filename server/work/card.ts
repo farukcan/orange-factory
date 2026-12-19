@@ -1,0 +1,34 @@
+import type {Card, CardClass, WorkEvent} from "../../shared/cards.js";
+import type {Worktree} from "../../shared/work.js";
+import {loadCardIndex} from "../cards/load.js";
+import {applyWork} from "../cards/work.js";
+import {fail} from "../http.js";
+import {listWorktrees} from "./worktrees.js";
+
+/** The card a piece of work belongs to, its worktree, and moving it once a session has the work. */
+
+export const requireCard = async (cardId: string): Promise<{card: Card; cls: CardClass}> => {
+  const index = await loadCardIndex();
+  const [card, twin] = index.cards.filter((candidate) => candidate.id === cardId);
+  if (card === undefined || twin !== undefined) {
+    return card === undefined ? fail(404, `no card ${cardId}`) : fail(409, `two cards have the id ${cardId}: ${card.path}, ${twin.path}`);
+  }
+  return {card, cls: index.classes.find((cls) => cls.path === card.classPath) ?? fail(404, `no card class at ${card.classPath}`)};
+};
+
+/** The card's open worktree and the branch it came from. */
+export const requireWorktree = async (cardId: string): Promise<{worktree: Worktree; base: string}> => {
+  const worktree = (await listWorktrees()).find((candidate) => candidate.cardId === cardId && candidate.present)
+    ?? fail(404, `${cardId} has no open worktree`);
+  return {worktree, base: worktree.base ?? fail(409, `the setup of ${worktree.path} never finished; start work on ${cardId} again`)};
+};
+
+/** Moves the card after a session took the work. The session cannot be taken back, so a failure is returned for the page to show, not thrown. */
+export const moveCard = async ({card, cls}: {card: Card; cls: CardClass}, event: WorkEvent): Promise<string | null> => {
+  try {
+    await applyWork(cls, card.path, event);
+    return null;
+  } catch (error) {
+    return (error as Error).message;
+  }
+};

@@ -22,11 +22,14 @@ export type Route =
   | {page: "accounts"}
   | {page: "cards"; classPath: string; view: ViewKind | null}
   | {page: "card"; id: string}
+  | {page: "review"; id: string}
   | {page: "missing"; hash: string};
 
 export const cardsHref = (classPath: string, view: ViewKind | null): string =>
   `#/cards/${classPath.split("/").map(encodeURIComponent).join("/")}${view === null ? "" : `?view=${view}`}`;
 export const cardHref = (id: string): string => `#/card/${encodeURIComponent(id)}`;
+/** The review of the card's worktree. */
+export const reviewHref = (id: string): string => `#/review/${encodeURIComponent(id)}`;
 export const sessionHref = (sessionId: string): string => `#/sessions/${sessionId}`;
 /** A session opened on one of its events (a search hit); `agent`: the event is in that subagent's timeline. */
 export type EventFocus = {event: string; agent: string | null};
@@ -65,6 +68,7 @@ const parse = (hash: string): Route => {
   const rest = (prefix: string): string | null => (route.startsWith(prefix) && route.length > prefix.length ? decoded(route.slice(prefix.length)) : null);
   const classPath = rest("/cards/");
   const id = rest("/card/");
+  const reviewId = rest("/review/");
   const sessionId = rest("/sessions/");
   const file = rest("/agents/");
   const params = new URLSearchParams(query ?? "");
@@ -73,6 +77,7 @@ const parse = (hash: string): Route => {
   return FIXED[route === "" ? "/" : route]
     ?? (classPath !== null ? {page: "cards", classPath, view: VIEWS.find((kind) => kind === view) ?? null}
       : id !== null ? {page: "card", id}
+        : reviewId !== null ? {page: "review", id: reviewId}
         : sessionId !== null ? {page: "session", id: sessionId, focus: event === null ? null : {event, agent: params.get("agent")}}
           : file !== null ? {page: "agent", path: file} : {page: "missing", hash});
 };

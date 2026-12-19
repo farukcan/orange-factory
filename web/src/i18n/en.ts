@@ -4,6 +4,7 @@ import {catalogEn} from "./catalog.en";
 import {decisionsEn} from "./decisions.en";
 import {gitEn} from "./git.en";
 import {sessionsEn} from "./sessions.en";
+import {reviewEn} from "./review.en";
 import {workEn} from "./work.en";
 import type {Dict} from "./tr";
 
@@ -17,6 +18,7 @@ export const en: Dict = {
   ...sessionsEn,
   ...gitEn,
   ...workEn,
+  ...reviewEn,
   locale: "en-GB",
   brandLabel: "Agentic panel",
   navFiles: "Files",

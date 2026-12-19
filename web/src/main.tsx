@@ -11,6 +11,7 @@ import "./styles/files.css";
 import "./styles/cards.css";
 import "./styles/work.css";
 import "./styles/git.css";
+import "./styles/review.css";
 import "./styles/usage.css";
 import "./styles/decisions.css";
 import "./styles/catalog.css";

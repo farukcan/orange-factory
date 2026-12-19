@@ -1,0 +1,49 @@
+import type {StartSessionRequest} from "../../shared/sessions.js";
+import type {SendBackRequest, StartedWork, Worktree} from "../../shared/work.js";
+import {fail} from "../http.js";
+import {locateSession, sessionLiveness} from "../sessions/liveness.js";
+import {closeOthers, panelRunsIn, sendMessage, sessionStarted} from "../sessions/manager.js";
+import {planStart, requireAgent, startPlanned} from "../sessions/start-request.js";
+import {moveCard, requireCard, requireWorktree} from "./card.js";
+
+/**
+ * "Geri gönder": the review's note as one message (MD-014), to a session of the card's worktree or to
+ * a new one there. The worktree runs one session at a time, so an idle one that is not the target is
+ * closed first; it can be resumed later.
+ * shortcut: only this panel's sessions are looked at; check for `terminal_active` here too once a terminal
+ * working in the same worktree causes trouble (the page already waits for one).
+ */
+
+const requireOwnSession = async (sessionId: string, worktree: Worktree): Promise<void> => {
+  const {folder} = await locateSession(sessionId);
+  if (folder.path !== worktree.path) {
+    fail(409, `session ${sessionId} ran in ${folder.path}, not in ${worktree.path}`);
+  }
+};
+
+const start = async (request: StartSessionRequest, worktree: Worktree, panelUrl: string): Promise<string> => {
+  const plan = {...await planStart(request), folder: {path: worktree.path, worktree}, cardId: worktree.cardId};
+  // Before anything is closed: startPlanned would refuse it only after.
+  await requireAgent(request.agent, plan.folder);
+  await closeOthers(worktree.path, request.resumeId);
+  const sessionId = await startPlanned(request, plan, panelUrl);
+  await sessionStarted(sessionId);
+  return sessionId;
+};
+
+export const sendBack = async (cardId: string, {target, message, session}: SendBackRequest, panelUrl: string): Promise<StartedWork> => {
+  const [card, {worktree}] = await Promise.all([requireCard(cardId), requireWorktree(cardId)]);
+  if (panelRunsIn(worktree.path)) {
+    return fail(409, `a session is working on ${cardId}; wait for its turn to end or stop it`);
+  }
+  if (target !== null) {
+    await requireOwnSession(target, worktree);
+  }
+  if (target !== null && await sessionLiveness(target) === "panel_idle") {
+    sendMessage(target, message);
+    return {sessionId: target, cardError: await moveCard(card, "send_back")};
+  }
+  // A resumed session stays on its own account.
+  const request: StartSessionRequest = {...session, configDir: target === null ? session.configDir : null, prompt: message, resumeId: target};
+  return {sessionId: await start(request, worktree, panelUrl), cardError: await moveCard(card, "send_back")};
+};

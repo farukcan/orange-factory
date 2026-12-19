@@ -2,7 +2,7 @@ import {useState} from "react";
 import {PageHead} from "../components/ui";
 import {dateTime, resumeCommand, shortId, usd} from "../format";
 import {useI18n} from "../i18n/context";
-import {navigate, sessionHref, type EventFocus} from "../router";
+import {navigate, reviewHref, sessionHref, type EventFocus} from "../router";
 import {RenameDialog} from "../session/RenameDialog";
 import {SessionView} from "../session/SessionView";
 import {useSessions} from "../session/SessionsContext";
@@ -22,7 +22,11 @@ export const SessionPage = ({sessionId, focus}: {sessionId: string; focus: Event
         title={summary?.title ?? t.sessionLabel(shortId(sessionId))}
         actions={summary !== null && <button type="button" className="btn" onClick={() => setRenaming(true)}>{t.rename}</button>} />
       {summary !== null && (
-        <div className="row"><SessionOrigin session={summary} /><TurnBadge turn={summary.turn} short={false} /></div>
+        <div className="row"><SessionOrigin session={summary} /><TurnBadge turn={summary.turn} short={false} />
+          {summary.worktree?.present === true && summary.worktree.cardId !== null && (
+            <a className="btn btn-small" href={reviewHref(summary.worktree.cardId)} title={t.reviewTitle}>{t.review}</a>
+          )}
+        </div>
       )}
       {summary !== null && (
         <p className="muted">

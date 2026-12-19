@@ -1,13 +1,13 @@
 import {stat} from "node:fs/promises";
 import path from "node:path";
-import type {SessionSummary} from "../../shared/sessions.js";
+import type {SessionSummary, SessionTurn} from "../../shared/sessions.js";
 import {sessionCost} from "../transcripts/cost.js";
 import {sessionNames} from "../transcripts/title.js";
 import {turnOver} from "../work/turn.js";
 import {livenessOf} from "./liveness.js";
 import {panelState} from "./manager.js";
 import {sessionSource} from "./source.js";
-import {allTranscripts, type FoundTranscript} from "./transcript.js";
+import {allTranscripts, findTranscript, type FoundTranscript} from "./transcript.js";
 
 /** Every session of this project and its worktrees as the panel lists it: account, name, agent, activity, liveness, turn and cost. */
 
@@ -49,6 +49,16 @@ const listAll = async (): Promise<SessionSummary[]> => {
   }
   return Promise.all(listed.map(async (item) =>
     ({...item.summary, turn: speaksForFolder(item, listed) ? await turnOver(item.summary, item.transcriptPath) : null})));
+};
+
+/** One session's turn, read now: never from a listing that began before the turn ended. */
+export const sessionTurn = async (sessionId: string): Promise<SessionTurn | null> => {
+  const found = await findTranscript(sessionId);
+  if (found === null) {
+    return null;
+  }
+  const {summary, transcriptPath} = await summarize(found);
+  return turnOver(summary, transcriptPath);
 };
 
 // Polls that overlap (several tabs, or a slow first listing) share one listing.
