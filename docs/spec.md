@@ -495,8 +495,8 @@ Sidebar iki bölüm:
 2. **Kartlar**: keşfedilen sınıflar (`index.yaml` `order`'a göre), kart sayılarıyla.
 
 Alt kısım: aktif oturumlar (izin bekleyen işaretli), "Bildirimleri aç" (tarayıcı izni henüz sorulmadıysa), dil seçici.
-"Yeni oturum" Oturumlar sayfasının başlığında; 03 Oturumlar rozetinde bekleyen izin, 02 Kararlar rozetinde
-bekleyen HD sayısı.
+"Yeni oturum" Oturumlar sayfasının başlığında; 03 Oturumlar rozetlerinde çalışan (yeşil), seni bekleyen aktif
+(mavi) oturum ve bekleyen izin (turuncu) sayısı, 02 Kararlar rozetinde bekleyen HD sayısı.
 Genel bakış (açılış sayfası): son değişen kartlar, geçersiz kartlar ve hatalı sınıflar (M1); aktif oturumlar,
 izin bekleyenler (yerinde onay / ret), harcama özeti, hesap limitleri (M2); bekleyen insan kararları (M3).
 

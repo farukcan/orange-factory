@@ -79,6 +79,8 @@ export const sessionsTr = {
   navAccounts: "Hesaplar",
   liveSessions: (count: number) => `Aktif oturum: ${count}`,
   permissionsWaiting: (count: number) => `${count} izin isteği bekliyor`,
+  sessionsRunning: (count: number) => `${count} oturum çalışıyor`,
+  sessionsIdle: (count: number) => `${count} aktif oturum seni bekliyor`,
   sessionsTitle: "claude code oturumları",
   newSession: "Yeni oturum",
   searchSessions: "Ad, id, hesap ya da mesajlarda ara",

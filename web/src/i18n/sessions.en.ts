@@ -78,6 +78,8 @@ export const sessionsEn: typeof sessionsTr = {
   navAccounts: "Accounts",
   liveSessions: (count: number) => `Active sessions: ${count}`,
   permissionsWaiting: (count: number) => `${count} permission prompt(s) waiting`,
+  sessionsRunning: (count: number) => `${count} session(s) running`,
+  sessionsIdle: (count: number) => `${count} active session(s) waiting for you`,
   sessionsTitle: "claude code sessions",
   newSession: "New session",
   searchSessions: "Search name, id, account or messages",

@@ -8,11 +8,12 @@ import {LANGS, useI18n} from "../i18n/context";
 import type {Dict} from "../i18n/tr";
 import {sessionHref, type Route} from "../router";
 import {liveSessions, useSessions} from "../session/SessionsContext";
+import {SessionCounts} from "./SessionCounts";
 
 /**
  * Fixed navigation column: brand and project, numbered pages (Decisions carries the count of pending
- * human decisions, Sessions that of open permission prompts), card classes, the sessions working now,
- * language and notification switches.
+ * human decisions, Sessions those of running and idle live sessions and of open permission prompts),
+ * card classes, the sessions working now, language and notification switches.
  */
 
 // `lang`: a name that stays English in every language, so a Turkish uppercase does not print "GİT".
@@ -55,7 +56,6 @@ const LiveList = ({route}: {route: Route}) => {
 
 export const Sidebar = ({route, project}: {route: Route; project: ProjectInfo | null}) => {
   const {lang, t, setLang} = useI18n();
-  const waiting = useSessions().permissions.data?.length ?? 0;
   const {index} = useCards();
   const pending = index === null ? 0 : pendingHumanDecisions(index).length;
   const [notifications, setNotifications] = useState(typeof Notification === "undefined" ? "denied" : Notification.permission);
@@ -71,7 +71,7 @@ export const Sidebar = ({route, project}: {route: Route; project: ProjectInfo | 
           <a key={item.href} href={item.href} className={item.pages.includes(route.page) ? "active" : ""}>
             <span lang={item.lang}>{String(index + 1).padStart(2, "0")} / {item.label(t)}</span>
             {item.href === "#/decisions" && pending > 0 && <span className="count" title={t.decisionsWaiting(pending)}>{pending}</span>}
-            {item.href === "#/sessions" && waiting > 0 && <span className="count" title={t.permissionsWaiting(waiting)}>{waiting}</span>}
+            {item.href === "#/sessions" && <SessionCounts />}
           </a>
         ))}
       </nav>

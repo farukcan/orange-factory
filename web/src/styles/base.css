@@ -62,6 +62,9 @@ main.main { padding: 28px 32px 48px; display: flex; flex-direction: column; gap:
 .mono-id { font-size: 11px; color: var(--muted); }
 .error-line { background: var(--yellow); color: var(--ink); padding: 8px 12px; border: 1px solid var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
 .nav .count { background: var(--accent); color: var(--on-accent); padding: 0 6px; font-weight: 500; letter-spacing: 0; }
+.nav .counts { display: flex; gap: 4px; }
+.nav .count-running { background: var(--green); color: var(--ink); }
+.nav .count-idle { background: var(--blue); color: var(--cell); }
 .live-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
 .live-list a { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--ink); text-decoration: none; padding: 2px 4px; overflow: hidden; }
 .live-list a span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
