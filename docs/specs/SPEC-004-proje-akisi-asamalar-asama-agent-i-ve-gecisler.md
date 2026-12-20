@@ -54,7 +54,11 @@ flowchart LR
 
 - **Aşamanın agent'ı:** "Başlat" ve yeni oturuma "Geri gönder", oturum çalışırken kartın **duracağı** aşamanın agent'ını seçili
   getirir: geçiş varsa hedef aşama (`todo → doing` ise `doing`'inki), yoksa kartın şu anki aşaması (`review`'da "Başlat" → `qa`).
-  Aşamada agent yoksa bugünkü gibi kartın son oturumundaki agent. İnsan dialogda değiştirebilir.
+  "Başlat"ta "Kartı taşı" kapatılırsa kart yerinde kalır; agent ve `by_agent` cümlesi de şu anki aşamadan gelir (elle
+  değiştirilmedikçe kutuyu izler). Aşamada agent yoksa bugünkü gibi kartın son oturumundaki agent. İnsan dialogda değiştirebilir.
+- **"Geri gönder"in hedefi:** kartın geri gönderildiği aşamanın agent'ı varsa o agent'ın son oturumu; o agent'ın oturumu yoksa
+  "yeni oturum" (aşamanın agent'ı seçili gelir). Aşamada agent yoksa worktree'nin son oturumu. Böylece otomatik zincirden sonra
+  düzeltme notu reviewer'a (`qa`) değil, işi yapan agent'a gider. İnsan başka oturum seçebilir.
 - **`by_agent`:** panel bu geçişi yazmaz. O aşamada başlatılan oturumun prompt'una bir cümle ekler: "İşin bitince kartın `status`
   alanını `review` yap." Cümle dialogda görünür, silinebilir. `by_agent` yoksa prompt bugünkü gibi kalır.
 - **Geçişler zorlanmaz:** tanım dışı bir taşıma (insan ya da agent) engellenmez; panel yalnız kendi yazımında haritaya bakar.
@@ -83,6 +87,9 @@ kendiliğinden başlasın (kutu), altı geçiş (her biri hedef aşama ya da "�
 - Listelenen sınıflar: `role`'ü olmayan ve `work.field`'ı (yoksa `kanban.field`'ı) `enum` olanlar. Rollü sınıfların (kararlar,
   toplantılar) statülerini panel kodu bildiği için akışları düzenlenmez.
 - Kartı olan aşama silinmez; sayfa kaç kart olduğunu söyler, sunucu da reddeder (409).
+- Yeni kartın başladığı aşama silinmez (`default` giderse zorunlu alanda `card new` geçersiz kart açardı): önce başka aşama
+  başlangıç seçilir.
+- Agent ve geçiş select'leri en uzun seçeneği kadar geniştir; tablo dar ekranda yatay kayar.
 - Yeniden adlandırma yok: yeni aşama ekle, kartları taşı, eskisini sil.
 - Kaydetme, sınıfın sayfadaki sürümünden başlar; dosya bu arada değiştiyse 409. Yeni metin yazılmadan önce `loadClass` ile
   denetlenir (bozuk sınıf hiç yazılmaz), iki dosya da önce yedeklenir. YAML yorumları ve diğer alanlar korunur.
@@ -119,7 +126,8 @@ Sapmalar ve kalanlar:
   kaydı (yalnız değişen satırlar yazıldı, yorumlar kaldı), kanban'da yeni sütun, diskte değişen sınıfta 409 (dosyalar aynı),
   kartsız aşamanın izsiz silinmesi; "Başlat"ta aşamanın agent'ı ve geçiş cümlesi; `doing` → `review` zincirinde `qa`'nın bir kez
   kendiliğinden başlaması, eski oturumun kapanması.
-- Açık düzeltmeler: [[JOB-060]].
+- Düzeltmeler ([[JOB-060]]): "Kartı taşı" kapalıyken agent ve cümle kartın şu anki aşamasından; başlangıç aşaması silinmez;
+  dar select'ler; "Geri gönder"in varsayılan hedefi aşamanın agent'ı. Testler `test/stage-agent.test.ts`, `test/flow.test.ts`.
 
 ## Yapım sırası
 
