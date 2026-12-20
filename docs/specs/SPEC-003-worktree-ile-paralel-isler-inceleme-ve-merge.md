@@ -4,7 +4,7 @@ status: approved
 created: 2026-12-16
 ---
 
-> **Onaylandı (insan, 2026-12-17).** [[HD-003]] kararının tasarımı; [[MTG-003]] ve [[MTG-004]] toplantılarının kararlarıyla güncel. Uygulama aşama aşama: A1 ([[PLAN-011]]) ve A2 ([[PLAN-012]], insan onayı 2026-12-19) yapıldı, sonuçlar "A1 denemesi" ve "A2 denemesi"nde; A3 ayrı insan onayı bekler.
+> **Onaylandı (insan, 2026-12-17).** [[HD-003]] kararının tasarımı; [[MTG-003]] ve [[MTG-004]] toplantılarının kararlarıyla güncel. Uygulama aşama aşama: A1 ([[PLAN-011]]), A2 ([[PLAN-012]], insan onayı 2026-12-19) ve A3 ([[PLAN-013]], insan onayı 2026-12-19) yapıldı; sonuçlar "A1 denemesi", "A2 denemesi" ve "A3 denemesi"nde.
 
 ## Amaç
 
@@ -199,6 +199,28 @@ Geçici bir repo'da, panelden başlatılan gerçek oturumlarla (Haiku, `acceptEd
 
 Eşik sınırları, `-diff`, gizli yol ve `renameLimit` testlerde (`test/review.test.ts`). Bilinen: tek satırlık 300 KB'lık
 minified dosya eşiğin altında kalır, açık gelir ve çok uzun görünür.
+
+### A3 denemesi (2026-12-20)
+
+Geçici repo'larda, gerçek panelle, tarayıcıda ve gerçek bir oturumla (Haiku, `acceptEdits`):
+
+| Deneme | Sonuç |
+|---|---|
+| Panel `SIGKILL`: merge'in 10, discard'ın 6 git yazımının her birinden sonra; bir kez git ölerek, bir kez git yetim sürerek | Hepsinde kart "Tamamla" gösterdi ve aynı işlem bitti: base'de tam 1 commit (discard'da 0), 301 dosyanın hepsi base'de ya da gizli ref'te, klasör ve branch gitti |
+| Conflict | Ana klasör değişmedi; "Geri gönder" notuyla oturum iki tarafı da koruyarak çözdü, sandbox içinde `git add` + `git commit` yaptı; ikinci Merge tek commit oldu |
+| İki eşzamanlı merge (testte) | Sırayla, ikisi de base'de |
+| Ana klasörde aynı yolda untracked ya da ignore'lu dosya | Git reddetti, dosya ve base yerinde. İgnore'lu dosya için `--no-overwrite-ignore` gerekti: git onu sormadan eziyor |
+| Ana klasör başka branch'te; oturum çalışıyor | Butonlar kapalı, neden yazıyor; API 409 |
+| Kilitli worktree (silme hata verdi) | Commit base'de, kartta "Merge'i tamamla"; kilit açılınca bitti, ikinci commit oluşmadı |
+| Discard, sonra dialogdaki komut | İş (commit'lenmemiş dosya dahil) `restored/<KART>` branch'inde; ikinci discard `<KART>-2` aldı |
+| Conflict'i insan klasörde çözdü (`git add`) | Ekran 10 sn içinde kendisi açıldı, yazılmış not yerinde kaldı |
+| Hook commit'ten sonra dosya değiştirdi; hook `-- '*.ts'` gibi pathspec kullandı; son anda biri commit attı (testte) | Yarım iş base'e girmedi; hook doğru dosyaları gördü; branch silinmedi |
+| `commit.gpgsign` | `commit-tree` bu ayarı okumuyor; panel açıkça `-S` veriyor (testte) |
+
+Tasarıma eklenen: yarım kalan işlemin niyeti git config `branch.of/<KART>.ofclosing`'te durur. Worktree `--force` ile yalnız git
+onu silmeye başlamışsa silinir (dosyalar eksik, yeni içerik yok). İçinde başka bir git repo'su olan worktree merge ve discard
+edilmez: commit onun dosyalarını tutmaz, klasörle birlikte kaybolurlardı. Submodule'ü kurulu worktree'yi git `--force`'suz
+silmez: submodule'deki push'lanmamış iş saklanır, klasör elle silinir, sonra "Tamamla".
 
 ## Aşamalar
 
