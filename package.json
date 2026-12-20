@@ -1,6 +1,6 @@
 {
   "name": "orange-factory",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Agentic panel for any project folder: cards, Claude Code sessions, decisions, meetings",
   "type": "module",
   "license": "MIT",
