@@ -132,7 +132,7 @@ ve `auto` `work:`'te; ayrı dosya yok. `by_agent`, `agents` ve `auto`'daki aşam
 agent'ı `agents`'ta; yoksa sınıf hatalı. Agent'ın var olduğu denetlenmez (kullanıcı seviyesinde olabilir); akış sayfası
 bulunmayanı işaretler. **Akış sayfası** (`#/flow`, sidebar 09; `web/src/flow/`): rolü olmayan ve `work.field`'ı (yoksa
 `kanban.field`'ı) string enum olan her sınıf bir sekme; satır = aşama (sıra, kart sayısı, başlangıç, agent, otomatik,
-altı geçiş, sil). Kaydet (`POST /api/cards/flow`, `server/cards/flow.ts`) sayfanın başladığı akışı gönderir: diskte
+altı geçiş, sil; başlangıç aşaması silinmez, önce başka aşama başlangıç seçilir). Kaydet (`POST /api/cards/flow`, `server/cards/flow.ts`) sayfanın başladığı akışı gönderir: diskte
 değiştiyse ya da kartı olan aşama siliniyorsa 409, yeni çift `loadClass`'tan geçmezse 400. Yalnız değişen anahtarlar
 yazılır (yorumlar, diğer alanlar ve değişmeyen dosya aynı kalır), iki dosya da yedeklenir. Aşama yeniden adlandırılmaz:
 yenisini ekle, kartları taşı, eskisini sil.
@@ -304,16 +304,17 @@ flowchart LR
 - Kapalı gelir: >1000 satır ya da >500 KB (dosyanın boyutu, patch'in değil). Toplam >300 dosya ya da >20 000 satırda
   yalnız liste açılır; liste 1000'er dosya büyür. Binary, silinen ve gizli dosya yalnız satırdır. Eşikler:
   `shared/review.ts`. Branch'te kart dosyası değiştiyse en üstte uyarı çıkar.
-- **Geri gönder** (`POST …/send-back`): not tek mesaj olarak worktree'nin bir oturumuna (varsayılan son; kapalıysa devam
-  ettirilir) ya da aynı worktree'de yeni bir oturuma gider. Boşta bekleyen diğer oturum kapatılır; biri
-  çalışıyorsa ya da kapatılacak oturumun arka planda işi sürüyorsa 409.
+- **Geri gönder** (`POST …/send-back`): not tek mesaj olarak worktree'nin bir oturumuna (varsayılan: kartın geri
+  gönderildiği aşamanın agent'ı varsa onun son oturumu, o da yoksa yeni oturum; aşamada agent yoksa son oturum; kapalıysa
+  devam ettirilir) ya da aynı worktree'de yeni bir oturuma gider. Boşta bekleyen diğer oturum kapatılır; biri çalışıyorsa
+  ya da kapatılacak oturumun arka planda işi sürüyorsa 409.
 - **Otomatik `work.review`:** panel, kendi oturumunun turunun hatasız bittiğini gördüğü anda kartı taşır. Yazmaz: değişen
   dosya yoksa; subagent, izin sorusu ya da arka planda Bash sürüyorsa (açık kalan bir dev server dahil); tur kesildiyse;
   panel sonradan açıldıysa. O zaman "İncelemeye al" aynı işi yapar. Arka plan bilgisi Claude Code'un belgelenmemiş
   `background_tasks_changed` satırından gelir.
 - Ana klasörde karttan başlatılan oturum devam ettirilince kartını unutur (hiçbir yerde yazılı değil); "İncelemeye al" kalır.
 - **Aşamanın agent'ı** (SPEC-004): "Başlat" ve yeni oturuma "Geri gönder", kartın oturum çalışırken duracağı aşamanın
-  (geçişin hedefi, yoksa şu anki) `work.agents` agent'ını seçili getirir; yoksa son oturumunkini. O aşamanın `by_agent`
+  (geçişin hedefi, yoksa şu anki; "Kartı taşı" kapalıysa şu anki) `work.agents` agent'ını seçili getirir; yoksa son oturumunkini. O aşamanın `by_agent`
   geçişi varsa prompt'a "İşin bitince kartın `status` alanını `review` yap." cümlesi eklenir.
 - **Kendiliğinden başlatma** (`work.auto`, HD-007; `server/work/auto-start.ts`): panelin kart için worktree'de başlattığı
   oturumun turu hatasız bitince (otomatik `work.review`'dan sonra) kart `auto` bir aşamadaysa o aşamanın agent'ı aynı

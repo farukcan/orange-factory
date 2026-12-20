@@ -22,6 +22,7 @@ export const flowEn: typeof flowTr = {
   flowDown: (stage: string) => `${stage} down`,
   flowRemove: "Delete",
   flowHasCards: (count: number) => `${count} ${count === 1 ? "card is" : "cards are"} in this stage: move them first.`,
+  flowIsInitial: "New cards start in this stage: make another stage the initial one first.",
   flowMissingAgent: (name: string) => `${name} (not found)`,
   flowAutoNeedsAgent: "Pick an agent first",
   flowNewStage: "new stage",

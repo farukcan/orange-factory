@@ -25,6 +25,15 @@ export const stageAgent = (cls: CardClass, card: Card, move: CardMove, fallback:
   return (stage === null ? undefined : cls.settings?.work?.agents?.[stage]) ?? fallback;
 };
 
+/**
+ * The session a send-back goes to unless another is picked (SPEC-004): where the stage the card goes back to has an
+ * agent, that agent's last session, or none (a new one, started as that agent); else the last session.
+ */
+export const sendBackTarget = (cls: CardClass, card: Card, sessions: SessionSummary[]): SessionSummary | null => {
+  const agent = stageAgent(cls, card, cardMove(cls, card, "send_back"), null);
+  return (agent === null ? sessions.at(-1) : sessions.findLast((session) => session.agent === agent)) ?? null;
+};
+
 /** The move a session in that stage makes itself once its work is done (`by_agent`); null when the flow has none. */
 export const agentMove = (cls: CardClass, card: Card, move: CardMove): {field: string; to: string} | null => {
   const work = cls.settings?.work ?? null;

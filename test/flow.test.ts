@@ -40,7 +40,7 @@ describe("flow edits", () => {
     expect(removeStage(flow, "review")).toEqual({...flow, stages: ["todo", "doing"], work: {
       ...flow.work, review: null, send_back: null, by_agent: null, agents: {doing: "developer"}, auto: null,
     }});
-    expect(removeStage(flow, "todo").initial).toBeNull();
+    expect(removeStage(flow, "todo")).toBe(flow);
   });
 
   it("adds, orders and sets without touching the rest", () => {
@@ -87,8 +87,8 @@ describe("saving a flow", () => {
     const files = filesOf("docs/stories");
     const stale = {...base, initial: null};
     await expect(saveFlow({classPath: "docs/stories", base: stale, flow: stale})).rejects.toMatchObject({status: 409});
-    writeFileSync("docs/stories/STORY-001-x.md", `---\ntitle: x\nstatus: ${base.stages[0]}\n---\n`);
-    await expect(saveFlow({classPath: "docs/stories", base, flow: removeStage(base, base.stages[0])}))
+    writeFileSync("docs/stories/STORY-001-x.md", `---\ntitle: x\nstatus: ${base.stages[1]}\n---\n`);
+    await expect(saveFlow({classPath: "docs/stories", base, flow: removeStage(base, base.stages[1])}))
       .rejects.toThrow("STORY-001");
     const noAgent = {...base, work: {...base.work, auto: [base.stages[1]]}};
     await expect(saveFlow({classPath: "docs/stories", base, flow: noAgent})).rejects.toMatchObject({status: 400});

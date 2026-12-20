@@ -11,7 +11,8 @@ import {WorkPlace, type Place} from "./WorkPlace";
 /**
  * Starts a session from a card: where it runs, its settings, the first message and whether the card
  * moves once it runs. The message names the card; it speaks of statuses only for the move the session makes itself
- * (`by_agent`), the rest are the panel's to write, from the class's `work` map (SPEC-003). The agent is the stage's (SPEC-004).
+ * (`by_agent`), the rest are the panel's to write, from the class's `work` map (SPEC-003). The agent and that sentence are
+ * those of the stage the card stays in while the session runs (SPEC-004), so they follow the move box until edited by hand.
  */
 
 type Props = {
@@ -26,12 +27,14 @@ type Props = {
 export const StartWorkDialog = ({card, cls, info, lastAgent, onStarted, onClose}: Props) => {
   const {t} = useI18n();
   const move = cardMove(cls, card, "start");
-  const done = agentMove(cls, card, move);
   const [place, setPlace] = useState<Place>(info.blocked === null ? "worktree" : "main");
-  const [prompt, setPrompt] = useState(t.workPrompt(card.id, `${info.root}/${card.path}`) + (done === null ? "" : `\n${t.byAgentPrompt(done.field, done.to)}`));
+  const [typed, setTyped] = useState<string | null>(null);
   const [moveCard, setMoveCard] = useState(true);
   const [starting, setStarting] = useState(false);
-  const fields = useSessionFields({kind: "pick", exclude: null}, stageAgent(cls, card, move, lastAgent));
+  const stay = moveCard ? move : null;
+  const done = agentMove(cls, card, stay);
+  const prompt = typed ?? t.workPrompt(card.id, `${info.root}/${card.path}`) + (done === null ? "" : `\n${t.byAgentPrompt(done.field, done.to)}`);
+  const fields = useSessionFields({kind: "pick", exclude: null}, stageAgent(cls, card, stay, lastAgent));
   const start = async (): Promise<void> => {
     const body: StartWorkRequest = {place, moveCard: moveCard && move !== null, prompt: prompt.trim(), session: fields.settings()};
     setStarting(true);
@@ -45,7 +48,7 @@ export const StartWorkDialog = ({card, cls, info, lastAgent, onStarted, onClose}
     <Dialog title={t.startWorkOn(card.id)} confirmLabel={t.start} destructive={false} onConfirm={start} onClose={onClose}>
       <WorkPlace cardId={card.id} info={info} place={place} onPlace={setPlace} />
       <label className="label" htmlFor="work-prompt">{t.message}</label>
-      <textarea id="work-prompt" rows={3} value={prompt} onChange={(event) => setPrompt(event.target.value)} />
+      <textarea id="work-prompt" rows={3} value={prompt} onChange={(event) => setTyped(event.target.value)} />
       {fields.view}
       {move !== null && (
         <label className="work-move">

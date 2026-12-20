@@ -21,6 +21,7 @@ export const flowTr = {
   flowDown: (stage: string) => `${stage} aşağı`,
   flowRemove: "Sil",
   flowHasCards: (count: number) => `Bu aşamada ${count} kart var: önce kartları taşı.`,
+  flowIsInitial: "Yeni kartlar bu aşamada başlıyor: önce başka bir aşamayı başlangıç seç.",
   flowMissingAgent: (name: string) => `${name} (bulunamadı)`,
   flowAutoNeedsAgent: "Önce bir agent seç",
   flowNewStage: "yeni aşama",

@@ -53,4 +53,6 @@
 /* The flow page: a table of stages, a select per move. */
 .flow-editor { display: flex; flex-direction: column; gap: 12px; }
 .flow-order { white-space: nowrap; }
+/* As wide as the longest option, not the cell: a stage name cut to "re" says nothing; the table scrolls instead. */
+.flow-editor select { width: auto; }
 select.flow-missing { box-shadow: inset 0 0 0 2px var(--accent); }

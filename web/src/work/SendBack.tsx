@@ -8,11 +8,11 @@ import {shortId} from "../format";
 import {useI18n} from "../i18n/context";
 import {navigate, sessionHref, useLeaveGuard} from "../router";
 import {useSessionFields} from "../session/SessionFields";
-import {agentMove, cardMove, isWorking, stageAgent} from "./card-work";
+import {agentMove, cardMove, isWorking, sendBackTarget, stageAgent} from "./card-work";
 
 /**
- * The review's one note, sent as one message (MD-014) to a session of the worktree (the last one
- * unless another is picked; a closed one is resumed) or to a new one there, on any agent.
+ * The review's one note, sent as one message (MD-014) to a session of the worktree (by default the last one of the
+ * stage's agent, see sendBackTarget; a closed one is resumed) or to a new one there, on any agent.
  */
 
 type Target = {card: Card; cls: CardClass; sessions: SessionSummary[]; root: string};
@@ -62,10 +62,10 @@ const Send = ({card, cls, sessions, root, target, note, onSent}: SendProps) => {
 
 export const SendBack = ({firstNote, ...props}: Props) => {
   const {t} = useI18n();
-  const {sessions} = props;
+  const {card, cls, sessions} = props;
   const [typed, setTyped] = useState<string | null>(null);
   const note = typed ?? firstNote;
-  const [targetId, setTargetId] = useState(sessions.at(-1)?.sessionId ?? "");
+  const [targetId, setTargetId] = useState(sendBackTarget(cls, card, sessions)?.sessionId ?? "");
   const [sent, setSent] = useState<StartedWork | null>(null);
   const target = sessions.find((session) => session.sessionId === targetId) ?? null;
   useLeaveGuard(sent === null && typed !== null && typed.trim() !== "" ? t.sendBackUnsent : null);

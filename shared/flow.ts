@@ -3,7 +3,8 @@ import {FLOW_MOVES, type CardClass, type FlowMove, type WorkMap} from "./cards.j
 /**
  * A class's flow as the flow page edits it (SPEC-004): its stages (the field's enum, in order), where a new card
  * starts (the field's default) and the `work` map. Nothing new is stored: the page writes schema.yaml and index.yaml.
- * The edits are pure; a stage that goes takes every move, agent and `auto` mark naming it along.
+ * The edits are pure; a stage that goes takes every move, agent and `auto` mark naming it along. The initial stage cannot go:
+ * without a default a required field would make `card new` open an invalid card.
  */
 
 export type Flow = {field: string; stages: string[]; initial: string | null; work: WorkMap};
@@ -36,11 +37,14 @@ export const addStage = (flow: Flow, stage: string): Flow =>
   (stage === "" || flow.stages.includes(stage) ? flow : {...flow, stages: [...flow.stages, stage]});
 
 export const removeStage = (flow: Flow, stage: string): Flow => {
+  if (flow.initial === stage) {
+    return flow;
+  }
   const moves = Object.fromEntries(FLOW_MOVES.map((move) => [move, flow.work[move] === null ? null
     : orNull(Object.fromEntries(Object.entries(flow.work[move]).filter(([from, to]) => from !== stage && to !== stage)))]));
   const auto = (flow.work.auto ?? []).filter((name) => name !== stage);
   return {
-    ...flow, stages: flow.stages.filter((name) => name !== stage), initial: flow.initial === stage ? null : flow.initial,
+    ...flow, stages: flow.stages.filter((name) => name !== stage),
     work: {...flow.work, ...moves, agents: withoutKey(flow.work.agents, stage), auto: auto.length === 0 ? null : auto},
   };
 };

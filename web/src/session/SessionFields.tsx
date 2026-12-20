@@ -8,7 +8,7 @@ import {AccountLimit, ConfigDirSelect, requireConfigDir, useConfigDir, type Acco
 /**
  * The settings every panel start takes, whatever the prompt: the account (when it is picked here),
  * model, permission mode, agent and effort. An empty agent or effort leaves them to Claude Code;
- * `firstAgent` is the one picked when the form opens (null: none).
+ * `firstAgent` is the one picked until the human picks one (null: none).
  */
 
 type Model = StartSessionRequest["model"];
@@ -17,7 +17,8 @@ type Mode = StartSessionRequest["permissionMode"];
 export const useSessionFields = (account: AccountMode, firstAgent: string | null): {view: ReactNode; settings: () => SessionSettings} => {
   const {t} = useI18n();
   const [model, setModel] = useState<Model>("opus");
-  const [agent, setAgent] = useState(firstAgent ?? "");
+  const [picked, setPicked] = useState<string | null>(null);
+  const agent = picked ?? firstAgent ?? "";
   const [permissionMode, setPermissionMode] = useState<Mode>("auto");
   const [effort, setEffort] = useState("");
   const agents = usePolled<string[]>("/api/agents", 0);
@@ -46,7 +47,7 @@ export const useSessionFields = (account: AccountMode, firstAgent: string | null
           </select>
         </label>
         <label className="cell label">{t.agent}
-          <select value={agent} disabled={agents.data === null} onChange={(event) => setAgent(event.target.value)}>
+          <select value={agent} disabled={agents.data === null} onChange={(event) => setPicked(event.target.value)}>
             <option value="">{t.noAgent}</option>
             {(agents.data ?? []).map((name) => <option key={name} value={name}>{name}</option>)}
           </select>
