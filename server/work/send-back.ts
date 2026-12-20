@@ -4,6 +4,7 @@ import {fail} from "../http.js";
 import {locateSession, sessionLiveness} from "../sessions/liveness.js";
 import {closeOthers, panelRunsIn, sendMessage, sessionStarted} from "../sessions/manager.js";
 import {planStart, requireAgent, startPlanned} from "../sessions/start-request.js";
+import {beginChain} from "./auto-start.js";
 import {moveCard, requireCard, requireWorktree} from "./card.js";
 import {claimWork} from "./claim.js";
 
@@ -22,7 +23,8 @@ const requireOwnSession = async (sessionId: string, worktree: Worktree): Promise
   }
 };
 
-const start = async (request: StartSessionRequest, worktree: Worktree, panelUrl: string): Promise<string> => {
+/** A session in the card's worktree, once the idle one there is closed; its id is returned once it runs. */
+export const startInWorktree = async (request: StartSessionRequest, worktree: Worktree, panelUrl: string): Promise<string> => {
   const plan = {...await planStart(request), folder: {path: worktree.path, worktree}, cardId: worktree.cardId};
   // Before anything is closed: startPlanned would refuse it only after.
   await requireAgent(request.agent, plan.folder);
@@ -42,11 +44,16 @@ const sendOnce = async (cardId: string, {target, message, session}: SendBackRequ
   }
   if (target !== null && await sessionLiveness(target) === "panel_idle") {
     sendMessage(target, message);
-    return {sessionId: target, cardError: await moveCard(card, "send_back")};
+    const cardError = await moveCard(card, "send_back");
+    await beginChain(target, cardId);
+    return {sessionId: target, cardError};
   }
   // A resumed session stays on its own account.
   const request: StartSessionRequest = {...session, configDir: target === null ? session.configDir : null, prompt: message, resumeId: target};
-  return {sessionId: await start(request, worktree, panelUrl), cardError: await moveCard(card, "send_back")};
+  const sessionId = await startInWorktree(request, worktree, panelUrl);
+  const cardError = await moveCard(card, "send_back");
+  await beginChain(sessionId, cardId);
+  return {sessionId, cardError};
 };
 
 export const sendBack = (cardId: string, request: SendBackRequest, panelUrl: string): Promise<StartedWork> =>

@@ -17,6 +17,7 @@ export const workTr = {
   startWork: "Başlat",
   startWorkOn: (cardId: string) => `${cardId} üzerinde çalış`,
   workPrompt: (cardId: string, path: string) => `${cardId} kartındaki işi yap: ${path}`,
+  byAgentPrompt: (field: string, to: string) => `İşin bitince kartın \`${field}\` alanını \`${to}\` yap.`,
   workPlace: "Nerede çalışsın",
   inWorktree: "Worktree'de (önerilen)",
   inMainFolder: "Ana klasörde",

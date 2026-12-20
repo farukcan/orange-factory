@@ -9,6 +9,7 @@ import {Sidebar} from "./components/Sidebar";
 import {Empty, ErrorLine} from "./components/ui";
 import {pendingHumanDecisions} from "./decisions/cards";
 import {DecisionsPage} from "./decisions/DecisionsPage";
+import {FlowPage} from "./flow/FlowPage";
 import {NoticesProvider} from "./decisions/NoticesContext";
 import {useI18n} from "./i18n/context";
 import {CardClassPage} from "./pages/CardClassPage";
@@ -61,6 +62,8 @@ const PageFor = ({route}: {route: Route}) => {
       return <CardPage key={route.id} id={route.id} />;
     case "review":
       return <ReviewPage key={route.id} id={route.id} />;
+    case "flow":
+      return <FlowPage classPath={route.classPath} />;
     case "missing":
       return <Empty text={t.pageMissing(route.hash)} />;
   }

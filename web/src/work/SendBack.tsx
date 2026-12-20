@@ -8,7 +8,7 @@ import {shortId} from "../format";
 import {useI18n} from "../i18n/context";
 import {navigate, sessionHref, useLeaveGuard} from "../router";
 import {useSessionFields} from "../session/SessionFields";
-import {cardMove, isWorking} from "./card-work";
+import {agentMove, cardMove, isWorking, stageAgent} from "./card-work";
 
 /**
  * The review's one note, sent as one message (MD-014) to a session of the worktree (the last one
@@ -26,14 +26,18 @@ const Send = ({card, cls, sessions, root, target, note, onSent}: SendProps) => {
   const {t} = useI18n();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const fields = useSessionFields(target === null ? {kind: "pick", exclude: null} : {kind: "own"}, (target ?? sessions.at(-1))?.agent ?? null);
   const move = cardMove(cls, card, "send_back");
+  // A new session starts as its stage's agent and is told the move it makes itself; one that ran keeps both.
+  const done = target === null ? agentMove(cls, card, move) : null;
+  const lastAgent = (target ?? sessions.at(-1))?.agent ?? null;
+  const fields = useSessionFields(target === null ? {kind: "pick", exclude: null} : {kind: "own"}, target === null ? stageAgent(cls, card, move, lastAgent) : lastAgent);
+  const doneSentence = done === null ? "" : `\n${t.byAgentPrompt(done.field, done.to)}`;
   const working = isWorking(sessions);
   const send = async (): Promise<void> => {
     setBusy(true);
     setError(null);
     try {
-      const message = target === null ? t.sendBackPrompt(card.id, `${root}/${card.path}`, note.trim()) : note.trim();
+      const message = target === null ? t.sendBackPrompt(card.id, `${root}/${card.path}`, note.trim()) + doneSentence : note.trim();
       const body: SendBackRequest = {target: target?.sessionId ?? null, message, session: fields.settings()};
       onSent(await postJson<StartedWork>(`/api/work/${card.id}/send-back`, body));
     } catch (failure) {
@@ -44,7 +48,7 @@ const Send = ({card, cls, sessions, root, target, note, onSent}: SendProps) => {
   };
   return (
     <>
-      {target === null && <p className="muted">{t.sendBackNewHint}</p>}
+      {target === null && <p className="muted">{t.sendBackNewHint}{doneSentence}</p>}
       {target?.liveness === "inactive" && <p className="muted">{t.sendBackResumes}</p>}
       {target?.liveness !== "panel_idle" && !working && fields.view}
       {sessions.some((session) => session.liveness === "panel_idle" && session !== target) && <p className="muted">{t.sendBackCloses}</p>}

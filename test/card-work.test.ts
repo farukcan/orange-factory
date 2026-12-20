@@ -63,13 +63,16 @@ describe("work map", () => {
     expect(readFileSync("plain/PLAIN-001-x.md", "utf8")).toBe(text);
   });
 
-  it("reports a map that names an unknown status, event or field", async () => {
+  it("reports a map that names an unknown status, event, field or agent-less auto stage", async () => {
     await cardClass("bad1", ["todo", "doing"], {field: "status", start: {todo: "dooing"}});
     await cardClass("bad2", ["todo", "doing"], {field: "status", begin: {todo: "doing"}});
     await cardClass("bad3", ["todo", "doing"], {field: "title", start: {todo: "doing"}});
     expect((await classOf("bad1")).error).toContain('work.start "dooing" not in the enum of "status" (todo, doing)');
     expect((await classOf("bad2")).error).toContain("begin");
     expect((await classOf("bad3")).error).toContain('"title" is not an enum field');
+    await cardClass("bad4", ["todo", "doing"], {field: "status", by_agent: {doing: "done"}, agents: {qa: "qa"}, auto: ["doing"]});
+    expect((await classOf("bad4")).error).toBe('index.yaml: work.by_agent "done" not in the enum of "status" (todo, doing); '
+      + 'work.agents "qa" not in the enum of "status" (todo, doing); work.auto "doing" has no agent in work.agents');
   });
 });
 

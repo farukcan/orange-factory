@@ -5,13 +5,13 @@ import {postJson} from "../api";
 import {Dialog} from "../components/Dialog";
 import {useI18n} from "../i18n/context";
 import {useSessionFields} from "../session/SessionFields";
-import {cardMove} from "./card-work";
+import {agentMove, cardMove, stageAgent} from "./card-work";
 import {WorkPlace, type Place} from "./WorkPlace";
 
 /**
  * Starts a session from a card: where it runs, its settings, the first message and whether the card
- * moves once it runs. The message names the card and nothing about statuses: those are the panel's
- * to write, from the class's `work` map (SPEC-003).
+ * moves once it runs. The message names the card; it speaks of statuses only for the move the session makes itself
+ * (`by_agent`), the rest are the panel's to write, from the class's `work` map (SPEC-003). The agent is the stage's (SPEC-004).
  */
 
 type Props = {
@@ -25,12 +25,13 @@ type Props = {
 
 export const StartWorkDialog = ({card, cls, info, lastAgent, onStarted, onClose}: Props) => {
   const {t} = useI18n();
+  const move = cardMove(cls, card, "start");
+  const done = agentMove(cls, card, move);
   const [place, setPlace] = useState<Place>(info.blocked === null ? "worktree" : "main");
-  const [prompt, setPrompt] = useState(t.workPrompt(card.id, `${info.root}/${card.path}`));
+  const [prompt, setPrompt] = useState(t.workPrompt(card.id, `${info.root}/${card.path}`) + (done === null ? "" : `\n${t.byAgentPrompt(done.field, done.to)}`));
   const [moveCard, setMoveCard] = useState(true);
   const [starting, setStarting] = useState(false);
-  const fields = useSessionFields({kind: "pick", exclude: null}, lastAgent);
-  const move = cardMove(cls, card, "start");
+  const fields = useSessionFields({kind: "pick", exclude: null}, stageAgent(cls, card, move, lastAgent));
   const start = async (): Promise<void> => {
     const body: StartWorkRequest = {place, moveCard: moveCard && move !== null, prompt: prompt.trim(), session: fields.settings()};
     setStarting(true);

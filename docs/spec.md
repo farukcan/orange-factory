@@ -105,6 +105,9 @@ role: null                        # null | agent-decision | meeting-decision | h
 work:                             # opsiyonel: karttan çalışırken panelin yaptığı statü geçişleri (eski: yeni)
   field: status
   start: {draft: review}          # anahtarlar: start, review, send_back, merge, discard
+  by_agent: {review: approved}    # agent'ın kendisinin yaptığı geçiş; panel yazmaz, prompt'a cümle ekler
+  agents: {review: architect}     # aşama → o aşamada oturumun başladığı agent
+  auto: [review]                  # agent'ı kendiliğinden başlayan aşamalar (agents'ta olmalı)
 ```
 
 `index.yaml` alanları: `title` ve `prefix` zorunlu. Diğerlerinin varsayılanı: `views: [table]`,
@@ -117,6 +120,16 @@ ezmez. Her yazım gövdenin sonuna iz satırı bırakır (`- panel: todo → doi
 yoksa panel karta dokunmaz. Bilinmeyen anahtar ya da şema enum'unda olmayan değer sınıfı hatalı yapar. `start`
 (Başlat), `review` (tur bitince kendiliğinden ya da "İncelemeye al"), `send_back` (Geri gönder), `merge` ve `discard`
 (§4) yazılır.
+
+**Proje akışı** (SPEC-004): aşamalar alanın enum'u (sırasıyla; `default` yeni kartın aşaması), geçişler, aşamanın agent'ı
+ve `auto` `work:`'te; ayrı dosya yok. `by_agent`, `agents` ve `auto`'daki aşamalar da enum'da olmalı, `auto` aşamanın
+agent'ı `agents`'ta; yoksa sınıf hatalı. Agent'ın var olduğu denetlenmez (kullanıcı seviyesinde olabilir); akış sayfası
+bulunmayanı işaretler. **Akış sayfası** (`#/flow`, sidebar 09; `web/src/flow/`): rolü olmayan ve `work.field`'ı (yoksa
+`kanban.field`'ı) string enum olan her sınıf bir sekme; satır = aşama (sıra, kart sayısı, başlangıç, agent, otomatik,
+altı geçiş, sil). Kaydet (`POST /api/cards/flow`, `server/cards/flow.ts`) sayfanın başladığı akışı gönderir: diskte
+değiştiyse ya da kartı olan aşama siliniyorsa 409, yeni çift `loadClass`'tan geçmezse 400. Yalnız değişen anahtarlar
+yazılır (yorumlar, diğer alanlar ve değişmeyen dosya aynı kalır), iki dosya da yedeklenir. Aşama yeniden adlandırılmaz:
+yenisini ekle, kartları taşı, eskisini sil.
 
 ### 3.3 Id, ilişki, doğrulama
 
@@ -270,6 +283,7 @@ flowchart LR
   setup --> run["oturum: Edit guard + sandbox"]
   run -- "kartları yaz" --> cards["ana klasördeki kartlar"]
   run --> over["Tur bitti"] -- "kendiliğinden ya da<br/>İncelemeye al" --> review["work.review"]
+  over -- "kart work.auto aşamada" --> next["aşamanın agent'ı<br/>yeni oturum"] --> run
   review --> screen["İnceleme: kriterler + diff + not"]
   screen -- "Geri gönder (work.send_back)" --> run
   screen -- "Merge (work.merge)" --> landed["main'de tek commit"]
@@ -292,6 +306,16 @@ flowchart LR
   panel sonradan açıldıysa. O zaman "İncelemeye al" aynı işi yapar. Arka plan bilgisi Claude Code'un belgelenmemiş
   `background_tasks_changed` satırından gelir.
 - Ana klasörde karttan başlatılan oturum devam ettirilince kartını unutur (hiçbir yerde yazılı değil); "İncelemeye al" kalır.
+- **Aşamanın agent'ı** (SPEC-004): "Başlat" ve yeni oturuma "Geri gönder", kartın oturum çalışırken duracağı aşamanın
+  (geçişin hedefi, yoksa şu anki) `work.agents` agent'ını seçili getirir; yoksa son oturumunkini. O aşamanın `by_agent`
+  geçişi varsa prompt'a "İşin bitince kartın `status` alanını `review` yap." cümlesi eklenir.
+- **Kendiliğinden başlatma** (`work.auto`, HD-007; `server/work/auto-start.ts`): panelin kart için worktree'de başlattığı
+  oturumun turu hatasız bitince (otomatik `work.review`'dan sonra) kart `auto` bir aşamadaysa o aşamanın agent'ı aynı
+  worktree'de yeni oturumla başlar, boştaki eski oturum kapanır; hesap, model, izin modu ve effort bitenden gelir.
+  Agent'ı worktree'de de `~/.claude/agents`'ta da bulunamayan aşama başlamaz (Claude Code onu sessizce varsayılan agent'la çalıştırırdı).
+  Zincir insanın son "Başlat" / "Geri gönder"inden başlar ve her aşama zincirde en çok bir kez başlar
+  (`doing → review → doing`'de ikinci `doing` insanı bekler). Sürükleme, elle düzenleme, ana klasör, hatalı ya da
+  durdurulan tur ve panelin yeniden açılması hiçbir şey başlatmaz (zincirler bellektedir). Merge hiç otomatik değildir.
 
 **Merge ve discard** (SPEC-003 A3; inceleme ekranında "Bitir"; `server/work/merge.ts`, `discard.ts`). İkisi de önce
 dialog açar (`GET …/close`): commit'lenecek ve ignore'lu dosyalar, kartın yeni statüsü. İkisi de boştaki worktree
@@ -467,7 +491,7 @@ flowchart LR
 Sidebar iki bölüm:
 
 1. **Sabit**: 01 Genel bakış · 02 Kararlar · 03 Oturumlar · 04 Agent & Skill · 05 Dosyalar · 06 Git · 07 Harcama ·
-   08 Hesaplar. Init sayfası banner'dan ve Agent & Skill'den açılır. 02 Kararlar: bekleyen HD'ler, verilmiş HD'ler, MD'ler (itiraz), AD'ler; filtreli.
+   08 Hesaplar · 09 Akış (§3.2). Init sayfası banner'dan ve Agent & Skill'den açılır. 02 Kararlar: bekleyen HD'ler, verilmiş HD'ler, MD'ler (itiraz), AD'ler; filtreli.
 2. **Kartlar**: keşfedilen sınıflar (`index.yaml` `order`'a göre), kart sayılarıyla.
 
 Alt kısım: aktif oturumlar (izin bekleyen işaretli), "Bildirimleri aç" (tarayıcı izni henüz sorulmadıysa), dil seçici.

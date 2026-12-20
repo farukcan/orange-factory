@@ -23,11 +23,13 @@ export type Route =
   | {page: "cards"; classPath: string; view: ViewKind | null}
   | {page: "card"; id: string}
   | {page: "review"; id: string}
+  | {page: "flow"; classPath: string | null}
   | {page: "missing"; hash: string};
 
 export const cardsHref = (classPath: string, view: ViewKind | null): string =>
   `#/cards/${classPath.split("/").map(encodeURIComponent).join("/")}${view === null ? "" : `?view=${view}`}`;
 export const cardHref = (id: string): string => `#/card/${encodeURIComponent(id)}`;
+export const flowHref = (classPath: string): string => `#/flow/${classPath.split("/").map(encodeURIComponent).join("/")}`;
 /** The review of the card's worktree. */
 export const reviewHref = (id: string): string => `#/review/${encodeURIComponent(id)}`;
 export const sessionHref = (sessionId: string): string => `#/sessions/${sessionId}`;
@@ -53,6 +55,7 @@ const FIXED: Record<string, Route> = {
   "/git": {page: "git"},
   "/usage": {page: "usage"},
   "/accounts": {page: "accounts"},
+  "/flow": {page: "flow", classPath: null},
 };
 
 const decoded = (value: string): string | null => {
@@ -71,6 +74,7 @@ const parse = (hash: string): Route => {
   const reviewId = rest("/review/");
   const sessionId = rest("/sessions/");
   const file = rest("/agents/");
+  const flowClass = rest("/flow/");
   const params = new URLSearchParams(query ?? "");
   const view = params.get("view");
   const event = params.get("event");
@@ -79,7 +83,8 @@ const parse = (hash: string): Route => {
       : id !== null ? {page: "card", id}
         : reviewId !== null ? {page: "review", id: reviewId}
         : sessionId !== null ? {page: "session", id: sessionId, focus: event === null ? null : {event, agent: params.get("agent")}}
-          : file !== null ? {page: "agent", path: file} : {page: "missing", hash});
+          : file !== null ? {page: "agent", path: file}
+            : flowClass !== null ? {page: "flow", classPath: flowClass} : {page: "missing", hash});
 };
 
 let current = window.location.hash;

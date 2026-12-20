@@ -27,6 +27,7 @@ const ITEMS: Item[] = [
   {href: "#/git", label: (t) => t.navGit, pages: ["git"], lang: "en"},
   {href: "#/usage", label: (t) => t.navUsage, pages: ["usage"], lang: undefined},
   {href: "#/accounts", label: (t) => t.navAccounts, pages: ["accounts"], lang: undefined},
+  {href: "#/flow", label: (t) => t.navFlow, pages: ["flow"], lang: undefined},
 ];
 
 const LiveList = ({route}: {route: Route}) => {

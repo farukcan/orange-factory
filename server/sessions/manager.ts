@@ -2,7 +2,7 @@ import {spawn} from "node:child_process";
 import {randomUUID} from "node:crypto";
 import {once} from "node:events";
 import {claudeEnv} from "../claude/config.js";
-import type {SessionState, StartSessionRequest, TurnResult} from "../../shared/sessions.js";
+import type {SessionSettings, SessionState, StartSessionRequest, TurnResult} from "../../shared/sessions.js";
 import {PERMISSION_BRIDGE} from "../config.js";
 import {fail} from "../http.js";
 import type {ControlRequest} from "./control-answer.js";
@@ -75,7 +75,8 @@ export const startSession = (request: StartSessionRequest, {configDir, folder, a
     cwd: folder.path,
     env: claudeEnv(configDir, {...process.env, MCP_TOOL_TIMEOUT: "86400000"}),
   });
-  const proc: PanelProcess = {sessionId, configDir, folder, child, liveness: "panel_running", endedAt: null,
+  const {model, agent, permissionMode, effort} = request;
+  const proc: PanelProcess = {sessionId, configDir, settings: {configDir, model, agent, permissionMode, effort}, folder, child, liveness: "panel_running", endedAt: null,
     exitInfo: null, stderrTail: [], waiters: new Map(), turn: null, stopping: false, started: false, startWaiters: [],
     backgroundTasks: 0, onTurnDone: () => onTurnDone(sessionId)};
   processes.set(sessionId, proc);
@@ -154,6 +155,9 @@ export const panelTurn = (sessionId: string): TurnResult | "running" | null => {
   const proc = processes.get(sessionId);
   return proc === undefined ? null : proc.turn ?? "running";
 };
+
+/** What the panel started a session with (its account, model, agent, permission mode, effort); null when it never did. */
+export const panelSettings = (sessionId: string): SessionSettings | null => processes.get(sessionId)?.settings ?? null;
 
 /** When the panel's process for a session ended; null while it runs or when the panel never started it. */
 export const panelEndedAt = (sessionId: string): number | null => processes.get(sessionId)?.endedAt ?? null;

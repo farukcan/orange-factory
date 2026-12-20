@@ -5,6 +5,7 @@ import {fail, requireSessionId} from "../http.js";
 import {AGENT_NAME, listAgents} from "../claude/agents.js";
 import {ROOT} from "../config.js";
 import {reviewWhenOver} from "../work/auto-review.js";
+import {startNext} from "../work/auto-start.js";
 import {worktreeArgs} from "../work/session-args.js";
 import {MAIN_FOLDER, type SessionFolder} from "../work/worktrees.js";
 import {locateSession, sessionLiveness} from "./liveness.js";
@@ -92,7 +93,8 @@ export const startPlanned = async (request: StartSessionRequest, plan: StartPlan
   const {configDir, folder, cardId} = plan;
   return startSession(request, {configDir, folder, args, onTurnDone: (sessionId) => {
     if (cardId !== null) {
-      void reviewWhenOver(sessionId, cardId);
+      // Neither rejects: nobody waits for them, each says what went wrong itself.
+      void reviewWhenOver(sessionId, cardId).then(() => startNext(sessionId, cardId, panelUrl));
     }
   }}, panelUrl);
 };

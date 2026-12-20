@@ -12,6 +12,27 @@ export const cardMove = (cls: CardClass, card: Card, event: WorkEvent): CardMove
   return typeof from === "string" && to !== undefined ? {from, to} : null;
 };
 
+/** The stage the card is in while a session works on it: where `move` takes it, else where it is now; null without a flow. */
+const workStage = (cls: CardClass, card: Card, move: CardMove): string | null => {
+  const work = cls.settings?.work ?? null;
+  const now = work === null ? null : card.data[work.field];
+  return move?.to ?? (typeof now === "string" ? now : null);
+};
+
+/** The agent a session on the card starts as (SPEC-004): its stage's in the flow, else `fallback` (the last session's). */
+export const stageAgent = (cls: CardClass, card: Card, move: CardMove, fallback: string | null): string | null => {
+  const stage = workStage(cls, card, move);
+  return (stage === null ? undefined : cls.settings?.work?.agents?.[stage]) ?? fallback;
+};
+
+/** The move a session in that stage makes itself once its work is done (`by_agent`); null when the flow has none. */
+export const agentMove = (cls: CardClass, card: Card, move: CardMove): {field: string; to: string} | null => {
+  const work = cls.settings?.work ?? null;
+  const stage = workStage(cls, card, move);
+  const to = stage === null ? undefined : work?.by_agent?.[stage];
+  return work === null || to === undefined ? null : {field: work.field, to};
+};
+
 /** The card's status when its class moves cards but the review's moves do not know this one, so nothing will move it; else null. */
 export const outsideFlow = (cls: CardClass, card: Card): string | null => {
   const work = cls.settings?.work ?? null;

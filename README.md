@@ -23,6 +23,7 @@ Ayrıntılı tasarım ve kararlar: [docs/spec.md](docs/spec.md).
 | **05 Dosyalar** | Proje ağacı, ad ve içerik araması (Aa / tam kelime / regex; sonuç satırı seçili açılır), Monaco editör, markdown önizleme (frontmatter kartı, mermaid, kod renklendirme, görsel/video/ses, lightbox), kayıt öncesi yedek ve geri yükleme. |
 | **06 Git** | Değişiklikler ve diff, stage, commit, push, branch, geçmiş. |
 | **07 Harcama · 08 Hesaplar** | Oturum ve model bazında token/maliyet; hesapların 5 saatlik ve 7 günlük limitleri. |
+| **09 Akış** | Her kart sınıfının aşamaları, aşama başına agent ve geçişler tek tabloda; kaydedince `schema.yaml` ve `index.yaml` yazılır. İşaretli aşamada agent, önceki tur bitince kendiliğinden başlar ([spec §3.2](docs/spec.md#32-sınıf-klasörü)). |
 
 Sır dosyaları (`.env*`, `.npmrc`, `.netrc`, `*.pem`, `*.key`, SSH anahtarları…), `.git` ve `node_modules` panelde
 hiç görünmez, açılmaz ve yazılmaz ([spec §7](docs/spec.md#7-panel-yapısı)).

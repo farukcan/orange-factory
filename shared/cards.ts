@@ -12,7 +12,13 @@ export type ViewKind = (typeof VIEWS)[number];
  */
 export const WORK_EVENTS = ["start", "review", "send_back", "merge", "discard"] as const;
 export type WorkEvent = (typeof WORK_EVENTS)[number];
-export type WorkMap = {field: string} & Record<WorkEvent, Record<string, string> | null>;
+
+/** Every move of a class's flow: the panel's events, and `by_agent`, which a session makes itself when its work is done (SPEC-004). */
+export const FLOW_MOVES = [...WORK_EVENTS, "by_agent"] as const;
+export type FlowMove = (typeof FLOW_MOVES)[number];
+
+/** `agents`: the agent a session starts as in each stage. `auto`: the stages whose agent starts by itself once a card gets there. */
+export type WorkMap = {field: string; agents: Record<string, string> | null; auto: string[] | null} & Record<FlowMove, Record<string, string> | null>;
 
 /** index.yaml, defaults filled in. `relations` targets are resolved to project-relative class paths. */
 export type ClassSettings = {

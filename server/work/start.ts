@@ -4,6 +4,7 @@ import {applyWork} from "../cards/work.js";
 import {fail} from "../http.js";
 import {panelRunsIn, sessionStarted} from "../sessions/manager.js";
 import {planStart, startPlanned} from "../sessions/start-request.js";
+import {beginChain} from "./auto-start.js";
 import {moveCard as moveCardTo, requireCard} from "./card.js";
 import {openWorktree} from "./open.js";
 import {worktreeDir} from "./paths.js";
@@ -19,7 +20,12 @@ export const startWork = async (cardId: string, {place, moveCard, prompt, sessio
   const folder = worktree === null ? plan.folder : {path: worktree.path, worktree};
   const sessionId = await startPlanned(request, {...plan, folder, cardId}, panelUrl);
   await sessionStarted(sessionId);
-  return {sessionId, cardError: moveCard ? await moveCardTo(card, "start") : null};
+  const cardError = moveCard ? await moveCardTo(card, "start") : null;
+  // Only work in a worktree goes on by itself (SPEC-004): the main folder is the human's.
+  if (worktree !== null) {
+    await beginChain(sessionId, cardId);
+  }
+  return {sessionId, cardError};
 };
 
 /** "İncelemeye al": the class's `work.review`, by hand. */

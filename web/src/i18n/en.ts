@@ -3,6 +3,7 @@ import {contextEn} from "./context.en";
 import {catalogEn} from "./catalog.en";
 import {closingEn} from "./closing.en";
 import {decisionsEn} from "./decisions.en";
+import {flowEn} from "./flow.en";
 import {gitEn} from "./git.en";
 import {sessionsEn} from "./sessions.en";
 import {reviewEn} from "./review.en";
@@ -21,6 +22,7 @@ export const en: Dict = {
   ...workEn,
   ...reviewEn,
   ...closingEn,
+  ...flowEn,
   locale: "en-GB",
   brandLabel: "Agentic panel",
   navFiles: "Files",

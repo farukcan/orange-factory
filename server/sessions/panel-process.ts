@@ -1,6 +1,6 @@
 import type {ChildProcessWithoutNullStreams} from "node:child_process";
 import {createInterface} from "node:readline";
-import type {SessionLiveness, SessionState, TurnResult} from "../../shared/sessions.js";
+import type {SessionLiveness, SessionSettings, SessionState, TurnResult} from "../../shared/sessions.js";
 import type {SessionFolder} from "../work/worktrees.js";
 import {publish} from "./bus.js";
 import {settleWaiter, type ControlWaiter} from "./panel-control.js";
@@ -17,6 +17,8 @@ import {dropSession} from "./permissions.js";
 export type PanelProcess = {
   sessionId: string;
   configDir: string;
+  /** What it was started with; a stage's agent started after it by itself takes these (SPEC-004). */
+  settings: SessionSettings;
   folder: SessionFolder;
   child: ChildProcessWithoutNullStreams;
   liveness: SessionLiveness;

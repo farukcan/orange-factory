@@ -3,11 +3,13 @@ import addFormats from "ajv-formats";
 import path from "node:path";
 import {parse} from "yaml";
 import {z} from "zod";
-import {ROLES, VIEWS, WORK_EVENTS, type CardClass, type CardSchema, type ClassSettings} from "../../shared/cards.js";
+import {FLOW_MOVES, ROLES, VIEWS, type CardClass, type CardSchema, type ClassSettings} from "../../shared/cards.js";
+import {AGENT_NAME} from "../claude/agents.js";
 
 /**
  * One card class from its folder's schema.yaml and index.yaml. Pure (given the texts). A broken
- * file does not drop the class: it comes back with `error`, so the panel and `validate` show it.
+ * file does not drop the class: it comes back with `error`, so the panel and `validate` show it. Past 100 lines on
+ * purpose: index.yaml's shape and every check of it against schema.yaml are read in one place.
  */
 
 export type ClassSource = {path: string; schemaText: string; indexText: string | null};
@@ -26,7 +28,9 @@ const settingsSchema = z.object({
   timeline: z.object({start: z.string().min(1), end: z.string().min(1).nullable().default(null)}).nullable().default(null),
   relations: z.record(z.string(), z.string().min(1)).default({}),
   role: z.enum(ROLES).nullable().default(null),
-  work: z.object({field: z.string().min(1), start: moves, review: moves, send_back: moves, merge: moves, discard: moves}).strict().nullable().default(null),
+  work: z.object({field: z.string().min(1), start: moves, review: moves, send_back: moves, merge: moves, discard: moves, by_agent: moves,
+    agents: z.record(z.string(), z.string().regex(AGENT_NAME)).nullable().default(null), auto: z.array(z.string()).nullable().default(null)})
+    .strict().nullable().default(null),
 }).strict()
   .refine((s) => s.defaultView === undefined || s.views.includes(s.defaultView), "defaultView must be one of views")
   .refine((s) => !s.views.includes("kanban") || s.kanban !== null, "the kanban view needs kanban.field")
@@ -52,7 +56,7 @@ const formSchemaOf = (schema: Record<string, unknown>): CardSchema => ({
   required: Array.isArray(schema.required) ? schema.required.filter((key): key is string => typeof key === "string") : [],
 });
 
-/** Every status a `work` map names must be one the schema allows: a typo would write an invalid card later. */
+/** Every status a `work` map names must be one the schema allows: a typo would write an invalid card later. A stage that starts by itself needs its agent. */
 const checkWork = ({work}: ClassSettings, schema: CardSchema): void => {
   if (work === null) {
     return;
@@ -61,10 +65,15 @@ const checkWork = ({work}: ClassSettings, schema: CardSchema): void => {
   if (allowed === undefined) {
     throw new Error(`index.yaml: work.field "${work.field}" is not an enum field of schema.yaml`);
   }
-  const unknown = WORK_EVENTS.flatMap((event) => Object.entries(work[event] ?? {}).flat()
-    .filter((value) => !allowed.includes(value)).map((value) => `work.${event} "${value}"`));
-  if (unknown.length > 0) {
-    throw new Error(`index.yaml: ${unknown.join(", ")} not in the enum of "${work.field}" (${allowed.join(", ")})`);
+  const named: [string, string[]][] = [...FLOW_MOVES.map((move): [string, string[]] => [move, Object.entries(work[move] ?? {}).flat()]),
+    ["agents", Object.keys(work.agents ?? {})], ["auto", work.auto ?? []]];
+  const errors = [
+    ...named.flatMap(([key, values]) => values.filter((value) => !allowed.includes(value))
+      .map((value) => `work.${key} "${value}" not in the enum of "${work.field}" (${allowed.join(", ")})`)),
+    ...(work.auto ?? []).filter((stage) => !Object.hasOwn(work.agents ?? {}, stage)).map((stage) => `work.auto "${stage}" has no agent in work.agents`),
+  ];
+  if (errors.length > 0) {
+    throw new Error(`index.yaml: ${errors.join("; ")}`);
   }
 };
 

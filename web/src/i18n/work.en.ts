@@ -20,6 +20,7 @@ export const workEn: typeof workTr = {
   startWork: "Start",
   startWorkOn: (cardId) => `Work on ${cardId}`,
   workPrompt: (cardId, path) => `Do the work on card ${cardId}: ${path}`,
+  byAgentPrompt: (field, to) => `When your work is done, set the card's \`${field}\` field to \`${to}\`.`,
   workPlace: "Where it runs",
   inWorktree: "In a worktree (recommended)",
   inMainFolder: "In the main folder",
