@@ -1,3 +1,4 @@
+import type {Closing} from "./closing.js";
 import type {SessionSettings} from "./sessions.js";
 
 /**
@@ -38,6 +39,8 @@ export type WorkInfo = {
   createsHome: boolean;
   // Null when this project can open a worktree.
   blocked: WorkBlock | null;
+  // A merge or discard of its branch that was cut off, to be finished; else null.
+  unfinished: Closing | null;
 };
 
 export const PLACES = ["worktree", "main"] as const;

@@ -115,8 +115,8 @@ gizlemez: sınıf hatalı işaretlenir, CLI exit 1 verir.
 `work:` (SPEC-003): panel yalnız kartın şu anki değeri haritada anahtarsa yazar; agent kartı başka yere taşıdıysa
 ezmez. Her yazım gövdenin sonuna iz satırı bırakır (`- panel: todo → doing · work.start · 2026-12-17 22:06`). Harita
 yoksa panel karta dokunmaz. Bilinmeyen anahtar ya da şema enum'unda olmayan değer sınıfı hatalı yapar. `start`
-(Başlat), `review` (tur bitince kendiliğinden ya da "İncelemeye al") ve `send_back` (Geri gönder) yazılır; `merge` ve
-`discard` A3'ün.
+(Başlat), `review` (tur bitince kendiliğinden ya da "İncelemeye al"), `send_back` (Geri gönder), `merge` ve `discard`
+(§4) yazılır.
 
 ### 3.3 Id, ilişki, doğrulama
 
@@ -259,7 +259,6 @@ açılmaz).
   Sandbox'ta `gh`, docker, watchman ve commit imzalama çalışmaz; projenin ek izinleri `.claude/settings.json`'da
   (`sandbox`). Kazayı önler, güvenlik sınırı değildir: oturum ortak `.git`'te yeni branch açabilir.
 - Ana klasörde `git clean -ffdx` worktree'lere dokunmaz ama commit'lenmemiş yeni kartları siler.
-- Merge / discard (A3) henüz yok: merge git ile elle, sonra `git worktree remove <yol>` ve `git branch -d of/<KART>`.
 
 ```mermaid
 flowchart LR
@@ -273,6 +272,8 @@ flowchart LR
   run --> over["Tur bitti"] -- "kendiliğinden ya da<br/>İncelemeye al" --> review["work.review"]
   review --> screen["İnceleme: kriterler + diff + not"]
   screen -- "Geri gönder (work.send_back)" --> run
+  screen -- "Merge (work.merge)" --> landed["main'de tek commit"]
+  screen -- "Discard (work.discard)" --> kept["gizli ref'te kopya"]
 ```
 
 **İnceleme ekranı** (`#/review/<KART>`; kartta ve oturumda "İncele"). Solda kartın metni ve tek not kutusu, sağda diff:
@@ -291,6 +292,42 @@ flowchart LR
   panel sonradan açıldıysa. O zaman "İncelemeye al" aynı işi yapar. Arka plan bilgisi Claude Code'un belgelenmemiş
   `background_tasks_changed` satırından gelir.
 - Ana klasörde karttan başlatılan oturum devam ettirilince kartını unutur (hiçbir yerde yazılı değil); "İncelemeye al" kalır.
+
+**Merge ve discard** (SPEC-003 A3; inceleme ekranında "Bitir"; `server/work/merge.ts`, `discard.ts`). İkisi de önce
+dialog açar (`GET …/close`): commit'lenecek ve ignore'lu dosyalar, kartın yeni statüsü. İkisi de boştaki worktree
+oturumunu kapatır; biri çalışıyorsa ya da worktree `of/<KART>` branch'inde değilse kapalıdır. Push yapılmaz.
+
+- **Merge** (`POST …/merge {message}`): işi tek squash commit yapar, ana klasör `--ff-only` ile ilerler. Mesaj kart
+  başlığı, id ve branch'in commit başlıklarıyla dolu gelir. Ana klasör base branch'te değilse kapalıdır.
+  - Commit'lenmemiş iş önce worktree'de commit'lenir; projenin hook'ları orada çalışır ve hata merge'i durdurur. Hook
+    commit'ten sonra dosya değiştirdiyse (formatter) de durur; yeniden Merge onları da alır. Squash commit'te hook
+    çalışmaz, `commit.gpgsign` açıksa imzalanır.
+  - Conflict yalnız worktree'de çıkar: ekran dosyaları listeler, "Geri gönder" notu onlarla dolu gelir. Çözülünce yine Merge.
+  - Ana klasörde aynı yolda commit'lenmemiş, untracked ya da ignore'lu dosya varsa git reddeder, hiçbir şey değişmez.
+- **Discard** (`POST …/discard`): commit'lenmemiş iş hook'suz ve imzasız commit'lenir, ana klasör değişmez. Geri getirme
+  komutunu dialog verir: `git branch restored/<KART> refs/orange-factory/discarded/<KART>`.
+- Branch'in ucu `refs/orange-factory/{merged,discarded}/<KART>` altında kalır; ikinci kopya numara alır (`<KART>-2`), panel
+  bu ref'leri silmez ve listelemez.
+- **Yarım kalırsa** (panel kapandı, worktree silinemedi) kartta ve inceleme ekranında "Tamamla" çıkar, aynı işlem
+  kaldığı yerden sürer. Durum her adımda git'ten okunur; niyet `branch.of/<KART>.ofclosing`'te, branch ile silinir.
+- Kart `work` haritasında o statüden geçiş yoksa yerinde kalır; merge yine olur, dialog önceden söyler.
+- Base branch silindiyse ya da adı değiştiyse yalnız discard açıktır.
+- Worktree'nin içinde başka bir git repo'su varsa (`git clone`, `git init`) ikisi de reddedilir: commit onun dosyalarını
+  değil yalnız bir işaretçi tutar. Önce onu dışarı taşı.
+- Bilinen sınır: submodule'ü kurulu worktree'yi git `--force` olmadan silmez; iş yerine varır, silme adımı hata verir.
+  Submodule içindeki push'lanmamış işi sakla (gizli ref'e girmez), klasörü elle sil, sonra "Tamamla".
+
+```mermaid
+flowchart TD
+  ask["Dialog: onay"] --> left["commit'lenmemiş iş commit'lenir"] --> ref["uç gizli ref'e yazılır"]
+  ref -- discard --> clean
+  ref -- merge --> base["base worktree'ye alınır"]
+  base -- conflict --> back["Geri gönder / elle çöz"] --> ask
+  base -- temiz --> squash["tek commit: commit-tree"] --> ff["ana klasör --ff-only"]
+  ff -- "git reddetti" --> same["hiçbir şey değişmedi"]
+  ff --> clean["kart statüsü → worktree → branch silinir"]
+  clean -- "yarım kaldı" --> finish["Tamamla"] --> clean
+```
 
 ## 5. Kararlar ve toplantılar
 
@@ -531,7 +568,7 @@ Her milestone'dan önce soru turu yapılır.
 | M6 | Oturumlar arası arama (§4): ad + kullanıcı + Claude metni, subagent'lar dahil; tüm kelimeler; ilk 3 parça; mesaja atlama ve pencere görünümü |
 | M7 | Sır dosyaları gizli yollara (§7); IBM Plex Mono pakete (`@fontsource`), Google Fonts isteği yok |
 | M8 | Kanban'da Alt+←/→ ile taşıma, kart sayfasında yedekler, görsel lightbox (§3) |
-| M9 | Worktree ile paralel işler (SPEC-003). A1: karttan başlat ve gör; A2: incele ve geri gönder (§4). A3 merge / discard ayrı insan onayı bekler |
+| M9 | Worktree ile paralel işler (SPEC-003). A1: karttan başlat ve gör; A2: incele ve geri gönder (§4). A3: merge, discard ve yarım kalanı tamamlama (§4) |
 
 ## 10. Kapsam dışı
 

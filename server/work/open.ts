@@ -3,13 +3,16 @@ import path from "node:path";
 import type {Worktree} from "../../shared/work.js";
 import {readConfig} from "../catalog/config.js";
 import {statOrNull} from "../fs-utils.js";
-import {repo, type GitRun} from "../git/repo.js";
-import {readRun, writeRun} from "../git/runs.js";
+import {repo} from "../git/repo.js";
+import {checkoutRun, writeRun} from "../git/runs.js";
 import {fail} from "../http.js";
 import {readBase, WHY_BLOCKED} from "./base.js";
+import {claimWork} from "./claim.js";
+import {readState} from "./closing.js";
+import {branchExists} from "./kept.js";
 import {branchOf, worktreeDir} from "./paths.js";
 import {runSetup} from "./setup.js";
-import {bases, forgetFolders, listWorktrees} from "./worktrees.js";
+import {branchNotes, listWorktrees} from "./worktrees.js";
 
 /**
  * Opens a card's worktree: the branch `of/<CARD>` off the main folder's branch, its folder, and the
@@ -17,12 +20,6 @@ import {bases, forgetFolders, listWorktrees} from "./worktrees.js";
  * is removed again. `branch.of/<CARD>.ofbase` in git config is written last, so a worktree without
  * it is one whose setup never finished (the panel was closed meanwhile): its setup runs again.
  */
-
-// A checkout of a large repository (or one with LFS files) takes a while.
-const checkoutRun = (args: string[]): GitRun => ({...writeRun(args, null), timeoutMs: 5 * 60_000});
-
-const branchExists = async (branch: string): Promise<boolean> =>
-  (await repo.read(readRun(["for-each-ref", "--format=%(refname)", `refs/heads/${branch}`]))).stdout.trim() !== "";
 
 const undo = async (folder: string, branch: string, newBranch: boolean): Promise<void> => {
   if (await statOrNull(folder) !== null) {
@@ -73,25 +70,16 @@ const openOnce = async (cardId: string): Promise<Worktree> => {
   if (known?.present === true) {
     return finish(cardId, known.path, base);
   }
+  const unfinished = (await readState(cardId))?.unfinished ?? null;
+  if (unfinished !== null) {
+    return fail(409, `the ${unfinished} of ${cardId} was cut off before its branch was deleted; finish it on the card first`);
+  }
   if (known !== undefined) {
     // Its folder was deleted by hand; git still holds the branch for it until told otherwise.
     await repo.write(writeRun(["worktree", "remove", known.path], null));
   }
   // A branch that outlived its worktree keeps the base it was opened from.
-  return create(cardId, (await bases()).get(branchOf(cardId)) ?? base);
+  return create(cardId, (await branchNotes("ofbase")).get(branchOf(cardId)) ?? base);
 };
 
-const opening = new Set<string>();
-
-export const openWorktree = async (cardId: string): Promise<Worktree> => {
-  if (opening.has(cardId)) {
-    return fail(409, `the worktree of ${cardId} is being opened already`);
-  }
-  opening.add(cardId);
-  try {
-    return await openOnce(cardId);
-  } finally {
-    opening.delete(cardId);
-    forgetFolders();
-  }
-};
+export const openWorktree = (cardId: string): Promise<Worktree> => claimWork(cardId, () => openOnce(cardId));

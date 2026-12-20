@@ -4,13 +4,16 @@ import {PLACES, type SendBackRequest, type StartWorkRequest} from "../../shared/
 import {fail, parseBody, requireSessionId} from "../http.js";
 import {settingsSchema} from "../sessions/start-request.js";
 import {systemOpen} from "../system-open.js";
+import {closeInfo} from "../work/close-info.js";
+import {discardWork} from "../work/discard.js";
 import {workInfo} from "../work/info.js";
+import {mergeWork} from "../work/merge.js";
 import {CARD_ID} from "../work/paths.js";
 import {workPatch, workReview, type PatchQuery} from "../work/review.js";
 import {sendBack} from "../work/send-back.js";
 import {reviewWork, startWork} from "../work/start.js";
 
-/** Work on a card (SPEC-003): its worktree, starting a session from it, handing it to review, its diff and sending it back. */
+/** Work on a card (SPEC-003): its worktree, starting a session from it, handing it to review, its diff, sending it back, merging and discarding it. */
 
 const startSchema: z.ZodType<StartWorkRequest> = z.object({
   place: z.enum(PLACES), moveCard: z.boolean(), prompt: z.string().trim().min(1), session: settingsSchema,
@@ -19,6 +22,8 @@ const startSchema: z.ZodType<StartWorkRequest> = z.object({
 const sendBackSchema: z.ZodType<SendBackRequest> = z.object({
   target: z.string().transform(requireSessionId).nullable(), message: z.string().trim().min(1), session: settingsSchema,
 });
+
+const mergeSchema = z.object({message: z.string().trim().min(1)});
 
 const TREE = /^[0-9a-f]{40,64}$/;
 
@@ -41,6 +46,9 @@ export const workRoutes = (panelUrl: string): Hono => new Hono()
   .get("/api/work/:cardId/changes", async (c) => c.json(await workReview(cardIdOf(c))))
   .get("/api/work/:cardId/patch", async (c) => c.json(await workPatch(cardIdOf(c), patchQuery(c))))
   .post("/api/work/:cardId/send-back", async (c) => c.json(await sendBack(cardIdOf(c), await parseBody(c, sendBackSchema), panelUrl)))
+  .get("/api/work/:cardId/close", async (c) => c.json(await closeInfo(cardIdOf(c))))
+  .post("/api/work/:cardId/merge", async (c) => c.json(await mergeWork(cardIdOf(c), (await parseBody(c, mergeSchema)).message)))
+  .post("/api/work/:cardId/discard", async (c) => c.json(await discardWork(cardIdOf(c))))
   .post("/api/work/:cardId/open", async (c) => {
     const {path, open} = await workInfo(cardIdOf(c));
     if (!open) {

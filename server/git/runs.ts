@@ -10,6 +10,12 @@ export const readRun = (args: string[]): GitRun => ({args, okCodes: [0], limit: 
 export const writeRun = (args: string[], stdin: string | null): GitRun =>
   ({args: ["--literal-pathspecs", ...args], okCodes: [0], limit: 1024 * 1024, timeoutMs: 30_000, stdin, indexFile: null});
 
+/**
+ * A write that fills or empties a whole folder, or runs the project's hooks: up to five minutes. Never with paths of a
+ * request: they are not literal here, since git hands that setting on to the hooks, whose own `-- '*.ts'` then matches nothing.
+ */
+export const checkoutRun = (args: string[]): GitRun => ({args, okCodes: [0], limit: 1024 * 1024, timeoutMs: 5 * 60_000, stdin: null, indexFile: null});
+
 /** Fetch, pull, push: up to two minutes for the network. */
 export const networkRun = (args: string[]): GitRun => ({...writeRun(args, null), timeoutMs: 120_000});
 

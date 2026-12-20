@@ -1,3 +1,4 @@
+import {useState} from "react";
 import type {WorkInfo} from "../../../shared/work";
 import {usePolled} from "../api";
 import {CardBody} from "../cards/CardBody";
@@ -7,16 +8,17 @@ import {useI18n} from "../i18n/context";
 import {cardHref} from "../router";
 import {useSessions} from "../session/SessionsContext";
 import {isWorking, workSessions} from "../work/card-work";
+import {ReviewActions} from "../work/ReviewActions";
 import {ReviewDiff} from "../work/ReviewDiff";
-import {SendBack} from "../work/SendBack";
 
-/** A card's work under review: its criteria and the note box on the left, everything its worktree changed on the right. */
+/** A card's work under review: its criteria, the note box, merge and discard on the left, everything its worktree changed on the right. */
 
 export const ReviewPage = ({id}: {id: string}) => {
   const {t} = useI18n();
   const {index} = useCards();
   const all = useSessions().sessions;
   const info = usePolled<WorkInfo>(`/api/work/${encodeURIComponent(id)}`, 0);
+  const [closed, setClosed] = useState(0);
   const card = index?.cards.find((candidate) => candidate.id === id);
   const cls = index?.classes.find((candidate) => candidate.path === card?.classPath);
   if (index === null || info.data === null || all.data === null) {
@@ -28,6 +30,7 @@ export const ReviewPage = ({id}: {id: string}) => {
   }
   const sessions = workSessions(all.data, id);
   const working = isWorking(sessions);
+  const stamp = `${closed} ${working ? "working" : sessions.map((session) => session.lastActivityAt).sort().at(-1) ?? ""}`;
   const {open, path, branch, base, root} = info.data;
   return (
     <>
@@ -45,10 +48,9 @@ export const ReviewPage = ({id}: {id: string}) => {
               <p className="label">{t.reviewCriteria}</p>
               <CardBody card={card} />
             </section>
-            <SendBack card={card} cls={cls} sessions={sessions} root={root} />
+            <ReviewActions card={card} cls={cls} sessions={sessions} root={root} stamp={stamp} onClose={() => setClosed(closed + 1)} />
           </div>
-          <ReviewDiff cardId={id} folder={path} classes={index.classes} working={working}
-            stamp={working ? "working" : sessions.map((session) => session.lastActivityAt).sort().at(-1) ?? ""} />
+          <ReviewDiff cardId={id} folder={path} classes={index.classes} working={working} stamp={stamp} />
         </div>
       )}
     </>

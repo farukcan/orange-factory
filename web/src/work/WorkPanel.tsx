@@ -1,5 +1,6 @@
 import {useState} from "react";
 import type {Card, CardClass} from "../../../shared/cards";
+import type {Closing} from "../../../shared/closing";
 import type {StartedWork, WorkInfo} from "../../../shared/work";
 import {messageOf, postJson, usePolled} from "../api";
 import {useCards} from "../cards/CardsContext";
@@ -9,13 +10,15 @@ import {useI18n} from "../i18n/context";
 import {navigate, reviewHref, sessionHref} from "../router";
 import {useSessions} from "../session/SessionsContext";
 import {cardMove, isWorking, outsideFlow, workSessions} from "./card-work";
+import {CloseButton} from "./CloseButton";
 import {FolderPath} from "./FolderPath";
 import {StartWorkDialog} from "./StartWorkDialog";
 import {TurnBadge} from "./TurnBadge";
 
 /**
  * Beside a card: start work on it, its worktree (folder, branch, where it came from) and the
- * sessions that ran there, and handing the work to review when the class's `work` map has that move.
+ * sessions that ran there, handing the work to review when the class's `work` map has that move, and
+ * finishing a merge or discard that was cut off.
  */
 
 const POLL_MS = 10_000;
@@ -27,6 +30,9 @@ export const WorkPanel = ({card, cls}: {card: Card; cls: CardClass}) => {
   const [open, setOpen] = useState(false);
   const [unmoved, setUnmoved] = useState<StartedWork | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Stays while its dialog is open: a merge that could not land is no longer unfinished, and the dialog says why.
+  const [finishing, setFinishing] = useState<Closing | null>(null);
+  const unfinished = finishing ?? info.data?.unfinished ?? null;
   const sessions = workSessions(useSessions().sessions.data ?? [], card.id);
   const review = cardMove(cls, card, "review");
   const outside = outsideFlow(cls, card);
@@ -53,6 +59,16 @@ export const WorkPanel = ({card, cls}: {card: Card; cls: CardClass}) => {
       <ErrorLine error={error ?? info.error} />
       {unmoved !== null && (
         <p className="error-line">{t.cardNotMoved(unmoved.cardError ?? "")} <a href={sessionHref(unmoved.sessionId)}>{t.openSession}</a></p>
+      )}
+      {unfinished !== null && (
+        <div className="conflict">
+          <p>{t.closeUnfinished(unfinished)}</p>
+          <div className="row">
+            <CloseButton card={card} cls={cls} sessions={sessions} action={unfinished} finish disabled={isWorking(sessions)}
+              onDone={(conflicts) => { if (conflicts.length > 0) { navigate(reviewHref(card.id)); } }} onToggle={(shown) => { setFinishing(shown ? unfinished : null); if (!shown) { info.reload(); } }} />
+          </div>
+          {isWorking(sessions) && <p role="status">{t.closeWorking}</p>}
+        </div>
       )}
       {info.data?.open === true && (
         <>

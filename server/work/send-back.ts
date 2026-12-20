@@ -5,6 +5,7 @@ import {locateSession, sessionLiveness} from "../sessions/liveness.js";
 import {closeOthers, panelRunsIn, sendMessage, sessionStarted} from "../sessions/manager.js";
 import {planStart, requireAgent, startPlanned} from "../sessions/start-request.js";
 import {moveCard, requireCard, requireWorktree} from "./card.js";
+import {claimWork} from "./claim.js";
 
 /**
  * "Geri gönder": the review's note as one message (MD-014), to a session of the card's worktree or to
@@ -31,7 +32,7 @@ const start = async (request: StartSessionRequest, worktree: Worktree, panelUrl:
   return sessionId;
 };
 
-export const sendBack = async (cardId: string, {target, message, session}: SendBackRequest, panelUrl: string): Promise<StartedWork> => {
+const sendOnce = async (cardId: string, {target, message, session}: SendBackRequest, panelUrl: string): Promise<StartedWork> => {
   const [card, {worktree}] = await Promise.all([requireCard(cardId), requireWorktree(cardId)]);
   if (panelRunsIn(worktree.path)) {
     return fail(409, `a session is working on ${cardId}; wait for its turn to end or stop it`);
@@ -47,3 +48,6 @@ export const sendBack = async (cardId: string, {target, message, session}: SendB
   const request: StartSessionRequest = {...session, configDir: target === null ? session.configDir : null, prompt: message, resumeId: target};
   return {sessionId: await start(request, worktree, panelUrl), cardError: await moveCard(card, "send_back")};
 };
+
+export const sendBack = (cardId: string, request: SendBackRequest, panelUrl: string): Promise<StartedWork> =>
+  claimWork(cardId, () => sendOnce(cardId, request, panelUrl));

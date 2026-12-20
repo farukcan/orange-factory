@@ -45,13 +45,16 @@ export const repoFolders = async (): Promise<{path: string; branch: string | nul
   }
 };
 
-/** The branch each of the panel's branches was opened from, as `git config` holds it (work/open.ts writes it). */
-export const bases = async (): Promise<Map<string, string>> => {
+/**
+ * What `git config` notes about each of the panel's branches: `ofbase`, the branch it was opened from (work/open.ts
+ * writes it); `ofclosing`, a merge or discard under way (work/closing.ts). Git deletes both with the branch.
+ */
+export const branchNotes = async (note: "ofbase" | "ofclosing"): Promise<Map<string, string>> => {
   // Exits 1 when no key matches; -z keeps "key\nvalue" pairs apart.
-  const {stdout} = await repo.read({...readRun(["config", "-z", "--get-regexp", "^branch\\.of/.*\\.ofbase$"]), okCodes: [0, 1]});
+  const {stdout} = await repo.read({...readRun(["config", "-z", "--get-regexp", `^branch\\.of/.*\\.${note}$`]), okCodes: [0, 1]});
   return new Map(stdout.split("\0").filter((entry) => entry !== "").map((entry) => {
-    const [key, base] = entry.split("\n");
-    return [key.slice("branch.".length, -".ofbase".length), base];
+    const [key, value] = entry.split("\n");
+    return [key.slice("branch.".length, -`.${note}`.length), value];
   }));
 };
 
@@ -61,7 +64,7 @@ export const listWorktrees = async (): Promise<Worktree[]> => {
   if (main?.path !== ROOT || others.length === 0) {
     return [];
   }
-  const baseOf = await bases();
+  const baseOf = await branchNotes("ofbase");
   return Promise.all(others.map(async ({path: folder, branch}) => {
     const cardId = cardOfWorktree(folder, branch);
     return {path: folder, branch, cardId, base: cardId === null ? null : baseOf.get(branchOf(cardId)) ?? null, present: await statOrNull(folder) !== null};

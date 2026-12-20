@@ -6,6 +6,7 @@ import {repoAt, type GitRun} from "../git/repo.js";
 import {readRun} from "../git/runs.js";
 import {fail} from "../http.js";
 import {requireWorktree} from "./card.js";
+import {leftBaseAt} from "./changes.js";
 import {snapshotTree} from "./snapshot.js";
 
 /**
@@ -55,8 +56,7 @@ const sizesOf = async (folder: string, entries: Entry[]): Promise<Map<string, nu
 export const workReview = async (cardId: string): Promise<WorkReview> => {
   const {worktree: {path: folder}, base} = await requireWorktree(cardId);
   const git = repoAt(folder);
-  const [tree, merge] = await Promise.all([snapshotTree(folder), git.read(readRun(["merge-base", `refs/heads/${base}`, "HEAD"]))]);
-  const from = merge.stdout.trim();
+  const [tree, from] = await Promise.all([snapshotTree(folder), leftBaseAt(folder, base)]);
   // A change too large for rename detection only warns on stderr and lists the file as deleted and added.
   const [list, withoutEol] = await Promise.all([
     git.read(listRun(["diff", "--raw", "--numstat", "--no-abbrev", "-M", "-z", from, tree])),

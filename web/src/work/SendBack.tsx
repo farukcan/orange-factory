@@ -15,9 +15,11 @@ import {cardMove, isWorking} from "./card-work";
  * unless another is picked; a closed one is resumed) or to a new one there, on any agent.
  */
 
-type Props = {card: Card; cls: CardClass; sessions: SessionSummary[]; root: string};
+type Target = {card: Card; cls: CardClass; sessions: SessionSummary[]; root: string};
+/** `firstNote`: what the box holds until the human types in it (the conflicts of a merge), else empty. */
+type Props = Target & {firstNote: string};
 
-type SendProps = Props & {target: SessionSummary | null; note: string; onSent: (sent: StartedWork) => void};
+type SendProps = Target & {target: SessionSummary | null; note: string; onSent: (sent: StartedWork) => void};
 
 /** The settings a session needs when it has to be started or resumed, and the button. Keyed by its target. */
 const Send = ({card, cls, sessions, root, target, note, onSent}: SendProps) => {
@@ -54,14 +56,15 @@ const Send = ({card, cls, sessions, root, target, note, onSent}: SendProps) => {
   );
 };
 
-export const SendBack = (props: Props) => {
+export const SendBack = ({firstNote, ...props}: Props) => {
   const {t} = useI18n();
   const {sessions} = props;
-  const [note, setNote] = useState("");
+  const [typed, setTyped] = useState<string | null>(null);
+  const note = typed ?? firstNote;
   const [targetId, setTargetId] = useState(sessions.at(-1)?.sessionId ?? "");
   const [sent, setSent] = useState<StartedWork | null>(null);
   const target = sessions.find((session) => session.sessionId === targetId) ?? null;
-  useLeaveGuard(sent === null && note.trim() !== "" ? t.sendBackUnsent : null);
+  useLeaveGuard(sent === null && typed !== null && typed.trim() !== "" ? t.sendBackUnsent : null);
   // In an effect, after the guard above is off: the note is gone by now, so nothing is left to ask about.
   useEffect(() => {
     if (sent !== null && sent.cardError === null) {
@@ -74,7 +77,7 @@ export const SendBack = (props: Props) => {
   return (
     <section className="panel-section">
       <label className="label" htmlFor="review-note">{t.sendBackNote}</label>
-      <textarea id="review-note" rows={5} value={note} placeholder={t.sendBackPlaceholder} onChange={(event) => setNote(event.target.value)} />
+      <textarea id="review-note" rows={5} value={note} placeholder={t.sendBackPlaceholder} onChange={(event) => setTyped(event.target.value)} />
       <label className="label" htmlFor="review-target">{t.sendBackTo}</label>
       <select id="review-target" value={target === null ? "" : targetId} onChange={(event) => setTargetId(event.target.value)}>
         {[...sessions].reverse().map((session) => (
