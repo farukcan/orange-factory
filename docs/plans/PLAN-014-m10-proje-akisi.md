@@ -1,6 +1,6 @@
 ---
 title: M10 · Proje akışı
-status: active
+status: done
 created: 2026-12-21
 start: 2026-12-21
 ---

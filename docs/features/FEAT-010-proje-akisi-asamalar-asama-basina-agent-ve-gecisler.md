@@ -1,6 +1,6 @@
 ---
 title: "Proje akışı: aşamalar, aşama başına agent ve geçişler"
-status: building
+status: done
 plan: PLAN-014
 created: 2026-12-16
 ---
