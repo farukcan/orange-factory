@@ -4,4 +4,5 @@ icon: messages-square
 order: 73
 views: [table, kanban]
 kanban: {field: status}
+badge: {field: status, values: [running]}
 role: meeting

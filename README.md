@@ -58,7 +58,7 @@ Bir kart sınıfı, şu üç dosyayı taşıyan herhangi bir klasördür; kartla
 ```
 docs/ideas/
 ├── schema.yaml     # frontmatter'ın JSON Schema'sı (YAML)
-├── index.yaml      # başlık, id öneki, ikon, görünümler, kanban alanı, ilişki hedefleri
+├── index.yaml      # başlık, id öneki, ikon, görünümler, kanban alanı, ilişki hedefleri, sidebar sayacı (badge)
 ├── index.md        # sınıfın yazım kuralları (agent'lar kart yazmadan önce okur)
 └── IDEA-001-gorsel-lightbox.md
 ```

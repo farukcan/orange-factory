@@ -8,9 +8,10 @@
   --alu: #e5e5e5;
   --alu-dark: #bdbdbd;
   --accent: #f05a24;
-  --on-accent: #ffffff; /* text on an orange fill is always white */
+  --on-accent: #ffffff; /* text on an orange or red fill is always white */
   --blue: #0071bb;
   --yellow: #fab413;
+  --red: #b3261e;
   --green: #3fd97f;
   --hatch: repeating-linear-gradient(135deg, var(--ink) 0 1px, transparent 1px 6px);
   --edge: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(0, 0, 0, 0.12);

@@ -4,6 +4,7 @@ icon: "book-open"
 order: 40
 views: [kanban, table]
 kanban: {field: status}
+badge: {field: status, values: [review]}
 relations: {feature: features}
 # Moves the panel makes on the status of a card worked on from it; every status must be in schema.yaml's enum.
 work:

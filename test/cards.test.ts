@@ -46,6 +46,14 @@ describe("buildIndex", () => {
     ]);
     expect(twins.cards.map((c) => c.errors)).toEqual([["id C-001 is also used by c/C-001-b.md"], ["id C-001 is also used by c/C-001-a.md"]]);
   });
+
+  it("reads index.yaml's badge and reports one outside the schema's enum", () => {
+    const [good, typo, free] = buildIndex(["status, values: [done]", "status, values: [dnoe, done]", "feature, values: [x]"].map((badge, i) => (
+      {path: `b${i}`, schemaText: SPEC_SCHEMA, indexText: `title: B${i}\nprefix: B\nbadge: {field: ${badge}}\n`})), []).classes;
+    expect(good.settings?.badge).toEqual({field: "status", values: ["done"]});
+    expect(typo.error).toBe('index.yaml: badge.values "dnoe" not in the enum of "status" (draft, done)');
+    expect(free.error).toBe('index.yaml: badge.field "feature" is not an enum field of schema.yaml');
+  });
 });
 
 describe("frontmatter edits", () => {

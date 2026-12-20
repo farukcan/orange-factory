@@ -75,7 +75,7 @@ ve her tool call'da npx çalıştırmak yavaş.
 | Dosya | İçerik |
 |---|---|
 | `schema.yaml` | Frontmatter şeması. [yaml-schema.net](https://yaml-schema.net/) uyumlu = YAML ile yazılmış JSON Schema (2020-12). Sadece doğrulama, UI ipucu yok |
-| `index.yaml` | Sınıf ayarları: başlık, önek, ikon, sıra, view'lar, kanban/timeline alanları, relation hedefleri, rol |
+| `index.yaml` | Sınıf ayarları: başlık, önek, ikon, sıra, view'lar, kanban/timeline alanları, sidebar sayacı (badge), relation hedefleri, rol |
 | `index.md` | Sınıfın amacı + agent'lar için yazım kuralları (skill gibi okunur) |
 | `PREFIX-NNN-slug.md` | Kartlar: frontmatter + markdown gövde |
 
@@ -100,6 +100,7 @@ views: [table, kanban, tree, timeline]
 defaultView: kanban
 kanban: {field: status}
 timeline: {start: created, end: due}
+badge: {field: status, values: [review]}   # opsiyonel: sidebar'daki turuncu sayaç
 relations: {feature: features}   # alan → hedef sınıf klasörü (sınıf yolu)
 role: null                        # null | agent-decision | meeting-decision | human-decision | meeting (özel UI, bkz. §5)
 work:                             # opsiyonel: karttan çalışırken panelin yaptığı statü geçişleri (eski: yeni)
@@ -114,6 +115,11 @@ work:                             # opsiyonel: karttan çalışırken panelin ya
 `defaultView` = ilk view, `order` yoksa başlığa göre sona. `icon`: [Lucide](https://lucide.dev) ikon adı
 (`file-text`) **veya** emoji; yoksa sidebar'da önek gösterilir. Bozuk `index.yaml` / `schema.yaml` sınıfı
 gizlemez: sınıf hatalı işaretlenir, CLI exit 1 verir.
+
+`badge:` sidebar'da sınıfın turuncu sayacı: `field` alanı `values`'tan birini taşıyan kart sayısı (0 ise görünmez).
+`field` şemada enum olmalı, `values` o enum'da; değilse sınıf hatalı. Akış sayfasında silinen aşama `values`'tan da
+çıkar, değer kalmazsa `badge` silinir. Şablonlar: stories/jobs/specs `review`, ideas
+`new`, meetings `running`.
 
 `work:` (SPEC-003): panel yalnız kartın şu anki değeri haritada anahtarsa yazar; agent kartı başka yere taşıdıysa
 ezmez. Her yazım gövdenin sonuna iz satırı bırakır (`- panel: todo → doing · work.start · 2026-12-17 22:06`). Harita
@@ -492,7 +498,8 @@ Sidebar iki bölüm:
 
 1. **Sabit**: 01 Genel bakış · 02 Kararlar · 03 Oturumlar · 04 Agent & Skill · 05 Dosyalar · 06 Git · 07 Harcama ·
    08 Hesaplar · 09 Akış (§3.2). Init sayfası banner'dan ve Agent & Skill'den açılır. 02 Kararlar: bekleyen HD'ler, verilmiş HD'ler, MD'ler (itiraz), AD'ler; filtreli.
-2. **Kartlar**: keşfedilen sınıflar (`index.yaml` `order`'a göre), kart sayılarıyla.
+2. **Kartlar**: keşfedilen sınıflar (`index.yaml` `order`'a göre). Sağda: kırmızı `!` (sınıf hatalı), kırmızı geçersiz
+   kart sayısı, turuncu `badge` sayacı (§3.2), toplam kart sayısı.
 
 Alt kısım: aktif oturumlar (izin bekleyen işaretli), "Bildirimleri aç" (tarayıcı izni henüz sorulmadıysa), dil seçici.
 "Yeni oturum" Oturumlar sayfasının başlığında; 03 Oturumlar rozetlerinde çalışan (yeşil), seni bekleyen aktif

@@ -83,6 +83,7 @@ export const tr = {
   noClassesHint: "Bu projede kart sınıfı yok: schema.yaml içeren bir klasör ekle (docs/spec.md §3).",
   unknownIcon: (name: string): string => `"${name}" bir Lucide ikonu değil; index.yaml'daki icon'u düzelt`,
   invalidCount: (count: number): string => `${count} hata`,
+  badgeCount: (count: number, field: string, values: string[]): string => `${count} kart: ${field} = ${values.join(" | ")}`,
   overviewTitle: "projede neler var",
   brokenClasses: (count: number): string => `Hatalı sınıflar · ${count}`,
   invalidCards: (count: number): string => `Geçersiz kartlar · ${count}`,

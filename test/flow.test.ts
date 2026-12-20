@@ -96,6 +96,13 @@ describe("saving a flow", () => {
     expect(filesOf("docs/stories")).toEqual(files);
   });
 
+  it("drops a removed stage from the badge, and the badge with its last value", async () => {
+    const base = (await flowOfClass("docs/specs"))!;
+    await saveFlow({classPath: "docs/specs", base, flow: removeStage(base, "review")});
+    expect(filesOf("docs/specs")[1]).not.toContain("badge");
+    expect(readFileSync("docs/specs/index.yaml", "utf8")).toContain("relations: {feature: features}");
+  });
+
   it("leaves a hand-formatted file alone when its values stay, and takes an empty work map as none", async () => {
     mkdirSync("docs/hand");
     const schema = "type: object\r\nproperties:\r\n  title: { type: string }\r\n  status:\r\n    enum:\r\n    - todo\r\n    - done\r\n";

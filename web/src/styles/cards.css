@@ -7,9 +7,9 @@
 .nav a.active .mono-id { color: var(--alu-dark); }
 .class-icon { flex: none; }
 .class-prefix { flex: none; font-size: 10px; border: 1px solid currentColor; padding: 0 4px; }
-.class-prefix.bad, .badge.bad { background: var(--yellow); color: var(--ink); }
+.class-prefix.bad, .badge.bad { background: var(--red); color: var(--on-accent); }
 .badge { font-size: 10px; border: 1px solid var(--ink); padding: 0 5px; text-transform: none; letter-spacing: 0; }
-.bad-text { color: #b3261e; }
+.bad-text { color: var(--red); }
 
 .panel-section { background: var(--cell); border: 1px solid var(--ink); padding: 12px; display: flex; flex-direction: column; gap: 6px; }
 .bad-box { background: var(--yellow); color: var(--ink); }

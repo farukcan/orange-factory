@@ -33,7 +33,11 @@ export type ClassSettings = {
   relations: Record<string, string>;
   role: ClassRole | null;
   work: WorkMap | null;
+  badge: ClassBadge | null;
 };
+
+/** The sidebar's orange counter: cards whose enum `field` holds one of `values`, e.g. `{field: status, values: [review]}`. */
+export type ClassBadge = {field: string; values: string[]};
 
 /** Classes with a role get their own UI (docs/spec.md §5): decisions, the human's queue, meetings. */
 export const ROLES = ["agent-decision", "meeting-decision", "human-decision", "meeting"] as const;

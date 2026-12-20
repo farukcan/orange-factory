@@ -31,6 +31,7 @@ const settingsSchema = z.object({
   work: z.object({field: z.string().min(1), start: moves, review: moves, send_back: moves, merge: moves, discard: moves, by_agent: moves,
     agents: z.record(z.string(), z.string().regex(AGENT_NAME)).nullable().default(null), auto: z.array(z.string()).nullable().default(null)})
     .strict().nullable().default(null),
+  badge: z.object({field: z.string().min(1), values: z.array(z.string()).min(1)}).strict().nullable().default(null),
 }).strict()
   .refine((s) => s.defaultView === undefined || s.views.includes(s.defaultView), "defaultView must be one of views")
   .refine((s) => !s.views.includes("kanban") || s.kanban !== null, "the kanban view needs kanban.field")
@@ -56,15 +57,32 @@ const formSchemaOf = (schema: Record<string, unknown>): CardSchema => ({
   required: Array.isArray(schema.required) ? schema.required.filter((key): key is string => typeof key === "string") : [],
 });
 
+const enumOf = (schema: CardSchema, key: string, field: string): unknown[] => {
+  const allowed = schema.properties[field]?.enum;
+  if (allowed === undefined) {
+    throw new Error(`index.yaml: ${key}.field "${field}" is not an enum field of schema.yaml`);
+  }
+  return allowed;
+};
+
+/** A badge's values must be ones the schema allows: a typo would count no card. */
+const checkBadge = ({badge}: ClassSettings, schema: CardSchema): void => {
+  if (badge === null) {
+    return;
+  }
+  const allowed = enumOf(schema, "badge", badge.field);
+  const unknown = badge.values.filter((value) => !allowed.includes(value));
+  if (unknown.length > 0) {
+    throw new Error(`index.yaml: badge.values "${unknown.join('", "')}" not in the enum of "${badge.field}" (${allowed.join(", ")})`);
+  }
+};
+
 /** Every status a `work` map names must be one the schema allows: a typo would write an invalid card later. A stage that starts by itself needs its agent. */
 const checkWork = ({work}: ClassSettings, schema: CardSchema): void => {
   if (work === null) {
     return;
   }
-  const allowed = schema.properties[work.field]?.enum;
-  if (allowed === undefined) {
-    throw new Error(`index.yaml: work.field "${work.field}" is not an enum field of schema.yaml`);
-  }
+  const allowed = enumOf(schema, "work", work.field);
   const named: [string, string[]][] = [...FLOW_MOVES.map((move): [string, string[]] => [move, Object.entries(work[move] ?? {}).flat()]),
     ["agents", Object.keys(work.agents ?? {})], ["auto", work.auto ?? []]];
   const errors = [
@@ -89,6 +107,7 @@ export const loadClass = (ajv: Ajv2020, source: ClassSource): LoadedClass => {
     const settings = settingsOf(source.path, source.indexText);
     const form = formSchemaOf(schema);
     checkWork(settings, form);
+    checkBadge(settings, form);
     return {path: source.path, settings, schema: form, error: null, validate: ajv.compile(schema)};
   } catch (error) {
     return {path: source.path, settings: null, schema: null, error: error instanceof Error ? error.message : String(error), validate: null};

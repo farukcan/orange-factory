@@ -4,4 +4,5 @@ icon: "file-text"
 order: 30
 views: [table, kanban, tree]
 kanban: {field: status}
+badge: {field: status, values: [review]}
 relations: {feature: features}

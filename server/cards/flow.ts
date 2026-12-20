@@ -10,10 +10,11 @@ import {rewriteCard} from "./rewrite.js";
 
 /**
  * Saving a class's flow from the flow page (SPEC-004): the field's enum and default in schema.yaml, the `work` map in
- * index.yaml. Only the keys that changed are set, so comments and other fields stay, and a file whose values do not
+ * index.yaml (and its `badge`, which loses a stage that goes). Only the keys that changed are set, so comments and other fields stay, and a file whose values do not
  * change is not written at all.
  * shortcut: a file that does change is written in the yaml library's style (LF, `{a: b}`, its indentation); keep each
  * node's own style if projects with hand-formatted YAML mind the noise in their diffs.
+ * Past 100 lines on purpose: every edit one save makes to the two files is read in one place.
  */
 
 const YAML_OUT = {lineWidth: 0, flowCollectionPadding: false} as const;
@@ -58,6 +59,22 @@ export const withWork = (indexText: string, work: WorkMap): string => {
   return written(indexText, doc);
 };
 
+/** A stage that goes leaves the badge counting it (index.yaml `badge`); a badge left with no value goes too. */
+export const withBadge = (indexText: string, field: string, stages: string[]): string => {
+  const doc = parseDocument(indexText);
+  const values = plain(doc.getIn(["badge", "values"]));
+  if (doc.getIn(["badge", "field"]) !== field || !Array.isArray(values)) {
+    return indexText;
+  }
+  const kept = values.filter((value) => stages.includes(value));
+  if (kept.length === 0) {
+    doc.delete("badge");
+  } else {
+    doc.setIn(["badge", "values"], doc.createNode(kept, {flow: true}));
+  }
+  return written(indexText, doc);
+};
+
 const textOf = async (rel: string): Promise<string> => (await readFileView(rel)).text ?? fail(400, `${rel} is not a text file`);
 
 /**
@@ -86,7 +103,7 @@ export const saveFlow = async ({classPath, base, flow}: SaveFlowRequest): Promis
   if (stranded.length > 0) {
     return fail(409, `${classPath}: move these cards out of the stages being removed first: ${stranded.map((card) => card.id).join(", ")}`);
   }
-  const next = {schemaText: withStages(schemaText, flow), indexText: withWork(indexText, flow.work)};
+  const next = {schemaText: withStages(schemaText, flow), indexText: withBadge(withWork(indexText, flow.work), flow.field, flow.stages)};
   const checked = loadClass(ajv, {path: classPath, ...next});
   if (checked.error !== null) {
     return fail(400, `${classPath}: the flow would break the class: ${checked.error}`);

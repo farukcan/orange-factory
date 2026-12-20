@@ -96,6 +96,7 @@ export const en: Dict = {
   noClassesHint: "This project has no card classes: add a folder with a schema.yaml (docs/spec.md §3).",
   unknownIcon: (name) => `"${name}" is not a Lucide icon; fix icon in index.yaml`,
   invalidCount: (count) => `${count} ${count === 1 ? "error" : "errors"}`,
+  badgeCount: (count, field, values) => `${count} ${count === 1 ? "card" : "cards"}: ${field} = ${values.join(" | ")}`,
   overviewTitle: "what the project holds",
   brokenClasses: (count) => `Broken classes · ${count}`,
   invalidCards: (count) => `Invalid cards · ${count}`,
