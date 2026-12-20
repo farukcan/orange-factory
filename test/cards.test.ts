@@ -2,6 +2,7 @@ import {describe, expect, it} from "vitest";
 import {slugify} from "../shared/cards";
 import {withBody, withFields} from "../shared/markdown";
 import {buildIndex} from "../server/cards/build";
+import {loadClass, newAjv} from "../server/cards/classes";
 
 const SPEC_SCHEMA = "type: object\nrequired: [title, status]\nproperties:\n  title: {type: string}\n  status: {enum: [draft, done]}\n  feature: {type: string}\n";
 const FEAT_SCHEMA = "type: object\nrequired: [title]\nproperties:\n  title: {type: string}\n";
@@ -72,5 +73,23 @@ describe("frontmatter edits", () => {
 
   it("slugifies Turkish titles", () => {
     expect(slugify("Giriş akışı: İlk adım ÇÖĞÜŞ")).toBe("giris-akisi-ilk-adim-cogus");
+  });
+});
+
+describe("loadClass unknown index.yaml keys", () => {
+  const load = (indexText: string) => loadClass(newAjv(), {path: "docs/x", schemaText: SPEC_SCHEMA, indexText});
+
+  it("ignores keys a newer version wrote (top level and nested) with a warning", () => {
+    const loaded = load("title: X\nprefix: X\nfuture: 1\nbadge: {field: status, values: [done], extra: 2}\n");
+    expect(loaded.error).toBeNull();
+    expect(loaded.warnings).toEqual(expect.arrayContaining([expect.stringContaining('"future"'), expect.stringContaining('"badge.extra"')]));
+  });
+
+  it("still fails on a real mistake, even beside an unknown key", () => {
+    expect(load("title: X\nprefix: lower\nfuture: 1\n").error).toMatch(/prefix/);
+  });
+
+  it("has no warnings for a known file", () => {
+    expect(load("title: X\nprefix: X\n").warnings).toEqual([]);
   });
 });

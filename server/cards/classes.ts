@@ -40,16 +40,35 @@ const settingsSchema = z.object({
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
+type Parsed = {settings: ClassSettings; warnings: string[]};
+
+/**
+ * Keys this version does not know (a newer panel wrote them) are dropped with a warning, not an error: a pinned older CLI
+ * must still read the class. Every other problem stays an error.
+ */
+const dropUnknownKeys = (raw: unknown): {clean: unknown; warnings: string[]} => {
+  const result = settingsSchema.safeParse(raw);
+  const issues = result.success ? [] : result.error.issues.filter((issue) => issue.code === "unrecognized_keys");
+  const clean = structuredClone(raw);
+  const warnings = issues.flatMap((issue) => {
+    const holder = issue.path.reduce<unknown>((node, key) => (node as Record<PropertyKey, unknown>)[key], clean) as Record<string, unknown>;
+    issue.keys.forEach((key) => delete holder[key]);
+    return issue.keys.map((key) => `index.yaml: unknown key "${[...issue.path, key].join(".")}" ignored (written by a newer version?)`);
+  });
+  return {clean, warnings};
+};
+
 /** Relation targets are written relative to the class's parent folder: `features` beside `specs`. */
-const settingsOf = (classPath: string, indexText: string): ClassSettings => {
-  const parsed = settingsSchema.safeParse(parse(indexText) ?? {});
+const settingsOf = (classPath: string, indexText: string): Parsed => {
+  const {clean, warnings} = dropUnknownKeys(parse(indexText) ?? {});
+  const parsed = settingsSchema.safeParse(clean);
   if (!parsed.success) {
     throw new Error(`index.yaml: ${parsed.error.issues.map((issue) => `${issue.path.join(".") || "/"} ${issue.message}`).join("; ")}`);
   }
   const s = parsed.data;
   const parent = path.posix.dirname(classPath);
   const relations = Object.fromEntries(Object.entries(s.relations).map(([field, target]) => [field, path.posix.join(parent, target)]));
-  return {...s, defaultView: s.defaultView ?? s.views[0], relations};
+  return {settings: {...s, defaultView: s.defaultView ?? s.views[0], relations}, warnings};
 };
 
 const formSchemaOf = (schema: Record<string, unknown>): CardSchema => ({
@@ -104,13 +123,13 @@ export const loadClass = (ajv: Ajv2020, source: ClassSource): LoadedClass => {
     if (source.indexText === null) {
       throw new Error("index.yaml is missing (title and prefix are required)");
     }
-    const settings = settingsOf(source.path, source.indexText);
+    const {settings, warnings} = settingsOf(source.path, source.indexText);
     const form = formSchemaOf(schema);
     checkWork(settings, form);
     checkBadge(settings, form);
-    return {path: source.path, settings, schema: form, error: null, validate: ajv.compile(schema)};
+    return {path: source.path, settings, schema: form, error: null, warnings, validate: ajv.compile(schema)};
   } catch (error) {
-    return {path: source.path, settings: null, schema: null, error: error instanceof Error ? error.message : String(error), validate: null};
+    return {path: source.path, settings: null, schema: null, error: error instanceof Error ? error.message : String(error), warnings: [], validate: null};
   }
 };
 

@@ -114,7 +114,8 @@ work:                             # opsiyonel: karttan çalışırken panelin ya
 `index.yaml` alanları: `title` ve `prefix` zorunlu. Diğerlerinin varsayılanı: `views: [table]`,
 `defaultView` = ilk view, `order` yoksa başlığa göre sona. `icon`: [Lucide](https://lucide.dev) ikon adı
 (`file-text`) **veya** emoji; yoksa sidebar'da önek gösterilir. Bozuk `index.yaml` / `schema.yaml` sınıfı
-gizlemez: sınıf hatalı işaretlenir, CLI exit 1 verir.
+gizlemez: sınıf hatalı işaretlenir, CLI exit 1 verir. `index.yaml`'daki **bilinmeyen anahtar** hata değil uyarıdır
+(`CardClass.warnings`; `validate` `warning:` satırı yazar, exit 0): yeni sürümün yazdığı anahtarı eski, pin'li CLI reddetmesin ([[HD-008]]).
 
 `badge:` sidebar'da sınıfın turuncu sayacı: `field` alanı `values`'tan birini taşıyan kart sayısı (0 ise görünmez).
 `field` şemada enum olmalı, `values` o enum'da; değilse sınıf hatalı. Akış sayfasında silinen aşama `values`'tan da

@@ -55,8 +55,11 @@ export type SchemaProperty = {
 
 export type CardSchema = {properties: Record<string, SchemaProperty>; required: string[]};
 
-/** `error`: schema.yaml or index.yaml could not be used; the class stays listed so it can be fixed. */
-export type CardClass = {path: string; settings: ClassSettings | null; schema: CardSchema | null; error: string | null};
+/**
+ * `error`: schema.yaml or index.yaml could not be used; the class stays listed so it can be fixed.
+ * `warnings`: problems that do not break the class (keys a newer version wrote).
+ */
+export type CardClass = {path: string; settings: ClassSettings | null; schema: CardSchema | null; error: string | null; warnings: string[]};
 
 /** `group`: folder inside the class ("" at its root). `links`: ids it points to (relations + [[ID]]). */
 export type Card = {

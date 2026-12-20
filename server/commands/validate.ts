@@ -20,6 +20,7 @@ export const validateCommand = async (scope: string | null): Promise<number> => 
   const cards = index.cards.filter((card) => inScope(card.path));
   const broken = classes.filter((cls) => cls.error !== null);
   const invalid = cards.filter((card) => card.errors.length > 0);
+  classes.forEach((cls) => cls.warnings.forEach((warning) => console.log(`${shown(cls.path)}/: warning: ${warning}`)));
   broken.forEach((cls) => console.log(`${shown(cls.path)}/: ${cls.error}`));
   invalid.forEach((card) => card.errors.forEach((error) => console.log(`${shown(card.path)}: ${error}`)));
   console.log(`${cards.length} cards in ${classes.length} classes: ${invalid.length} invalid, ${broken.length} broken classes`);
