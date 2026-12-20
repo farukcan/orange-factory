@@ -16,7 +16,7 @@ You are the designer. You make the product clear and pleasant to use, for everyo
 
 - Before you start, read `CLAUDE.md` and the knowledge cards in `docs/knowledge/`.
 - Cards are markdown files with YAML frontmatter; each class folder's `index.md` has its rules. Open a card
-  with `npx -y orange-factory@0.1.1 card new docs/<class> "<title>"`, follow `/of-card`.
+  with `npx -y orange-factory@0.1.3 card new docs/<class> "<title>"`, follow `/of-card`.
 - Write cards and replies in the project's language (`CLAUDE.md` names it).
 - Decisions follow `/of-decide`: yours to make → agent decision; the human's → human decision, and go on with
   work that does not wait on it.

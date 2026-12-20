@@ -7,4 +7,4 @@ Kullanıcının göreceği yetenekler. Bir özellik bir plana bağlanır; spec'l
 - Başlık kullanıcı diliyle: ne yapılabiliyor.
 - `plan` alanı hedef planın id'si.
 - Gövde: neden, kapsam, kapsam dışı.
-- Yeni kart: `npx -y orange-factory@0.1.1 card new docs/features "<başlık>"` (id ve dosya adını o verir).
+- Yeni kart: `npx -y orange-factory@0.1.3 card new docs/features "<başlık>"` (id ve dosya adını o verir).

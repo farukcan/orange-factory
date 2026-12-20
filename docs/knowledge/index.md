@@ -7,4 +7,4 @@ başlamadan buradan okur. Konu başına bir kart.
 
 - Başlık konunun adı: "Ürün", "Hedef kitle", "Stack", "Tasarım ilkeleri".
 - Gövde kısa ve güncel; eskiyen kart silinmez: `status: outdated`, yerine geçen kart eskisine `[[KNW-…]]` ile bağlanır.
-- Yeni kart: `npx -y orange-factory@0.1.1 card new docs/knowledge "<başlık>"` (id ve dosya adını o verir).
+- Yeni kart: `npx -y orange-factory@0.1.3 card new docs/knowledge "<başlık>"` (id ve dosya adını o verir).
