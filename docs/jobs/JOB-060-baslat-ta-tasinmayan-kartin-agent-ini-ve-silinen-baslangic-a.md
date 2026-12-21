@@ -34,7 +34,7 @@ geçici kopyada panel); typecheck, test, build, `validate docs` temiz.
 4. `sendBackTarget` (`card-work.ts`): aşamanın agent'ı varsa onun son oturumu, yoksa yeni oturum; aşamada agent yoksa son oturum.
    [[SPEC-004]] "Davranış" ve "Akış sayfası" güncellendi.
 
-Doğrulama: typecheck temiz; `vitest` 185/188 (kalan 3 bilinen sandbox hatası: port listen EPERM, file events, CLI);
+Doğrulama: typecheck temiz; `vitest` 185/188 (kalan 3 hata o oturumun sandbox'ında: port listen EPERM, file events, CLI; sandbox'sız koşuda 188/188, [[MTG-005]]);
 build temiz (sandbox'ta vite `--configLoader runner` ile). Madde 3 tarayıcıda, derlenmiş CSS ve `StageRow` ile aynı tabloda
 ~1230px'de bakıldı: önce select 39–77px (metin 68–107px ister), sonra 93–156px, tablo 1334px ve kayıyor. Panel sandbox'ta
 port açamadığı için (`listen EPERM`) panelin kendisinde elle denenmedi.

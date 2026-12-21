@@ -602,6 +602,7 @@ Her milestone'dan önce soru turu yapılır.
 | M7 | Sır dosyaları gizli yollara (§7); IBM Plex Mono pakete (`@fontsource`), Google Fonts isteği yok |
 | M8 | Kanban'da Alt+←/→ ile taşıma, kart sayfasında yedekler, görsel lightbox (§3) |
 | M9 | Worktree ile paralel işler (SPEC-003). A1: karttan başlat ve gör; A2: incele ve geri gönder (§4). A3: merge, discard ve yarım kalanı tamamlama (§4) |
+| M10 | Proje akışı (SPEC-004). Akış sayfası: aşamalar, aşamanın agent'ı, agent'ın yaptığı geçiş (`by_agent`), otomatik başlatma (`auto`). Karar: HD-006, HD-007 |
 
 ## 10. Kapsam dışı
 
