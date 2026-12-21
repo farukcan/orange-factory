@@ -88,9 +88,9 @@ export const CardDetail = ({card, cls, index, movedAway, onDirtyChange, onDelete
             </section>
           )}
           <WorkPanel card={card} cls={cls} />
-          <Mentions key={card.id} card={card} />
           <CardLinks card={card} index={index} />
           <CardActions card={card} editor={editor} onDeleted={onDeleted} />
+          <Mentions key={card.id} card={card} />
         </aside>
       </div>
       {historyOpen && <HistoryList path={card.path} historyKey={editor.historyKey} onRestore={(id) => editor.run({kind: "restore", backupId: id})} />}
