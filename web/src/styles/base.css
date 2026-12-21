@@ -27,25 +27,25 @@ code { background: var(--alu); padding: 0 4px; }
 main.main { padding: 28px 32px 48px; display: flex; flex-direction: column; gap: 24px; min-width: 0; }
 
 /* Sidebar: a column of printed cells on the metal plate. */
-.sidebar { border-right: 1px solid var(--ink); display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; }
-.brand { padding: 22px 20px; border-bottom: 1px solid var(--ink); display: flex; flex-direction: column; gap: 6px; }
+.sidebar { border-right: 1px solid var(--line); display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; }
+.brand { padding: 22px 20px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
 .brand-mark { display: flex; align-items: center; gap: 10px; font-weight: 500; font-size: 14px; }
 .brand-mark span:first-child { background: var(--accent); color: var(--on-accent); padding: 1px 8px; }
 .brand-project { font-size: 11px; color: var(--ink); overflow-wrap: anywhere; }
 .brand-project summary { cursor: pointer; }
-.brand-project ul { list-style: none; margin: 6px 0 0; padding: 0; border: 1px solid var(--ink); background: var(--cell); }
-.brand-project li + li { border-top: 1px solid var(--ink); }
+.brand-project ul { list-style: none; margin: 6px 0 0; padding: 0; border: 1px solid var(--line); background: var(--cell); }
+.brand-project li + li { border-top: 1px solid var(--line); }
 .brand-project a { display: flex; justify-content: space-between; gap: 8px; padding: 6px 8px; color: var(--ink); text-decoration: none; }
 .brand-project a:hover { background: var(--alu); }
 .brand-project a span:last-child { flex: none; }
 .nav { display: flex; flex-direction: column; }
 .nav a {
-  text-decoration: none; padding: 11px 20px; border-bottom: 1px solid var(--ink);
+  text-decoration: none; padding: 11px 20px; border-bottom: 1px solid var(--line);
   display: flex; justify-content: space-between; align-items: center; text-transform: uppercase; letter-spacing: 0.1em; font-size: 11px;
 }
 .nav a:hover { background: var(--cell); }
-.nav a.active { background: var(--ink); color: var(--cell); }
-.sidebar-foot { padding: 16px 20px; border-top: 1px solid var(--ink); display: flex; flex-direction: column; gap: 10px; }
+.nav a.active { background: var(--fill); color: var(--on-fill); box-shadow: var(--active-mark); }
+.sidebar-foot { padding: 16px 20px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; }
 
 /* Page heading: label line, then a thin lowercase title. */
 .page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
@@ -53,7 +53,7 @@ main.main { padding: 28px 32px 48px; display: flex; flex-direction: column; gap:
 .label { text-transform: uppercase; letter-spacing: 0.1em; font-size: 11px; color: var(--muted); }
 .muted { color: var(--muted); }
 .mono-id { font-size: 11px; color: var(--muted); }
-.error-line { background: var(--warn-bg); color: var(--ink); padding: 8px 12px; border: 1px solid var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+.error-line { background: var(--warn-bg); color: var(--ink); padding: 8px 12px; border: 1px solid var(--warn-line); white-space: pre-wrap; overflow-wrap: anywhere; }
 .nav .count { background: var(--accent); color: var(--on-accent); padding: 0 6px; font-weight: 500; letter-spacing: 0; }
 .nav .counts { display: flex; gap: 4px; }
 .nav .count-running { background: var(--green); color: var(--on-bright); }

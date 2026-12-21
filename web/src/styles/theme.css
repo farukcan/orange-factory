@@ -4,6 +4,11 @@
   color-scheme: light;
   --ink: #0f0e12;
   --body: #272727;
+  --line: var(--ink); /* rules, grids and frames */
+  --control-line: var(--ink); /* the edge of a button or input, 3:1 on its ground */
+  --fill: var(--ink); /* selected rows, column heads, title bars */
+  --on-fill: var(--cell);
+  --active-mark: none; /* the current page or tab, on top of --fill */
   --muted: #4d4d4d;
   --cell: #f6f8f7;
   --alu: #e5e5e5;
@@ -19,6 +24,8 @@
   --on-bright-soft: #272727; /* the same for small state tags, which carry the body colour */
   --warn-bg: var(--yellow); /* large warning surfaces: a yellow sheet in light, a dim amber one in dark */
   --warn-soft: #fff1c9;
+  --warn-line: var(--ink);
+  --backdrop: rgba(15, 14, 18, 0.45);
   --sheet: #ffffff;
   --shade: #eceeed;
   --tint: #eef0ef;
@@ -33,10 +40,10 @@
   --del-text: #a3330c;
   --add-bg: #d6f5e3;
   --del-bg: #ffe0d4;
-  --ink-hover: #2a2930;
-  --on-ink-muted: #bdbdbd;
-  --on-ink-dim: #b5b4bb;
-  --mark-on-ink: var(--accent);
+  --fill-hover: #2a2930;
+  --on-fill-muted: #bdbdbd;
+  --on-fill-dim: #b5b4bb;
+  --mark-on-fill: var(--accent);
   --code-bg: #0f0e12; /* code and shell panels, ink ground in both themes */
   --code-ink: #e6e6ea;
   --hatch-line: var(--ink);
@@ -46,38 +53,47 @@
 }
 
 :root[data-theme="dark"] {
+  /* Charcoal: surfaces rise from the ground in small steps, lines stay quiet, text and orange carry the contrast. */
   color-scheme: dark;
-  --ink: #dcdce0;
-  --body: #d0d0d5;
-  --muted: #a9a8b0;
-  --cell: #1c1b20;
-  --alu: #2a292f;
-  --alu-dark: #4a4950;
+  --ink: #ededf0;
+  --body: #d0d0d6;
+  --line: #38383e;
+  --control-line: #6c6c76;
+  --fill: #3d3d45;
+  --on-fill: #ededf0;
+  --active-mark: inset 3px 0 0 var(--accent);
+  --muted: #abaab3;
+  --cell: #1c1c1f;
+  --alu: #28282c;
+  --alu-dark: #3d3d45;
   --on-accent: #0f0e12;
   --blue: #62b4ee;
   --on-blue: #0f0e12;
   --red: #ff8a80;
-  --warn-bg: #4a3805;
-  --warn-soft: #3d3210;
-  --sheet: #17161a;
-  --shade: #26252b;
-  --tint: #232228;
-  --bubble: #25242a;
-  --tool-bg: #201f24;
-  --rule-soft: #44434a;
-  --focus-tint: #33211a;
-  --mark: #6b3016;
+  --warn-bg: #241f16;
+  --warn-soft: #30291a;
+  --warn-line: #8a6a24;
+  --backdrop: rgba(0, 0, 0, 0.65);
+  --sheet: #212125;
+  --shade: #2d2d32;
+  --tint: #212125;
+  --bubble: #28282c;
+  --tool-bg: #1c1c1f;
+  --rule-soft: #38383e;
+  --focus-tint: #2a201c;
+  --mark: #5f3320;
   --hunk-bg: #16283a;
   --hunk-text: #9ccfff;
   --add-text: #5fe39a;
   --del-text: #ff9e7a;
   --add-bg: #14351f;
   --del-bg: #43231a;
-  --ink-hover: #ffffff;
-  --on-ink-muted: #45444a;
-  --on-ink-dim: #45444a;
-  --mark-on-ink: var(--cell);
-  --hatch-line: #55545c;
-  --edge: inset 0 1px 0 rgba(255, 255, 255, 0.06), inset 0 -1px 0 rgba(0, 0, 0, 0.5);
-  --plate: linear-gradient(165deg, #151418 0%, #0f0e12 34%, #161519 50%, #0b0a0d 100%);
+  --fill-hover: #4a4a53;
+  --on-fill-muted: #d0d0d6;
+  --on-fill-dim: #d0d0d6;
+  --mark-on-fill: #ff8a5c;
+  --code-bg: #131315;
+  --hatch-line: #38383e;
+  --edge: none;
+  --plate: #131315;
 }

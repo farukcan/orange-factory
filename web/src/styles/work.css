@@ -1,11 +1,11 @@
 /* Work started from a card: the start dialog's places, the card's workspace and the turn badge. */
 
-.turn { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; border: 1px solid var(--ink); padding: 1px 6px; background: var(--cell); white-space: nowrap; }
+.turn { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; border: 1px solid var(--line); padding: 1px 6px; background: var(--cell); white-space: nowrap; }
 .turn-done { background: var(--accent); color: var(--on-accent); }
 .turn-error { background: var(--yellow); color: var(--on-bright); }
 .turn svg { flex: none; }
 
-.work-places { border: 1px solid var(--ink); padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+.work-places { border: 1px solid var(--line); padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
 .work-places label, .work-move { display: flex; gap: 8px; align-items: baseline; }
 .work-places input, .work-move input { accent-color: var(--accent); }
 .work-warning { background: var(--warn-bg); color: var(--ink); padding: 6px 10px; }

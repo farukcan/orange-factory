@@ -1,39 +1,39 @@
 /* Session status line in the panel's own terms: an aluminium strip of 1px-ruled cells under the message box. */
-.statusline { border-top: 1px solid var(--ink); background: var(--alu); color: var(--ink); font-size: 12px; }
-.sl-cells { display: flex; flex-wrap: wrap; margin: 0; border-bottom: 1px solid var(--ink); }
-.sl-cell { display: flex; gap: 6px; align-items: center; padding: 6px 12px; border-right: 1px solid var(--ink); white-space: nowrap; }
+.statusline { border-top: 1px solid var(--line); background: var(--alu); color: var(--ink); font-size: 12px; }
+.sl-cells { display: flex; flex-wrap: wrap; margin: 0; border-bottom: 1px solid var(--line); }
+.sl-cell { display: flex; gap: 6px; align-items: center; padding: 6px 12px; border-right: 1px solid var(--line); white-space: nowrap; }
 .sl-glyph { color: var(--muted); }
 .sl-dir { font-weight: 500; }
-.sl-pct { padding: 0 5px; border: 1px solid var(--ink); font-weight: 500; }
+.sl-pct { padding: 0 5px; border: 1px solid var(--line); font-weight: 500; }
 .sl-pct-ok { background: var(--green); color: var(--on-bright); }
 .sl-pct-warn { background: var(--yellow); color: var(--on-bright); }
 .sl-pct-high { background: var(--accent); color: var(--on-accent); }
 .sl-mode { display: flex; gap: 10px; align-items: center; margin: 0; padding: 6px 12px; }
 
 /* Subagents: the session itself first, then each one; the open one is inked like the active nav item. */
-.sl-agents { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); background: var(--cell); max-height: 190px; overflow-y: auto; }
+.sl-agents { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); background: var(--cell); max-height: 190px; overflow-y: auto; }
 .sl-agents li + li { border-top: 1px solid var(--alu-dark); }
 .sl-agent { display: flex; gap: 10px; align-items: center; width: 100%; padding: 5px 12px; border: 0; background: none; color: var(--ink); text-align: left; cursor: pointer; }
 .sl-agent:hover { background: var(--alu); }
-.sl-agent.sl-on { background: var(--ink); color: var(--cell); }
+.sl-agent.sl-on { background: var(--fill); color: var(--on-fill); }
 .sl-agent strong { font-weight: 500; flex: none; }
 .sl-mark { flex: none; width: 10px; color: var(--muted); }
-.sl-on .sl-mark { color: var(--mark-on-ink); }
+.sl-on .sl-mark { color: var(--mark-on-fill); }
 .sl-desc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 1 1 auto; }
 .sl-time, .sl-model { flex: none; font-size: 11px; color: var(--muted); }
-.sl-on .sl-time, .sl-on .sl-model { color: var(--on-ink-muted); }
+.sl-on .sl-time, .sl-on .sl-model { color: var(--on-fill-muted); }
 .sl-agent .chip { flex: none; }
 .chip.sl-state-running { background: var(--green); color: var(--on-bright); }
 .chip.sl-state-quiet { background: var(--yellow); color: var(--on-bright); }
 .chip.sl-state-finished, .chip.sl-state-stopped { background: var(--alu); color: var(--ink); }
 
 /* An Agent tool card's way into the subagent it started. */
-.tl-open { margin-left: auto; flex: none; font: inherit; font-size: 10.5px; border: 1px solid var(--ink); background: var(--cell); padding: 0 6px; cursor: pointer; }
-.tl-open:hover { background: var(--ink); color: var(--cell); }
+.tl-open { margin-left: auto; flex: none; font: inherit; font-size: 10.5px; border: 1px solid var(--control-line); background: var(--cell); padding: 0 6px; cursor: pointer; }
+.tl-open:hover { background: var(--fill); color: var(--on-fill); }
 .tl-open ~ .tl-state { margin-left: 0; }
 
 /* Above a subagent's timeline: the way back, and which subagent this is. */
-.subagent-bar { display: flex; gap: 10px; align-items: center; padding: 6px 12px; border-bottom: 1px solid var(--ink); background: var(--alu); min-width: 0; }
+.subagent-bar { display: flex; gap: 10px; align-items: center; padding: 6px 12px; border-bottom: 1px solid var(--line); background: var(--alu); min-width: 0; }
 .subagent-bar .tl-title { flex: 1 1 auto; }
 
 /* The way into the context analysis modal, at the mode row's far end. */

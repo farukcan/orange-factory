@@ -1,7 +1,7 @@
 /* Buttons, inputs, tables, the empty state and dialogs, in the 1px ink line language. */
 
 .btn {
-  border: 1px solid var(--ink); background: var(--cell); padding: 7px 12px; cursor: pointer;
+  border: 1px solid var(--control-line); background: var(--cell); padding: 7px 12px; cursor: pointer;
   text-transform: uppercase; letter-spacing: 0.08em; font-size: 11px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
   white-space: nowrap; flex: none;
 }
@@ -9,42 +9,44 @@
 .btn:disabled { opacity: 0.45; cursor: default; }
 .btn-primary { background: var(--accent); color: var(--on-accent); font-weight: 500; }
 .btn-primary:hover { background: #ff6a33; }
-.btn-ink { background: var(--ink); color: var(--cell); }
-.btn-ink:hover { background: var(--ink-hover); }
+:root[data-theme="dark"] .btn-primary:disabled { background: var(--alu); color: var(--muted); opacity: 1; } /* faded orange turns brown there */
+.btn-ink { background: var(--fill); color: var(--on-fill); }
+.btn-ink:hover { background: var(--fill-hover); }
 .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .spread { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 
 input[type="text"], input[type="search"], textarea, select {
-  border: 1px solid var(--ink); background: var(--cell); padding: 7px 10px; border-radius: 0; outline: none; width: 100%;
+  border: 1px solid var(--control-line); background: var(--cell); padding: 7px 10px; border-radius: 0; outline: none; width: 100%;
 }
 input:focus, textarea:focus, select:focus { box-shadow: inset 0 0 0 1px var(--ink); }
+:root[data-theme="dark"] ::placeholder { color: var(--muted); opacity: 1; } /* the browser's own grey is too dim there */
 
-.table { width: 100%; border-collapse: collapse; background: var(--cell); border: 1px solid var(--ink); }
+.table { width: 100%; border-collapse: collapse; background: var(--cell); border: 1px solid var(--line); }
 .table th { text-align: left; font-weight: 400; text-transform: uppercase; letter-spacing: 0.1em; font-size: 11px; color: var(--muted); }
-.table th, .table td { padding: 9px 12px; border-bottom: 1px solid var(--ink); vertical-align: top; }
+.table th, .table td { padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
 .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 /* `div.empty`, not `.empty`: Monaco marks its empty find / rename inputs `input.empty`. */
-div.empty { background: var(--hatch), var(--alu); padding: 18px; display: flex; justify-content: center; border: 1px solid var(--ink); }
+div.empty { background: var(--hatch), var(--alu); padding: 18px; display: flex; justify-content: center; border: 1px solid var(--line); }
 div.empty span { background: var(--alu); padding: 4px 12px; }
 
 /* Read by screen readers only (footnote labels, kanban move announcements). */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* A native modal <dialog> (ModalFrame): the browser centres it in the top layer. */
-.dialog { width: min(560px, 92vw); max-height: 86vh; overflow: auto; padding: 0; color: inherit; background: var(--cell); border: 1px solid var(--ink); display: flex; flex-direction: column; }
+.dialog { width: min(560px, 92vw); max-height: 86vh; overflow: auto; padding: 0; color: inherit; background: var(--cell); border: 1px solid var(--line); display: flex; flex-direction: column; }
 .dialog:not([open]) { display: none; } /* the author display: flex would override the browser's own hiding */
-.dialog::backdrop { background: rgba(15, 14, 18, 0.45); }
-.dialog-head { background: var(--ink); color: var(--cell); padding: 10px 16px; text-transform: uppercase; letter-spacing: 0.1em; font-size: 11px; }
+.dialog::backdrop { background: var(--backdrop); }
+.dialog-head { background: var(--fill); color: var(--on-fill); padding: 10px 16px; text-transform: uppercase; letter-spacing: 0.1em; font-size: 11px; }
 .dialog-body { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
-.dialog-actions { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--ink); }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--line); }
 
 /* Two or more buttons fused into one control (source/preview, language). */
 .mode-toggle { display: inline-flex; }
 .mode-toggle .btn + .btn { margin-left: -1px; }
 
 /* Grids are lines, not gaps: an ink container with 1px gaps between flat cells. */
-.grid { display: grid; background: var(--ink); gap: 1px; border: 1px solid var(--ink); }
+.grid { display: grid; background: var(--line); gap: 1px; border: 1px solid var(--line); }
 .cell { background: var(--cell); box-shadow: var(--edge); padding: 14px 16px; min-width: 0; }
 .cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -54,17 +56,17 @@ div.empty span { background: var(--alu); padding: 4px 12px; }
 /* Section heading: letter box, uppercase title, rule to the edge. */
 .section-title { display: flex; align-items: center; gap: 12px; font-size: 13px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; }
 .section-title .letter { background: var(--accent); color: var(--on-accent); padding: 1px 8px; }
-.section-title .rule { flex: 1; height: 2px; background: var(--ink); }
+.section-title .rule { flex: 1; height: 2px; background: var(--line); }
 
 /* Stat cell: label + synth-button dot + thin big number. */
 .stat { display: flex; flex-direction: column; gap: 10px; }
 .stat-top { display: flex; justify-content: space-between; align-items: center; }
 .dot { width: 14px; height: 14px; border-radius: 50%; flex: none; }
 .dot-0 { background: var(--accent); } .dot-1 { background: var(--blue); } .dot-2 { background: var(--yellow); }
-.dot-3 { background: var(--alu); border: 1px solid var(--ink); }
+.dot-3 { background: var(--alu); border: 1px solid var(--line); }
 .stat-value { font-size: 34px; font-weight: 300; line-height: 1; }
 
-.chip { display: inline-block; padding: 2px 8px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; border: 1px solid var(--ink); white-space: nowrap; }
+.chip { display: inline-block; padding: 2px 8px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; border: 1px solid var(--line); white-space: nowrap; }
 .chip-waiting { background: var(--accent); color: var(--on-accent); font-weight: 500; }
 .chip-live { background: var(--green); color: var(--on-bright); }
 .chip-neutral { background: var(--alu); color: var(--ink); }
@@ -73,12 +75,12 @@ textarea { resize: vertical; min-height: 72px; }
 .table tr.link-row { cursor: pointer; }
 .table tr.link-row:hover td { background: var(--alu); }
 
-.tabs { display: flex; border: 1px solid var(--ink); background: var(--ink); gap: 1px; }
+.tabs { display: flex; border: 1px solid var(--line); background: var(--line); gap: 1px; }
 .tabs button { flex: 1; border: 0; background: var(--cell); padding: 9px 10px; cursor: pointer; text-transform: uppercase; letter-spacing: 0.08em; font-size: 11px; }
-.tabs button.active { background: var(--ink); color: var(--cell); }
+.tabs button.active { background: var(--fill); color: var(--on-fill); box-shadow: var(--active-mark); }
 
-.bar { display: flex; height: 12px; border: 1px solid var(--ink); background: var(--hatch), var(--alu); }
+.bar { display: flex; height: 12px; border: 1px solid var(--line); background: var(--hatch), var(--alu); }
 .bar > span { height: 100%; }
 .legend { display: flex; flex-wrap: wrap; gap: 14px; }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
-.swatch { width: 12px; height: 12px; border: 1px solid var(--ink); display: inline-block; }
+.swatch { width: 12px; height: 12px; border: 1px solid var(--line); display: inline-block; }

@@ -1,21 +1,21 @@
 /* Session view: bar, scrolling timeline (messages, tool cards, pictures), prompts, queue, composer. */
-.session-view { display: flex; flex-direction: column; border: 1px solid var(--ink); background: var(--cell); }
-.session-bar { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--ink); }
+.session-view { display: flex; flex-direction: column; border: 1px solid var(--line); background: var(--cell); }
+.session-bar { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--line); }
 .session-scroll { height: calc(100vh - 330px); min-height: 360px; overflow-y: auto; }
 .tl { display: flex; flex-direction: column; }
-.tl-hidden { padding: 8px 12px; border-bottom: 1px solid var(--ink); }
+.tl-hidden { padding: 8px 12px; border-bottom: 1px solid var(--line); }
 .tl-row { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 10px; padding: 6px 12px; }
 .tl-time { font-size: 10.5px; color: var(--muted); padding-top: 5px; }
 .tl-row-user, .tl-row-assistant { padding-top: 12px; padding-bottom: 12px; }
 /* A search hit opened on the timeline; the bar of a window of older events. */
 .tl-row-focus { box-shadow: inset 3px 0 0 var(--accent); background: var(--focus-tint); }
-.tl-window-bar { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--ink); background: var(--alu); }
+.tl-window-bar { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--line); background: var(--alu); }
 .tl-plain { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink); }
 
 /* The person's message: an ink-edged sheet; one sent from the panel says so on an orange tab. */
-.tl-bubble { border: 1px solid var(--ink); border-left-width: 4px; background: var(--bubble); padding: 8px 12px; display: flex; flex-direction: column; gap: 6px; }
+.tl-bubble { border: 1px solid var(--line); border-left-width: 4px; background: var(--bubble); padding: 8px 12px; display: flex; flex-direction: column; gap: 6px; }
 .tl-who { display: flex; gap: 6px; font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; }
-.tl-who span { background: var(--ink); color: var(--cell); padding: 1px 6px; }
+.tl-who span { background: var(--fill); color: var(--on-fill); padding: 1px 6px; }
 .tl-who .tl-via { background: var(--accent); color: var(--on-accent); }
 
 /* Claude's reply: the markdown preview's typography without its sheet. */
@@ -31,16 +31,16 @@
 .tl-tool summary:hover { background: var(--alu); }
 .tl-dot { width: 7px; height: 7px; flex: none; background: var(--ink); }
 .tl-running .tl-dot, .tl-working .tl-dot { background: var(--green); animation: tl-pulse 1s ease-in-out infinite alternate; }
-.tl-error { border-color: var(--ink); }
-.tl-error .tl-dot { background: var(--yellow); outline: 1px solid var(--ink); }
+.tl-error { border-color: var(--warn-line); }
+.tl-error .tl-dot { background: var(--yellow); outline: 1px solid var(--line); }
 @keyframes tl-pulse { from { opacity: 1; } to { opacity: 0.25; } }
-.tl-tag { font-size: 10.5px; border: 1px solid var(--ink); padding: 0 5px; flex: none; background: var(--cell); }
+.tl-tag { font-size: 10.5px; border: 1px solid var(--line); padding: 0 5px; flex: none; background: var(--cell); }
 .tl-server { color: var(--muted); }
 .tl-title { color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .tl-meta { color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 0; }
 .tl-state { margin-left: auto; font-size: 10px; padding: 0 5px; flex: none; text-transform: uppercase; letter-spacing: 0.08em; }
 .tl-state-running { background: var(--green); color: var(--on-bright-soft); }
-.tl-state-error { background: var(--yellow); color: var(--on-bright-soft); border: 1px solid var(--ink); }
+.tl-state-error { background: var(--yellow); color: var(--on-bright-soft); border: 1px solid var(--line); }
 .tl-tool-body { padding: 8px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .tl-tool-body .md-code pre, .tl-tool-body .tl-plain { max-height: 360px; overflow: auto; }
 
@@ -48,7 +48,7 @@
 .tl-shell { background: var(--code-bg); color: var(--code-ink); padding: 8px 10px; font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
 .tl-prompt { color: var(--accent); }
 .tl-out { background: var(--alu); padding: 8px 10px; font-size: 11.5px; max-height: 300px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
-.tl-out-error { background: var(--warn-soft); border-left: 3px solid var(--ink); }
+.tl-out-error { background: var(--warn-soft); border-left: 3px solid var(--warn-line); }
 .tl-diff { margin: 0; border: 1px solid var(--rule-soft); font-size: 11.5px; max-height: 360px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
 .tl-diff span { display: block; padding: 0 8px; }
 .tl-diff .del { background: var(--del-bg); }
@@ -64,25 +64,25 @@
 /* Pictures: screenshots and pasted images as a strip of thumbnails, each opening the viewer. */
 .tl-shots { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 8px 8px; }
 .tl-row-images .tl-shots, .tl-row-user .tl-shots { padding: 0; }
-.tl-shots .lb-trigger { width: auto; flex: none; border: 1px solid var(--ink); padding: 0; background: var(--alu); cursor: zoom-in; }
+.tl-shots .lb-trigger { width: auto; flex: none; border: 1px solid var(--line); padding: 0; background: var(--alu); cursor: zoom-in; }
 .tl-shots img { display: block; height: 110px; max-width: 220px; object-fit: cover; }
 
 .tl-working { display: flex; align-items: center; gap: 8px; padding: 10px 12px 14px 80px; color: var(--muted); font-size: 12px; }
 
 /* Permission prompts, the queue for a terminal session, the composer. */
-.perm-card { margin: 10px 12px; border: 1px solid var(--ink); background: var(--warn-bg); padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.perm-card { margin: 10px 12px; border: 1px solid var(--warn-line); background: var(--warn-bg); padding: 12px; display: flex; flex-direction: column; gap: 8px; }
 .perm-card .tl-out { background: var(--cell); }
 .questions { display: flex; flex-direction: column; gap: 8px; }
-.questions fieldset { border: 1px solid var(--ink); padding: 10px 12px; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.questions fieldset { border: 1px solid var(--line); padding: 10px 12px; margin: 0; display: flex; flex-direction: column; gap: 6px; }
 .questions legend { float: left; width: 100%; padding: 0; }
 .question-option { display: flex; gap: 8px; align-items: baseline; cursor: pointer; }
 .question-preview { margin: 4px 0 4px 24px; border: 1px solid var(--alu); background: var(--cell); padding: 4px 10px; max-height: 360px; overflow: auto; }
 .perm-head { display: flex; gap: 10px; align-items: center; }
 .perm-head .label { color: var(--ink); }
-.queue { display: flex; flex-direction: column; gap: 1px; background: var(--ink); border: 1px solid var(--ink); }
+.queue { display: flex; flex-direction: column; gap: 1px; background: var(--line); border: 1px solid var(--line); }
 .queue-item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 6px 8px; background: var(--hatch), var(--alu); }
 .queue-text { background: var(--cell); padding: 2px 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
-.composer { border-top: 1px solid var(--ink); padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+.composer { border-top: 1px solid var(--line); padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
 .composer .composer-hint { text-transform: none; letter-spacing: 0; }
 
 /* Session search hits under a row's name: who and when, then the snippet with the words marked. */

@@ -3,6 +3,7 @@ import type {MermaidConfig} from "mermaid";
 import {useI18n} from "../../i18n/context";
 import {cssColor, useTheme, type Theme} from "../../theme";
 import {CodeBlock} from "./CodeBlock";
+import {darkVariables} from "./mermaid-dark";
 
 /**
  * A ```mermaid block drawn as a diagram. mermaid (~2 MB) is imported on the first diagram only, in
@@ -35,6 +36,7 @@ const config = (theme: Theme): MermaidConfig => ({
     edgeLabelBackground: cssColor("--cell"),
     noteBkgColor: cssColor("--yellow"),
     noteTextColor: cssColor("--on-bright"),
+    ...(theme === "dark" ? darkVariables() : {}),
   },
 });
 
