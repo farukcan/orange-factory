@@ -94,4 +94,13 @@ describe("a stage's agent starting by itself", () => {
     await settled();
     expect(starts()).toHaveLength(3);
   });
+
+  it("leaves a line on the card when the stage's agent is nowhere, and starts nothing", {timeout: 20_000}, async () => {
+    writeFileSync(path.join(root, "job/index.yaml"), "title: Jobs\nprefix: JOB\nwork: {field: status, send_back: {review: doing}, "
+      + "by_agent: {doing: review}, agents: {doing: dev, review: ghost}, auto: [review]}\n");
+    inReview();
+    await back("fix\nWhen your work is done, set the card's `status` field to `review`.");
+    await vi.waitFor(() => expect(readFileSync(card, "utf8")).toMatch(/- panel: auto-start: the agent ghost of stage review is not in the worktree's \.claude\/agents/), {timeout: 10_000});
+    expect(starts()).toHaveLength(4);
+  });
 });

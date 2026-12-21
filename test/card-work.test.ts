@@ -16,7 +16,7 @@ const before = process.cwd();
 const root = realpathSync(mkdtempSync(path.join(tmpdir(), "of-cards-")));
 process.chdir(root);
 const {loadCardIndex} = await import("../server/cards/load");
-const {applyWork} = await import("../server/cards/work");
+const {applyWork, noted} = await import("../server/cards/work");
 const {createCard} = await import("../server/cards/write");
 const {reviewWhenOver} = await import("../server/work/auto-review");
 
@@ -133,5 +133,14 @@ describe("the CLI in a worktree", () => {
     await writeFile("repo/job/JOB-009-bad.md", "---\nstatus: todo\n---\n");
     expect(spawnSync(process.execPath, [cli, "validate"], {cwd: path.join(root, "tree"), encoding: "utf8"}))
       .toMatchObject({status: 1, stdout: expect.stringContaining(`${path.join(repo, "job/JOB-009-bad.md")}: `)});
+  });
+});
+
+describe("a note on a card", () => {
+  it("joins the panel's earlier lines as one list", () => {
+    const at = new Date(2026, 11, 21, 3, 4);
+    const first = noted("---\ntitle: X\n---\nbody\n", "auto-start: no agent", at);
+    expect(first).toBe("---\ntitle: X\n---\nbody\n\n- panel: auto-start: no agent · 2026-12-21 03:04\n");
+    expect(noted(first, "again", at)).toBe(`${first}- panel: again · 2026-12-21 03:04\n`);
   });
 });

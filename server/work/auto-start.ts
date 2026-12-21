@@ -1,4 +1,5 @@
 import type {Card, CardClass} from "../../shared/cards.js";
+import {noteOnCard} from "../cards/work.js";
 import type {StartSessionRequest} from "../../shared/sessions.js";
 import {ROOT} from "../config.js";
 import {listAgents} from "../claude/agents.js";
@@ -24,8 +25,19 @@ const stageOf = (card: Card, cls: CardClass): string | null => {
   return typeof stage === "string" ? stage : null;
 };
 
+const messageOf = (error: unknown): string => (error instanceof Error ? error.message : String(error));
+
 const warn = (message: string, sessionId: string, cardId: string, error: unknown): void =>
-  console.warn(message, {sessionId, cardId, error: error instanceof Error ? error.message : String(error)});
+  console.warn(message, {sessionId, cardId, error: messageOf(error)});
+
+/** The card says why nothing started (the warning alone is in a log nobody reads); the card itself may be the problem, so that stays a warning. */
+const tellCard = async (sessionId: string, cardId: string, error: unknown): Promise<void> => {
+  try {
+    await noteOnCard((await requireCard(cardId)).card.path, `auto-start: ${messageOf(error).replace(/\s+/g, " ")}`);
+  } catch (noteError) {
+    warn("cannot note on the card why no agent started by itself", sessionId, cardId, noteError);
+  }
+};
 
 /** The human acted: the session's chain starts at the card's stage now. Never throws: the session runs already. */
 export const beginChain = async (sessionId: string, cardId: string): Promise<void> => {
@@ -65,7 +77,7 @@ export const startNext = async (sessionId: string, cardId: string, panelUrl: str
       const {worktree} = await requireWorktree(cardId);
       // Claude Code runs a missing agent as its default one and says nothing: no session starts unattended like that.
       if (!(await listAgents(worktree.path)).includes(agents[stage])) {
-        throw new Error(`the agent ${agents[stage]} of stage ${stage} is not in ${worktree.path}/.claude/agents nor in ~/.claude/agents`);
+        throw new Error(`the agent ${agents[stage]} of stage ${stage} is not in the worktree's .claude/agents nor in ~/.claude/agents`);
       }
       return startInWorktree(request, worktree, panelUrl);
     });
@@ -73,5 +85,6 @@ export const startNext = async (sessionId: string, cardId: string, panelUrl: str
     chains.set(next, [...chain, stage]);
   } catch (error) {
     warn("cannot start the next stage's agent by itself", sessionId, cardId, error);
+    await tellCard(sessionId, cardId, error);
   }
 };

@@ -2,6 +2,7 @@ import type {ReactNode} from "react";
 import {useState} from "react";
 import {EFFORTS, MODELS, PERMISSION_MODES, type SessionSettings, type StartSessionRequest} from "../../../shared/sessions";
 import {usePolled} from "../api";
+import {ErrorLine} from "../components/ui";
 import {useI18n} from "../i18n/context";
 import {AccountLimit, ConfigDirSelect, requireConfigDir, useConfigDir, type AccountMode} from "./ConfigDirField";
 
@@ -59,7 +60,7 @@ export const useSessionFields = (account: AccountMode, firstAgent: string | null
           </select>
         </label>
       </div>
-      {agents.error !== null && <p className="error-line">{agents.error}</p>}
+      <ErrorLine error={agents.error} />
     </>
   );
   return {view, settings};

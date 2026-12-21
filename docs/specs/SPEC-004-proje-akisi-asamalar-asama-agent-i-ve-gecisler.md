@@ -121,7 +121,7 @@ devam eder); sürükleme ve yeniden açılış hiçbir zincir başlatmaz (zincir
 Sapmalar ve kalanlar:
 - "Geri gönder"de yeni oturuma eklenen `by_agent` cümlesi ipucunda görünür ama silinemez (not ayrı bir kutu); "Başlat"ta silinebilir.
 - Değişen dosya `yaml` kütüphanesinin biçimiyle yazılır (LF, `{a: b}`); değer değişmeyen dosyaya hiç yazılmaz.
-- Agent'ı bulunamayan `auto` aşama başlamaz (Claude Code onu sessizce varsayılan agent'la çalıştırırdı); uyarı log'a düşer.
+- Agent'ı bulunamayan `auto` aşama başlamaz (Claude Code onu sessizce varsayılan agent'la çalıştırırdı); uyarı log'a düşer ve kartın sonuna panelin iz satırı olarak yazılır (`- panel: auto-start: the agent X of stage Y is not in the worktree's .claude/agents nor in ~/.claude/agents`), böylece kartı açan insan nedenini görür. Aynı satır başka başlatma hatalarında da yazılır.
 - Elle denendi (2026-12-21, projenin geçici kopyası, gerçek Claude Code, haiku): sayfadan aşama/agent/`auto`/`by_agent`
   kaydı (yalnız değişen satırlar yazıldı, yorumlar kaldı), kanban'da yeni sütun, diskte değişen sınıfta 409 (dosyalar aynı),
   kartsız aşamanın izsiz silinmesi; "Başlat"ta aşamanın agent'ı ve geçiş cümlesi; `doing` → `review` zincirinde `qa`'nın bir kez

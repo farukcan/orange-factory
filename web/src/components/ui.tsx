@@ -18,7 +18,7 @@ export const Empty = ({text}: {text: string}) => (
   <div className="empty"><span>{text}</span></div>
 );
 
-export const ErrorLine = ({error}: {error: string | null}) => (error === null ? null : <p className="error-line">{error}</p>);
+export const ErrorLine = ({error}: {error: string | null}) => (error === null ? null : <p className="error-line" role="alert">{error}</p>);
 
 export const Loading = () => <Empty text={useI18n().t.loading} />;
 

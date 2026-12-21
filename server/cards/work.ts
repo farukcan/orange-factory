@@ -20,13 +20,20 @@ export const nextMove = (cls: CardClass, data: Record<string, unknown>, event: W
 const stamp = (at: Date): string => `${at.getFullYear()}-${String(at.getMonth() + 1).padStart(2, "0")}-${String(at.getDate()).padStart(2, "0")} `
   + `${String(at.getHours()).padStart(2, "0")}:${String(at.getMinutes()).padStart(2, "0")}`;
 
-/** `text` with the move made and a line at the end saying the panel made it. Pure. */
-export const moved = (text: string, field: string, move: NonNullable<CardMove>, event: WorkEvent, at: Date): string => {
-  const body = withFields(text, {[field]: move.to}).replace(/\s*$/, "\n");
-  const line = `- panel: ${move.from} → ${move.to} · work.${event} · ${stamp(at)}\n`;
+/** `text` with a line at the end saying what the panel did (or could not do). Pure. */
+export const noted = (text: string, note: string, at: Date): string => {
+  const body = text.replace(/\s*$/, "\n");
+  const line = `- panel: ${note} · ${stamp(at)}\n`;
   // Right under an earlier line of the panel's it stays one list.
   return /\n- panel: .*\n$/.test(body) ? `${body}${line}` : `${body}\n${line}`;
 };
+
+/** `text` with the move made and a line at the end saying the panel made it. Pure. */
+export const moved = (text: string, field: string, move: NonNullable<CardMove>, event: WorkEvent, at: Date): string =>
+  noted(withFields(text, {[field]: move.to}), `${move.from} → ${move.to} · work.${event}`, at);
+
+/** Leaves a line on the card for something the panel could not do: the human sees it where the work is. */
+export const noteOnCard = (cardPath: string, note: string): Promise<void> => rewriteCard(cardPath, (text) => noted(text, note, new Date()));
 
 /** Reads the card again at the moment of writing: an agent that moved it meanwhile keeps its status. */
 export const applyWork = async (cls: CardClass, cardPath: string, event: WorkEvent): Promise<CardMove> => {
