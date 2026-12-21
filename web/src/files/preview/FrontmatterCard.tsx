@@ -14,7 +14,7 @@ const IDENTITY = ["id", "slug"];
 const SUMMARY = ["description"];
 const BADGES = ["status", "model"];
 
-// Known values get a fill; text on the orange fill is white (base.css --on-accent).
+// Known values get a fill; text on the orange fill is --on-accent (styles/theme.css).
 const TONE = new Map<string, string>(Object.entries({
   draft: "alu", review: "yellow", approved: "blue", done: "green", pending: "accent", decided: "green",
   opus: "ink", sonnet: "ink", haiku: "ink",

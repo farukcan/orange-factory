@@ -12,9 +12,9 @@ import {ROOT} from "../config.js";
 const HOME_DIR = path.join(realpathSync(os.homedir()), ".orange-factory");
 // git and Claude Code both record the resolved path, so a ~/.orange-factory that is a link must be followed here too.
 export const STATE_HOME = existsSync(HOME_DIR) ? realpathSync(HOME_DIR) : HOME_DIR;
-// The hash keeps two projects whose folders share a name ("app") apart.
-export const WORKTREES_DIR = path.join(STATE_HOME, "worktrees",
-  `${path.basename(ROOT)}-${createHash("sha256").update(ROOT).digest("hex").slice(0, 8)}`);
+/** A project's name under STATE_HOME; the hash keeps two projects whose folders share a name ("app") apart. */
+export const projectKey = (root: string): string => `${path.basename(root)}-${createHash("sha256").update(root).digest("hex").slice(0, 8)}`;
+export const WORKTREES_DIR = path.join(STATE_HOME, "worktrees", projectKey(ROOT));
 
 export const CARD_ID = /^[A-Z][A-Z0-9]*-\d+$/;
 

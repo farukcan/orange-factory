@@ -17,6 +17,9 @@ Ayrıntılı tasarım ve kararlar: [docs/spec.md](docs/spec.md).
 | **Kartlar** | `schema.yaml` içeren her klasör bir kart sınıfıdır ve panele kendiliğinden sekme olarak eklenir. Tablo, kanban (sürükle-bırak, Alt+←/→), ağaç ve timeline görünümleri. Kart detayında şemadan form ya da ham markdown, ilişkiler ve backlink'ler, `[[ID]]` wiki-link'leri, doğrulama hataları, yedekler. |
 | **01 Genel bakış** | Son değişen ve geçersiz kartlar, aktif oturumlar, bekleyen izinler ve insan kararları, harcama ve limit özeti. Init yapılmamışsa "Projeyi kur". |
 | **02 Kararlar** | Bekleyen insan kararları formla yerinde verilir; karar, kartı açan oturuma mesaj olarak gider. Toplantı ve agent kararları. |
+| **Kartı anan oturumlar** | Kart sayfası, mesajlarında kart id'si geçen oturumları kendiliğinden listeler; bir sonuç o mesaja atlar ([spec §4](docs/spec.md#4-claude-oturumları)). |
+| **Tema** | Sistem / Açık / Koyu, sidebar'ın altında; Sistem işletim sisteminin temasını izler. |
+| **Proje değiştirici** | Başka projelerin panelleri de açıksa sidebar'daki proje adı listeye dönüşür, seçilen panele geçilir ([spec §7](docs/spec.md#7-panel-yapısı)). |
 | **03 Oturumlar** | Projenin tüm Claude hesaplarındaki oturumları: timeline (mesajlar, tool kartları, diff'ler, görseller), subagent'lar, context analizi. Panelden oturum başlatma (hesap, model, agent, izin modu), izin ve soru onayları, terminaldeki oturuma mesaj. Ad ve mesajlarda arama; bir sonuç o mesaja atlar. |
 | **Karttan çalışma** | Kartta "Başlat": agent kendi git worktree'sinde (branch `of/<KART>`) çalışır, birden çok iş aynı anda yürür. Kartlar ortak kalır, ana klasördeki koda yazma engellenir, tur bitince kart `review`'a geçer. "İncele": kriterler ve diff yan yana, notla geri gönderilir. "Merge" işi tek commit yapar, conflict ana klasöre girmez; "Discard" siler ama kopyasını gizli bir git ref'inde saklar ([spec §4](docs/spec.md#karttan-çalışma-worktree)). |
 | **04 Agent & Skill** | Proje ve kullanıcı seviyesindeki agent ve skill'leri listeler, düzenler; boş, katalogdan ya da Claude ile yenisini açar. Paket güncellenince değişen şablonları diff'le gösterir, "Tümünü uygula" ile günceller. |
@@ -109,7 +112,7 @@ Ayrıntı: [spec §8](docs/spec.md#8-cli).
 Panelde şifre yoktur; dosya okur, yazar ve Claude oturumu başlatır. Bu yüzden:
 
 - Sadece `127.0.0.1`'i dinler. Başka bir `Host` (DNS rebinding), başka siteden gelen istekler ve başka origin'den
-  yazmalar reddedilir.
+  yazmalar reddedilir. Tek istisna: başka bir yerel panelden bu panelin sayfasını açmak (proje değiştirici).
 - Proje dosyaları `Content-Security-Policy: sandbox` ile servis edilir: projedeki HTML ya da SVG panelde script
   çalıştıramaz.
 - Karttan başlatılan worktree oturumunda Bash, Claude Code sandbox'ında çalışır. Kazayı önler, güvenlik sınırı değildir.

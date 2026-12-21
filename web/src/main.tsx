@@ -5,6 +5,7 @@ import {I18nProvider} from "./i18n/context";
 import "@fontsource/ibm-plex-mono/300.css";
 import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-mono/500.css";
+import "./styles/theme.css";
 import "./styles/base.css";
 import "./styles/components.css";
 import "./styles/files.css";

@@ -1,20 +1,6 @@
 /* Industrial mono: one monospace family, aluminium ground, 1px ink grids, orange as fill only. */
 
 :root {
-  --ink: #0f0e12;
-  --body: #272727;
-  --muted: #4d4d4d;
-  --cell: #f6f8f7;
-  --alu: #e5e5e5;
-  --alu-dark: #bdbdbd;
-  --accent: #f05a24;
-  --on-accent: #ffffff; /* text on an orange or red fill is always white */
-  --blue: #0071bb;
-  --yellow: #fab413;
-  --red: #b3261e;
-  --green: #3fd97f;
-  --hatch: repeating-linear-gradient(135deg, var(--ink) 0 1px, transparent 1px 6px);
-  --edge: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(0, 0, 0, 0.12);
   font-family: "IBM Plex Mono", ui-monospace, monospace;
   font-size: 13px;
   font-weight: 400;
@@ -27,7 +13,7 @@
 body {
   margin: 0;
   min-height: 100vh;
-  background: linear-gradient(165deg, #f1f1f1 0%, #e1e1e1 34%, #ececec 50%, #d5d5d5 100%);
+  background: var(--plate);
 }
 
 h1, h2, h3, p { margin: 0; }
@@ -46,6 +32,12 @@ main.main { padding: 28px 32px 48px; display: flex; flex-direction: column; gap:
 .brand-mark { display: flex; align-items: center; gap: 10px; font-weight: 500; font-size: 14px; }
 .brand-mark span:first-child { background: var(--accent); color: var(--on-accent); padding: 1px 8px; }
 .brand-project { font-size: 11px; color: var(--ink); overflow-wrap: anywhere; }
+.brand-project summary { cursor: pointer; }
+.brand-project ul { list-style: none; margin: 6px 0 0; padding: 0; border: 1px solid var(--ink); background: var(--cell); }
+.brand-project li + li { border-top: 1px solid var(--ink); }
+.brand-project a { display: flex; justify-content: space-between; gap: 8px; padding: 6px 8px; color: var(--ink); text-decoration: none; }
+.brand-project a:hover { background: var(--alu); }
+.brand-project a span:last-child { flex: none; }
 .nav { display: flex; flex-direction: column; }
 .nav a {
   text-decoration: none; padding: 11px 20px; border-bottom: 1px solid var(--ink);
@@ -61,10 +53,10 @@ main.main { padding: 28px 32px 48px; display: flex; flex-direction: column; gap:
 .label { text-transform: uppercase; letter-spacing: 0.1em; font-size: 11px; color: var(--muted); }
 .muted { color: var(--muted); }
 .mono-id { font-size: 11px; color: var(--muted); }
-.error-line { background: var(--yellow); color: var(--ink); padding: 8px 12px; border: 1px solid var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+.error-line { background: var(--warn-bg); color: var(--ink); padding: 8px 12px; border: 1px solid var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
 .nav .count { background: var(--accent); color: var(--on-accent); padding: 0 6px; font-weight: 500; letter-spacing: 0; }
 .nav .counts { display: flex; gap: 4px; }
-.nav .count-running { background: var(--green); color: var(--ink); }
+.nav .count-running { background: var(--green); color: var(--on-bright); }
 .nav .count-idle { background: var(--blue); color: var(--cell); }
 .live-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
 .live-list a { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--ink); text-decoration: none; padding: 2px 4px; overflow: hidden; }

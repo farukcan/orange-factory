@@ -1,0 +1,83 @@
+/* Colour tokens of both themes. `<html data-theme>` is set by index.html before the first paint, then by theme.ts. */
+
+:root {
+  color-scheme: light;
+  --ink: #0f0e12;
+  --body: #272727;
+  --muted: #4d4d4d;
+  --cell: #f6f8f7;
+  --alu: #e5e5e5;
+  --alu-dark: #bdbdbd;
+  --accent: #f05a24;
+  --on-accent: #ffffff; /* text on an orange or red fill: white in light; ink in dark, where white would not read */
+  --blue: #0071bb;
+  --on-blue: #fff;
+  --yellow: #fab413;
+  --red: #b3261e;
+  --green: #3fd97f;
+  --on-bright: #0f0e12; /* text on a green or yellow fill, bright in both themes */
+  --on-bright-soft: #272727; /* the same for small state tags, which carry the body colour */
+  --warn-bg: var(--yellow); /* large warning surfaces: a yellow sheet in light, a dim amber one in dark */
+  --warn-soft: #fff1c9;
+  --sheet: #ffffff;
+  --shade: #eceeed;
+  --tint: #eef0ef;
+  --bubble: #ececec;
+  --tool-bg: #fbfbfb;
+  --rule-soft: #cfcfcf;
+  --focus-tint: #fff3ec;
+  --mark: #ffd9c7;
+  --hunk-bg: #e6edf5;
+  --hunk-text: #0a4f84;
+  --add-text: #12713a;
+  --del-text: #a3330c;
+  --add-bg: #d6f5e3;
+  --del-bg: #ffe0d4;
+  --ink-hover: #2a2930;
+  --on-ink-muted: #bdbdbd;
+  --on-ink-dim: #b5b4bb;
+  --mark-on-ink: var(--accent);
+  --code-bg: #0f0e12; /* code and shell panels, ink ground in both themes */
+  --code-ink: #e6e6ea;
+  --hatch-line: var(--ink);
+  --hatch: repeating-linear-gradient(135deg, var(--hatch-line) 0 1px, transparent 1px 6px);
+  --edge: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(0, 0, 0, 0.12);
+  --plate: linear-gradient(165deg, #f1f1f1 0%, #e1e1e1 34%, #ececec 50%, #d5d5d5 100%);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #dcdce0;
+  --body: #d0d0d5;
+  --muted: #a9a8b0;
+  --cell: #1c1b20;
+  --alu: #2a292f;
+  --alu-dark: #4a4950;
+  --on-accent: #0f0e12;
+  --blue: #62b4ee;
+  --on-blue: #0f0e12;
+  --red: #ff8a80;
+  --warn-bg: #4a3805;
+  --warn-soft: #3d3210;
+  --sheet: #17161a;
+  --shade: #26252b;
+  --tint: #232228;
+  --bubble: #25242a;
+  --tool-bg: #201f24;
+  --rule-soft: #44434a;
+  --focus-tint: #33211a;
+  --mark: #6b3016;
+  --hunk-bg: #16283a;
+  --hunk-text: #9ccfff;
+  --add-text: #5fe39a;
+  --del-text: #ff9e7a;
+  --add-bg: #14351f;
+  --del-bg: #43231a;
+  --ink-hover: #ffffff;
+  --on-ink-muted: #45444a;
+  --on-ink-dim: #45444a;
+  --mark-on-ink: var(--cell);
+  --hatch-line: #55545c;
+  --edge: inset 0 1px 0 rgba(255, 255, 255, 0.06), inset 0 -1px 0 rgba(0, 0, 0, 0.5);
+  --plate: linear-gradient(165deg, #151418 0%, #0f0e12 34%, #161519 50%, #0b0a0d 100%);
+}

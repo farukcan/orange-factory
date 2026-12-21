@@ -57,3 +57,11 @@ export const isWorking = (sessions: SessionSummary[]): boolean =>
 /** The sessions that ran in the card's worktree, in the order they started (MD-005). */
 export const workSessions = (sessions: SessionSummary[], cardId: string): SessionSummary[] =>
   sessions.filter((session) => session.worktree?.cardId === cardId).sort((a, b) => a.firstSeenAt.localeCompare(b.firstSeenAt));
+
+/**
+ * The sessions whose messages name the card, newest activity first, without those `workSessions` already lists.
+ * shortcut: the search matches substrings, so JOB-100 also finds JOB-1000; match whole ids once a class passes 999.
+ */
+export const mentioningSessions = (sessions: SessionSummary[], results: ReadonlyMap<string, unknown>, cardId: string): SessionSummary[] =>
+  sessions.filter((session) => results.has(session.sessionId) && session.worktree?.cardId !== cardId)
+    .sort((a, b) => b.lastActivityAt.localeCompare(a.lastActivityAt));

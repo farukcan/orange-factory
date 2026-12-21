@@ -8,12 +8,14 @@ import {LANGS, useI18n} from "../i18n/context";
 import type {Dict} from "../i18n/tr";
 import {sessionHref, type Route} from "../router";
 import {liveSessions, useSessions} from "../session/SessionsContext";
+import {ProjectSwitcher} from "./ProjectSwitcher";
 import {SessionCounts} from "./SessionCounts";
+import {ThemeToggle} from "./ThemeToggle";
 
 /**
- * Fixed navigation column: brand and project, numbered pages (Decisions carries the count of pending
+ * Fixed navigation column: brand and project (with the other running panels), numbered pages (Decisions carries the count of pending
  * human decisions, Sessions those of running and idle live sessions and of open permission prompts),
- * card classes, the sessions working now, language and notification switches.
+ * card classes, the sessions working now, language, theme and notification switches.
  */
 
 // `lang`: a name that stays English in every language, so a Turkish uppercase does not print "GİT".
@@ -64,7 +66,7 @@ export const Sidebar = ({route, project}: {route: Route; project: ProjectInfo | 
       <div className="brand">
         <p className="brand-mark"><span>OF</span><span>Orange Factory</span></p>
         <p className="label" lang="en">{t.brandLabel}</p>
-        {project !== null && <p className="brand-project" title={project.root}>{project.name}</p>}
+        {project !== null && <ProjectSwitcher project={project} />}
       </div>
       <nav className="nav">
         {ITEMS.map((item, index) => (
@@ -87,6 +89,7 @@ export const Sidebar = ({route, project}: {route: Route; project: ProjectInfo | 
               onClick={() => setLang(code)}>{code}</button>
           ))}
         </span>
+        <ThemeToggle />
       </div>
     </aside>
   );

@@ -10,7 +10,7 @@
 .btn-primary { background: var(--accent); color: var(--on-accent); font-weight: 500; }
 .btn-primary:hover { background: #ff6a33; }
 .btn-ink { background: var(--ink); color: var(--cell); }
-.btn-ink:hover { background: #2a2930; }
+.btn-ink:hover { background: var(--ink-hover); }
 .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .spread { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 
@@ -66,7 +66,7 @@ div.empty span { background: var(--alu); padding: 4px 12px; }
 
 .chip { display: inline-block; padding: 2px 8px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; border: 1px solid var(--ink); white-space: nowrap; }
 .chip-waiting { background: var(--accent); color: var(--on-accent); font-weight: 500; }
-.chip-live { background: var(--green); color: var(--ink); }
+.chip-live { background: var(--green); color: var(--on-bright); }
 .chip-neutral { background: var(--alu); color: var(--ink); }
 
 textarea { resize: vertical; min-height: 72px; }

@@ -4,16 +4,15 @@ import type {Closing} from "../../../shared/closing";
 import type {StartedWork, WorkInfo} from "../../../shared/work";
 import {messageOf, postJson, usePolled} from "../api";
 import {useCards} from "../cards/CardsContext";
-import {Chip, ErrorLine} from "../components/ui";
-import {shortId} from "../format";
+import {ErrorLine} from "../components/ui";
 import {useI18n} from "../i18n/context";
 import {navigate, reviewHref, sessionHref} from "../router";
 import {useSessions} from "../session/SessionsContext";
 import {cardMove, isWorking, outsideFlow, workSessions} from "./card-work";
 import {CloseButton} from "./CloseButton";
 import {FolderPath} from "./FolderPath";
+import {SessionLine} from "./SessionLine";
 import {StartWorkDialog} from "./StartWorkDialog";
-import {TurnBadge} from "./TurnBadge";
 
 /**
  * Beside a card: start work on it, its worktree (folder, branch, where it came from) and the
@@ -77,16 +76,7 @@ export const WorkPanel = ({card, cls}: {card: Card; cls: CardClass}) => {
           {outside !== null && <p className="muted">{t.outsideFlow(outside)}</p>}
         </>
       )}
-      {sessions.map((session) => (
-        <div key={session.sessionId} className="work-session">
-          <a href={sessionHref(session.sessionId)}>{session.title ?? shortId(session.sessionId)}</a>
-          <span className="row">
-            {session.agent !== null && <span className="badge">{session.agent}</span>}
-            {session.turn === null ? <Chip tone={session.liveness === "panel_running" ? "live" : "neutral"}>{t.liveness[session.liveness]}</Chip>
-              : <TurnBadge turn={session.turn} short={false} />}
-          </span>
-        </div>
-      ))}
+      {sessions.map((session) => <SessionLine key={session.sessionId} session={session}>{null}</SessionLine>)}
       {open && info.data !== null && (
         <StartWorkDialog card={card} cls={cls} info={info.data} lastAgent={sessions.at(-1)?.agent ?? null} onStarted={started} onClose={() => setOpen(false)} />
       )}

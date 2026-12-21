@@ -84,6 +84,8 @@ export const sessionsEn: typeof sessionsTr = {
   newSession: "New session",
   searchSessions: "Search name, id, account or messages",
   searchingMessages: "Searching messages…",
+  mentionsTitle: "Sessions mentioning this card",
+  noMentions: "No other session mentions this card.",
   matchCount: (count: number) => `${count} ${count === 1 ? "match" : "matches"}`,
   olderMessage: "An older message: not live",
   backToLatest: "Back to latest",

@@ -1,4 +1,5 @@
 import {useEffect, useState} from "react";
+import {useTheme, type Theme} from "../theme";
 import {diffSides, type DiffRow} from "./diff-lines";
 
 /**
@@ -8,7 +9,7 @@ import {diffSides, type DiffRow} from "./diff-lines";
 
 export type DiffColors = {html: ReadonlyMap<number, string>; error: string | null};
 
-type Colored = DiffColors & {rows: DiffRow[]};
+type Colored = DiffColors & {rows: DiffRow[]; theme: Theme};
 
 const PLAIN: DiffColors = {html: new Map(), error: null};
 
@@ -33,16 +34,18 @@ const colorize = async (rows: DiffRow[]): Promise<ReadonlyMap<number, string>> =
 
 export const useDiffColors = (rows: DiffRow[]): DiffColors => {
   const [colored, setColored] = useState<Colored | null>(null);
+  // Monaco's colour classes are indexes into one theme's colour map: a theme change colours again.
+  const theme = useTheme();
   useEffect(() => {
     let live = true;
     colorize(rows).then(
-      (html) => live && setColored({rows, html, error: null}),
-      (failure: unknown) => live && setColored({rows, html: new Map(), error: failure instanceof Error ? failure.message : String(failure)}),
+      (html) => live && setColored({rows, theme, html, error: null}),
+      (failure: unknown) => live && setColored({rows, theme, html: new Map(), error: failure instanceof Error ? failure.message : String(failure)}),
     );
     return () => {
       live = false;
     };
-  }, [rows]);
-  // Colours of an older diff never land on this one's rows.
-  return colored !== null && colored.rows === rows ? colored : PLAIN;
+  }, [rows, theme]);
+  // Colours of an older diff or theme never land on these rows.
+  return colored !== null && colored.rows === rows && colored.theme === theme ? colored : PLAIN;
 };

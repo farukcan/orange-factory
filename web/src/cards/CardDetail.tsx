@@ -9,6 +9,7 @@ import {useFileEditor} from "../files/useFileEditor";
 import {dateTime} from "../format";
 import {useI18n} from "../i18n/context";
 import {cardsHref, useLeaveGuard} from "../router";
+import {Mentions} from "../work/Mentions";
 import {WorkPanel} from "../work/WorkPanel";
 import {CardActions} from "./CardActions";
 import {CardForm} from "./CardForm";
@@ -87,6 +88,7 @@ export const CardDetail = ({card, cls, index, movedAway, onDirtyChange, onDelete
             </section>
           )}
           <WorkPanel card={card} cls={cls} />
+          <Mentions key={card.id} card={card} />
           <CardLinks card={card} index={index} />
           <CardActions card={card} editor={editor} onDeleted={onDeleted} />
         </aside>

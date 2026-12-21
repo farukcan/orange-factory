@@ -32,7 +32,7 @@ const shortDir = (dir: string): string => {
   return parts.length <= 3 ? dir : `…/${parts.slice(-2).join("/")}`;
 };
 
-// The fill of a limit's percentage block: green and yellow carry ink, orange white (the panel's rule).
+// The fill of a limit's percentage block: green and yellow carry --on-bright, orange --on-accent.
 const LEVEL_CLASS: Record<LimitLevel, string> = {ok: "sl-pct sl-pct-ok", warn: "sl-pct sl-pct-warn", high: "sl-pct sl-pct-high"};
 
 const limitCell = (key: string, label: string, percent: number, reset: string | null): ReactNode => (

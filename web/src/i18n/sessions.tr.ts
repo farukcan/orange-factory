@@ -85,6 +85,8 @@ export const sessionsTr = {
   newSession: "Yeni oturum",
   searchSessions: "Ad, id, hesap ya da mesajlarda ara",
   searchingMessages: "Mesajlarda aranıyor…",
+  mentionsTitle: "Bu kartı anan oturumlar",
+  noMentions: "Bu kartı anan başka oturum yok.",
   matchCount: (count: number) => `${count} eşleşme`,
   olderMessage: "Eski bir mesaj: canlı değil",
   backToLatest: "En yeniye dön",

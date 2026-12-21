@@ -8,12 +8,12 @@
 .tl-time { font-size: 10.5px; color: var(--muted); padding-top: 5px; }
 .tl-row-user, .tl-row-assistant { padding-top: 12px; padding-bottom: 12px; }
 /* A search hit opened on the timeline; the bar of a window of older events. */
-.tl-row-focus { box-shadow: inset 3px 0 0 var(--accent); background: #fff3ec; }
+.tl-row-focus { box-shadow: inset 3px 0 0 var(--accent); background: var(--focus-tint); }
 .tl-window-bar { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--ink); background: var(--alu); }
 .tl-plain { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink); }
 
 /* The person's message: an ink-edged sheet; one sent from the panel says so on an orange tab. */
-.tl-bubble { border: 1px solid var(--ink); border-left-width: 4px; background: #ececec; padding: 8px 12px; display: flex; flex-direction: column; gap: 6px; }
+.tl-bubble { border: 1px solid var(--ink); border-left-width: 4px; background: var(--bubble); padding: 8px 12px; display: flex; flex-direction: column; gap: 6px; }
 .tl-who { display: flex; gap: 6px; font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; }
 .tl-who span { background: var(--ink); color: var(--cell); padding: 1px 6px; }
 .tl-who .tl-via { background: var(--accent); color: var(--on-accent); }
@@ -23,11 +23,11 @@
 .tl-md.md-body h1 { font-size: 17px; }
 
 /* Tool card: a one-line head (state dot, tool tag, subject, detail) that opens onto args + output. */
-.tl-tool { border: 1px solid #cfcfcf; background: #fbfbfb; }
+.tl-tool { border: 1px solid var(--rule-soft); background: var(--tool-bg); }
 .tl-tool details > summary { cursor: pointer; display: flex; gap: 8px; align-items: center; padding: 4px 8px; list-style: none; min-width: 0; }
 .tl-tool details > summary::-webkit-details-marker { display: none; }
 .tl-tool details > summary.tl-static { cursor: default; }
-.tl-tool details[open] > summary { border-bottom: 1px solid #cfcfcf; background: var(--alu); }
+.tl-tool details[open] > summary { border-bottom: 1px solid var(--rule-soft); background: var(--alu); }
 .tl-tool summary:hover { background: var(--alu); }
 .tl-dot { width: 7px; height: 7px; flex: none; background: var(--ink); }
 .tl-running .tl-dot, .tl-working .tl-dot { background: var(--green); animation: tl-pulse 1s ease-in-out infinite alternate; }
@@ -39,20 +39,20 @@
 .tl-title { color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .tl-meta { color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 0; }
 .tl-state { margin-left: auto; font-size: 10px; padding: 0 5px; flex: none; text-transform: uppercase; letter-spacing: 0.08em; }
-.tl-state-running { background: var(--green); }
-.tl-state-error { background: var(--yellow); border: 1px solid var(--ink); }
+.tl-state-running { background: var(--green); color: var(--on-bright-soft); }
+.tl-state-error { background: var(--yellow); color: var(--on-bright-soft); border: 1px solid var(--ink); }
 .tl-tool-body { padding: 8px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .tl-tool-body .md-code pre, .tl-tool-body .tl-plain { max-height: 360px; overflow: auto; }
 
 /* Arguments and output. Orange on the ink shell is the prompt only (≈5.7:1 on ink). */
-.tl-shell { background: var(--ink); color: #e6e6ea; padding: 8px 10px; font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+.tl-shell { background: var(--code-bg); color: var(--code-ink); padding: 8px 10px; font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
 .tl-prompt { color: var(--accent); }
 .tl-out { background: var(--alu); padding: 8px 10px; font-size: 11.5px; max-height: 300px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
-.tl-out-error { background: #fff1c9; border-left: 3px solid var(--ink); }
-.tl-diff { margin: 0; border: 1px solid #cfcfcf; font-size: 11.5px; max-height: 360px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+.tl-out-error { background: var(--warn-soft); border-left: 3px solid var(--ink); }
+.tl-diff { margin: 0; border: 1px solid var(--rule-soft); font-size: 11.5px; max-height: 360px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
 .tl-diff span { display: block; padding: 0 8px; }
-.tl-diff .del { background: #ffe0d4; }
-.tl-diff .add { background: #d6f5e3; }
+.tl-diff .del { background: var(--del-bg); }
+.tl-diff .add { background: var(--add-bg); }
 .tl-diff .ctx { color: var(--muted); }
 .tl-kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; margin: 0; font-size: 12px; }
 .tl-kv dt { color: var(--muted); }
@@ -70,7 +70,7 @@
 .tl-working { display: flex; align-items: center; gap: 8px; padding: 10px 12px 14px 80px; color: var(--muted); font-size: 12px; }
 
 /* Permission prompts, the queue for a terminal session, the composer. */
-.perm-card { margin: 10px 12px; border: 1px solid var(--ink); background: var(--yellow); padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.perm-card { margin: 10px 12px; border: 1px solid var(--ink); background: var(--warn-bg); padding: 12px; display: flex; flex-direction: column; gap: 8px; }
 .perm-card .tl-out { background: var(--cell); }
 .questions { display: flex; flex-direction: column; gap: 8px; }
 .questions fieldset { border: 1px solid var(--ink); padding: 10px 12px; margin: 0; display: flex; flex-direction: column; gap: 6px; }
@@ -90,4 +90,4 @@
 .hit { display: flex; flex-direction: column; gap: 1px; padding: 4px 8px; border-left: 2px solid var(--alu-dark); color: var(--body); text-decoration: none; }
 .hit:hover { border-left-color: var(--accent); background: var(--alu); }
 .hit-text { overflow-wrap: anywhere; }
-.hit-text mark { background: #ffd9c7; color: var(--ink); }
+.hit-text mark { background: var(--mark); color: var(--ink); }

@@ -14,9 +14,11 @@ export const fail = (status: ContentfulStatusCode, message: string): never => {
  * Loopback is no boundary for a browser: any web page can send requests to 127.0.0.1. Refuses a
  * request addressed to another host name (DNS rebinding), any request a browser marks as coming
  * from another site (embedding project scripts, probing for files; another local panel is
- * "same-site"), and a cross-site write (CSRF): a write must come from the panel's own origin, or
- * from a non-browser client (no Origin), and carry a JSON body, which a cross-site form or no-cors
- * fetch cannot send.
+ * "same-site") except one: a same-site top-level navigation to the page itself (`GET /`), which is how
+ * one panel links to another. A frame (`Sec-Fetch-Dest: iframe`, clickjacking) stays refused. Also
+ * refuses a cross-site write (CSRF): a write must come from the panel's own origin, or from a
+ * non-browser client (no Origin), and carry a JSON body, which a cross-site form or no-cors fetch
+ * cannot send.
  */
 export const requestGuard = (port: number): MiddlewareHandler => {
   const hosts = new Set([`${HOST}:${port}`, `localhost:${port}`]);
@@ -27,7 +29,9 @@ export const requestGuard = (port: number): MiddlewareHandler => {
       fail(403, `host "${host}" is not the panel's; open http://${HOST}:${port}`);
     }
     const site = c.req.header("sec-fetch-site");
-    if (site === "cross-site" || site === "same-site") {
+    const opensPage = site === "same-site" && c.req.method === "GET" && c.req.path === "/"
+      && c.req.header("sec-fetch-mode") === "navigate" && c.req.header("sec-fetch-dest") === "document";
+    if (site === "cross-site" || (site === "same-site" && !opensPage)) {
       fail(403, `${site} ${c.req.method} ${c.req.path} refused`);
     }
     if (c.req.method !== "GET" && c.req.method !== "HEAD") {

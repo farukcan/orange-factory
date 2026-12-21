@@ -4,12 +4,14 @@ import JsonWorker from "monaco-editor/languages/features/json/json.worker?worker
 import "monaco-editor/features/register.all";
 import "monaco-editor/languages/definitions/register.all";
 import {getWorker as getJsonWorker, jsonDefaults} from "monaco-editor/languages/features/json/register";
+import {cssColor, currentTheme, subscribeTheme} from "../theme";
+import {DARK_RULES} from "./monaco-dark-rules";
 
 /**
  * Monaco with every editor feature and syntax colouring for every language. JSON has no colouring of
  * its own, so it comes with its language service (worker loaded on the first JSON file); the others
  * (TypeScript, CSS, HTML) stay without one: the panel edits files rather than type-checks them.
- * Themed in the panel's industrial-mono palette.
+ * Themed in the panel's industrial-mono palette, light or dark.
  */
 
 window.MonacoEnvironment = {getWorker: (_id, label) => label === "json" ? new JsonWorker() : new EditorWorker()};
@@ -21,22 +23,27 @@ jsonDefaults.setDiagnosticsOptions({
 
 export const THEME = "orange-mono";
 
-monaco.editor.defineTheme(THEME, {
-  base: "vs",
+// Redefined under one name from the CSS tokens on each theme change: open editors follow by themselves.
+const defineTheme = (): void => monaco.editor.defineTheme(THEME, {
+  base: currentTheme() === "dark" ? "vs-dark" : "vs",
   inherit: true,
-  rules: [],
+  rules: currentTheme() === "dark" ? DARK_RULES : [],
   colors: {
-    "editor.background": "#f6f8f7",
-    "editor.foreground": "#0f0e12",
-    "editorGutter.background": "#e5e5e5",
-    "editorLineNumber.foreground": "#4d4d4d",
-    "editorLineNumber.activeForeground": "#0f0e12",
-    "editor.lineHighlightBackground": "#0f0e120a",
-    "editor.selectionBackground": "#f05a2447",
-    "editorCursor.foreground": "#0f0e12",
-    "editor.findMatchHighlightBackground": "#fab41373",
+    "editor.background": cssColor("--cell"),
+    "editor.foreground": cssColor("--ink"),
+    "editorGutter.background": cssColor("--alu"),
+    "editorLineNumber.foreground": cssColor("--muted"),
+    "editorLineNumber.activeForeground": cssColor("--ink"),
+    "editor.lineHighlightBackground": `${cssColor("--ink")}0a`,
+    "editor.selectionBackground": `${cssColor("--accent")}47`,
+    "editorCursor.foreground": cssColor("--ink"),
+    "editor.findMatchHighlightBackground": `${cssColor("--yellow")}73`,
   },
 });
+
+defineTheme();
+monaco.editor.setTheme(THEME); // colorize() without an editor uses the current theme
+subscribeTheme(defineTheme); // for the life of the page, as this module is
 
 /** Prose wraps; code keeps its lines. */
 export const wraps = (path: string): boolean => /\.(md|markdown|mdx|txt)$/i.test(path) || !/\.[^/]+$/.test(path);

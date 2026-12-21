@@ -5,6 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Orange Factory</title>
     <link rel="icon" href="data:," />
+    <!-- The theme before the first paint; same rule as src/theme.ts (test/theme.test.ts holds them together). -->
+    <script>
+      const stored = localStorage.getItem("orange-factory.theme");
+      document.documentElement.dataset.theme = stored === "light" || stored === "dark" ? stored
+        : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    </script>
   </head>
   <body>
     <div id="root"></div>

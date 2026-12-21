@@ -1,5 +1,5 @@
 /* Git page: branch bar, change and commit lists beside a diff pane. Industrial mono: ink rules,
-   aluminium headers, fills for status letters (orange fill carries white text). */
+   aluminium headers, fills for status letters (text on orange is --on-accent). */
 
 .btn-small { padding: 2px 8px; font-size: 10.5px; }
 
@@ -15,49 +15,49 @@
 .git-section-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 10px; background: var(--alu); border-bottom: 1px solid var(--ink); position: sticky; top: 0; z-index: 1; }
 
 .git-row { display: flex; align-items: stretch; border-bottom: 1px solid var(--alu); }
-.git-row:hover { background: #eceeed; }
+.git-row:hover { background: var(--shade); }
 .git-row.active { background: var(--ink); color: var(--cell); }
 .git-row-main { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 8px; border: 0; background: none; padding: 5px 10px; text-align: left; cursor: pointer; color: inherit; }
 /* The folder gives way first; a name longer than the row ends in "…" (the row's title has the path). */
 .git-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 0; }
 .git-dir { color: var(--muted); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1 1 0; min-width: 0; }
-.git-row.active .git-dir { color: #b5b4bb; }
+.git-row.active .git-dir { color: var(--on-ink-dim); }
 .git-icon { border: 0; border-left: 1px solid var(--alu); background: none; width: 30px; flex: none; cursor: pointer; font-size: 14px; color: inherit; }
 .git-icon:hover:not(:disabled) { background: var(--alu); color: var(--ink); }
 .git-icon:disabled { opacity: 0.35; cursor: default; }
 
 .git-letter { width: 18px; flex: none; text-align: center; font-size: 11px; font-weight: 500; line-height: 16px; border: 1px solid var(--ink); background: var(--alu); color: var(--ink); align-self: center; }
-.git-letter-M { background: var(--yellow); }
-.git-letter-A, .git-letter-new { background: var(--green); }
+.git-letter-M { background: var(--yellow); color: var(--on-bright); }
+.git-letter-A, .git-letter-new { background: var(--green); color: var(--on-bright); }
 .git-letter-D, .git-letter-U { background: var(--accent); color: var(--on-accent); }
 
 .git-commit { display: flex; flex-direction: column; gap: 8px; }
 .git-commit textarea { width: 100%; }
 
 .git-commit-row { display: flex; flex-direction: column; gap: 2px; text-align: left; border: 0; border-bottom: 1px solid var(--alu); background: none; padding: 7px 10px; cursor: pointer; width: 100%; color: inherit; }
-.git-commit-row:hover { background: #eceeed; }
+.git-commit-row:hover { background: var(--shade); }
 .git-commit-row.active { background: var(--ink); color: var(--cell); }
-.git-commit-row.active .mono-id { color: #b5b4bb; }
+.git-commit-row.active .mono-id { color: var(--on-ink-dim); }
 .git-commit-subject { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.git-unpushed { margin-left: 8px; background: var(--yellow); color: var(--ink); padding: 0 6px; font-size: 10.5px; }
+.git-unpushed { margin-left: 8px; background: var(--yellow); color: var(--on-bright); padding: 0 6px; font-size: 10.5px; }
 .git-side > .btn, .git-list > .btn { margin: 8px; }
 
 .git-diff-pane { display: flex; flex-direction: column; gap: 8px; min-width: 0; background: var(--cell); border: 1px solid var(--ink); padding: 12px; }
-.git-body { white-space: pre-wrap; background: #eef0ef; padding: 8px 12px; font-size: 12px; }
+.git-body { white-space: pre-wrap; background: var(--tint); padding: 8px 12px; font-size: 12px; }
 .git-files { font-size: 12px; }
 .git-files td { padding: 2px 8px; }
-.git-add { color: #12713a; white-space: nowrap; }
-.git-del { color: #a3330c; white-space: nowrap; }
+.git-add { color: var(--add-text); white-space: nowrap; }
+.git-del { color: var(--del-text); white-space: nowrap; }
 
 /* Diff: ruled numbers, tinted rows; the text wraps so a narrow pane needs no sideways scroll. */
-.diff { border: 1px solid var(--ink); overflow: auto; max-height: 72vh; background: #fff; }
+.diff { border: 1px solid var(--ink); overflow: auto; max-height: 72vh; background: var(--sheet); }
 .diff table { border-collapse: collapse; width: 100%; font-size: 12px; line-height: 1.5; }
 .diff td { padding: 0 8px; vertical-align: top; }
 .diff-num { width: 1%; text-align: right; color: var(--muted); user-select: none; border-right: 1px solid var(--alu); white-space: nowrap; }
 .diff-text { white-space: pre-wrap; word-break: break-word; }
 .diff-add td { background: rgba(63, 217, 127, 0.16); }
 .diff-del td { background: rgba(240, 90, 36, 0.12); }
-.diff-hunk td { background: #e6edf5; color: #0a4f84; }
+.diff-hunk td { background: var(--hunk-bg); color: var(--hunk-text); }
 .diff-file td { background: var(--ink); color: var(--cell); font-weight: 500; padding-top: 3px; padding-bottom: 3px; }
 .diff-meta td, .diff-note td { color: var(--muted); }
 .diff > .notice { margin: 8px; }

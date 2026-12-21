@@ -1,11 +1,11 @@
 /* Markdown preview: fenced code blocks (highlight.js tokens) and mermaid diagrams. */
 
 /* Code: an ink panel with a labelled bar. Orange text is fine here: ink ground (≈5.7:1). */
-.md-code { border: 1px solid var(--ink); background: var(--ink); min-width: 0; }
+.md-code { border: 1px solid var(--ink); background: var(--code-bg); min-width: 0; }
 .md-code-bar { display: flex; justify-content: space-between; align-items: center; padding: 3px 4px 3px 12px; background: #1d1c22; border-bottom: 1px solid #34333a; color: #9a99a2; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.1em; }
 .md-code-bar button { border: 1px solid #4a4950; background: none; color: #d8d8dc; padding: 1px 8px; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; cursor: pointer; }
 .md-code-bar button:hover { background: #2c2b32; }
-.md-code pre { white-space: pre; word-break: normal; overflow-x: auto; padding: 12px 14px; color: #e6e6ea; font-size: 12px; line-height: 1.6; }
+.md-code pre { white-space: pre; word-break: normal; overflow-x: auto; padding: 12px 14px; color: var(--code-ink); font-size: 12px; line-height: 1.6; }
 .md-code pre code { background: none; padding: 0; } /* undo the inline-code chip (components.css) */
 .hljs-keyword, .hljs-selector-tag, .hljs-literal, .hljs-deletion { color: #ff7a45; }
 .hljs-string, .hljs-addition, .hljs-template-tag { color: #3fd97f; }
@@ -20,7 +20,7 @@
 /* Mermaid: the diagram on a white sheet in an ink frame; its source folded underneath. */
 /* overflow-wrap and line-height as on <body>, where mermaid measured the labels: the prose's
    "anywhere" wrapping would break long paths in boxes sized for one line. */
-.md-mermaid { margin: 0; border: 1px solid var(--ink); background: #fff; overflow-wrap: normal; line-height: normal; }
+.md-mermaid { margin: 0; border: 1px solid var(--ink); background: var(--sheet); overflow-wrap: normal; line-height: normal; }
 .md-mermaid-svg { overflow-x: auto; padding: 18px 14px; display: flex; justify-content: center; }
 .md-mermaid svg { max-width: 100%; height: auto; }
 /* mermaid names its node labels "label", the panel's uppercase caption class (base.css): undo it on

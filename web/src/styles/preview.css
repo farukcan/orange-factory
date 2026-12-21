@@ -1,6 +1,6 @@
 /* Markdown preview (loaded with its chunk): frontmatter card and prose; code blocks and mermaid are
-   in preview-code.css. Industrial mono: ink rules, aluminium labels, orange only as a fill (white
-   text) or a marker. */
+   in preview-code.css. Industrial mono: ink rules, aluminium labels, orange only as a fill (its text
+   is --on-accent) or a marker. */
 
 .md-preview { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 
@@ -18,9 +18,9 @@
 .fm-badge-key { padding: 0 8px; background: var(--alu); color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; border-right: 1px solid var(--ink); }
 .fm-badge-value { padding: 0 8px; font-weight: 500; }
 .tone-accent { background: var(--accent); color: var(--on-accent); }
-.tone-yellow { background: var(--yellow); color: var(--ink); }
-.tone-green { background: var(--green); color: var(--ink); }
-.tone-blue { background: var(--blue); color: #fff; }
+.tone-yellow { background: var(--yellow); color: var(--on-bright); }
+.tone-green { background: var(--green); color: var(--on-bright); }
+.tone-blue { background: var(--blue); color: var(--on-blue); }
 .tone-ink { background: var(--ink); color: var(--cell); }
 .tone-alu { background: var(--alu); color: var(--ink); }
 .tone-plain { background: var(--cell); color: var(--ink); }
@@ -34,14 +34,14 @@
 .fm-grid > dt { background: var(--alu); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.09em; color: var(--muted); padding-top: 9px; }
 .fm-grid > dd { background: var(--cell); font-size: 12.5px; color: var(--ink); overflow-wrap: anywhere; }
 .fm-grid .fm-grid { background: var(--alu-dark); border: 1px solid var(--alu-dark); }
-.fm-grid .fm-grid > dt { background: #eceeed; padding: 5px 9px; }
+.fm-grid .fm-grid > dt { background: var(--shade); padding: 5px 9px; }
 .fm-grid .fm-grid > dd { padding: 4px 9px; }
 .fm-chips { display: flex; flex-wrap: wrap; gap: 4px; }
 .fm-chip { border: 1px solid var(--ink); background: var(--cell); padding: 0 7px; font-size: 11.5px; line-height: 1.7; }
 .fm-color { display: inline-flex; align-items: center; gap: 7px; }
 .fm-swatch { width: 16px; height: 16px; border: 1px solid var(--ink); flex: none; }
 .fm-bool { border: 1px solid var(--ink); background: var(--alu); padding: 0 7px; font-size: 11px; }
-.fm-bool.on { background: var(--green); }
+.fm-bool.on { background: var(--green); color: var(--on-bright); }
 .fm-number { font-variant-numeric: tabular-nums; }
 .fm-empty { color: var(--muted); }
 .fm-text { white-space: pre-wrap; }
@@ -73,7 +73,7 @@
 .md-link { border: 0; background: none; padding: 0; font: inherit; cursor: pointer; text-align: left; overflow-wrap: anywhere; }
 .md-link-off { text-decoration: underline dotted; text-underline-offset: 2px; cursor: help; }
 .md-body :not(pre) > code { background: var(--alu); color: var(--ink); padding: 1px 5px; font-size: 12px; }
-.md-body blockquote { border-left: 4px solid var(--accent); background: #eef0ef; padding: 8px 14px; }
+.md-body blockquote { border-left: 4px solid var(--accent); background: var(--tint); padding: 8px 14px; }
 .md-body blockquote > :last-child { margin-bottom: 0; }
 .md-body hr { border: 0; height: 10px; background: var(--hatch); }
 .md-body img, .md-body video { max-width: 100%; border: 1px solid var(--ink); display: block; }
@@ -97,4 +97,4 @@
 .md-table table { border-collapse: collapse; min-width: 100%; font-size: 12px; line-height: 1.5; }
 .md-table :is(th, td) { border: 1px solid var(--ink); padding: 6px 10px; text-align: left; vertical-align: top; }
 .md-table th { background: var(--alu); color: var(--ink); font-weight: 500; }
-.md-table tbody tr:nth-child(even) td { background: #eef0ef; }
+.md-table tbody tr:nth-child(even) td { background: var(--tint); }

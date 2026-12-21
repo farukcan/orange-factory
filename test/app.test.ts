@@ -39,6 +39,30 @@ describe("request guard", () => {
     }
   });
 
+  it("lets another local panel open the page, and nothing else", async () => {
+    const open = {"sec-fetch-site": "same-site", "sec-fetch-mode": "navigate", "sec-fetch-dest": "document"};
+    const status = async (url: string, method: string, headers: Record<string, string>): Promise<number> =>
+      (await app.request(url, {method, headers: {...HOST, ...headers}})).status;
+    // Not 403: whether the built page is there to serve is not the guard's business.
+    expect(await status("/", "GET", open)).not.toBe(403);
+    expect(await Promise.all([
+      status("/api/project", "GET", open),
+      status("/api/panels", "GET", open),
+      status("/files/README.md", "GET", open),
+      status("/", "POST", open),
+      status("/", "HEAD", open),
+      status("/", "GET", {...open, "sec-fetch-dest": "iframe"}),
+      status("/", "GET", {...open, "sec-fetch-mode": "no-cors"}),
+      status("/", "GET", {...open, "sec-fetch-site": "cross-site"}),
+      status("/", "GET", {"sec-fetch-site": "same-site"}),
+    ])).toEqual(Array(9).fill(403));
+  });
+
+  it("answers another panel's liveness probe (server/panels.ts)", async () => {
+    // What Node's fetch puts on such a request: a Host and Sec-Fetch-Mode, no Sec-Fetch-Site or Origin.
+    expect((await app.request("/api/project", {headers: {...HOST, "sec-fetch-mode": "cors"}})).status).toBe(200);
+  });
+
   it("refuses a cross-origin write and a non-JSON write", async () => {
     const body = JSON.stringify({path: "of-test-save.txt", text: "x", baseVersion: "x"});
     const foreign = await app.request("/api/files/file", {method: "PUT", body, headers: {...HOST, origin: "http://evil.test", "content-type": "application/json"}});

@@ -15,8 +15,8 @@ RemotionLab admin panelinden (industrial-mono) gelir; generic modülleri oradan 
 | Stack (varsayım) | Node ≥ 22, Hono, Vite + React 19 + TS. Server derlenmiş JS olarak paketlenir |
 | Editör | Monaco: her dilde renklendirme. Language service yalnız JSON'da (renk + sözdizimi hatası; worker ilk JSON dosyasında yüklenir); TS / CSS / HTML / YAML'da yok |
 | UI dili | TR + EN (i18n, tipli sözlük, kütüphane yok) |
-| Tema (varsayım) | RemotionLab industrial-mono birebir, sadece light |
-| Port | Proje başı panel; port `4300 + sha256(yol) % 700`, doluysa sıradaki boş port (en çok 50 deneme) |
+| Tema | RemotionLab industrial-mono; Sistem (varsayılan) / Açık / Koyu, seçim tarayıcıda (panel başına) |
+| Port | Proje başı panel; port `4300 + sha256(yol) % 700`, doluysa sıradaki boş port (en çok 50 deneme). Çalışan paneller `~/.orange-factory/panels/`'ta kayıtlı; sidebar'dan birbirine geçilir (§7) |
 | MVP | Kart sistemi + dosya, Claude oturumları, Init + skill/agent, Toplantı + kararlar |
 
 ## 2. Mimari
@@ -244,6 +244,10 @@ RemotionLab'dan tamamı port edilir, job bağlamı (job ↔ session, `link-sessi
     mesajın 200 öncesi ve 200 sonrası, canlı değil; üstte "En yeniye dön". Olay bulunamazsa hata satırı.
   - Index yok: mesaj metinleri bellekte tutulur, transcript'ler başlıktaki gibi kaldığı yerden okunur. Panel
     açıldıktan sonraki ilk arama tüm transcript'leri okur (büyük projede birkaç saniye).
+- Kartı anan oturumlar (M11): kart sayfasının yanındaki "Bu kartı anan oturumlar" bölümü kart id'sini yukarıdaki
+  aramayla sorar (sayfa açılınca kendiliğinden, sayfanın kalanını bekletmez; hiçbir şey saklanmaz) ve oturumları son
+  etkinliğe göre, arama parçalarıyla listeler. Kartın worktree'sindeki oturumlar çalışma bölümündedir, tekrarlanmaz.
+  Arama tool çağrılarına bakmadığı için kartı adını anmadan düzenleyen oturum görünmez.
 
 ```mermaid
 sequenceDiagram
@@ -503,7 +507,24 @@ Sidebar iki bölüm:
 2. **Kartlar**: keşfedilen sınıflar (`index.yaml` `order`'a göre). Sağda: kırmızı `!` (sınıf hatalı), kırmızı geçersiz
    kart sayısı, turuncu `badge` sayacı (§3.2), toplam kart sayısı.
 
-Alt kısım: aktif oturumlar (izin bekleyen işaretli), "Bildirimleri aç" (tarayıcı izni henüz sorulmadıysa), dil seçici.
+**Proje değiştirici** (sidebar'da proje adı; `server/panels.ts`): her `serve` dinlemeye başlayınca
+`~/.orange-factory/panels/<proje>-<hash>.json` yazar (ad, kök, port). `GET /api/panels` her kaydın portuna
+`GET /api/project` sorar (paralel, 1 sn) ve yalnız aynı `root`'u dönen diğer panelleri verir; link sayfanın
+kendi host adıyla kurulur (`localhost` → `127.0.0.1` geçişi `cross-site` sayılırdı). Başka panel varsa ad açılır
+listeye dönüşür, yoksa düz yazıdır (10 sn'de bir ve açılınca tazelenir). Aynı sekmede gidilir; kapalı proje
+başlatılmaz. Aynı projenin iki paneli açıksa yalnız sonuncusu listelenir; eski sürümle açılmış paneller görünmez.
+
+```mermaid
+flowchart LR
+  serve["serve (her proje)"] -- "ad, kök, port" --> reg["~/.orange-factory/panels/"]
+  reg --> api["GET /api/panels"]
+  api -- "GET /api/project: root aynı mı" --> other["diğer paneller"]
+  api --> list["sidebar listesi"] -- "GET / (same-site)" --> other
+```
+
+Alt kısım: aktif oturumlar (izin bekleyen işaretli), "Bildirimleri aç" (tarayıcı izni henüz sorulmadıysa), dil seçici, tema seçici
+(Sistem / Açık / Koyu; `web/src/theme.ts`, renkler `web/src/styles/theme.css`; Sistem OS temasını canlı izler, Monaco ve
+Mermaid de uyar, proje dosyalarının görselleri boyanmaz).
 "Yeni oturum" Oturumlar sayfasının başlığında; 03 Oturumlar rozetlerinde çalışan (yeşil), seni bekleyen aktif
 (mavi) oturum ve bekleyen izin (turuncu) sayısı, 02 Kararlar rozetinde bekleyen HD sayısı.
 Genel bakış (açılış sayfası): son değişen kartlar, geçersiz kartlar ve hatalı sınıflar (M1); aktif oturumlar,
@@ -550,7 +571,8 @@ flowchart LR
 - Kartlar dosya ağacının 5000 sınırına takılmaz: sadece `.md` ve `schema.yaml` dosyaları sayılır.
 - `/files/*` (önizleme, "Aç"): `Content-Security-Policy: sandbox` ile servis edilir; proje HTML/SVG'si panel origin'inde script çalıştıramaz.
 - Tarayıcı guard'ı: başka `Host` (DNS rebinding), `Sec-Fetch-Site: cross-site|same-site` (başka site veya başka yerel panel)
-  ve başka origin'den / JSON olmayan yazma reddedilir.
+  ve başka origin'den / JSON olmayan yazma reddedilir. Tek istisna: `same-site` üst düzey sayfa açılışı (`GET /`,
+  `Sec-Fetch-Mode: navigate`, `Sec-Fetch-Dest: document`), yani bir panelden diğerine link; iframe reddedilir.
 
 ## 8. CLI
 
@@ -603,8 +625,10 @@ Her milestone'dan önce soru turu yapılır.
 | M8 | Kanban'da Alt+←/→ ile taşıma, kart sayfasında yedekler, görsel lightbox (§3) |
 | M9 | Worktree ile paralel işler (SPEC-003). A1: karttan başlat ve gör; A2: incele ve geri gönder (§4). A3: merge, discard ve yarım kalanı tamamlama (§4) |
 | M10 | Proje akışı (SPEC-004). Akış sayfası: aşamalar, aşamanın agent'ı, agent'ın yaptığı geçiş (`by_agent`), otomatik başlatma (`auto`). Karar: HD-006, HD-007 |
+| M11 | Kartı anan oturumlar kart sayfasında; dark mode (Sistem / Açık / Koyu); çalışan panellerin ortak kaydı ve sidebar'dan geçiş. Karar: HD-009, plan: PLAN-015 |
 
 ## 10. Kapsam dışı
 
-Hosted/çok kullanıcılı kullanım, şifre/auth (loopback-only), tek panelde çoklu proje, dark mode,
-oturumların kartlara otomatik bağlanması (RemotionLab'daki job ↔ session gibi).
+Hosted/çok kullanıcılı kullanım, şifre/auth (loopback-only), tek panel sürecinde birden çok proje.
+
+Dark mode, projeler arası geçiş ve oturum-kart bağı burada sayılıyordu; çekirdek (M0–M10) bittiği için M11'e alındı (HD-009).
