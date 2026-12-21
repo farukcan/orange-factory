@@ -11,4 +11,6 @@ yönetir; agent rolleri, skill'ler ve karar akışını projeye kurar. Panel kod
 - Yereldir: yalnız `127.0.0.1`'i dinler, hesap ya da sunucu gerektirmez, dışarıya istek atmaz.
 - Bölümler ve ne yaptıkları: [README](/README.md). Tasarım ve kararlar: [docs/spec.md](/docs/spec.md).
 - Kart sistemi [[SPEC-001]], oturumlar arası arama [[SPEC-002]], worktree ile paralel işler [[SPEC-003]], proje akışı [[SPEC-004]].
-- Kapsam dışı olanlar: `docs/spec.md` §10 (şimdilik dark mode, çoklu proje, oturum-kart otomatik bağlama [[HD-009]] ile M11'e alındı).
+- M11 ([[HD-009]], [[PLAN-015]]): kartı anan oturumlar kart sayfasında, tema (Sistem / Açık / Koyu), çalışan paneller
+  arasında sidebar'dan geçiş. Kod main'de, npm'deki 0.1.4'te yok; gerçek panellerle denendi ([[JOB-066]]).
+- Kapsam dışı olanlar: `docs/spec.md` §10.

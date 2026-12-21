@@ -5,7 +5,7 @@ created: 2026-12-21
 ---
 
 **Stack:** Node ≥ 22, Hono, Vite + React 19 + TypeScript (strict), Monaco. Arayüz TR + EN, tipli sözlük, i18n kütüphanesi yok.
-Tema RemotionLab'ın industrial-mono'su, yalnız light. Test: vitest. Ayrıntı: [docs/spec.md](/docs/spec.md) §1.
+Tema RemotionLab'ın industrial-mono'su, açık ve koyu (Sistem / Açık / Koyu). Test: vitest. Ayrıntı: [docs/spec.md](/docs/spec.md) §1.
 
 **İlkeler** (projenin kodunda ve spec'inde geçerli olanlar):
 - Panel kodu pakette, projeye yalnız veri yazılır; kartlar projenin içindedir ve git'tedir.

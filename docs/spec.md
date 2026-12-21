@@ -508,11 +508,11 @@ Sidebar iki bölüm:
    kart sayısı, turuncu `badge` sayacı (§3.2), toplam kart sayısı.
 
 **Proje değiştirici** (sidebar'da proje adı; `server/panels.ts`): her `serve` dinlemeye başlayınca
-`~/.orange-factory/panels/<proje>-<hash>.json` yazar (ad, kök, port). `GET /api/panels` her kaydın portuna
-`GET /api/project` sorar (paralel, 1 sn) ve yalnız aynı `root`'u dönen diğer panelleri verir; link sayfanın
-kendi host adıyla kurulur (`localhost` → `127.0.0.1` geçişi `cross-site` sayılırdı). Başka panel varsa ad açılır
+`~/.orange-factory/panels/<proje>-<hash>-<port>.json` yazar (ad, kök, port). `GET /api/panels` her kaydın portuna
+`GET /api/project` sorar (paralel, 1 sn) ve yalnız aynı `root`'u dönen diğer panelleri verir; link hep
+`127.0.0.1`'e gider; `localhost` ile açılan sayfa da oraya yönlendirilir (`::1`'de aynı portu başka uygulama tutabilir). Başka panel varsa ad açılır
 listeye dönüşür, yoksa düz yazıdır (10 sn'de bir ve açılınca tazelenir). Aynı sekmede gidilir; kapalı proje
-başlatılmaz. Aynı projenin iki paneli açıksa yalnız sonuncusu listelenir; eski sürümle açılmış paneller görünmez.
+başlatılmaz. Aynı projenin iki paneli açıksa küçük portlu olan listelenir; eski sürümle açılmış paneller görünmez.
 
 ```mermaid
 flowchart LR
@@ -523,7 +523,7 @@ flowchart LR
 ```
 
 Alt kısım: aktif oturumlar (izin bekleyen işaretli), "Bildirimleri aç" (tarayıcı izni henüz sorulmadıysa), dil seçici, tema seçici
-(Sistem / Açık / Koyu; `web/src/theme.ts`, renkler `web/src/styles/theme.css`; Sistem OS temasını canlı izler, Monaco ve
+(Sistem / Açık / Koyu; `web/src/theme.ts`, renkler `web/src/styles/theme.css`: çizgi `--line`, dolgu `--fill`, yazı `--ink` ayrı token'lardır, açıkta aynı renk; Sistem OS temasını canlı izler, Monaco ve
 Mermaid de uyar, proje dosyalarının görselleri boyanmaz).
 "Yeni oturum" Oturumlar sayfasının başlığında; 03 Oturumlar rozetlerinde çalışan (yeşil), seni bekleyen aktif
 (mavi) oturum ve bekleyen izin (turuncu) sayısı, 02 Kararlar rozetinde bekleyen HD sayısı.

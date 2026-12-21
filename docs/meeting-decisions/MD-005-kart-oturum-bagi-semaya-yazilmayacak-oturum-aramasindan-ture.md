@@ -13,4 +13,6 @@ meeting: MTG-002
 
 **Bilinen sınır:** İlk arama bütün transcript'leri okur, büyük projede birkaç saniye sürebilir; bölüm bu yüzden tıklanınca yüklenir.
 
+**Değişti (insan, 2026-12-22):** bölüm tıklanınca değil, sayfa açılınca kendiliğinden yüklenir ([[PLAN-015]], [[JOB-063]]). Kararın kalanı aynı.
+
 **Etkilediği işler:** [[MD-004]] madde 3.
