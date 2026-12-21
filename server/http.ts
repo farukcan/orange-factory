@@ -18,7 +18,9 @@ export const fail = (status: ContentfulStatusCode, message: string): never => {
  * one panel links to another. A frame (`Sec-Fetch-Dest: iframe`, clickjacking) stays refused. Also
  * refuses a cross-site write (CSRF): a write must come from the panel's own origin, or from a
  * non-browser client (no Origin), and carry a JSON body, which a cross-site form or no-cors fetch
- * cannot send.
+ * cannot send. The page itself has one address: on `localhost` it redirects to 127.0.0.1, because only
+ * that is ours (another app may hold the same port on ::1) and panels link to each other there.
+ * A link to `localhost` from another local app is refused: the redirect turns it into a cross-site request.
  */
 export const requestGuard = (port: number): MiddlewareHandler => {
   const hosts = new Set([`${HOST}:${port}`, `localhost:${port}`]);
@@ -34,6 +36,9 @@ export const requestGuard = (port: number): MiddlewareHandler => {
     if (site === "cross-site" || (site === "same-site" && !opensPage)) {
       fail(403, `${site} ${c.req.method} ${c.req.path} refused`);
     }
+    if (host !== `${HOST}:${port}` && c.req.method === "GET" && c.req.path === "/") {
+      return c.redirect(`http://${HOST}:${port}/`);
+    }
     if (c.req.method !== "GET" && c.req.method !== "HEAD") {
       const origin = c.req.header("origin");
       if (origin !== undefined && !origins.has(origin)) {
@@ -43,7 +48,7 @@ export const requestGuard = (port: number): MiddlewareHandler => {
         fail(415, `${c.req.method} ${c.req.path} must send content-type: application/json`);
       }
     }
-    await next();
+    return next();
   };
 };
 

@@ -10,8 +10,8 @@ import {ErrorLine} from "./ui";
 
 const REFRESH_MS = 10_000;
 
-// This page's own host name: from localhost to 127.0.0.1 is cross-site, which the other panel refuses.
-const panelUrl = (port: number): string => `http://${location.hostname}:${port}/`;
+// The one address a panel listens on; `localhost` could reach another app on ::1.
+const panelUrl = (port: number): string => `http://127.0.0.1:${port}/`;
 
 export const ProjectSwitcher = ({project}: {project: ProjectInfo}) => {
   const {t} = useI18n();

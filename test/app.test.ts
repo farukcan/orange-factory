@@ -58,6 +58,13 @@ describe("request guard", () => {
     ])).toEqual(Array(9).fill(403));
   });
 
+  it("sends the page from localhost to 127.0.0.1, and keeps answering its API there", async () => {
+    const headers = {host: `localhost:${PORT}`};
+    const page = await app.request("/", {headers});
+    expect([page.status, page.headers.get("location")]).toEqual([302, `http://127.0.0.1:${PORT}/`]);
+    expect((await app.request("/api/project", {headers})).status).toBe(200);
+  });
+
   it("answers another panel's liveness probe (server/panels.ts)", async () => {
     // What Node's fetch puts on such a request: a Host and Sec-Fetch-Mode, no Sec-Fetch-Site or Origin.
     expect((await app.request("/api/project", {headers: {...HOST, "sec-fetch-mode": "cors"}})).status).toBe(200);

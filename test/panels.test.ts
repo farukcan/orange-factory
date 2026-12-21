@@ -56,10 +56,20 @@ describe("panel registry", () => {
     expect(warn).toHaveBeenCalledTimes(4);
   });
 
-  it("is empty before any panel wrote one, and a panel's new port replaces its old one", async () => {
+  it("is empty before any panel wrote one, and a panel's dead old port does not matter", async () => {
     expect(await runningPanels(path.join(dir, "none"), "/p/self", fetcher({}))).toEqual([]);
     await registerPanel(dir, {name: "a", root: "/p/a", port: 4400});
     await registerPanel(dir, {name: "a", root: "/p/a", port: 4401});
     expect((await runningPanels(dir, "/p/self", fetcher({4401: "/p/a"}))).map((panel) => panel.port)).toEqual([4401]);
+  });
+
+  it("lists a project with two panels once, and still lists it when either closes", async () => {
+    await registerPanel(dir, {name: "a", root: "/p/a", port: 4400});
+    await registerPanel(dir, {name: "a", root: "/p/a", port: 4401});
+    const ports = async (roots: Record<string, string>): Promise<number[]> =>
+      (await runningPanels(dir, "/p/self", fetcher(roots))).map((panel) => panel.port);
+    expect(await ports({4400: "/p/a", 4401: "/p/a"})).toEqual([4400]);
+    expect(await ports({4400: "/p/a"})).toEqual([4400]);
+    expect(await ports({4401: "/p/a"})).toEqual([4401]);
   });
 });

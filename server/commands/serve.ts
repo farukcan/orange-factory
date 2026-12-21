@@ -23,7 +23,7 @@ export const serveCommand = async (): Promise<void> => {
     // Only now that it listens. A panel without an entry still works; the others just do not list it.
     registerPanel(PANELS_DIR, {name: path.basename(ROOT), root: ROOT, port}).catch((error: Error) => {
       console.error("orange-factory: could not record this panel, other panels will not list it",
-        {file: panelFile(PANELS_DIR, ROOT), error: error.message});
+        {file: panelFile(PANELS_DIR, ROOT, port), error: error.message});
     });
     // Only for a person at a terminal: a panel started by a script or an agent opens no windows.
     if (process.stdout.isTTY) {

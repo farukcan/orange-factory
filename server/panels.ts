@@ -16,11 +16,11 @@ const PROBE_TIMEOUT_MS = 1000;
 const panelEntry = z.object({name: z.string().min(1), root: z.string().min(1), port: z.number().int().min(1).max(65535)});
 export type PanelEntry = z.infer<typeof panelEntry>;
 
-export const panelFile = (dir: string, root: string): string => path.join(dir, `${projectKey(root)}.json`);
+// By port too: closing one of a project's two panels must not hide the other.
+export const panelFile = (dir: string, root: string, port: number): string => path.join(dir, `${projectKey(root)}-${port}.json`);
 
-// shortcut: two panels of one project share a file and only the last is listed; key by port too if people run two.
 export const registerPanel = async (dir: string, entry: PanelEntry): Promise<void> => {
-  const file = panelFile(dir, entry.root);
+  const file = panelFile(dir, entry.root, entry.port);
   await mkdir(dir, {recursive: true});
   // Renamed into place, so another panel never reads half a file.
   await writeFile(`${file}.${process.pid}.tmp`, JSON.stringify(entry));
@@ -59,10 +59,11 @@ const answers = async (entry: PanelEntry, fetcher: typeof fetch): Promise<boolea
   }
 };
 
-/** The other projects' panels that answer right now, by name. */
+/** The other projects' panels that answer right now, by name; a project with several is listed once, at its lowest port. */
 export const runningPanels = async (dir: string, ownRoot: string, fetcher: typeof fetch): Promise<RunningPanel[]> => {
   const others = (await readEntries(dir)).filter((entry) => entry.root !== ownRoot);
   const alive = await Promise.all(others.map((entry) => answers(entry, fetcher)));
   return others.filter((_, index) => alive[index])
-    .sort((a, b) => a.name.localeCompare(b.name) || a.root.localeCompare(b.root));
+    .sort((a, b) => a.name.localeCompare(b.name) || a.root.localeCompare(b.root) || a.port - b.port)
+    .filter((panel, index, sorted) => panel.root !== sorted[index - 1]?.root);
 };
