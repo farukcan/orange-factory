@@ -1,6 +1,6 @@
 ---
 title: Yeni kart dialog'unu şemaya özgü forma çevir
-status: todo
+status: doing
 created: 2026-12-23
 plan: PLAN-016
 story: STORY-007
@@ -18,3 +18,5 @@ story: STORY-007
 6. `docs/spec.md`'nin ilgili bölümünü güncelle.
 
 **Doğrulama:** alan seçimi (rollü / rolsüz sınıf) ve eksik alan kontrolü için saf fonksiyon testi; [[STORY-007]] ölçütleri tarayıcıda. Monaco menülerinin `<dialog>` içinde kırpılmadığına özellikle bakılır (denenmedi).
+
+- panel: todo → doing · work.start · 2026-12-23 18:18

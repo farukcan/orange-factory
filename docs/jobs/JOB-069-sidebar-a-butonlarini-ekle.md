@@ -1,6 +1,6 @@
 ---
 title: Sidebar'a + butonlarını ekle
-status: todo
+status: doing
 created: 2026-12-23
 plan: PLAN-016
 story: STORY-006
@@ -17,3 +17,5 @@ story: STORY-006
 5. `docs/spec.md`'nin ilgili bölümünü güncelle.
 
 **Doğrulama:** route'un okunması ve silinmesi için test; [[STORY-006]] ölçütleri tarayıcıda, yalnız klavyeyle ve dar ekranda denenir.
+
+- panel: todo → doing · work.start · 2026-12-23 18:19
