@@ -1,0 +1,153 @@
+import {readdirSync, readFileSync} from "node:fs";
+import {join} from "node:path";
+import type {CrepeBuilder} from "@milkdown/crepe/builder";
+import {editorStateCtx, parserCtx, remarkCtx} from "@milkdown/kit/core";
+import type {Node} from "@milkdown/kit/prose/model";
+import {afterEach, describe, expect, it} from "vitest";
+import {splitMarkdown} from "../shared/markdown";
+import {visualBuilder, type BuilderOptions} from "../web/src/files/visual/builder";
+import {bodyParts, joinedBody, unescaped} from "../web/src/files/visual/markdown-syntax";
+
+/** The visual editor's round trip (SPEC-005), on the project's own docs and on syntax they do not use. */
+
+const DOCS = join(import.meta.dirname, "../docs");
+const docs = readdirSync(DOCS, {recursive: true, encoding: "utf8"}).filter((path) => path.endsWith(".md"))
+  .map((path): [string, string] => [path, splitMarkdown(readFileSync(join(DOCS, path), "utf8")).body]);
+
+const SAMPLES: [string, string][] = Object.entries({
+  footnote: "Text[^1] and more.\n\n[^1]: The note.\n",
+  html: "<details>\n<summary>Sum</summary>\n\nInside\n\n</details>\n\nA <b>bold</b> word.\n",
+  comment: "<!-- keep me -->\n\nText <!-- inline --> here.\n",
+  codeMeta: "```ts title=\"a.ts\" {1,3}\nconst a = 1;\n```\n\nText\n",
+  referenceLink: "Intro\n\nSee [the docs][d] and [d].\n\n[d]: https://example.com \"Docs\"\n[unused]: https://example.com/u\n\nStill [d].\n",
+  alert: "> [!NOTE]\n> Mind [[SPEC-005]].\n\nText\n",
+  cards: "# On [[SPEC-1]]\n\n- [ ] [[JOB-2]]: do\n- [x] **[[JOB-3]]** and [see [[JOB-4]] now](https://example.com)\n\n| a | b |\n|---|:-:|\n| [[A-1]] | c |\n",
+  media: "![](/a/b.png)\n\n![alt|0.75](../clip.mp4 \"T\")\n\nIn ![x](s.mp3) line.\n",
+  cardsInAttributes: "T ![See [[JOB-1]]](a.png) end\n\n[a](b \"[[JOB-1]]\") c\n",
+  math: "Price $a_b$ and ::: note\n\n$$\nx^2\n$$\n",
+  blankLines: "\n\n  \nOnly one block\n\n\n",
+  crlf: "# Title\r\n\r\nText [[A-1]]\r\n\r\n* a\r\n* b\r\n",
+  noFinalNewline: "- a\n- b",
+  lineBreaks: "a\n\n<br />\n\nb<br>c  \nd\\\ne\n",
+  empty: "",
+});
+
+let open: CrepeBuilder | null = null;
+
+afterEach(async () => {
+  await open?.destroy();
+  open = null;
+});
+
+/** The editor without a view: node has no DOM, so its root is never touched. */
+const opened = async (core: string): Promise<CrepeBuilder> => {
+  open = visualBuilder({root: {} as BuilderOptions["root"], path: "docs/a.md", markdown: core, labelledBy: "x", locale: {}, mediaOff: String});
+  open.editor.enableView(false);
+  await open.create();
+  return open;
+};
+
+/** Where the last text of each top-level block ends; blocks without text (images, HTML) have none. */
+const textEnds = (doc: Node): number[] => {
+  const ends: number[] = [];
+  doc.forEach((block, offset) => {
+    let end = -1;
+    block.descendants((node, pos) => {
+      end = node.isText ? offset + 1 + pos + node.nodeSize : end;
+    });
+    if (end !== -1) {
+      ends.push(end);
+    }
+  });
+  return ends;
+};
+
+/** What a document says: every block, mark and attribute, but for the list marker and the empty last paragraph. */
+const meaning = (doc: Node): string => {
+  const blocks = doc.children.filter((block, index) => index < doc.childCount - 1 || block.type.name !== "paragraph" || block.childCount > 0);
+  return JSON.stringify(blocks, (key, value: unknown) => key === "marker" ? undefined : value);
+};
+
+/** The part of `before` that is not the same in `after`, as offsets. */
+const changedSpan = (before: string, after: string): [number, number] => {
+  const shorter = Math.min(before.length, after.length);
+  let from = 0;
+  while (from < shorter && before[from] === after[from]) {
+    from += 1;
+  }
+  let end = 0;
+  while (end < shorter - from && before[before.length - 1 - end] === after[after.length - 1 - end]) {
+    end += 1;
+  }
+  return [from, before.length - end];
+};
+
+const cases = [...SAMPLES, ...docs];
+
+describe("visual editor round trip", () => {
+  it.each(cases)("gives %s back byte for byte when untouched", async (_name, body) => {
+    const parts = bodyParts(body);
+    expect(joinedBody(parts, (await opened(parts.core)).getMarkdown())).toBe(body);
+  });
+
+  it.each(cases)("rewrites only the block typed in, across %s", async (_name, body) => {
+    const parts = bodyParts(body);
+    const builder = await opened(parts.core);
+    builder.editor.action((ctx) => {
+      const state = ctx.get(editorStateCtx);
+      const blocks = ctx.get(remarkCtx).parse(parts.core).children
+        // An edited [text][ref] becomes [text](url), and a definition nobody else uses goes with it (SPEC-005).
+        .flatMap(({type, position}) => position === undefined || type === "definition" ? [] : [position]);
+      const ends = textEnds(state.doc);
+      // At most eight blocks, spread over the document: writing the longest doc takes the editor a while.
+      for (const end of ends.filter((_end, index) => index % Math.ceil(ends.length / 8) === 0)) {
+        const edited = state.apply(state.tr.insertText("x", end));
+        ctx.set(editorStateCtx, edited);
+        const written = joinedBody(parts, builder.getMarkdown());
+        expect(written).not.toMatch(/\\\[\\\[[A-Z][A-Z0-9]*-\d+|\\\[!/);
+        // Read back, it is the edited document: the change is of form only.
+        expect(meaning(ctx.get(parserCtx)(bodyParts(written).core))).toBe(meaning(edited.doc));
+        const [from, to] = changedSpan(parts.core, bodyParts(written).core);
+        const touched = blocks.filter(({start, end: stop}) => start.offset! < to && stop.offset! > from);
+        expect(touched.length).toBeLessThanOrEqual(1);
+      }
+    });
+  });
+});
+
+describe("visual editor empty paragraphs", () => {
+  /** What is written once the first text equal to `text` is deleted. */
+  const without = async (core: string, text: string): Promise<string> => {
+    const builder = await opened(core);
+    builder.editor.action((ctx) => {
+      const state = ctx.get(editorStateCtx);
+      let at = -1;
+      state.doc.descendants((node, pos) => {
+        at = at === -1 && node.text === text ? pos : at;
+      });
+      ctx.set(editorStateCtx, state.apply(state.tr.delete(at, at + text.length)));
+    });
+    return builder.getMarkdown().trimEnd();
+  };
+
+  it("are not written as <br /> between top-level blocks", async () => {
+    expect(await without("a\n\nGONE\n\nb", "GONE")).toMatch(/^a\n+b$/);
+  });
+
+  it.each([["- a", "- b"], ["1. a", "1. b"], ["- [ ] a", "- [x] b"]])("keep the lists around them apart: %s, %s", async (first, second) => {
+    const written = await without(`${first}\n\nGONE\n\n${second}`, "GONE");
+    const lists = (await opened(written)).editor.action((ctx) => ctx.get(editorStateCtx).doc.children.filter(({type}) => type.name.endsWith("_list")));
+    expect(lists).toHaveLength(2);
+  });
+
+  it("keep the placeholder in a task, which would read back as text without it", async () => {
+    expect(await without("- [ ] a\n- [ ] GONE", "GONE")).toBe("- [ ] a\n- [ ] <br />");
+  });
+});
+
+describe("unescaped", () => {
+  it("frees card references and alerts, and leaves what would become a link definition", () => {
+    expect(unescaped("\\[\\[SPEC-012]] \\[\\[A-1\\]\\] \\[!NOTE]")).toBe("[[SPEC-012]] [[A-1]] [!NOTE]");
+    expect(unescaped("\\[!NOTE]: x \\[a] \\[\\[lower-1]]")).toBe("\\[!NOTE]: x \\[a] \\[\\[lower-1]]");
+  });
+});

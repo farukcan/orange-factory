@@ -1,0 +1,47 @@
+import {CrepeBuilder, type CrepeLocale} from "@milkdown/crepe/builder";
+import {blockEdit} from "@milkdown/crepe/feature/block-edit";
+import {codeMirror} from "@milkdown/crepe/feature/code-mirror";
+import {cursor} from "@milkdown/crepe/feature/cursor";
+import {imageBlock} from "@milkdown/crepe/feature/image-block";
+import {linkTooltip} from "@milkdown/crepe/feature/link-tooltip";
+import {listItem} from "@milkdown/crepe/feature/list-item";
+import {placeholder} from "@milkdown/crepe/feature/placeholder";
+import {table} from "@milkdown/crepe/feature/table";
+import {toolbar} from "@milkdown/crepe/feature/toolbar";
+import {uploadConfig} from "@milkdown/kit/plugin/upload";
+import {imageSrc} from "../preview/links";
+import {CODE_LANGUAGES, CODE_THEME} from "./code-highlight";
+import {codeBlockWithMeta, keepReferences} from "./markdown-syntax";
+import {mediaViews, type MediaOff} from "./media-view";
+
+/** Crepe as the panel sets it up (AD-004): untouched blocks keep their source byte for byte. */
+
+export type BuilderOptions = {
+  root: Node;
+  path: string; // of the markdown file: its relative media paths resolve against it
+  markdown: string;
+  labelledBy: string;
+  locale: Partial<CrepeLocale>;
+  mediaOff: MediaOff;
+};
+
+export const visualBuilder = ({root, path, markdown, labelledBy, locale, mediaOff}: BuilderOptions): CrepeBuilder => {
+  const builder = new CrepeBuilder({root, defaultValue: markdown, preserveSource: true, tabIndent: false, ariaLabelledBy: labelledBy, locale})
+    .addFeature(codeMirror, {languages: CODE_LANGUAGES, theme: CODE_THEME})
+    .addFeature(listItem)
+    .addFeature(linkTooltip)
+    .addFeature(cursor)
+    // Resizing would write its ratio into the alt text ("![alt|0.75](…)"), which only Crepe reads.
+    .addFeature(imageBlock, {proxyDomURL: (url) => imageSrc(path, url) ?? url, resizable: false})
+    .addFeature(blockEdit)
+    .addFeature(toolbar)
+    .addFeature(placeholder)
+    .addFeature(table);
+  builder.editor
+    .config(keepReferences)
+    // No media upload: Crepe would write a blob: address into the file, dead once the page closes.
+    .config((ctx) => ctx.update(uploadConfig.key, (config) => ({...config, uploader: async () => []})))
+    .use(codeBlockWithMeta)
+    .use(mediaViews(path, mediaOff));
+  return builder;
+};
