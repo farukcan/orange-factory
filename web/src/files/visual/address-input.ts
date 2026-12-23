@@ -1,0 +1,67 @@
+import type {Ctx} from "@milkdown/kit/ctx";
+import {imageBlockConfig} from "@milkdown/kit/component/image-block";
+import {inlineImageConfig} from "@milkdown/kit/component/image-inline";
+import type {NodeView, NodeViewConstructor} from "@milkdown/kit/prose/view";
+
+/**
+ * The box that asks a new image for its address, in place of Crepe's: that one previews the address on every
+ * key, and so sends a request for each half of it. Nothing is fetched here; Enter or the button sets the
+ * address, and the image is then drawn. Crepe's class names, icons and texts.
+ */
+export const addressInput = (ctx: Ctx, inline: boolean): NodeViewConstructor => (node, view, getPos): NodeView => {
+  const block = ctx.get(imageBlockConfig.key);
+  const {imageIcon, confirmButton, uploadPlaceholderText} = inline ? ctx.get(inlineImageConfig.key) : block;
+  const dom = document.createElement(inline ? "span" : "div");
+  dom.className = inline ? "milkdown-image-inline" : "milkdown-image-block";
+  const box = document.createElement("span");
+  box.className = inline ? "image-edit empty-image-inline" : "image-edit";
+  const icon = document.createElement("span");
+  icon.className = "milkdown-icon image-icon";
+  // Crepe's own SVG. Trimmed, as Crepe does: the editor keeps white space, so its line breaks would push the icon down.
+  icon.innerHTML = (imageIcon ?? "").trim();
+  const field = document.createElement("span");
+  field.className = "link-importer";
+  const input = document.createElement("input");
+  input.className = "link-input-area";
+  input.placeholder = uploadPlaceholderText;
+  input.setAttribute("aria-label", uploadPlaceholderText);
+  const confirm = document.createElement("button");
+  confirm.type = "button";
+  confirm.className = "confirm";
+  confirm.innerHTML = (confirmButton ?? "").trim(); // Crepe's SVG, or its text already escaped
+  confirm.setAttribute("aria-label", block.confirmButton ?? ""); // the inline button is only an icon
+  confirm.style.display = "none";
+
+  const setAddress = (): void => {
+    const pos = getPos();
+    if (pos !== undefined && input.value !== "") {
+      view.dispatch(view.state.tr.setNodeAttribute(pos, "src", input.value));
+    }
+  };
+  input.addEventListener("input", () => {
+    confirm.style.display = input.value === "" ? "none" : "";
+  });
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && !event.isComposing) {
+      event.preventDefault(); // it would submit a form around the editor
+      setAddress();
+    }
+  });
+  // Dragging over the text selects it, instead of moving the block.
+  input.draggable = true;
+  input.addEventListener("dragstart", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+  });
+  confirm.addEventListener("click", setAddress);
+  field.append(input);
+  box.append(icon, field, confirm);
+  dom.append(box);
+  return {
+    dom,
+    update: (next) => next.type === node.type && next.attrs.src === "",
+    stopEvent: ({target}) => target instanceof Element && target.closest("input, button") !== null,
+    selectNode: () => dom.classList.add("selected"),
+    deselectNode: () => dom.classList.remove("selected"),
+  };
+};

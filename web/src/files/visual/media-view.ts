@@ -5,10 +5,12 @@ import type {NodeView, NodeViewConstructor} from "@milkdown/kit/prose/view";
 import {$view} from "@milkdown/kit/utils";
 import {kindByName} from "../../../../shared/files";
 import {imageSrc} from "../preview/links";
+import {addressInput} from "./address-input";
 
 /**
  * What Crepe's image view cannot show, by the preview's rules (MediaView): video and sound get a
- * player, a path outside the project or of another scheme a note. Everything else stays Crepe's image.
+ * player, a path outside the project or of another scheme a note. An image without an address gets the
+ * panel's own box for it. Everything else stays Crepe's image.
  */
 
 export type MediaOff = (what: string) => string;
@@ -37,8 +39,10 @@ const viewFor = (schema: typeof imageBlockSchema | typeof imageSchema, path: str
   $view(schema.node, (ctx): NodeViewConstructor => {
     const view: NodeViewConstructor = (node, ...rest): NodeView => {
       const {src, alt} = node.attrs as {src: string; alt: string | null};
-      // An empty src is an image being added: Crepe asks for its address.
-      const dom = src === "" ? null : mediaElement(path, src, alt ?? "", mediaOff);
+      if (src === "") {
+        return addressInput(ctx, schema === imageSchema)(node, ...rest);
+      }
+      const dom = mediaElement(path, src, alt ?? "", mediaOff);
       if (dom === null) {
         const crepe = ctx.get(nodeViewCtx).find(([id, other]) => id === schema.node.id && other !== view);
         if (crepe === undefined) {
