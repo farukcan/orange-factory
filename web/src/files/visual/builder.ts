@@ -32,6 +32,16 @@ export type BuilderOptions = {
   cardLinks: CardLinkOptions;
 };
 
+/** How far down the block handle moves from where Crepe puts it, to be on the block's first line. */
+const handleShift = (type: string, el: HTMLElement): number => {
+  if (type === "heading") { // centred on the whole heading, which can wrap
+    const {lineHeight, paddingTop, paddingBottom} = getComputedStyle(el);
+    return (parseFloat(lineHeight) + parseFloat(paddingTop) + parseFloat(paddingBottom) - el.offsetHeight) / 2;
+  }
+  // The first row of a table and of a code block (its language) starts lower than a paragraph's text (visual-editor.css).
+  return ["table", "code_block"].includes(type) ? 6 : 0;
+};
+
 export const visualBuilder = ({root, path, markdown, labelledBy, locale, mediaOff, mermaidFailed, menuLabel, cardLinks}: BuilderOptions): CrepeBuilder => {
   const builder = new CrepeBuilder({root, defaultValue: markdown, preserveSource: true, tabIndent: false, ariaLabelledBy: labelledBy, locale})
     .addFeature(codeMirror, {languages: CODE_LANGUAGES, theme: CODE_THEME})
@@ -40,7 +50,10 @@ export const visualBuilder = ({root, path, markdown, labelledBy, locale, mediaOf
     .addFeature(cursor)
     // Resizing would write its ratio into the alt text ("![alt|0.75](…)"), which only Crepe reads.
     .addFeature(imageBlock, {proxyDomURL: (url) => imageSrc(path, url) ?? url, resizable: false})
-    .addFeature(blockEdit, slashMenu(`${labelledBy}-menu`, menuLabel))
+    .addFeature(blockEdit, {
+      ...slashMenu(`${labelledBy}-menu`, menuLabel),
+      blockHandle: {getOffset: ({active}) => ({mainAxis: 16, crossAxis: handleShift(active.node.type.name, active.el)})},
+    })
     .addFeature(toolbar)
     .addFeature(placeholder)
     // A click puts the cursor in a cell, as it does elsewhere: selecting the cell would let the next key replace it.

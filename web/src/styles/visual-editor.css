@@ -43,8 +43,13 @@
   min-height: 100%;
 }
 
-/* The left margin holds the block handle: 66px and its 16px gap. */
-.visual-editor .milkdown .ProseMirror { padding: 22px 26px 26px 84px; min-height: 100%; }
+/* The left margin holds the block handle: 42px and its 16px gap. A narrow screen has no handle (block-edit.css). */
+.visual-editor .milkdown .ProseMirror { padding: 22px 26px 26px 58px; min-height: 100%; }
+@media (max-width: 720px) { .visual-editor .milkdown .ProseMirror { padding-left: 26px; } }
+/* As much as a paragraph has above its text: the handle is placed at the top of the block. */
+.visual-editor .milkdown .milkdown-block-handle { padding: 4px 0; }
+.visual-editor .milkdown .milkdown-block-handle .operation-item { width: 20px; height: 20px; padding: 2px; }
+.visual-editor .milkdown .milkdown-block-handle .operation-item svg { width: 16px; height: 16px; }
 
 /* Text as the preview shows it (preview.css). */
 .visual-editor .milkdown .ProseMirror :is(h1, h2, h3, h4, h5, h6) { color: var(--ink); line-height: 1.3; margin-top: 1.4em; }
