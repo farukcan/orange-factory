@@ -75,7 +75,7 @@ export const NewCardDialog = ({cls, settings, schema, onClose}: Props) => {
               return (
                 <FieldInput key={name} name={name} property={property} value={values[name]} choices={index === null ? null : choicesFor(name, cls, index)}
                   note={notes.length === 0 ? null : notes.join(" · ")} error={refusals > 0 && missing.includes(name) ? t.fieldEmpty : null}
-                  onChange={(value) => setValues((current) => ({...current, [name]: value}))} />
+                  errorRoom={refusals > 0 && required} onChange={(value) => setValues((current) => ({...current, [name]: value}))} />
               );
             })}
           </div>

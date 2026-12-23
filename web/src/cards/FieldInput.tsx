@@ -6,8 +6,10 @@ import {valueText} from "./cells";
 /**
  * One frontmatter field as a form control, picked from its schema: enum → select, boolean →
  * checkbox, `format: date` → date, relation → id select, number, list (comma separated), text.
- * `note` stands beside the name, `error` under the control. `undefined` from `onChange` removes the
- * field. Objects and lists of objects stay read-only here (Raw tab).
+ * `note` stands beside the name, `error` under the control; `errorRoom` keeps that line's place while
+ * there is no error, so nothing moves when one goes (a button that moves while pressed loses its
+ * click). `undefined` from `onChange` removes the field. Objects and lists of objects stay read-only
+ * here (Raw tab).
  */
 
 type Props = {
@@ -17,6 +19,7 @@ type Props = {
   choices: Card[] | null;
   note: string | null;
   error: string | null;
+  errorRoom: boolean;
   onChange: (value: unknown) => void;
 };
 
@@ -81,7 +84,7 @@ const Control = ({property, value, choices, invalid, onChange}: Pick<Props, "pro
       onKeyDown={(event) => event.key === "Enter" && event.preventDefault()} />;
 };
 
-export const FieldInput = ({name, property, value, choices, note, error, onChange}: Props) => {
+export const FieldInput = ({name, property, value, choices, note, error, errorRoom, onChange}: Props) => {
   const errorId = useId();
   return (
     <div className="field">
@@ -90,7 +93,7 @@ export const FieldInput = ({name, property, value, choices, note, error, onChang
         <Control property={property} value={value} choices={choices} onChange={onChange}
           invalid={error === null ? null : {"aria-invalid": true, "aria-describedby": errorId}} />
       </label>
-      {error !== null && <p id={errorId} className="bad-text">{error}</p>}
+      {(error !== null || errorRoom) && <p id={errorId} className="bad-text">{error ?? "\u00a0"}</p>}
     </div>
   );
 };
