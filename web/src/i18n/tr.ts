@@ -152,6 +152,7 @@ export const tr = {
   mermaidDrawing: "diyagram çiziliyor…",
   mermaidSource: "kaynak",
   mediaOff: (what: string): string => `[medya: ${what} · proje dışında ya da http(s) değil]`,
+  cardRefHint: "Kartı aç: çift tık, ⌘/Ctrl + tık ya da imleç içindeyken ⌘/Ctrl + Enter",
   zoomImage: (what: string): string => `Büyüt: ${what}`,
   openInNewTab: "Yeni sekmede aç",
   linkOnlyInBrowser: (path: string): string => `${path} · yalnızca dosya tarayıcısında açılır`,

@@ -2,7 +2,9 @@ import {editorViewCtx} from "@milkdown/kit/core";
 import type {Node} from "@milkdown/kit/prose/model";
 import {useEffect, useId, useImperativeHandle, useRef, useState, type CSSProperties, type KeyboardEvent, type Ref} from "react";
 import {useI18n, type Lang} from "../../i18n/context";
+import {cardHref} from "../../router";
 import {visualBuilder} from "./builder";
+import {cardLinksKey} from "./card-links";
 import {CREPE_LOCALE, LABELS} from "./locale";
 import {bodyParts, joinedBody} from "./markdown-syntax";
 import {handleFloatingKey} from "./toolbar-keys";
@@ -30,11 +32,12 @@ export type VisualEditorProps = {
   ref: Ref<VisualEditorHandle>;
 };
 
-/** Crepe's texts in `lang`; the code blocks take them only when drawn again. */
+/** Crepe's texts and the card links' hint, in `lang`; the code blocks take them only when drawn again. */
 const setTexts = (builder: ReturnType<typeof visualBuilder>, lang: Lang): void => {
   const view = builder.editor.ctx.get(editorViewCtx);
   builder.setLocale(CREPE_LOCALE[lang]);
   view.setProps({nodeViews: {...view.props.nodeViews}});
+  view.dispatch(view.state.tr.setMeta(cardLinksKey, true));
   const toolbar = view.dom.parentElement?.querySelector(".milkdown-toolbar");
   toolbar?.setAttribute("role", "toolbar");
   toolbar?.setAttribute("aria-label", LABELS[lang].toolbar);
@@ -63,6 +66,13 @@ export const VisualEditor = ({path, initial, onDirty, ref}: VisualEditorProps) =
       mediaOff: (what) => latest.current.t.mediaOff(what),
       mermaidFailed: (message) => latest.current.t.mermaidFailed(message),
       menuLabel: () => LABELS[latest.current.lang].menu,
+      cardLinks: {
+        hint: () => latest.current.t.cardRefHint,
+        // As a link would, not navigate(): that closes a `?new=1` form before the leave guard asks.
+        onOpen: (id) => {
+          window.location.hash = cardHref(id);
+        },
+      },
     });
     let live = true;
     const start = async (): Promise<void> => {

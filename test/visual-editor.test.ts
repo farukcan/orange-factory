@@ -3,9 +3,11 @@ import {join} from "node:path";
 import type {CrepeBuilder} from "@milkdown/crepe/builder";
 import {editorStateCtx, parserCtx, remarkCtx} from "@milkdown/kit/core";
 import type {Node} from "@milkdown/kit/prose/model";
+import type {EditorState} from "@milkdown/kit/prose/state";
 import {afterEach, describe, expect, it} from "vitest";
 import {splitMarkdown} from "../shared/markdown";
 import {visualBuilder, type BuilderOptions} from "../web/src/files/visual/builder";
+import {cardAt, cardLinksKey} from "../web/src/files/visual/card-links";
 import {bodyParts, joinedBody, unescaped} from "../web/src/files/visual/markdown-syntax";
 
 /** The visual editor's round trip (SPEC-005), on the project's own docs and on syntax they do not use. */
@@ -41,7 +43,8 @@ afterEach(async () => {
 
 /** The editor without a view: node has no DOM, so its root is never touched. */
 const opened = async (core: string): Promise<CrepeBuilder> => {
-  open = visualBuilder({root: {} as BuilderOptions["root"], path: "docs/a.md", markdown: core, labelledBy: "x", locale: {}, mediaOff: String, mermaidFailed: String, menuLabel: () => "x"});
+  open = visualBuilder({root: {} as BuilderOptions["root"], path: "docs/a.md", markdown: core, labelledBy: "x", locale: {}, mediaOff: String, mermaidFailed: String, menuLabel: () => "x",
+    cardLinks: {hint: () => "hint", onOpen: () => undefined}});
   open.editor.enableView(false);
   await open.create();
   return open;
@@ -142,6 +145,34 @@ describe("visual editor empty paragraphs", () => {
 
   it("keep the placeholder in a task, which would read back as text without it", async () => {
     expect(await without("- [ ] a\n- [ ] GONE", "GONE")).toBe("- [ ] a\n- [ ] <br />");
+  });
+});
+
+describe("card links in the visual editor", () => {
+  /** The text each link covers and the card it opens, in document order. */
+  const linksIn = (state: EditorState): [string, string][] => (cardLinksKey.getState(state)?.find() ?? [])
+    .sort((a, b) => a.from - b.from)
+    .map(({from, to, spec}) => [state.doc.textBetween(from, to), (spec as {id: string}).id]);
+
+  it("cover [[ID]] in text, marked text and tables, not in code or another link", async () => {
+    const builder = await opened([
+      "# On [[SPEC-1]]", "a [[A-1]][[A-2]] **[[JOB-3]]** `[[NO-1]]` [see [[NO-2]]](https://example.com) [[no-3]] [[NO]]",
+      "| a |\n|---|\n| [[T-1]] |", "```\n[[NO-4]]\n```",
+    ].join("\n\n"));
+    expect(linksIn(builder.editor.action((ctx) => ctx.get(editorStateCtx))))
+      .toEqual(["SPEC-1", "A-1", "A-2", "JOB-3", "T-1"].map((id) => [`[[${id}]]`, id]));
+  });
+
+  it("open from a position inside them, not at their edges", async () => {
+    const state = (await opened("a [[A-1]][[A-2]]")).editor.action((ctx) => ctx.get(editorStateCtx));
+    expect([3, 4, 9, 10, 11, 17].map((pos) => cardAt(state, pos))).toEqual([undefined, "A-1", "A-1", undefined, "A-2", undefined]);
+  });
+
+  it("follow the text as it is edited", async () => {
+    const state = (await opened("see [[A-1]]")).editor.action((ctx) => ctx.get(editorStateCtx));
+    const longer = state.apply(state.tr.insertText("2", state.doc.content.size - 3)); // before "]]"
+    expect(linksIn(longer)).toEqual([["[[A-12]]", "A-12"]]);
+    expect(linksIn(longer.apply(longer.tr.delete(5, 6)))).toEqual([]);
   });
 });
 

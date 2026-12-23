@@ -88,6 +88,7 @@ export const en: Dict = {
   mermaidDrawing: "drawing diagram…",
   mermaidSource: "source",
   mediaOff: (what) => `[media: ${what} · outside the project or not http(s)]`,
+  cardRefHint: "Open the card: double-click, ⌘/Ctrl + click, or ⌘/Ctrl + Enter with the cursor inside",
   zoomImage: (what) => `Enlarge: ${what}`,
   openInNewTab: "Open in a new tab",
   linkOnlyInBrowser: (path) => `${path} · opens only in the file browser`,
