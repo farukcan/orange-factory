@@ -6,6 +6,7 @@ import {CREPE_LOCALE, LABELS} from "./locale";
 import {bodyParts, joinedBody} from "./markdown-syntax";
 import {handleFloatingKey} from "./toolbar-keys";
 import "../../styles/preview.css"; // the note for media that cannot be shown
+import "../../styles/preview-code.css"; // the mermaid diagrams
 import "../../styles/visual-editor.css";
 
 /**
@@ -58,6 +59,7 @@ export const VisualEditor = ({path, initial, onDirty, ref}: VisualEditorProps) =
     const builder = visualBuilder({
       root, path, markdown: bodyParts(doc).core, labelledBy: labelId, locale: CREPE_LOCALE[latest.current.lang],
       mediaOff: (what) => latest.current.t.mediaOff(what),
+      mermaidFailed: (message) => latest.current.t.mermaidFailed(message),
       menuLabel: () => LABELS[latest.current.lang].menu,
     });
     let live = true;

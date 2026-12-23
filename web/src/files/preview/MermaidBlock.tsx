@@ -1,53 +1,13 @@
 import {useEffect, useId, useState} from "react";
-import type {MermaidConfig} from "mermaid";
 import {useI18n} from "../../i18n/context";
-import {cssColor, useTheme, type Theme} from "../../theme";
+import {useTheme} from "../../theme";
 import {CodeBlock} from "./CodeBlock";
-import {darkVariables} from "./mermaid-dark";
+import {drawMermaid, type Drawn} from "./mermaid-draw";
 
 /**
- * A ```mermaid block drawn as a diagram. mermaid (~2 MB) is imported on the first diagram only, in
- * `strict` security mode (labels sanitised, no click handlers), themed to the panel's palette (redrawn when the theme changes).
- * A diagram that does not parse shows its error and source instead.
+ * A ```mermaid block drawn as a diagram, redrawn when the theme changes. A diagram that does not parse
+ * shows its error and source instead.
  */
-
-const FONT = "'IBM Plex Mono', ui-monospace, monospace";
-
-// The panel's colour tokens of the theme on screen: mermaid wants literal values, not var().
-const config = (theme: Theme): MermaidConfig => ({
-  startOnLoad: false,
-  securityLevel: "strict",
-  suppressErrorRendering: true,
-  theme: "base",
-  fontFamily: FONT,
-  themeVariables: {
-    darkMode: theme === "dark",
-    fontFamily: FONT,
-    fontSize: "13px",
-    background: cssColor("--cell"),
-    primaryColor: cssColor("--cell"),
-    primaryTextColor: cssColor("--ink"),
-    primaryBorderColor: cssColor("--ink"),
-    secondaryColor: cssColor("--alu"),
-    tertiaryColor: cssColor("--sheet"),
-    lineColor: cssColor("--ink"),
-    clusterBkg: cssColor("--alu"),
-    clusterBorder: cssColor("--ink"),
-    edgeLabelBackground: cssColor("--cell"),
-    noteBkgColor: cssColor("--yellow"),
-    noteTextColor: cssColor("--on-bright"),
-    ...(theme === "dark" ? darkVariables() : {}),
-  },
-});
-
-// The import is cached by the module system; initialize() is idempotent.
-const loadMermaid = async (theme: Theme) => {
-  const {default: mermaid} = await import("mermaid");
-  mermaid.initialize(config(theme));
-  return mermaid;
-};
-
-type Drawn = {svg: string} | {error: string};
 
 export const MermaidBlock = ({code}: {code: string}) => {
   const {t} = useI18n();
@@ -56,13 +16,9 @@ export const MermaidBlock = ({code}: {code: string}) => {
   const [drawn, setDrawn] = useState<Drawn | null>(null);
   useEffect(() => {
     let cancelled = false;
-    loadMermaid(theme).then((mermaid) => mermaid.render(id, code)).then(({svg}) => {
+    void drawMermaid(id, code, theme).then((next) => {
       if (!cancelled) {
-        setDrawn({svg});
-      }
-    }, (failure: unknown) => {
-      if (!cancelled) {
-        setDrawn({error: failure instanceof Error ? failure.message : String(failure)});
+        setDrawn(next);
       }
     });
     return () => {

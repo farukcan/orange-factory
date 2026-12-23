@@ -81,3 +81,14 @@
 /* No media upload: an image is added by its path or link. The input's own preview takes the path
    for an address of the panel page (hidden here, it is still fetched: JOB-083). Crepe's own rules for both are longer selectors. */
 .visual-editor .milkdown :is(.uploader, .image-preview) { display: none !important; }
+
+/* Mermaid: the preview's diagram in the code block. Its labels are paragraphs, sized without the editor's
+   own paragraph style and line breaks. */
+.visual-editor .milkdown .ProseMirror .md-mermaid { white-space: normal; }
+.visual-editor .milkdown .ProseMirror .md-mermaid p { margin: 0; padding: 0; font-size: inherit; line-height: inherit; }
+.visual-editor .milkdown .md-mermaid-failed { text-align: left; }
+/* The button is always there: nothing else says that the diagram can be edited. Beside an error the code
+   shows, whatever the button says; so there is none. */
+.visual-editor .milkdown .milkdown-code-block .tools .tools-button-group .preview-toggle-button { opacity: 1; }
+.visual-editor .milkdown .milkdown-code-block:has(.md-mermaid-failed) .codemirror-host { display: block !important; }
+.visual-editor .milkdown .milkdown-code-block:has(.md-mermaid-failed) .tools .tools-button-group .preview-toggle-button { visibility: hidden; }
