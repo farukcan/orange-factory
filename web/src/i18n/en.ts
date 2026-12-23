@@ -111,6 +111,7 @@ export const en: Dict = {
   viewTree: "Tree",
   viewTimeline: "Timeline",
   newCard: "New card",
+  newCardOf: (title) => `New card: ${title}`,
   newCardIn: (title) => `New card · ${title}`,
   create: "Create",
   titleRequired: "The title cannot be empty",

@@ -8,6 +8,7 @@ import {LANGS, useI18n} from "../i18n/context";
 import type {Dict} from "../i18n/tr";
 import {sessionHref, type Route} from "../router";
 import {liveSessions, useSessions} from "../session/SessionsContext";
+import {NewButton} from "./NewButton";
 import {ProjectSwitcher} from "./ProjectSwitcher";
 import {SessionCounts} from "./SessionCounts";
 import {ThemeToggle} from "./ThemeToggle";
@@ -15,22 +16,22 @@ import {ThemeToggle} from "./ThemeToggle";
 /**
  * Fixed navigation column: brand and project (with the other running panels), numbered pages (Decisions carries the count of pending
  * human decisions, Sessions those of running and idle live sessions and of open permission prompts),
- * card classes, the sessions working now, language, theme and notification switches.
+ * card classes (a page or class with a create dialog has a + for it), the sessions working now, language, theme and notification switches.
  */
 
 // `lang`: a name that stays English in every language, so a Turkish uppercase does not print "GİT".
-type Item = {href: string; label: (t: Dict) => string; pages: Route["page"][]; lang: "en" | undefined};
+type Item = {href: string; label: (t: Dict) => string; pages: Route["page"][]; lang: "en" | undefined; create: ((t: Dict) => string) | null};
 
 const ITEMS: Item[] = [
-  {href: "#/", label: (t) => t.navOverview, pages: ["overview"], lang: undefined},
-  {href: "#/decisions", label: (t) => t.navDecisions, pages: ["decisions"], lang: undefined},
-  {href: "#/sessions", label: (t) => t.navSessions, pages: ["sessions", "session"], lang: undefined},
-  {href: "#/agents", label: (t) => t.navAgentSkills, pages: ["agents", "agent", "init"], lang: "en"},
-  {href: "#/files", label: (t) => t.navFiles, pages: ["files"], lang: undefined},
-  {href: "#/git", label: (t) => t.navGit, pages: ["git"], lang: "en"},
-  {href: "#/usage", label: (t) => t.navUsage, pages: ["usage"], lang: undefined},
-  {href: "#/accounts", label: (t) => t.navAccounts, pages: ["accounts"], lang: undefined},
-  {href: "#/flow", label: (t) => t.navFlow, pages: ["flow"], lang: undefined},
+  {href: "#/", label: (t) => t.navOverview, pages: ["overview"], lang: undefined, create: null},
+  {href: "#/decisions", label: (t) => t.navDecisions, pages: ["decisions"], lang: undefined, create: null},
+  {href: "#/sessions", label: (t) => t.navSessions, pages: ["sessions", "session"], lang: undefined, create: (t) => t.newSession},
+  {href: "#/agents", label: (t) => t.navAgentSkills, pages: ["agents", "agent", "init"], lang: "en", create: (t) => t.newAgentSkill},
+  {href: "#/files", label: (t) => t.navFiles, pages: ["files"], lang: undefined, create: null},
+  {href: "#/git", label: (t) => t.navGit, pages: ["git"], lang: "en", create: null},
+  {href: "#/usage", label: (t) => t.navUsage, pages: ["usage"], lang: undefined, create: null},
+  {href: "#/accounts", label: (t) => t.navAccounts, pages: ["accounts"], lang: undefined, create: null},
+  {href: "#/flow", label: (t) => t.navFlow, pages: ["flow"], lang: undefined, create: null},
 ];
 
 const LiveList = ({route}: {route: Route}) => {
@@ -70,11 +71,14 @@ export const Sidebar = ({route, project}: {route: Route; project: ProjectInfo | 
       </div>
       <nav className="nav">
         {ITEMS.map((item, index) => (
-          <a key={item.href} href={item.href} className={item.pages.includes(route.page) ? "active" : ""}>
-            <span lang={item.lang}>{String(index + 1).padStart(2, "0")} / {item.label(t)}</span>
-            {item.href === "#/decisions" && pending > 0 && <span className="count" title={t.decisionsWaiting(pending)}>{pending}</span>}
-            {item.href === "#/sessions" && <SessionCounts />}
-          </a>
+          <div key={item.href} className="nav-row">
+            <a href={item.href} className={item.pages.includes(route.page) ? "active" : ""}>
+              <span lang={item.lang}>{String(index + 1).padStart(2, "0")} / {item.label(t)}</span>
+              {item.href === "#/decisions" && pending > 0 && <span className="count" title={t.decisionsWaiting(pending)}>{pending}</span>}
+              {item.href === "#/sessions" && <SessionCounts />}
+            </a>
+            {item.create !== null && <NewButton href={item.href} label={item.create(t)} />}
+          </div>
         ))}
       </nav>
       <ClassNav route={route} />

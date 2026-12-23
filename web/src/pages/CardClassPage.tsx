@@ -1,4 +1,3 @@
-import {useState} from "react";
 import type {ViewKind} from "../../../shared/cards";
 import {useCards} from "../cards/CardsContext";
 import {NewCardDialog} from "../cards/NewCardDialog";
@@ -10,21 +9,22 @@ import {Empty, ErrorLine, Loading, PageHead} from "../components/ui";
 import {StartMeetingButton} from "../decisions/StartMeeting";
 import {useI18n} from "../i18n/context";
 import type {Dict} from "../i18n/tr";
-import {cardsHref} from "../router";
+import {cardsHref, useCreateDialog} from "../router";
 
 /** One card class: its cards in the views index.yaml enables, and new cards. A broken class lists its cards plainly. */
 
 const viewLabel = (view: ViewKind, t: Dict): string =>
   ({table: t.viewTable, kanban: t.viewKanban, tree: t.viewTree, timeline: t.viewTimeline})[view];
 
-export const CardClassPage = ({classPath, view}: {classPath: string; view: ViewKind | null}) => {
+export const CardClassPage = ({classPath, view, creating}: {classPath: string; view: ViewKind | null; creating: boolean}) => {
   const {t} = useI18n();
   const {index} = useCards();
-  const [creating, setCreating] = useState(false);
+  const cls = index?.classes.find((candidate) => candidate.path === classPath);
+  const isMeeting = cls?.settings?.role === "meeting"; // `new` starts a meeting there: a card made by hand has no moderator
+  const newCard = useCreateDialog(creating && !isMeeting);
   if (index === null) {
     return <Loading />;
   }
-  const cls = index.classes.find((candidate) => candidate.path === classPath);
   if (cls === undefined) {
     return <Empty text={t.classMissing(classPath)} />;
   }
@@ -50,14 +50,14 @@ export const CardClassPage = ({classPath, view}: {classPath: string; view: ViewK
   return (
     <>
       <PageHead index={settings.prefix} label={cls.path} title={settings.title}
-        actions={<>{toggle}{settings.role === "meeting" && <StartMeetingButton classPath={cls.path} />}
-          <button type="button" className="btn btn-primary" onClick={() => setCreating(true)}>{t.newCard}</button></>} />
+        actions={<>{toggle}{isMeeting && <StartMeetingButton classPath={cls.path} creating={creating} />}
+          <button type="button" className="btn btn-primary" onClick={newCard.show}>{t.newCard}</button></>} />
       {cards.length === 0 ? <Empty text={t.noCards} />
         : shown === "table" ? <CardTable cards={cards} schema={schema} />
           : shown === "kanban" ? <Kanban cards={cards} schema={schema} field={settings.kanban?.field ?? ""} />
             : shown === "tree" ? <TreeList cards={cards} />
               : <Timeline cards={cards} start={settings.timeline?.start ?? ""} end={settings.timeline?.end ?? null} />}
-      {creating && <NewCardDialog cls={cls} onClose={() => setCreating(false)} />}
+      {newCard.open && <NewCardDialog cls={cls} onClose={newCard.close} />}
     </>
   );
 };

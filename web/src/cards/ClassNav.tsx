@@ -1,9 +1,10 @@
+import {NewButton} from "../components/NewButton";
 import {useI18n} from "../i18n/context";
 import {cardsHref, type Route} from "../router";
 import {ClassIcon} from "./ClassIcon";
 import {useCards} from "./CardsContext";
 
-/** The sidebar's "Cards" section: every class found in the project, with its invalid (red), index.yaml `badge` (orange) and card counts. */
+/** The sidebar's "Cards" section: every class found in the project, with its invalid (red), index.yaml `badge` (orange) and card counts, and a + for a new one. */
 
 const activeClass = (route: Route, cardClass: (id: string) => string | null): string | null =>
   route.page === "cards" ? route.classPath : route.page === "card" || route.page === "review" ? cardClass(route.id) : null;
@@ -25,15 +26,21 @@ export const ClassNav = ({route}: {route: Route}) => {
         const badge = cls.settings?.badge ?? null;
         const flagged = badge === null ? 0 : cards.filter((card) => badge.values.some((value) => value === card.data[badge.field])).length;
         return (
-          <a key={cls.path} href={cardsHref(cls.path, null)} className={cls.path === active ? "active" : ""} title={cls.path}>
-            <span className="nav-class"><ClassIcon cls={cls} /><span>{cls.settings?.title ?? cls.path}</span></span>
-            <span className="row">
-              {cls.error !== null && <span className="badge bad" title={cls.error}>!</span>}
-              {invalid > 0 && <span className="badge bad" title={t.invalidCount(invalid)}>{invalid}</span>}
-              {badge !== null && flagged > 0 && <span className="count" title={t.badgeCount(flagged, badge.field, badge.values)}>{flagged}</span>}
-              <span className="mono-id">{cards.length}</span>
-            </span>
-          </a>
+          <div key={cls.path} className="nav-row">
+            <a href={cardsHref(cls.path, null)} className={cls.path === active ? "active" : ""} title={cls.path}>
+              <span className="nav-class"><ClassIcon cls={cls} /><span>{cls.settings?.title ?? cls.path}</span></span>
+              <span className="row">
+                {cls.error !== null && <span className="badge bad" title={cls.error}>!</span>}
+                {invalid > 0 && <span className="badge bad" title={t.invalidCount(invalid)}>{invalid}</span>}
+                {badge !== null && flagged > 0 && <span className="count" title={t.badgeCount(flagged, badge.field, badge.values)}>{flagged}</span>}
+                <span className="mono-id">{cards.length}</span>
+              </span>
+            </a>
+            {cls.settings !== null && cls.schema !== null && (
+              <NewButton href={cardsHref(cls.path, route.page === "cards" && route.classPath === cls.path ? route.view : null)}
+                label={cls.settings.role === "meeting" ? t.startMeeting : t.newCardOf(cls.settings.title)} />
+            )}
+          </div>
         );
       })}
     </nav>

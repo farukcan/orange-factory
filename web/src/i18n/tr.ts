@@ -98,6 +98,7 @@ export const tr = {
   viewTree: "Ağaç",
   viewTimeline: "Zaman çizelgesi",
   newCard: "Yeni kart",
+  newCardOf: (title: string): string => `Yeni kart: ${title}`,
   newCardIn: (title: string): string => `Yeni kart · ${title}`,
   create: "Oluştur",
   titleRequired: "Başlık boş olamaz",

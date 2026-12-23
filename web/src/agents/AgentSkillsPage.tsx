@@ -32,14 +32,14 @@ const Table = ({items}: {items: AgentSkill[]}) => {
   );
 };
 
-export const AgentSkillsPage = () => {
+export const AgentSkillsPage = ({creating}: {creating: boolean}) => {
   const {t} = useI18n();
   const list = usePolled<AgentSkill[]>("/api/agent-skills", 0);
   const of = (kind: AgentSkill["kind"]): AgentSkill[] => (list.data ?? []).filter((item) => item.kind === kind);
   return (
     <>
       <PageHead index="04" label={<span lang="en">{t.navAgentSkills}</span>} title={t.agentSkillsTitle}
-        actions={<><a className="btn" href="#/init">{t.initTitle}</a><NewAgentSkillButton /></>} />
+        actions={<><a className="btn" href="#/init">{t.initTitle}</a><NewAgentSkillButton creating={creating} /></>} />
       <TemplateUpdates />
       <ErrorLine error={list.error} />
       {list.data === null ? <Loading /> : (

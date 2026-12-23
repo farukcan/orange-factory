@@ -511,6 +511,11 @@ Sidebar iki bölüm:
 2. **Kartlar**: keşfedilen sınıflar (`index.yaml` `order`'a göre). Sağda: kırmızı `!` (sınıf hatalı), kırmızı geçersiz
    kart sayısı, turuncu `badge` sayacı (§3.2), toplam kart sayısı.
 
+**`+` düğmesi** (hover'da ve klavye odağında, dokunmatikte hep görünür; MD-024): sekmenin sayfasına `?new=1` ile gider, dialog'u
+sayfa açar. Oturumlar: yeni oturum; Agent & Skill: yeni agent / skill; `role: meeting` sınıfı: toplantı başlat; diğer
+sınıflar: yeni kart. Diğer sabit sekmelerde ve şeması bozuk sınıfta yoktur. Dialog kapanınca ya da kayıt oluşunca parametre
+geçmişe kayıt eklemeden silinir (`router.ts` `dropNew`); dialog açıkken yenilenen sayfa onu boş olarak yeniden açar.
+
 **Proje değiştirici** (sidebar'da proje adı; `server/panels.ts`): her `serve` dinlemeye başlayınca
 `~/.orange-factory/panels/<proje>-<hash>-<port>.json` yazar (ad, kök, port). `GET /api/panels` her kaydın portuna
 `GET /api/project` sorar (paralel, 1 sn) ve yalnız aynı `root`'u dönen diğer panelleri verir; link hep

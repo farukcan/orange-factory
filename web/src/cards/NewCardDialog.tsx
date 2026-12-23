@@ -3,7 +3,7 @@ import {slugify, type CardClass, type CardRef} from "../../../shared/cards";
 import {postJson} from "../api";
 import {Dialog} from "../components/Dialog";
 import {useI18n} from "../i18n/context";
-import {cardHref} from "../router";
+import {cardHref, navigate} from "../router";
 import {useCards} from "./CardsContext";
 
 /** A new card from a title: the server picks the id and file name, then the card opens. */
@@ -18,7 +18,7 @@ export const NewCardDialog = ({cls, onClose}: {cls: CardClass; onClose: () => vo
     }
     const created = await postJson<CardRef>("/api/cards/new", {classPath: cls.path, title, fields: {}, body: ""});
     await refresh();
-    window.location.hash = cardHref(created.id);
+    navigate(cardHref(created.id));
   };
   return (
     <Dialog title={t.newCardIn(cls.settings?.title ?? cls.path)} confirmLabel={t.create} destructive={false} onConfirm={create} onClose={onClose}>

@@ -39,13 +39,13 @@ const PageFor = ({route}: {route: Route}) => {
     case "init":
       return <InitPage />;
     case "agents":
-      return <AgentSkillsPage />;
+      return <AgentSkillsPage creating={route.creating} />;
     case "agent":
       return <AgentSkillPage key={route.path} path={route.path} />;
     case "decisions":
       return <DecisionsPage />;
     case "sessions":
-      return <SessionsPage />;
+      return <SessionsPage creating={route.creating} />;
     case "session":
       return <SessionPage key={route.id} sessionId={route.id} focus={route.focus} />;
     case "files":
@@ -57,7 +57,7 @@ const PageFor = ({route}: {route: Route}) => {
     case "accounts":
       return <AccountsPage />;
     case "cards":
-      return <CardClassPage key={route.classPath} classPath={route.classPath} view={route.view} />;
+      return <CardClassPage key={route.classPath} classPath={route.classPath} view={route.view} creating={route.creating} />;
     case "card":
       return <CardPage key={route.id} id={route.id} />;
     case "review":

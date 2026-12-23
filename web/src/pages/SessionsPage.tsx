@@ -4,7 +4,7 @@ import {foldText, matchesAll, queryWords} from "../../../shared/search";
 import {Chip, Empty, ErrorLine, Loading, PageHead} from "../components/ui";
 import {dateTime, shortId, usd} from "../format";
 import {useI18n} from "../i18n/context";
-import {navigate, sessionHref} from "../router";
+import {navigate, sessionHref, useCreateDialog} from "../router";
 import {RenameDialog} from "../session/RenameDialog";
 import {SearchHits} from "../session/SearchHits";
 import {SessionsError, useSessions} from "../session/SessionsContext";
@@ -27,12 +27,12 @@ const inState = (session: SessionSummary, filter: Filter): boolean =>
 const named = (session: SessionSummary, words: string[]): boolean =>
   matchesAll(foldText(`${session.title ?? ""} ${session.sessionId} ${session.worktree?.cardId ?? ""} ${session.agent ?? ""} ${session.configDir}`), words);
 
-export const SessionsPage = () => {
+export const SessionsPage = ({creating}: {creating: boolean}) => {
   const {t} = useI18n();
   const {sessions, permissions} = useSessions();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
-  const [starting, setStarting] = useState(false);
+  const starting = useCreateDialog(creating);
   const [renaming, setRenaming] = useState<SessionSummary | null>(null);
   const search = useSessionSearch(query);
   const words = queryWords(query);
@@ -43,7 +43,7 @@ export const SessionsPage = () => {
   return (
     <>
       <PageHead index="03" label={t.navSessions} title={t.sessionsTitle}
-        actions={<button type="button" className="btn btn-primary" onClick={() => setStarting(true)}>{t.newSession}</button>} />
+        actions={<button type="button" className="btn btn-primary" onClick={starting.show}>{t.newSession}</button>} />
       <div className="row">
         <input type="search" placeholder={t.searchSessions} value={query} onChange={(event) => setQuery(event.target.value)} />
         <select value={filter} onChange={(event) => setFilter(event.target.value as Filter)}>
@@ -84,9 +84,9 @@ export const SessionsPage = () => {
           </tbody>
         </table>
       )}
-      {starting && (
+      {starting.open && (
         <StartDialog title={t.newSession} resumeId={null} account={{kind: "pick", exclude: null}} initialPrompt=""
-          onStarted={(id) => navigate(sessionHref(id))} onClose={() => setStarting(false)} />
+          onStarted={(id) => navigate(sessionHref(id))} onClose={starting.close} />
       )}
       {renaming !== null && (
         <RenameDialog sessionId={renaming.sessionId} title={renaming.title ?? ""} onDone={sessions.reload} onClose={() => setRenaming(null)} />

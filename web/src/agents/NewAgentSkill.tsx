@@ -4,7 +4,7 @@ import type {InitOptions, InstallReport} from "../../../shared/catalog";
 import {postJson, usePolled} from "../api";
 import {Dialog} from "../components/Dialog";
 import {useI18n} from "../i18n/context";
-import {agentSkillHref, navigate, sessionHref} from "../router";
+import {agentSkillHref, navigate, sessionHref, useCreateDialog} from "../router";
 import {useSessionFields} from "../session/SessionFields";
 import {newFilePath, writePrompt} from "./writePrompt";
 
@@ -83,13 +83,13 @@ const NewDialog = ({onClose}: {onClose: () => void}) => {
   );
 };
 
-export const NewAgentSkillButton = () => {
+export const NewAgentSkillButton = ({creating}: {creating: boolean}) => {
   const {t} = useI18n();
-  const [open, setOpen] = useState(false);
+  const dialog = useCreateDialog(creating);
   return (
     <>
-      <button type="button" className="btn btn-primary" onClick={() => setOpen(true)}>{t.newShort}</button>
-      {open && <NewDialog onClose={() => setOpen(false)} />}
+      <button type="button" className="btn btn-primary" onClick={dialog.show}>{t.newShort}</button>
+      {dialog.open && <NewDialog onClose={dialog.close} />}
     </>
   );
 };

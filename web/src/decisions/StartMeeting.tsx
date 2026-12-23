@@ -4,7 +4,7 @@ import {postJson, usePolled} from "../api";
 import {useCards} from "../cards/CardsContext";
 import {Dialog} from "../components/Dialog";
 import {useI18n} from "../i18n/context";
-import {cardHref, navigate} from "../router";
+import {cardHref, navigate, useCreateDialog} from "../router";
 import {useSessionFields} from "../session/SessionFields";
 
 /**
@@ -50,19 +50,19 @@ const StartMeetingDialog = ({classPath, onClose}: {classPath: string; onClose: (
   );
 };
 
-/** `classPath`: the meeting class to start in; null takes the first one (overview). */
-export const StartMeetingButton = ({classPath}: {classPath: string | null}) => {
+/** `classPath`: the meeting class to start in; null takes the first one (overview). `creating`: the route asks for the dialog. */
+export const StartMeetingButton = ({classPath, creating}: {classPath: string | null; creating: boolean}) => {
   const {t} = useI18n();
   const {index} = useCards();
-  const [open, setOpen] = useState(false);
+  const dialog = useCreateDialog(creating);
   const target = classPath ?? index?.classes.find((candidate) => candidate.settings?.role === "meeting")?.path;
   if (target === undefined) {
     return null;
   }
   return (
     <>
-      <button type="button" className="btn btn-primary" onClick={() => setOpen(true)}>{t.startMeeting}</button>
-      {open && <StartMeetingDialog classPath={target} onClose={() => setOpen(false)} />}
+      <button type="button" className="btn btn-primary" onClick={dialog.show}>{t.startMeeting}</button>
+      {dialog.open && <StartMeetingDialog classPath={target} onClose={dialog.close} />}
     </>
   );
 };
