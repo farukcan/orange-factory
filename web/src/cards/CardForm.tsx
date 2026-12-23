@@ -43,7 +43,7 @@ export const CardForm = ({editor, schema, choicesFor}: Props) => {
         ))}
       </div>
       {extra.length > 0 && <p className="mono-id">{t.fieldsOutsideSchema(extra.join(", "))}</p>}
-      <BodyEditor path={path} docKey={`${path}:${editor.docKey}`} text={body} opensRendered
+      <BodyEditor path={path} docKey={`${path}:${editor.docKey}`} text={body} place="document" held={editor} merge={withBody}
         onChange={(next) => editor.setText((text) => withBody(text, next))} onSave={save} />
     </div>
   );

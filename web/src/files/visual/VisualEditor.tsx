@@ -1,4 +1,5 @@
 import {editorViewCtx} from "@milkdown/kit/core";
+import type {Node} from "@milkdown/kit/prose/model";
 import {useEffect, useId, useImperativeHandle, useRef, useState, type CSSProperties, type KeyboardEvent, type Ref} from "react";
 import {useI18n, type Lang} from "../../i18n/context";
 import {visualBuilder} from "./builder";
@@ -13,12 +14,13 @@ import "../../styles/visual-editor.css";
  * A markdown body edited as it looks (Milkdown Crepe, docs/specs SPEC-005). Uncontrolled like CodeEditor:
  * it starts from `initial`, and a different document is a remount with a new `key`. Writing the markdown
  * takes up to 0.7 s on a long body, so a change only reports whether the document still differs from
- * `initial`; the text is asked for through the ref (on save, on leaving the editor). Loaded lazily (LazyEditor).
+ * `initial`, or from the text last taken through the ref (on save, on leaving the editor). Loaded lazily (LazyEditor).
+ * Past 100 lines on purpose: the editor's setup, its clean document and `take` share one lifetime.
  */
 
 export type VisualEditorHandle = {
-  /** The body with the edits in it; `initial` itself, byte for byte, when there are none. */
-  markdown: () => string;
+  /** The body with the edits in it, from here on the clean one; `initial` itself, byte for byte, when there are none. */
+  take: () => string;
 };
 
 export type VisualEditorProps = {
@@ -43,7 +45,7 @@ export const VisualEditor = ({path, initial, onDirty, ref}: VisualEditorProps) =
   const {lang, t} = useI18n();
   const labelId = useId();
   const host = useRef<HTMLDivElement>(null);
-  const shown = useRef<ReturnType<typeof visualBuilder> | null>(null);
+  const shown = useRef<{builder: ReturnType<typeof visualBuilder>; clean: Node} | null>(null);
   const latest = useRef({onDirty, t, lang});
   const [failure, setFailure] = useState<Error | null>(null);
   // The first document only: later ones arrive through a remount.
@@ -72,13 +74,12 @@ export const VisualEditor = ({path, initial, onDirty, ref}: VisualEditorProps) =
       // Milkdown adds an empty last paragraph with the first transaction, whatever it is: have it now, so
       // that a click does not count as a change.
       view.dispatch(view.state.tr.setMeta("addToHistory", false));
-      const clean = view.state.doc;
+      shown.current = {builder, clean: view.state.doc};
       builder.on((listeners) => listeners.stateUpdated((_ctx, state, before) => {
-        if (state.doc !== before.doc) {
-          latest.current.onDirty(!state.doc.eq(clean));
+        if (shown.current !== null && state.doc !== before.doc) {
+          latest.current.onDirty(!state.doc.eq(shown.current.clean));
         }
       }));
-      shown.current = builder;
       setTexts(builder, latest.current.lang); // it may have changed since create()
     };
     start().catch((error: unknown) => {
@@ -94,21 +95,27 @@ export const VisualEditor = ({path, initial, onDirty, ref}: VisualEditorProps) =
   }, [doc, path, labelId]);
   useEffect(() => {
     if (shown.current !== null) {
-      setTexts(shown.current, lang);
+      setTexts(shown.current.builder, lang);
     }
   }, [lang]);
   useImperativeHandle(ref, () => ({
-    markdown: () => {
+    take: () => {
       // An image's caption reaches the document a second after the last key, or on blur.
       host.current?.querySelector(".caption-input:focus")?.dispatchEvent(new FocusEvent("blur"));
-      return shown.current === null ? doc : joinedBody(bodyParts(doc), shown.current.getMarkdown());
+      if (shown.current === null) {
+        return doc;
+      }
+      const {builder} = shown.current;
+      const body = joinedBody(bodyParts(doc), builder.getMarkdown());
+      shown.current = {builder, clean: builder.editor.ctx.get(editorViewCtx).state.doc};
+      return body;
     },
   }), [doc]);
   if (failure !== null) {
     throw failure; // to the error boundary around it (LazyVisualEditor)
   }
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
-    const view = shown.current?.editor.ctx.get(editorViewCtx);
+    const view = shown.current?.builder.editor.ctx.get(editorViewCtx);
     if (view !== undefined && event.target instanceof Element && handleFloatingKey(event, event.target, event.currentTarget, view)) {
       event.preventDefault();
       event.stopPropagation();

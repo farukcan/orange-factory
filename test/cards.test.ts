@@ -63,6 +63,9 @@ describe("frontmatter edits", () => {
     expect(withFields(text, {status: "done", title: undefined})).toBe("---\nstatus: done\n---\nbody\n");
     expect(withFields(text, {status: "done"})).toBe("---\ntitle: A # keep me\nstatus: done\n---\nbody\n");
     expect(withBody(text, "new\n")).toBe("---\ntitle: A # keep me\nstatus: draft\n---\nnew\n");
+    // A file may end at the closing "---": the body must not run into it.
+    expect(withBody("---\nid: A-1\n---", "Hello\n")).toBe("---\nid: A-1\n---\nHello\n");
+    expect(withBody("---\nid: A-1\n---", "")).toBe("---\nid: A-1\n---");
   });
 
   it("leaves untouched fields as written: long lines, flow lists", () => {

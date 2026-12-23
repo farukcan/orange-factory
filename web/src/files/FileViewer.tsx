@@ -1,5 +1,6 @@
 import {useEffect, useState} from "react";
 import type {FileKind} from "../../../shared/files";
+import {useCards} from "../cards/CardsContext";
 import {Dialog} from "../components/Dialog";
 import {ErrorLine, Loading} from "../components/ui";
 import {bytes, dateTime} from "../format";
@@ -10,12 +11,13 @@ import type {EditorReveal} from "./CodeEditor";
 import {ConflictNotice} from "./ConflictNotice";
 import {FileBody} from "./FileBody";
 import {HistoryList} from "./HistoryList";
-import {isMarkdown, ModeToggle} from "./preview/ModeToggle";
+import {isMarkdown, openingMode, rememberMode, type MarkdownMode} from "./markdown-mode";
+import {ModeToggle} from "./preview/ModeToggle";
 import {useFileEditor} from "./useFileEditor";
 
 /**
  * One file: text in the editor with save / revert / backups (markdown also rendered, its links
- * opening through `onOpen`), media in a player, anything else described. A `reveal` shows the source
+ * opening through `onOpen`, or edited visually), media in a player, anything else described. A `reveal` shows the source
  * with that place selected.
  */
 
@@ -27,13 +29,28 @@ type Props = {path: string; reveal: EditorReveal | null; onDirtyChange: (dirty: 
 export const FileViewer = ({path, reveal, onDirtyChange, onOpen}: Props) => {
   const {t} = useI18n();
   const editor = useFileEditor(path);
-  const [preview, setPreview] = useState(isMarkdown(path) && reveal === null);
-  // React's "adjust state on prop change" pattern: a hit in this file shows the source.
+  const {refresh} = editor;
+  const {watchFiles} = useCards();
+  useEffect(() => watchFiles((paths) => {
+    if (paths === null || paths.includes(path)) {
+      refresh();
+    }
+  }), [watchFiles, path, refresh]);
+  const [mode, setMode] = useState<MarkdownMode>(() => isMarkdown(path) && reveal === null ? openingMode(path, "document") : "source");
+  const show = (next: MarkdownMode): void => {
+    editor.settle();
+    rememberMode("document", next);
+    setMode(next);
+  };
+  // A hit in this file shows the source; the editor gets the place only once it is visible and has the visual editor's edits.
   const [revealed, setRevealed] = useState(reveal);
-  if (reveal !== revealed) {
-    setRevealed(reveal);
-    setPreview(false);
-  }
+  useEffect(() => {
+    if (reveal !== revealed) {
+      editor.settle();
+      setMode("source");
+      setRevealed(reveal);
+    }
+  });
   const [historyOpen, setHistoryOpen] = useState(false);
   const [reverting, setReverting] = useState(false);
   useEffect(() => onDirtyChange(editor.dirty), [editor.dirty, onDirtyChange]);
@@ -54,7 +71,7 @@ export const FileViewer = ({path, reveal, onDirtyChange, onOpen}: Props) => {
           <p className="mono-id">{kindLabel(view.kind, t)} · {bytes(view.bytes)} · {dateTime(view.modifiedAt, t.locale)}</p>
         </div>
         <div className="row">
-          {editable && isMarkdown(view.path) && <ModeToggle preview={preview} onChange={setPreview} />}
+          {editable && isMarkdown(view.path) && <ModeToggle path={view.path} mode={mode} onChange={show} />}
           <a className="btn" href={view.url} target="_blank" rel="noreferrer">{t.open}</a>
           {editable && (
             <>
@@ -70,7 +87,7 @@ export const FileViewer = ({path, reveal, onDirtyChange, onOpen}: Props) => {
       <ConflictNotice editor={editor} />
       <ErrorLine error={editor.actionError} />
       {editor.notice !== null && <p className="notice">{editor.notice}</p>}
-      <FileBody editor={editor} preview={preview && isMarkdown(view.path)} reveal={reveal} onOpen={onOpen} />
+      <FileBody editor={editor} mode={mode} reveal={revealed} onOpen={onOpen} />
       {reverting && (
         <Dialog title={t.revertTitle} confirmLabel={t.revertConfirm} destructive onConfirm={async () => editor.revert()} onClose={() => setReverting(false)}>
           <p>{t.revertBody(view.path)}</p>

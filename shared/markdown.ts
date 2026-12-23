@@ -49,8 +49,11 @@ export const withFields = (text: string, fields: Record<string, unknown>): strin
   return `---\n${doc.toString({lineWidth: 0, flowCollectionPadding: false})}---\n${match === null ? text : text.slice(match[0].length)}`;
 };
 
+/** A frontmatter block (or nothing) and a body as one text; a file may end right at the closing "---". */
+export const withHead = (head: string, body: string): string => head + (head === "" || head.endsWith("\n") || body === "" ? "" : "\n") + body;
+
 /** `text` with its body replaced; the frontmatter block stays byte for byte. */
 export const withBody = (text: string, body: string): string => {
   const match = BLOCK.exec(text);
-  return match === null ? body : text.slice(0, match[0].length) + body;
+  return match === null ? body : withHead(match[0], body);
 };

@@ -40,13 +40,19 @@ export const CardDetail = ({card, cls, index, movedAway, onDirtyChange, onDelete
   const [historyOpen, setHistoryOpen] = useState(false);
   useLeaveGuard(editor.dirty ? t.unsavedBody(card.path) : null);
   useEffect(() => onDirtyChange(editor.dirty), [editor.dirty, onDirtyChange]);
-  // Someone else wrote it (an agent, the kanban) and nothing is pending here: show their version.
+  // The class may break while the form holds edits: it stays on the last good schema until they are saved.
+  const [lastSchema, setLastSchema] = useState(cls.schema);
+  if (cls.schema !== null && cls.schema !== lastSchema) {
+    setLastSchema(cls.schema);
+  }
+  const schema = cls.schema ?? (editor.dirty ? lastSchema : null);
+  // Someone else wrote it (an agent, the kanban): show their version once nothing is pending here.
   const newerOnDisk = editor.view !== null && card.modifiedAt > editor.view.modifiedAt;
   useEffect(() => {
-    if (newerOnDisk && !editor.dirty && !editor.busy) {
-      editor.reload();
+    if (newerOnDisk) {
+      editor.refresh();
     }
-  }, [newerOnDisk, editor.dirty, editor.busy, editor.reload]);
+  }, [newerOnDisk, card.modifiedAt, editor.refresh]);
   if (editor.loadError !== null) {
     return <ErrorLine error={editor.loadError} />;
   }
@@ -64,7 +70,7 @@ export const CardDetail = ({card, cls, index, movedAway, onDirtyChange, onDelete
         </div>
         <div className="row">
           <button type="button" className={historyOpen ? "btn btn-ink" : "btn"} aria-pressed={historyOpen} onClick={() => setHistoryOpen(!historyOpen)}>{t.backups}</button>
-          <FormRawControls editor={editor} path={card.path} tab={tab} formDisabled={cls.schema === null} onTab={setTab} />
+          <FormRawControls editor={editor} path={card.path} tab={tab} formDisabled={schema === null} onTab={setTab} />
         </div>
       </div>
       {movedAway && <p className="conflict">{t.cardMovedOnDisk(card.path)}</p>}
@@ -73,8 +79,8 @@ export const CardDetail = ({card, cls, index, movedAway, onDirtyChange, onDelete
       {editor.notice !== null && <p className="notice">{editor.notice}</p>}
       <div className="card-detail">
         <div className="card-main">
-          {tab === "form" && cls.schema !== null ? <CardForm editor={editor} schema={cls.schema} choicesFor={(name) => choicesFor(name, cls, index)} />
-            : <FileBody editor={editor} preview={false} reveal={null} onOpen={() => undefined /* the raw tab never previews */} />}
+          {tab === "form" && schema !== null ? <CardForm editor={editor} schema={schema} choicesFor={(name) => choicesFor(name, cls, index)} />
+            : <FileBody editor={editor} mode="source" reveal={null} onOpen={() => undefined /* the raw tab is always the source */} />}
         </div>
         <aside className="card-side">
           {card.errors.length > 0 && (

@@ -13,7 +13,7 @@ RemotionLab admin panelinden (industrial-mono) gelir; generic modülleri oradan 
 | Dağıtım | Panel kodu pakette yaşar; projeye sadece veri yazılır. npm'de public `orange-factory` (MIT): panel `npx orange-factory` (sürümsüz), agent'ların kart komutu `npx -y orange-factory@<sürüm>` (exact pin, HD-002). Yayın CI'dan (§8) |
 | Kod kaynağı | RemotionLab `admin/` generic kısımları port edilir; jobs/gates/videos/channels çıkar. RemotionLab'a dokunulmaz |
 | Stack (varsayım) | Node ≥ 22, Hono, Vite + React 19 + TS. Server derlenmiş JS olarak paketlenir |
-| Editör | Monaco: her dilde renklendirme. Language service yalnız JSON'da (renk + sözdizimi hatası; worker ilk JSON dosyasında yüklenir); TS / CSS / HTML / YAML'da yok |
+| Editör | Monaco: her dilde renklendirme. Language service yalnız JSON'da (renk + sözdizimi hatası; worker ilk JSON dosyasında yüklenir); TS / CSS / HTML / YAML'da yok. Markdown'da ayrıca görsel editör: Milkdown Crepe (§3.4), kendi chunk'ında, ilk açılışta yüklenir |
 | UI dili | TR + EN (i18n, tipli sözlük, kütüphane yok) |
 | Tema | RemotionLab industrial-mono; Sistem (varsayılan) / Açık / Koyu, seçim tarayıcıda (panel başına) |
 | Port | Proje başı panel; port `4300 + sha256(yol) % 700`, doluysa sıradaki boş port (en çok 50 deneme). Çalışan paneller `~/.orange-factory/panels/`'ta kayıtlı; sidebar'dan birbirine geçilir (§7) |
@@ -26,7 +26,7 @@ flowchart LR
   subgraph pkg["orange-factory paketi"]
     cli["bin: orange-factory<br/>serve · validate · card new · hooks install"]
     server["server (Hono)<br/>cards · sessions · files · git · usage"]
-    web["web (Vite + React)<br/>Monaco · MD preview · views"]
+    web["web (Vite + React)<br/>Monaco · Milkdown · MD preview · views"]
     tpl["templates/<br/>skills · agents · cards"]
     hk["dist/server/hooks/<br/>derlenmiş hook script'leri"]
   end
@@ -159,11 +159,17 @@ yenisini ekle, kartları taşı, eskisini sil.
 - **Ağaç/liste**: grup klasörleriyle.
 - **Timeline**: `timeline.start/end` tarih alanları.
 - **Kart detayı**: "Form" sekmesi (şemadan: enum → select, boolean → checkbox, `format: date` → tarih,
-  relation → id seçici; nesne ve nesne listesi salt okunur, Ham'da düzenlenir; gövde önizleme ↔ Monaco,
-  önizlemeyle açılır) ve "Ham" sekmesi (tüm md Monaco'da). Kart
+  relation → id seçici; nesne ve nesne listesi salt okunur, Ham'da düzenlenir; gövde Editör / Önizleme /
+  Kaynak) ve "Ham" sekmesi (tüm md Monaco'da). Kart
   Form sekmesiyle açılır (şeması bozuk sınıfta Ham). Yanda ilişkiler +
   backlink'ler. Kaydetme Dosyalar'daki version-checked save'i kullanır, yedek `cache/`'e; "Yedekler" düğmesi
   Dosyalar'daki yedek listesini (göster, geri yükle) editörün altında açar.
+- **Markdown modları** (Dosyalar'daki `.md`, kart gövdesi, yeni kart formu; [[STORY-008]], [[SPEC-005]]): Editör (görsel),
+  Önizleme, Kaynak (Monaco). Son seçim tarayıcıda hatırlanır; ilk açılış Önizleme, yeni kartta Kaynak (yeni kartta Önizleme
+  hatırlanmaz). Agent ve skill dosyalarında Editör yok.
+  - Editördeki değişiklik hemen "kaydedilmemiş" sayılır; markdown'ı yalnız Kaydet, ⌘S ve mod ya da sekme değişiminde alınır
+    (`web/src/files/useHeldEdits.ts`). Frontmatter ile gövdenin baş ve sondaki boş satırları editöre verilmez.
+  - Editör yüklenemezse yerinde hata kutusu çıkar, metin Kaynak'ta durur.
 - **Wiki-link**: önizlemede `[[SPEC-012]]` kart detayına link olur (kod bloklarında değil).
 - **Medya**: önizlemede `![](…)` uzantıya göre görsel, video (mp4 / mov / webm / m4v) ya da ses (mp3 / wav / m4a /
   ogg / flac / aac) oynatıcısı olur. Yol dosyaya göre, baştaki `/` proje köküne göre; http(s) URL olduğu gibi,
@@ -179,7 +185,7 @@ yenisini ekle, kartları taşı, eskisini sil.
   kart tek seferde oluşur. Id, dosya adı ve `created` server'dan gelir; `fields` içinde şemada olmayan alan,
   `title` ya da `created` 400 alır ve dosya yazılmaz. İsteğe bağlı alan `null` gelirse karta yazılmaz (default'u da).
   `card new` alansız ve gövdesiz oluşturur.
-- **Yeni kart formu** (panel, [[MD-025]]) şemadan çıkar: başlık, zorunlu alanlar, isteğe bağlı alanlar, gövde (Kaynak / Önizleme).
+- **Yeni kart formu** (panel, [[MD-025]]) şemadan çıkar: başlık, zorunlu alanlar, isteğe bağlı alanlar, gövde (Editör / Önizleme / Kaynak).
   Rollü sınıflarda yalnız zorunlu alanlar sorulur (`status` hariç); `created` hiç sorulmaz. Zorunlu alan boşsa kart
   oluşmaz, hata alanın altında çıkar; nesne listesi (HD `options`) salt okunurdur ve engellemez. Bir şey yazıldıysa
   Esc, Vazgeç, arka plan tıklaması ve sayfadan ayrılma önce sorar.
@@ -578,6 +584,8 @@ flowchart LR
   render çıktıları gibi).
 - Kullanıcı seviyesi: `~/` ile başlayan yol yalnız bilinen hesapların (`claudeConfigDirs`) `agents/` ve `skills/`
   klasörlerinde kabul edilir; realpath de bu köklerden birinin içinde kalmalı (dışarı giden symlink 403).
+- Açık dosya diskte değişirse: kaydedilmemiş düzenleme yoksa yeni hali yüklenir (`/api/events`), varsa düzenleme kalır ve
+  kayıt çakışma uyarısı verir.
 - Kayıt: diskteki versiyondan başlamalı (yoksa 409 `changed_on_disk`); eski içerik önce `cache/history`'ye yedeklenir.
 - Silme: aynı versiyon kontrolü, önce yedek; geri alma yedeği yazar, o yolda dosya varsa 409. Oluşturma
   (yeni kart, geri alma, slug) var olan dosyanın üstüne asla yazmaz (`wx` / hard link) ve klasör zaten olmalı.

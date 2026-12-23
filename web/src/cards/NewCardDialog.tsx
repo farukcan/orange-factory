@@ -5,6 +5,7 @@ import {messageOf, postJson} from "../api";
 import {Dialog} from "../components/Dialog";
 import {ModalFrame} from "../components/ModalFrame";
 import {ErrorLine} from "../components/ui";
+import {useHeldEdits} from "../files/useHeldEdits";
 import {useI18n} from "../i18n/context";
 import {cardHref, navigate, useLeaveGuard} from "../router";
 import {BodyEditor} from "./BodyEditor";
@@ -25,6 +26,7 @@ export const NewCardDialog = ({cls, settings, schema, onClose}: Props) => {
   const fields = newCardFields(schema, settings.role);
   const [values, setValues] = useState(() => startValues(fields));
   const [body, setBody] = useState("");
+  const {hold, settle} = useHeldEdits(body, setBody);
   const [touched, setTouched] = useState(false);
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -51,7 +53,7 @@ export const NewCardDialog = ({cls, settings, schema, onClose}: Props) => {
     setBusy(true);
     setError(null);
     try {
-      const created = await postJson<CardRef>("/api/cards/new", {classPath: cls.path, title, fields: sentFields(fields, values), body});
+      const created = await postJson<CardRef>("/api/cards/new", {classPath: cls.path, title, fields: sentFields(fields, values), body: settle()});
       await refresh();
       flushSync(onClose); // takes the leave guard down before the page changes
       navigate(cardHref(created.id));
@@ -78,7 +80,8 @@ export const NewCardDialog = ({cls, settings, schema, onClose}: Props) => {
             })}
           </div>
           <p className="mono-id">{cls.path}/{settings.prefix}-NNN{title === "" ? "" : `-${slugify(title)}`}.md</p>
-          <BodyEditor path={`${cls.path}/${settings.prefix}-NNN.md`} docKey="new" text={body} opensRendered={false} onSave={() => void create()}
+          <BodyEditor path={`${cls.path}/${settings.prefix}-NNN.md`} docKey="new" text={body} place="new-card" merge={(_text, next) => next} onSave={() => void create()}
+            held={{hold: (write) => { hold(write); if (write !== null) { setTouched(true); } }, settle}}
             onChange={(text) => { setBody(text); setTouched(true); }} />
         </div>
         <ErrorLine error={error} />

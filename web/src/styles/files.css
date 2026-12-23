@@ -23,6 +23,7 @@
 .file-bar { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; background: var(--cell); border: 1px solid var(--line); padding: 10px 12px; }
 .file-path { font-weight: 500; word-break: break-all; }
 .editor-box { height: 70vh; border: 1px solid var(--line); background: var(--cell); }
+.visual-body { height: 100%; }
 .editor-box.short { height: 36vh; }
 .code-host { height: 100%; }
 .file-media { max-width: 100%; max-height: 70vh; border: 1px solid var(--line); background: var(--code-bg); display: block; }

@@ -136,10 +136,11 @@ export const tr = {
   undoDelete: "Geri getir",
   undoDeleteBody: (path: string): string => `${path} yedeğinden geri yazılacak (o yolda yeni bir dosya varsa yazılmaz).`,
   // Markdown preview
+  viewVisual: "Editör",
   viewSource: "Kaynak",
   viewPreview: "Önizleme",
   viewLabel: "Görünüm",
-  previewFailed: (message: string): string => `Önizleme çizilemedi: ${message}`,
+  previewFailed: (message: string): string => `İçerik gösterilemedi: ${message}`,
   frontmatterFields: (count: number): string => `frontmatter · ${count} alan`,
   frontmatterInvalid: (message: string): string => `Frontmatter geçerli YAML değil: ${message}`,
   yes: "evet",

@@ -11,13 +11,17 @@ type Props = {editor: FileEditor; path: string; tab: EditTab; formDisabled: bool
 
 export const FormRawControls = ({editor, path, tab, formDisabled, onTab}: Props) => {
   const {t} = useI18n();
+  const show = (next: EditTab): void => {
+    editor.settle();
+    onTab(next);
+  };
   const [reverting, setReverting] = useState(false);
   return (
     <div className="row">
       <span className="mode-toggle" role="group" aria-label={t.viewLabel}>
         <button type="button" className={tab === "form" ? "btn btn-ink" : "btn"} aria-pressed={tab === "form"} disabled={formDisabled}
-          onClick={() => onTab("form")}>{t.tabForm}</button>
-        <button type="button" className={tab === "raw" ? "btn btn-ink" : "btn"} aria-pressed={tab === "raw"} onClick={() => onTab("raw")}>{t.tabRaw}</button>
+          onClick={() => show("form")}>{t.tabForm}</button>
+        <button type="button" className={tab === "raw" ? "btn btn-ink" : "btn"} aria-pressed={tab === "raw"} onClick={() => show("raw")}>{t.tabRaw}</button>
       </span>
       <button type="button" className="btn" disabled={!editor.dirty || editor.busy} onClick={() => setReverting(true)}>{t.revert}</button>
       <button type="button" className="btn btn-primary" disabled={!editor.dirty || editor.busy} onClick={() => void editor.run({kind: "save"})}>
