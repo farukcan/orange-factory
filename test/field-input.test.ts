@@ -2,6 +2,7 @@ import {createElement} from "react";
 import {renderToStaticMarkup} from "react-dom/server";
 import {afterAll, describe, expect, it, vi} from "vitest";
 import type {SchemaProperty} from "../shared/cards.js";
+import {isNumberField, parseNumber} from "../web/src/cards/field-value.js";
 import {FieldInput} from "../web/src/cards/FieldInput.js";
 import {I18nProvider} from "../web/src/i18n/context.js";
 
@@ -17,6 +18,31 @@ const render = (property: SchemaProperty, value: unknown): string => renderToSta
   createElement(FieldInput, {name: "field", property, value, choices: null, note: null, error: null, errorRoom: false, onChange: () => undefined})));
 
 afterAll(() => vi.unstubAllGlobals());
+
+describe("number field in the card form", () => {
+  it.each([["abc", "abc"], ["1e", "1e"], ["1e999", "1e999"], ["", undefined], ["  ", undefined], ["5", 5], ["0", 0]])("%j is read as %j", (text, value) => {
+    expect(parseNumber(text)).toBe(value);
+  });
+
+  it.each(["abc", "1e"])("keeps %j in the box with an error under it", (value) => {
+    const html = render({type: "integer"}, value);
+    expect(html).toContain(`value="${value}"`);
+    expect(html).toContain('aria-invalid="true"');
+    expect(html).toContain("This field must be a number");
+  });
+
+  it.each<[SchemaProperty, unknown]>([[{type: "integer"}, 5], [{type: "integer"}, undefined], [{type: ["integer", "string"]}, "abc"], [{enum: ["a"]}, "a"]])(
+    "shows no error: %j with %j", (property, value) => {
+      expect(render(property, value)).not.toContain("aria-invalid");
+    });
+});
+
+describe("fields that keep room for the number error", () => {
+  it.each<[SchemaProperty, boolean]>([[{type: "integer"}, true], [{type: ["number", "null"]}, true], [{type: ["integer", "string"]}, false],
+    [{type: "integer", enum: [1, 2]}, false], [{type: "string"}, false]])("%j: %j", (property, keeps) => {
+    expect(isNumberField(property)).toBe(keeps);
+  });
+});
 
 describe("list field in the card form", () => {
   it.each([

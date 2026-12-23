@@ -1,5 +1,5 @@
 import type {Card, CardClass, CardIndex, CardSchema, ClassRole, SchemaProperty} from "../../../shared/cards";
-import {isReadOnly} from "./FieldInput";
+import {isNotNumber, isReadOnly} from "./field-value";
 
 /** What the new card form asks, what it starts with and what it sends (MD-025). Pure. */
 
@@ -30,6 +30,10 @@ const isEmpty = (value: unknown): boolean =>
 /** Required fields still empty; one the form cannot fill (a list of objects) does not count. */
 export const missingFields = (fields: NewCardField[], values: FieldValues): string[] => fields
   .filter(({name, property, required}) => required && !isReadOnly(property, values[name]) && isEmpty(values[name])).map(({name}) => name);
+
+/** A number field holds text: the card cannot be created. */
+export const hasTextAsNumber = (fields: NewCardField[], values: FieldValues): boolean =>
+  fields.some(({name, property}) => isNotNumber(property, values[name]));
 
 /** The request's `fields`: null for an emptied one, so its default does not come back. */
 export const sentFields = (fields: NewCardField[], values: FieldValues): FieldValues => Object.fromEntries(fields

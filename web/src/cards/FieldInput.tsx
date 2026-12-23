@@ -2,14 +2,15 @@ import {useId} from "react";
 import type {Card, SchemaProperty} from "../../../shared/cards";
 import {useI18n} from "../i18n/context";
 import {valueText} from "./cells";
+import {isNotNumber, isReadOnly, parseNumber, typeOf} from "./field-value";
 
 /**
  * One frontmatter field as a form control, picked from its schema: enum → select, boolean →
  * checkbox, `format: date` → date, relation → id select, number, list (comma separated), text.
- * `note` stands beside the name, `error` under the control; `errorRoom` keeps that line's place while
- * there is no error, so nothing moves when one goes (a button that moves while pressed loses its
- * click). `undefined` from `onChange` removes the field. Objects and lists of objects stay read-only
- * here (Raw tab).
+ * `note` stands beside the name, `error` under the control (text in a number field shows its own);
+ * `errorRoom` keeps that line's place while there is no error, so nothing moves when one goes (a button
+ * that moves while pressed loses its click). `undefined` from `onChange` removes the field. Objects and
+ * lists of objects stay read-only here (Raw tab).
  */
 
 type Props = {
@@ -25,21 +26,6 @@ type Props = {
 
 /** Ties a control to the error under it. */
 type Invalid = {"aria-invalid": true; "aria-describedby": string} | null;
-
-const typeOf = (property: SchemaProperty): string | undefined =>
-  (Array.isArray(property.type) ? property.type.find((type) => type !== "null") : property.type);
-
-/** The comma box would turn these into plain texts. */
-const holdsObjects = (property: SchemaProperty, value: unknown): boolean =>
-  (property.items !== undefined && typeOf(property.items) === "object")
-  || (Array.isArray(value) && value.some((item) => typeof item === "object" && item !== null));
-
-/** No control for it here: an object, a list with objects, or a value that turned out to be one. */
-export const isReadOnly = (property: SchemaProperty, value: unknown): boolean => {
-  const type = typeOf(property);
-  return property.enum === undefined && type !== "boolean" && type !== "number" && type !== "integer"
-    && (type === "object" || (type === "array" ? holdsObjects(property, value) : typeof value === "object" && value !== null));
-};
 
 /** Typed into a box, applied when the box is left: a list or a number is not whole while being typed. */
 const OnBlur = ({value, invalid, parse}: {value: string; invalid: Invalid; parse: (text: string) => unknown}) => (
@@ -73,9 +59,7 @@ const Control = ({property, value, choices, invalid, onChange}: Pick<Props, "pro
     return <OnBlur invalid={invalid} value={valueText(value, t.yes, t.no)} parse={(text) => onChange(text.split(",").map((item) => item.trim()).filter((item) => item !== ""))} />;
   }
   if (type === "number" || type === "integer") {
-    // Not a number: nothing is written (the box shows the saved value again on the next render).
-    return <OnBlur invalid={invalid} value={valueText(value, t.yes, t.no)} parse={(text) => text.trim() === "" ? onChange(undefined)
-      : Number.isNaN(Number(text)) ? undefined : onChange(Number(text))} />;
+    return <OnBlur invalid={invalid} value={valueText(value, t.yes, t.no)} parse={(text) => onChange(parseNumber(text))} />;
   }
   const change = (text: string): void => onChange(text === "" ? undefined : text);
   // Text wraps and grows (a long description stays readable); Enter does not add a line.
@@ -85,15 +69,17 @@ const Control = ({property, value, choices, invalid, onChange}: Pick<Props, "pro
 };
 
 export const FieldInput = ({name, property, value, choices, note, error, errorRoom, onChange}: Props) => {
+  const {t} = useI18n();
   const errorId = useId();
+  const shownError = error ?? (isNotNumber(property, value) ? t.fieldNotNumber : null);
   return (
     <div className="field">
       <label className="field" title={property.description}>
         <span><span className="label" lang="en">{name}</span>{note !== null && <span className="mono-id"> · {note}</span>}</span>
         <Control property={property} value={value} choices={choices} onChange={onChange}
-          invalid={error === null ? null : {"aria-invalid": true, "aria-describedby": errorId}} />
+          invalid={shownError === null ? null : {"aria-invalid": true, "aria-describedby": errorId}} />
       </label>
-      {(error !== null || errorRoom) && <p id={errorId} className="bad-text">{error ?? "\u00a0"}</p>}
+      {(shownError !== null || errorRoom) && <p id={errorId} className="bad-text">{shownError ?? "\u00a0"}</p>}
     </div>
   );
 };

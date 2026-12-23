@@ -1,6 +1,6 @@
 import {afterAll, describe, expect, it, vi} from "vitest";
 import type {CardSchema} from "../shared/cards.js";
-import {missingFields, newCardFields, sentFields, startValues} from "../web/src/cards/new-card.js";
+import {hasTextAsNumber, missingFields, newCardFields, sentFields, startValues} from "../web/src/cards/new-card.js";
 
 // The router reads the address when it loads, so these must exist before the imports run.
 vi.hoisted(() => {
@@ -39,6 +39,12 @@ describe("fields of the new card form", () => {
 
   it("starts with the defaults, a required checkbox as no", () => {
     expect(startValues(newCardFields(JOB, null))).toEqual({status: "todo", size: 3, urgent: false});
+  });
+});
+
+describe("text in a number field", () => {
+  it.each([["abc", true], ["1e", true], [5, false], [undefined, false]])("%j stops the card: %j", (size, stops) => {
+    expect(hasTextAsNumber(newCardFields(JOB, null), {title: "A", size})).toBe(stops);
   });
 });
 

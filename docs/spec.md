@@ -159,8 +159,8 @@ yenisini ekle, kartları taşı, eskisini sil.
 - **Ağaç/liste**: grup klasörleriyle.
 - **Timeline**: `timeline.start/end` tarih alanları.
 - **Kart detayı**: "Form" sekmesi (şemadan: enum → select, boolean → checkbox, `format: date` → tarih,
-  relation → id seçici; nesne ve nesne listesi salt okunur, Ham'da düzenlenir; gövde Editör / Önizleme /
-  Kaynak) ve "Ham" sekmesi (tüm md Monaco'da). Kart
+  relation → id seçici; sayı kutusuna yazılan metin atılmaz, değer olur ve altında hata çıkar; nesne ve
+  nesne listesi salt okunur, Ham'da düzenlenir; gövde Editör / Önizleme / Kaynak) ve "Ham" sekmesi (tüm md Monaco'da). Kart
   Form sekmesiyle açılır (şeması bozuk sınıfta Ham). Yanda ilişkiler +
   backlink'ler. Kaydetme Dosyalar'daki version-checked save'i kullanır, yedek `cache/`'e; "Yedekler" düğmesi
   Dosyalar'daki yedek listesini (göster, geri yükle) editörün altında açar.
@@ -186,9 +186,9 @@ yenisini ekle, kartları taşı, eskisini sil.
   `title` ya da `created` 400 alır ve dosya yazılmaz. İsteğe bağlı alan `null` gelirse karta yazılmaz (default'u da).
   `card new` alansız ve gövdesiz oluşturur.
 - **Yeni kart formu** (panel, [[MD-025]]) şemadan çıkar: başlık, zorunlu alanlar, isteğe bağlı alanlar, gövde (Editör / Önizleme / Kaynak).
-  Rollü sınıflarda yalnız zorunlu alanlar sorulur (`status` hariç); `created` hiç sorulmaz. Zorunlu alan boşsa kart
-  oluşmaz, hata alanın altında çıkar; nesne listesi (HD `options`) salt okunurdur ve engellemez. Bir şey yazıldıysa
-  Esc, Vazgeç, arka plan tıklaması ve sayfadan ayrılma önce sorar.
+  Rollü sınıflarda yalnız zorunlu alanlar sorulur (`status` hariç); `created` hiç sorulmaz. Zorunlu alan boşsa ya da
+  sayı alanında metin varsa kart oluşmaz, hata alanın altında çıkar; nesne listesi (HD `options`) salt okunurdur ve
+  engellemez. Bir şey yazıldıysa Esc, Vazgeç, arka plan tıklaması ve sayfadan ayrılma önce sorar.
 - **Silme**: önce `cache/history`'ye yedek, panel "geri al" sunar.
 - **Slug yenileme**: başlık değişince dosya adındaki slug başlıkla eşitlenir; id ve wiki-link'ler değişmez.
 - Gruba taşıma ve grup oluşturma panelde yok (Dosyalar / agent yapar).

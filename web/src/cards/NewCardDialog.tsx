@@ -10,8 +10,9 @@ import {useI18n} from "../i18n/context";
 import {cardHref, navigate, useLeaveGuard} from "../router";
 import {BodyEditor} from "./BodyEditor";
 import {useCards} from "./CardsContext";
-import {FieldInput, isReadOnly} from "./FieldInput";
-import {choicesFor, missingFields, newCardFields, sentFields, startValues} from "./new-card";
+import {isNumberField, isReadOnly} from "./field-value";
+import {FieldInput} from "./FieldInput";
+import {choicesFor, hasTextAsNumber, missingFields, newCardFields, sentFields, startValues} from "./new-card";
 
 /**
  * A new card: its class's fields and the body, written in one request; the server picks the id and
@@ -31,7 +32,7 @@ export const NewCardDialog = ({cls, settings, schema, onClose}: Props) => {
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [refusals, setRefusals] = useState(0); // Create pressed with a required field empty
+  const [refusals, setRefusals] = useState(0); // Create pressed with a required field empty or text in a number field
   const form = useRef<HTMLDivElement>(null);
   useLeaveGuard(touched ? t.newCardUnsaved : null);
   useEffect(() => {
@@ -46,9 +47,8 @@ export const NewCardDialog = ({cls, settings, schema, onClose}: Props) => {
     if (busy) {
       return; // ⌘S in the body while the request runs
     }
-    if (missing.length > 0) {
-      setRefusals(refusals + 1);
-      return;
+    if (missing.length > 0 || hasTextAsNumber(fields, values)) {
+      return setRefusals(refusals + 1);
     }
     setBusy(true);
     setError(null);
@@ -75,7 +75,7 @@ export const NewCardDialog = ({cls, settings, schema, onClose}: Props) => {
               return (
                 <FieldInput key={name} name={name} property={property} value={values[name]} choices={index === null ? null : choicesFor(name, cls, index)}
                   note={notes.length === 0 ? null : notes.join(" · ")} error={refusals > 0 && missing.includes(name) ? t.fieldEmpty : null}
-                  errorRoom={refusals > 0 && required} onChange={(value) => setValues((current) => ({...current, [name]: value}))} />
+                  errorRoom={(refusals > 0 && required) || isNumberField(property) /* its error comes and goes before a refusal too */} onChange={(value) => setValues((current) => ({...current, [name]: value}))} />
               );
             })}
           </div>
