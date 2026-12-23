@@ -3,7 +3,7 @@ import {renderToStaticMarkup} from "react-dom/server";
 import {afterAll, describe, expect, it, vi} from "vitest";
 import type {SchemaProperty} from "../shared/cards.js";
 import {isNumberField, parseNumber} from "../web/src/cards/field-value.js";
-import {FieldInput} from "../web/src/cards/FieldInput.js";
+import {FieldInput, oneLine} from "../web/src/cards/FieldInput.js";
 import {I18nProvider} from "../web/src/i18n/context.js";
 
 // The router reads the address when it loads, so these must exist before the imports run.
@@ -58,6 +58,12 @@ describe("list field in the card form", () => {
 
   it.each([[["developer", "qa"], "developer, qa"], [undefined, ""]])("stays a comma box for plain texts: %j", (value, shown) => {
     expect(render({type: "array", items: {type: "string"}}, value)).toContain(`<input type="text" value="${shown}"`);
+  });
+});
+
+describe("text pasted into a one-line field", () => {
+  it.each([["bir\niki", "bir iki"], ["bir\r\n\r\n  iki", "bir iki"], ["\niki", " iki"], ["bir\n", "bir "], ["a  b", "a  b"]])("%j → %j", (pasted, shown) => {
+    expect(oneLine(pasted)).toBe(shown);
   });
 });
 

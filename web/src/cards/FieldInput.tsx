@@ -1,4 +1,4 @@
-import {useId} from "react";
+import {useId, type ClipboardEvent} from "react";
 import type {Card, SchemaProperty} from "../../../shared/cards";
 import {useI18n} from "../i18n/context";
 import {valueText} from "./cells";
@@ -33,6 +33,19 @@ const OnBlur = ({value, invalid, parse}: {value: string; invalid: Invalid; parse
     onKeyDown={(event) => event.key === "Enter" && event.currentTarget.blur()} />
 );
 
+/** Line breaks become spaces, at the ends too: the text beside the caret must not join the pasted word. */
+export const oneLine = (text: string): string => text.replace(/\s*[\r\n]+\s*/g, " ");
+
+/** Folds only the pasted text: line breaks the value already has stay. */
+const pasteOneLine = (event: ClipboardEvent<HTMLTextAreaElement>): void => {
+  const text = event.clipboardData.getData("text/plain");
+  if (/[\r\n]/.test(text)) {
+    event.preventDefault();
+    // Deprecated, but the only insert that keeps the caret, undo and the input event.
+    document.execCommand("insertText", false, oneLine(text));
+  }
+};
+
 const Control = ({property, value, choices, invalid, onChange}: Pick<Props, "property" | "value" | "choices" | "onChange"> & {invalid: Invalid}) => {
   const {t} = useI18n();
   const type = typeOf(property);
@@ -62,10 +75,10 @@ const Control = ({property, value, choices, invalid, onChange}: Pick<Props, "pro
     return <OnBlur invalid={invalid} value={valueText(value, t.yes, t.no)} parse={(text) => onChange(parseNumber(text))} />;
   }
   const change = (text: string): void => onChange(text === "" ? undefined : text);
-  // Text wraps and grows (a long description stays readable); Enter does not add a line.
+  // Text wraps and grows (a long description stays readable); neither Enter nor a paste adds a line.
   return property.format === "date" ? <input {...invalid} type="date" value={valueText(value, t.yes, t.no)} onChange={(event) => change(event.target.value)} />
     : <textarea {...invalid} className="field-text" rows={1} value={valueText(value, t.yes, t.no)} onChange={(event) => change(event.target.value)}
-      onKeyDown={(event) => event.key === "Enter" && event.preventDefault()} />;
+      onKeyDown={(event) => event.key === "Enter" && event.preventDefault()} onPaste={pasteOneLine} />;
 };
 
 export const FieldInput = ({name, property, value, choices, note, error, errorRoom, onChange}: Props) => {
