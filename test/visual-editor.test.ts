@@ -118,6 +118,37 @@ describe("visual editor round trip", () => {
   });
 });
 
+describe("visual editor line endings", () => {
+  /** `body` with an "x" typed at the end of every block. */
+  const typedIn = async (body: string): Promise<string> => {
+    const parts = bodyParts(body);
+    const builder = await opened(parts.core);
+    builder.editor.action((ctx) => {
+      const state = ctx.get(editorStateCtx);
+      ctx.set(editorStateCtx, state.apply(textEnds(state.doc).reverse().reduce((tr, end) => tr.insertText("x", end), state.tr)));
+    });
+    return joinedBody(parts, builder.getMarkdown());
+  };
+
+  it("stay CRLF in a CRLF body, in code and in the blank lines between blocks too", async () => {
+    const written = await typedIn("\r\n# T\r\n\r\nline\r\n\r\n```ts\r\na\r\nb\r\n```\r\n\r\n* a\r\n* b\r\n");
+    expect(written).toContain("# Tx\r\n\r\nlinex\r\n\r\n```ts\r\na\r\nbx\r\n```\r\n");
+    expect(written.replaceAll("\r\n", "")).not.toMatch(/[\r\n]/);
+  });
+
+  it("stay CRLF in the crlf sample", async () => {
+    const written = await typedIn(SAMPLES.find(([name]) => name === "crlf")![1]);
+    expect(written.replaceAll("\r\n", "")).not.toMatch(/[\r\n]/);
+  });
+
+  it("stay as they were in the untouched blocks of a body that mixes both", () => {
+    const body = "a\r\nb\r\n\r\nc\nd\n";
+    const parts = bodyParts(body);
+    expect(joinedBody(parts, parts.core)).toBe(body);
+    expect(joinedBody(parts, `${parts.core}x`)).toBe("a\r\nb\r\n\r\nc\ndx\n");
+  });
+});
+
 describe("visual editor empty paragraphs", () => {
   /** What is written once the first text equal to `text` is deleted. */
   const without = async (core: string, text: string): Promise<string> => {

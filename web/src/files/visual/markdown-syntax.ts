@@ -70,15 +70,20 @@ export const codeBlockWithMeta = codeBlockSchema.extendSchema((base) => (ctx) =>
   };
 });
 
-export type BodyParts = {lead: string; core: string; tail: string};
+export type BodyParts = {lead: string; core: string; tail: string; eol: "\n" | "\r\n"};
 
-/** A body and the blank lines around it; the first line's indentation stays with the body. */
+/**
+ * A body and the blank lines around it; the first line's indentation stays with the body. The parts of a
+ * CRLF body have LF, which is all the editor writes; one that mixes both keeps its line endings as they are.
+ */
 export const bodyParts = (body: string): BodyParts => {
-  const lead = /^(?:[ \t]*\r?\n)*/.exec(body)?.[0] ?? "";
-  const core = body.slice(lead.length).trimEnd();
-  return {lead, core, tail: body.slice(lead.length + core.length)};
+  const eol = body.includes("\n") && !/(?<!\r)\n/.test(body) ? "\r\n" : "\n";
+  const text = body.replaceAll(eol, "\n");
+  const lead = /^(?:[ \t]*\r?\n)*/.exec(text)?.[0] ?? "";
+  const core = text.slice(lead.length).trimEnd();
+  return {lead, core, tail: text.slice(lead.length + core.length), eol};
 };
 
 /** The whole body again, from what the editor wrote for its core; an empty body gets a final newline. */
-export const joinedBody = ({lead, core, tail}: BodyParts, written: string): string =>
-  written === core ? lead + core + tail : lead + written.replace(/[\r\n]+$/, "") + (core === "" ? "\n" : tail);
+export const joinedBody = ({lead, core, tail, eol}: BodyParts, written: string): string =>
+  (written === core ? lead + core + tail : lead + written.replace(/[\r\n]+$/, "") + (core === "" ? "\n" : tail)).replaceAll("\n", eol);
