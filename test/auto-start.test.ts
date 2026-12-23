@@ -80,7 +80,7 @@ describe("a stage's agent starting by itself", () => {
     const {sessionId: first} = await back("fix\nWhen your work is done, set the card's `status` field to `review`.");
     await vi.waitFor(() => expect(starts()).toHaveLength(2), {timeout: 10_000});
     expect(starts()).toEqual([{agent: null, model: "haiku"}, {agent: "qa", model: "haiku"}]);
-    expect(logged().at(-1)).toEqual({text: `Do the work on card JOB-001: ${root}/job/JOB-001-x.md\nWhen your work is done, set the card's \`status\` field to \`doing\`.`});
+    await vi.waitFor(() => expect(logged().at(-1)).toEqual({text: `Do the work on card JOB-001: ${root}/job/JOB-001-x.md\nWhen your work is done, set the card's \`status\` field to \`doing\`.`}), {timeout: 10_000});
     await vi.waitFor(() => expect(status()).toBe("doing"), {timeout: 10_000});
     await settled();
     expect(starts()).toHaveLength(2);
