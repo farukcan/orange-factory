@@ -1,6 +1,6 @@
 ---
 title: Sayı kutusuna yazılan geçersiz metni sessizce yok sayma
-status: todo
+status: doing
 created: 2026-12-23
 plan: PLAN-016
 story: STORY-007
@@ -19,3 +19,5 @@ Default'u olmayan zorunlu sayıda ise kutu doluyken "Bu alan boş olamaz" çıkm
 kutu kontrolsüz, metin kalıyor.
 
 **Doğrulama:** `abc`, `1e`, boş ve `5` için test; tarayıcıda yukarıdaki adımlar.
+
+- panel: todo → doing · work.start · 2026-12-23 23:30

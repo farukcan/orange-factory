@@ -14,7 +14,7 @@ installed:
   docs/agent-decisions/index.md:
     template: cards/tr/agent-decisions/index.md
     dir: docs
-    sha256: 093f180beb33d9d180d24a896021e51d9ae6e212e99ad876fd7d4d2ae4bf797b
+    sha256: 10974b50602e274eeac42fa7798a0c06b12ba5cfae1fc085cc6bc394e6bd96ed
   docs/features/schema.yaml:
     template: cards/tr/features/schema.yaml
     dir: docs
@@ -26,7 +26,7 @@ installed:
   docs/features/index.md:
     template: cards/tr/features/index.md
     dir: docs
-    sha256: 21207aad9701b1dcb7aa04b2ab240814b54cf3e32219f95d7e2e9c652c182a84
+    sha256: 66ef93066ac0e9899592ea5c2fa3b22832d04cb7bc0314e812582ce029945b0a
   docs/human-decisions/schema.yaml:
     template: cards/tr/human-decisions/schema.yaml
     dir: docs
@@ -38,7 +38,7 @@ installed:
   docs/human-decisions/index.md:
     template: cards/tr/human-decisions/index.md
     dir: docs
-    sha256: 6a457b5031ecd7f902d3c82f72f2cd4b8d03e9231aa7b4dab1d91817c77d0946
+    sha256: 38f540bcaae1c7377b455e0a0c28afebd00b7097360cad35d2d6de8ff80e732e
   docs/ideas/schema.yaml:
     template: cards/tr/ideas/schema.yaml
     dir: docs
@@ -50,7 +50,7 @@ installed:
   docs/ideas/index.md:
     template: cards/tr/ideas/index.md
     dir: docs
-    sha256: fc360fe3b6d99a7f4286f784cc4287932c1e4d755aa20321b324f05d167d712a
+    sha256: a15e58503b3364594e03b2148979873e60f832acfbf3dd2488453a8569abb0c5
   docs/jobs/schema.yaml:
     template: cards/tr/jobs/schema.yaml
     dir: docs
@@ -62,7 +62,7 @@ installed:
   docs/jobs/index.md:
     template: cards/tr/jobs/index.md
     dir: docs
-    sha256: f618dd74dd7bed8940c3c176e5f8509b558b7b76513ff68e7d98f360f4622e8c
+    sha256: 867ed5cf9e036b1f9e3b3468b03cde1d81053708a7c0b498b2f9f6ae6041444b
   docs/knowledge/schema.yaml:
     template: cards/tr/knowledge/schema.yaml
     dir: docs
@@ -74,7 +74,7 @@ installed:
   docs/knowledge/index.md:
     template: cards/tr/knowledge/index.md
     dir: docs
-    sha256: 9ebfeb42c653e8a63110fe40f28fd658ae05ecb8449a009642a53cf3e292e66a
+    sha256: b42ca910cdc4109ab3bb82f6fb76a349ebc8b92248d268dadc1e432398202642
   docs/meeting-decisions/schema.yaml:
     template: cards/tr/meeting-decisions/schema.yaml
     dir: docs
@@ -86,7 +86,7 @@ installed:
   docs/meeting-decisions/index.md:
     template: cards/tr/meeting-decisions/index.md
     dir: docs
-    sha256: 51d45ade5b92bb4731d2af61fca5b47c762af5c860f30e1029053f91e897fa4e
+    sha256: ae17905a665b49c9e63be85ea039a5609bcc60ec957e2805f5e351292c9f6cf7
   docs/meetings/schema.yaml:
     template: cards/tr/meetings/schema.yaml
     dir: docs
@@ -98,7 +98,7 @@ installed:
   docs/meetings/index.md:
     template: cards/tr/meetings/index.md
     dir: docs
-    sha256: f6092c4ff78ddb0aad3ddb6cbcccbd93738435ba9aa83202bc3dc60a19fb8143
+    sha256: f307a40aa4af6110928e40ec52d743e8d412e19c15b9ee4829d317fe68839dab
   docs/plans/schema.yaml:
     template: cards/tr/plans/schema.yaml
     dir: docs
@@ -110,7 +110,7 @@ installed:
   docs/plans/index.md:
     template: cards/tr/plans/index.md
     dir: docs
-    sha256: 760126a7ef126528e45199ac7037f5e20eb2da20fc66186a4022c2376968a1a7
+    sha256: 4ede0ef3927e70e94321e993b56e3c6f27187763e1c2fee62f1d84bffc1bb0d8
   docs/stories/schema.yaml:
     template: cards/tr/stories/schema.yaml
     dir: docs
@@ -122,39 +122,39 @@ installed:
   docs/stories/index.md:
     template: cards/tr/stories/index.md
     dir: docs
-    sha256: e86840fa9492814fe4c75c66051dd8d2abe8c597f662c8fba8d7c72cce3c9be7
+    sha256: c43fae2420a8c432be7992a0318a7f0f82ae0e98a0b60d23700a8df8bb61024e
   .claude/agents/architect.md:
     template: agents/architect.md
     dir: docs
-    sha256: 926263daab1b13feaeea4ca4ae8007357e39ce66a985197dd0e2bc2f1fb7dcd0
+    sha256: c35d144d0d269302133914fab7758942583931ab21e174a4359c82e4a9de63e7
   .claude/agents/designer.md:
     template: agents/designer.md
     dir: docs
-    sha256: d359453d670ec528d37d3c9cb36c79aea4dd487014ffefa49fdd734e829cc483
+    sha256: 47814d1f4ec6f7a9a77de0c300fb637d7346e96d2d2385a1063920571e59c8aa
   .claude/agents/developer.md:
     template: agents/developer.md
     dir: docs
-    sha256: c0f2e9f87f3f6e517ea765c62486ecf3051792f496807bf3ffda2c716d622c6e
+    sha256: 825d3cc6b865bc9d35351626292d9109213a3bb38fdbde1fc85f6d5d89904e52
   .claude/agents/product-manager.md:
     template: agents/product-manager.md
     dir: docs
-    sha256: d3dea2e927fef828f04e1042dfcf598ad665abbbcee4cd8ff98d513ca41194be
+    sha256: 90a9ba709faca4482d5ff2c7e98ea2cf6449d98288eda39efb023bb5a5331f1a
   .claude/agents/qa.md:
     template: agents/qa.md
     dir: docs
-    sha256: a5008a7444cf3c57abddf24819fcddf2bbd13271bb9287b5a2c42c82e2f8575b
+    sha256: 7baceeaeb849d0541b1674821d1268cefafdec1813516af9245e0e955d444954
   .claude/agents/researcher.md:
     template: agents/researcher.md
     dir: docs
-    sha256: a3b3c4187fa1a4b81eb5375070cd4068caf48c945d10061808714d5f0b4a39cc
+    sha256: 08732314e897a43f9286723393f79e0fc8628a55af4967a71e8119e6893fcd0e
   .claude/skills/of-card/SKILL.md:
     template: skills/of-card/SKILL.md
     dir: docs
-    sha256: 16943d5328f4529160b00dbec61ca376ebd95ad12480b6a3c9d5d10230df4217
+    sha256: 8b8d274fc37c0de2ff74a86c10bf817a42acb20478a37f94903688e9431bad73
   .claude/skills/of-decide/SKILL.md:
     template: skills/of-decide/SKILL.md
     dir: docs
-    sha256: e593658c015bcdd94dd8fe70d31c3eec5df19039c8f655ee351cc238fb58d156
+    sha256: b2f363afb0d663b08e19f048bbb769e47765de669c31e7333783c90ce5232d4b
   .claude/skills/of-init/SKILL.md:
     template: skills/of-init/SKILL.md
     dir: docs
@@ -162,4 +162,4 @@ installed:
   .claude/skills/of-meeting/SKILL.md:
     template: skills/of-meeting/SKILL.md
     dir: docs
-    sha256: 980bd04560c1f9b812eff907c04ca440d58832b4b494cc3321068a14b2435dcb
+    sha256: a31935bd31c5680edcb77bb1f07182ab753ee7f5e920085ad4ffd4d94645a2eb

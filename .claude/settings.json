@@ -2,7 +2,7 @@
   "permissions": {
     "allow": [
       "Bash(npx -y github:farukcan/orange-factory card new:*)",
-      "Bash(npx -y orange-factory@0.1.3 card new:*)"
+      "Bash(npx -y orange-factory@0.1.4 card new:*)"
     ]
   },
   "sandbox": {

@@ -19,4 +19,4 @@ birini önerir ve kararı panelde insana bırakır. Beklerken karara bağlı olm
 - `session`: kartı açan oturumun id'si (karar verilince panel o oturuma mesaj atar). `priority`: low / normal / high.
 - Gövde: bağlam, neden önemli, karar beklerken neyin durduğu.
 - `decision`, `note`, `decided_at` ve `status: decided` alanlarını panel yazar; agent yazmaz.
-- Yeni kart: `npx -y orange-factory@0.1.3 card new docs/human-decisions "<başlık>"`.
+- Yeni kart: `npx -y orange-factory@0.1.4 card new docs/human-decisions "<başlık>"`.

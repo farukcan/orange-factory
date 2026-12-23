@@ -11,4 +11,4 @@ meeting-decisions (MD) ve gerekiyorsa human-decisions (HD) kartlarına açar.
 - `participants`: `.claude/agents` içindeki agent adları. `max_rounds`: en fazla tur, uzlaşınca daha erken biter.
 - `status`: planned → running (moderatör başlayınca) → done; yarıda kalırsa cancelled.
 - Panelden "Toplantı başlat" kartı açar ve moderatörü başlatır. Elle: kartı açıp `/of-meeting MTG-NNN`.
-- Yeni kart: `npx -y orange-factory@0.1.3 card new docs/meetings "<başlık>"`.
+- Yeni kart: `npx -y orange-factory@0.1.4 card new docs/meetings "<başlık>"`.

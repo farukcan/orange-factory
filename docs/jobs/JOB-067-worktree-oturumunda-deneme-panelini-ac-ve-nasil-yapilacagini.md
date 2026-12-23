@@ -1,6 +1,6 @@
 ---
 title: Worktree oturumunda deneme panelini aç ve nasıl yapılacağını yaz
-status: todo
+status: doing
 created: 2026-12-22
 ---
 
@@ -22,3 +22,5 @@ Olası neden: açık oturum ayarı sonradan almıyor. Bu yüzden yeni bir worktr
 5. Çalışan yöntemi bir KNW kartına yaz: başlatma, `HOME`, build (`vite build --configLoader runner`), kapatma, gerçek panele dokunmama kuralı.
 
 **Doğrulama:** yeni bir worktree oturumunda agent iki deneme paneli açıp birinden diğerine geçmiş; `port.test.ts` geçiyor.
+
+- panel: todo → doing · work.start · 2026-12-23 23:29
