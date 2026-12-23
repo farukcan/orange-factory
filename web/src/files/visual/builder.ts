@@ -13,6 +13,7 @@ import {imageSrc} from "../preview/links";
 import {CODE_LANGUAGES, CODE_THEME} from "./code-highlight";
 import {codeBlockWithMeta, keepReferences} from "./markdown-syntax";
 import {mediaViews, type MediaOff} from "./media-view";
+import {slashMenu} from "./slash-menu";
 
 /** Crepe as the panel sets it up (AD-004): untouched blocks keep their source byte for byte. */
 
@@ -23,9 +24,10 @@ export type BuilderOptions = {
   labelledBy: string;
   locale: Partial<CrepeLocale>;
   mediaOff: MediaOff;
+  menuLabel: () => string;
 };
 
-export const visualBuilder = ({root, path, markdown, labelledBy, locale, mediaOff}: BuilderOptions): CrepeBuilder => {
+export const visualBuilder = ({root, path, markdown, labelledBy, locale, mediaOff, menuLabel}: BuilderOptions): CrepeBuilder => {
   const builder = new CrepeBuilder({root, defaultValue: markdown, preserveSource: true, tabIndent: false, ariaLabelledBy: labelledBy, locale})
     .addFeature(codeMirror, {languages: CODE_LANGUAGES, theme: CODE_THEME})
     .addFeature(listItem)
@@ -33,7 +35,7 @@ export const visualBuilder = ({root, path, markdown, labelledBy, locale, mediaOf
     .addFeature(cursor)
     // Resizing would write its ratio into the alt text ("![alt|0.75](…)"), which only Crepe reads.
     .addFeature(imageBlock, {proxyDomURL: (url) => imageSrc(path, url) ?? url, resizable: false})
-    .addFeature(blockEdit)
+    .addFeature(blockEdit, slashMenu(`${labelledBy}-menu`, menuLabel))
     .addFeature(toolbar)
     .addFeature(placeholder)
     .addFeature(table);

@@ -73,4 +73,8 @@ const EN: Partial<CrepeLocale> = {
 
 export const CREPE_LOCALE: Record<Lang, Partial<CrepeLocale>> = {tr: TR, en: EN};
 
-export const EDITOR_LABEL: Record<Lang, string> = {tr: "Görsel metin editörü", en: "Visual text editor"};
+/** Names Crepe has no text for. */
+export const LABELS: Record<Lang, {editor: string; menu: string; toolbar: string; codeLanguage: string}> = {
+  tr: {editor: "Görsel metin editörü", menu: "Blok ekle", toolbar: "Biçimlendirme", codeLanguage: "Dil"},
+  en: {editor: "Visual text editor", menu: "Add block", toolbar: "Formatting", codeLanguage: "Language"},
+};

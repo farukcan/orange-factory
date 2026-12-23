@@ -1,9 +1,10 @@
 import {editorViewCtx} from "@milkdown/kit/core";
-import {useEffect, useId, useImperativeHandle, useRef, useState, type Ref} from "react";
-import {useI18n} from "../../i18n/context";
+import {useEffect, useId, useImperativeHandle, useRef, useState, type CSSProperties, type KeyboardEvent, type Ref} from "react";
+import {useI18n, type Lang} from "../../i18n/context";
 import {visualBuilder} from "./builder";
-import {CREPE_LOCALE, EDITOR_LABEL} from "./locale";
+import {CREPE_LOCALE, LABELS} from "./locale";
 import {bodyParts, joinedBody} from "./markdown-syntax";
+import {handleFloatingKey} from "./toolbar-keys";
 import "../../styles/preview.css"; // the note for media that cannot be shown
 import "../../styles/visual-editor.css";
 
@@ -26,6 +27,17 @@ export type VisualEditorProps = {
   ref: Ref<VisualEditorHandle>;
 };
 
+/** Crepe's texts in `lang`; the code blocks take them only when drawn again. */
+const setTexts = (builder: ReturnType<typeof visualBuilder>, lang: Lang): void => {
+  const view = builder.editor.ctx.get(editorViewCtx);
+  builder.setLocale(CREPE_LOCALE[lang]);
+  view.setProps({nodeViews: {...view.props.nodeViews}});
+  const toolbar = view.dom.parentElement?.querySelector(".milkdown-toolbar");
+  toolbar?.setAttribute("role", "toolbar");
+  toolbar?.setAttribute("aria-label", LABELS[lang].toolbar);
+  toolbar?.setAttribute("aria-keyshortcuts", "Alt+F10");
+};
+
 export const VisualEditor = ({path, initial, onDirty, ref}: VisualEditorProps) => {
   const {lang, t} = useI18n();
   const labelId = useId();
@@ -46,6 +58,7 @@ export const VisualEditor = ({path, initial, onDirty, ref}: VisualEditorProps) =
     const builder = visualBuilder({
       root, path, markdown: bodyParts(doc).core, labelledBy: labelId, locale: CREPE_LOCALE[latest.current.lang],
       mediaOff: (what) => latest.current.t.mediaOff(what),
+      menuLabel: () => LABELS[latest.current.lang].menu,
     });
     let live = true;
     const start = async (): Promise<void> => {
@@ -64,7 +77,7 @@ export const VisualEditor = ({path, initial, onDirty, ref}: VisualEditorProps) =
         }
       }));
       shown.current = builder;
-      builder.setLocale(CREPE_LOCALE[latest.current.lang]); // it may have changed since create()
+      setTexts(builder, latest.current.lang); // it may have changed since create()
     };
     start().catch((error: unknown) => {
       if (live) {
@@ -78,7 +91,9 @@ export const VisualEditor = ({path, initial, onDirty, ref}: VisualEditorProps) =
     };
   }, [doc, path, labelId]);
   useEffect(() => {
-    shown.current?.setLocale(CREPE_LOCALE[lang]);
+    if (shown.current !== null) {
+      setTexts(shown.current, lang);
+    }
   }, [lang]);
   useImperativeHandle(ref, () => ({
     markdown: () => {
@@ -90,13 +105,22 @@ export const VisualEditor = ({path, initial, onDirty, ref}: VisualEditorProps) =
   if (failure !== null) {
     throw failure; // to the error boundary around it (LazyVisualEditor)
   }
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
+    const view = shown.current?.editor.ctx.get(editorViewCtx);
+    if (view !== undefined && event.target instanceof Element && handleFloatingKey(event, event.target, event.currentTarget, view)) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  };
+  // Shown before the language of a code block, and so read with it (visual-editor.css).
+  const style = {"--code-language": JSON.stringify(`${LABELS[lang].codeLanguage}: `)} as CSSProperties;
   return (
-    <div className="visual-editor" ref={host} onInput={({target}) => {
+    <div className="visual-editor" ref={host} style={style} onKeyDown={onKeyDown} onInput={({target}) => {
       if (target instanceof HTMLElement && target.matches(".caption-input")) {
         onDirty(true); // the document hears of it a second later
       }
     }}>
-      <span id={labelId} hidden>{EDITOR_LABEL[lang]}</span>
+      <span id={labelId} hidden>{LABELS[lang].editor}</span>
     </div>
   );
 };

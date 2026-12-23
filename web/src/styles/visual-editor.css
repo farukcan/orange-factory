@@ -13,7 +13,8 @@
 @import "@milkdown/crepe/theme/common/toolbar.css";
 @import "@milkdown/crepe/theme/common/table.css";
 
-.visual-editor { height: 100%; overflow: auto; background: var(--cell); }
+/* 120px: room for the toolbar or the link box under a single line; they scroll with the text and would be cut off. */
+.visual-editor { height: 100%; min-height: 120px; overflow: auto; background: var(--cell); }
 
 .visual-editor .milkdown {
   --crepe-color-background: var(--cell);
@@ -65,6 +66,17 @@
 /* Code on the ink panel of both themes; its controls sit on that ground, its menu does not. */
 .visual-editor .milkdown .milkdown-code-block { background: var(--code-bg); padding: 8px 14px 12px; border: 1px solid var(--line); }
 .visual-editor .milkdown .milkdown-code-block .cm-editor { font-size: 12px; }
+
+.visual-editor .milkdown .milkdown-code-block .language-button::before { content: var(--code-language); }
+.visual-editor .milkdown .milkdown-code-block .tools:focus-within button { opacity: 1; }
+
+/* The "/" menu (slash-menu.ts): on the screen, not in the text, so that a small dialog does not cut it off. */
+.visual-editor .milkdown .milkdown-slash-menu { position: fixed; max-height: min(240px, 50dvh); overflow: auto; overscroll-behavior: contain; padding: 6px; border-radius: 0; font-size: 12px; }
+.visual-editor .milkdown .milkdown-slash-menu li { display: flex; align-items: center; gap: 10px; min-width: 200px; padding: 5px 8px; border-radius: 0; }
+.visual-editor .milkdown .milkdown-slash-menu li.hover { background: var(--mark); outline: 1px solid var(--line); outline-offset: -1px; }
+.visual-editor .milkdown .milkdown-slash-menu li svg { width: 18px; height: 18px; fill: var(--muted); }
+.visual-editor .milkdown .milkdown-slash-menu .menu-title { cursor: default; color: var(--muted); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.1em; }
+.visual-editor .milkdown .milkdown-toolbar .toolbar-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; }
 
 /* No media upload: an image is added by its path or link. The input's own preview takes the path
    for an address of the panel page (hidden here, it is still fetched: JOB-083). Crepe's own rules for both are longer selectors. */
