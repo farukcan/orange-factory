@@ -29,9 +29,12 @@ export const splitMarkdown = (text: string): SplitMarkdown => {
   }
 };
 
+/** The line ending `text` uses, read from its first line; LF when it has no line break. */
+export const eolOf = (text: string): string => /\r?\n/.exec(text)?.[0] ?? "\n";
+
 /**
- * `text` with frontmatter fields set (`undefined` removes one), keeping comments, field order and
- * the body as they are. Throws on frontmatter that is not valid YAML: rewriting it would lose it.
+ * `text` with frontmatter fields set (`undefined` removes one), keeping comments, field order, line
+ * endings and the body as they are. Throws on frontmatter that is not valid YAML: rewriting it would lose it.
  */
 export const withFields = (text: string, fields: Record<string, unknown>): string => {
   const match = BLOCK.exec(text);
@@ -46,7 +49,9 @@ export const withFields = (text: string, fields: Record<string, unknown>): strin
       doc.set(key, value);
     }
   }
-  return `---\n${doc.toString({lineWidth: 0, flowCollectionPadding: false})}---\n${match === null ? text : text.slice(match[0].length)}`;
+  // The YAML writer only knows LF; a \r inside a value is written escaped.
+  const head = `---\n${doc.toString({lineWidth: 0, flowCollectionPadding: false})}---\n`.replaceAll("\n", eolOf(text));
+  return head + (match === null ? text : text.slice(match[0].length));
 };
 
 /** A frontmatter block (or nothing) and a body as one text; a file may end right at the closing "---". */

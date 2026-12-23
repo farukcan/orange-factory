@@ -143,5 +143,9 @@ describe("a note on a card", () => {
     const first = noted("---\ntitle: X\n---\nbody\n", "auto-start: no agent", at);
     expect(first).toBe("---\ntitle: X\n---\nbody\n\n- panel: auto-start: no agent · 2026-12-21 03:04\n");
     expect(noted(first, "again", at)).toBe(`${first}- panel: again · 2026-12-21 03:04\n`);
+    // A CRLF card gets the same lines with its own line endings.
+    const crlf = noted("---\r\ntitle: X\r\n---\r\nbody\r\n", "auto-start: no agent", at);
+    expect(crlf).toBe(first.replaceAll("\n", "\r\n"));
+    expect(noted(crlf, "again", at)).toBe(`${crlf}- panel: again · 2026-12-21 03:04\r\n`);
   });
 });

@@ -74,6 +74,12 @@ describe("frontmatter edits", () => {
     expect(withFields(text, {status: "done"})).toBe(`---\n${long}\ntags: [a, b]\nstatus: done\n---\n`);
   });
 
+  it("keeps the line endings of a CRLF card", () => {
+    expect(withFields("---\r\ntitle: a # keep\r\ntags:\r\n  - x\r\n---\r\nhi\r\n", {title: "b", note: "1\n2"}))
+      .toBe("---\r\ntitle: b # keep\r\ntags:\r\n  - x\r\nnote: |-\r\n  1\r\n  2\r\n---\r\nhi\r\n");
+    expect(withFields("hi\r\n", {title: "b"})).toBe("---\r\ntitle: b\r\n---\r\nhi\r\n");
+  });
+
   it("slugifies Turkish titles", () => {
     expect(slugify("Giriş akışı: İlk adım ÇÖĞÜŞ")).toBe("giris-akisi-ilk-adim-cogus");
   });

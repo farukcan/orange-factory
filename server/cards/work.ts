@@ -1,5 +1,5 @@
 import type {CardClass, WorkEvent} from "../../shared/cards.js";
-import {splitMarkdown, withFields} from "../../shared/markdown.js";
+import {eolOf, splitMarkdown, withFields} from "../../shared/markdown.js";
 import type {CardMove} from "../../shared/work.js";
 import {fail} from "../http.js";
 import {rewriteCard} from "./rewrite.js";
@@ -22,10 +22,11 @@ const stamp = (at: Date): string => `${at.getFullYear()}-${String(at.getMonth() 
 
 /** `text` with a line at the end saying what the panel did (or could not do). Pure. */
 export const noted = (text: string, note: string, at: Date): string => {
-  const body = text.replace(/\s*$/, "\n");
-  const line = `- panel: ${note} · ${stamp(at)}\n`;
+  const eol = eolOf(text);
+  const body = text.replace(/\s*$/, eol);
+  const line = `- panel: ${note} · ${stamp(at)}${eol}`;
   // Right under an earlier line of the panel's it stays one list.
-  return /\n- panel: .*\n$/.test(body) ? `${body}${line}` : `${body}\n${line}`;
+  return /\n- panel: .*\r?\n$/.test(body) ? `${body}${line}` : `${body}${eol}${line}`;
 };
 
 /** `text` with the move made and a line at the end saying the panel made it. Pure. */
