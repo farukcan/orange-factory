@@ -4,6 +4,7 @@ import {tmpdir} from "node:os";
 import path from "node:path";
 import {afterAll, describe, expect, it} from "vitest";
 import {refusal} from "../server/hooks/guard-rules.mjs";
+import type {Settings} from "../server/hooks/settings";
 import {worktreeSettings} from "../server/hooks/worktree-settings";
 
 const base = realpathSync(mkdtempSync(path.join(tmpdir(), "of-guard-")));
@@ -52,7 +53,7 @@ describe("edit guard", () => {
 describe("the settings a worktree session gets", () => {
   it("quote folders with spaces and quotes, and block when the guard cannot run", () => {
     const odd = path.join(base, "it's a $HOME project");
-    const {hooks} = worktreeSettings({main: odd, worktree: path.join(odd, "w"), cards: ["docs/my jobs"], gitDir: path.join(odd, ".git"), base: "main"});
+    const {hooks} = worktreeSettings({main: odd, worktree: path.join(odd, "w"), cards: ["docs/my jobs"], gitDir: path.join(odd, ".git"), base: "main", project: {}});
     const command = (hooks as {PreToolUse: {hooks: {command: string}[]}[]}).PreToolUse[0].hooks[0].command;
     // The guard itself is replaced by one that prints its arguments: only the quoting is under test here.
     const script = path.join(base, "args.mjs");
@@ -61,5 +62,18 @@ describe("the settings a worktree session gets", () => {
     expect(JSON.parse(execFileSync("sh", ["-c", shown], {encoding: "utf8"}))).toEqual([odd, path.join(odd, "w"), "docs/my jobs"]);
     expect(() => execFileSync("sh", ["-c", command.replace(/'[^']*edit-guard\.mjs'/, "'/nowhere.mjs'")], {stdio: "ignore"}))
       .toThrow(expect.objectContaining({status: 2}));
+  });
+
+  it("pass on the project's local port and file events grants, and no other", () => {
+    const network = (project: Settings): unknown =>
+      (worktreeSettings({main, worktree, cards: [], gitDir: path.join(main, ".git"), base: null, project}).sandbox as {network?: unknown}).network;
+    const own = {allowedDomains: ["registry.npmjs.org"]};
+    expect(network({})).toEqual(own);
+    for (const sandbox of [null, "on", {network: null}, {network: {allowLocalBinding: "true", allowMachLookup: "com.apple.FSEvents"}}]) {
+      expect(network({sandbox})).toEqual(own);
+    }
+    expect(network({sandbox: {network: {allowLocalBinding: false, allowMachLookup: ["com.apple.*"], allowAllUnixSockets: true}}})).toEqual(own);
+    expect(network({sandbox: {network: {allowLocalBinding: true, allowedDomains: ["*"], allowMachLookup: ["com.apple.FSEvents", "com.apple.other"]}}}))
+      .toEqual({...own, allowLocalBinding: true, allowMachLookup: ["com.apple.FSEvents"]});
   });
 });

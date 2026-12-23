@@ -4,6 +4,7 @@ import {loadCardIndex} from "../cards/load.js";
 import {ROOT} from "../config.js";
 import {repo} from "../git/repo.js";
 import {readRun} from "../git/runs.js";
+import {settingsIn, SHARED_SETTINGS} from "../hooks/install.js";
 import {worktreeSettings} from "../hooks/worktree-settings.js";
 
 /** The `claude` arguments of a session in a worktree, new or resumed: its hooks, sandbox, the shared card folders and what it must know of them. */
@@ -15,10 +16,12 @@ const note = (worktree: Worktree, cards: string[]): string => [
 ].join("\n");
 
 export const worktreeArgs = async (worktree: Worktree): Promise<string[]> => {
-  const [index, git] = await Promise.all([loadCardIndex(), repo.read(readRun(["rev-parse", "--absolute-git-dir"]))]);
+  const [index, git, project] = await Promise.all([
+    loadCardIndex(), repo.read(readRun(["rev-parse", "--absolute-git-dir"])), settingsIn(SHARED_SETTINGS),
+  ]);
   // A class at the project's top would open the whole main folder to the session.
   const cards = index.classes.map((cls) => cls.path).filter((dir) => dir !== ".");
-  const settings = worktreeSettings({main: ROOT, worktree: worktree.path, cards, gitDir: git.stdout.trim(), base: worktree.base});
+  const settings = worktreeSettings({main: ROOT, worktree: worktree.path, cards, gitDir: git.stdout.trim(), base: worktree.base, project});
   return [
     ...(cards.length === 0 ? [] : ["--add-dir", ...cards.map((dir) => path.join(ROOT, dir))]),
     "--settings", JSON.stringify(settings),

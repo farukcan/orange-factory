@@ -295,8 +295,10 @@ açılmaz).
 - Kartlar ortaktır: agent ana klasördeki kart sınıflarını okur ve yazar, branch'te yalnız kod değişir.
 - Koruma (`server/hooks/worktree-settings.ts`, `--settings` ile): Edit guard ana klasörde yalnız kart sınıflarına,
   worktree'de kart kopyaları dışına izin verir; Bash Claude Code sandbox'ında çalışır (kurulamazsa oturum açılmaz).
-  Sandbox'ta `gh`, docker, watchman ve commit imzalama çalışmaz; projenin ek izinleri `.claude/settings.json`'da
-  (`sandbox`). Kazayı önler, güvenlik sınırı değildir: oturum ortak `.git`'te yeni branch açabilir.
+  Sandbox'ta `gh`, docker, watchman ve commit imzalama çalışmaz. Claude Code bu oturumda projenin
+  `.claude/settings.json`'ındaki sandbox izinlerini saymaz; panel yalnız ikisini ana klasördeki dosyadan iletir (HD-013):
+  `sandbox.network.allowLocalBinding` (yerel port, localhost'taki her port) ve `allowMachLookup`'ta `com.apple.FSEvents`
+  (macOS dosya izleme). Kazayı önler, güvenlik sınırı değildir: oturum ortak `.git`'te yeni branch açabilir.
 - Ana klasörde `git clean -ffdx` worktree'lere dokunmaz ama commit'lenmemiş yeni kartları siler.
 
 ```mermaid

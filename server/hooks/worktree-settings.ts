@@ -18,6 +18,23 @@ export type WorktreeFolders = {
   gitDir: string;
   /** The branch the worktree was opened from. */
   base: string | null;
+  /** The main folder's .claude/settings.json. */
+  project: Settings;
+};
+
+type Network = {allowLocalBinding?: unknown; allowMachLookup?: unknown};
+
+const FILE_EVENTS = "com.apple.FSEvents";
+
+// Claude Code ignores a repository's sandbox grants while allowUnsandboxedCommands is false, so the two a trial panel
+// needs (local ports, macOS file events) are passed on here, and no others (HD-013).
+const projectNetwork = ({sandbox}: Settings): Network => {
+  const network = (sandbox as {network?: Network} | undefined)?.network;
+  const services = network?.allowMachLookup;
+  return {
+    ...(network?.allowLocalBinding === true ? {allowLocalBinding: true} : {}),
+    ...(Array.isArray(services) && services.includes(FILE_EVENTS) ? {allowMachLookup: [FILE_EVENTS]} : {}),
+  };
 };
 
 const quoted = (value: string): string => `'${value.replaceAll("'", "'\\''")}'`;
@@ -47,11 +64,11 @@ export const worktreeSettings = (folders: WorktreeFolders): Settings & {sandbox:
       autoAllowBashIfSandboxed: true,
       allowUnsandboxedCommands: false,
       filesystem: {
-        // ~/.npm and the registry: what `npx orange-factory card new` needs. A project adds its own in .claude/settings.json.
+        // ~/.npm and the registry: what `npx orange-factory card new` needs.
         allowWrite: [...cards.map((dir) => path.join(main, dir)), "~/.npm"],
         denyWrite: mainGitFiles(folders),
       },
-      network: {allowedDomains: ["registry.npmjs.org"]},
+      network: {allowedDomains: ["registry.npmjs.org"], ...projectNetwork(folders.project)},
     },
   };
 };
