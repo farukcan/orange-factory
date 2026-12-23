@@ -57,7 +57,7 @@ export const CardClassPage = ({classPath, view, creating}: {classPath: string; v
           : shown === "kanban" ? <Kanban cards={cards} schema={schema} field={settings.kanban?.field ?? ""} />
             : shown === "tree" ? <TreeList cards={cards} />
               : <Timeline cards={cards} start={settings.timeline?.start ?? ""} end={settings.timeline?.end ?? null} />}
-      {newCard.open && <NewCardDialog cls={cls} onClose={newCard.close} />}
+      {newCard.open && <NewCardDialog cls={cls} settings={settings} schema={schema} onClose={newCard.close} />}
     </>
   );
 };

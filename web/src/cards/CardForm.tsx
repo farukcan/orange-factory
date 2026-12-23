@@ -1,12 +1,9 @@
-import {useState} from "react";
 import type {Card, CardSchema} from "../../../shared/cards";
 import {splitMarkdown, withBody, withFields} from "../../../shared/markdown";
 import {ErrorLine} from "../components/ui";
-import {LazyEditor} from "../files/LazyEditor";
-import {ModeToggle} from "../files/preview/ModeToggle";
-import {LazyPreview} from "../files/preview/LazyPreview";
 import type {FileEditor} from "../files/useFileEditor";
 import {useI18n} from "../i18n/context";
+import {BodyEditor} from "./BodyEditor";
 import {FieldInput} from "./FieldInput";
 
 /**
@@ -20,7 +17,6 @@ const isRecord = (value: unknown): value is Record<string, unknown> => typeof va
 
 export const CardForm = ({editor, schema, choicesFor}: Props) => {
   const {t} = useI18n();
-  const [preview, setPreview] = useState(true); // the body opens rendered; Source to edit it
   const path = editor.view?.path ?? "";
   const {frontmatter, body} = splitMarkdown(editor.text);
   if (frontmatter.kind === "invalid") {
@@ -42,21 +38,13 @@ export const CardForm = ({editor, schema, choicesFor}: Props) => {
       <div className="field-grid">
         {Object.entries(schema.properties).map(([name, property]) => (
           <FieldInput key={name} name={name} property={property} value={data[name]}
-            choices={choicesFor(name)}
+            choices={choicesFor(name)} note={null} error={null}
             onChange={(value) => editor.setText((text) => withFields(text, {[name]: value}))} />
         ))}
       </div>
       {extra.length > 0 && <p className="mono-id">{t.fieldsOutsideSchema(extra.join(", "))}</p>}
-      <div className="spread">
-        <p className="label" lang="en">body</p>
-        <ModeToggle preview={preview} onChange={setPreview} />
-      </div>
-      {/* Kept mounted while the preview shows: its undo history survives a look at the result. */}
-      <div className="editor-box short" hidden={preview}>
-        <LazyEditor key={`${path}:${editor.docKey}`} path="body.md" initial={body} readOnly={false} reveal={null}
-          onChange={(next) => editor.setText((text) => withBody(text, next))} onSave={save} />
-      </div>
-      {preview && <LazyPreview path={path} text={body} onOpen={null} />}
+      <BodyEditor path={path} docKey={`${path}:${editor.docKey}`} text={body} opensRendered
+        onChange={(next) => editor.setText((text) => withBody(text, next))} onSave={save} />
     </div>
   );
 };

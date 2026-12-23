@@ -65,6 +65,11 @@ describe("card writes", () => {
       /^---\ntitle: Dolu\nstatus: done\ncreated: \d{4}-\d\d-\d\d\nowner:\ntags:\n  - a\n  - b\n---\n\n# Başlık\n\nMetin\n$/);
   });
 
+  it("leaves out an optional field sent as null, and keeps a required one empty", async () => {
+    const created = await (await post("/api/cards/new", {classPath: DATED, title: "Boş", fields: {status: null, owner: null}, body: ""})).json() as CardRef;
+    expect(await readFile(created.path, "utf8")).toMatch(/^---\ntitle: Boş\ncreated: \d{4}-\d\d-\d\d\nowner:\n---\n$/);
+  });
+
   it("refuses fields that are not the client's to set and writes no file", async () => {
     const before = await readdir(DATED);
     for (const fields of [{nope: 1}, {toString: "x"}, {created: "2000-01-01"}, {title: "Başka"}]) {

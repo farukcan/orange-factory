@@ -14,6 +14,7 @@ import {WorkPanel} from "../work/WorkPanel";
 import {CardActions} from "./CardActions";
 import {CardForm} from "./CardForm";
 import {CardLinks} from "./CardLinks";
+import {choicesFor} from "./new-card";
 
 /**
  * A card: the "Form" tab (fields from the schema, body in an editor or rendered) and the "Raw" tab
@@ -22,11 +23,6 @@ import {CardLinks} from "./CardLinks";
  */
 
 export type DeletedCard = {path: string; backupId: string};
-
-const choicesFor = (field: string, cls: CardClass, index: CardIndex): Card[] | null => {
-  const target = cls.settings?.relations[field];
-  return target === undefined ? null : index.cards.filter((card) => card.classPath === target);
-};
 
 type Props = {
   card: Card;

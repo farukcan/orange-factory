@@ -77,7 +77,7 @@ export type Card = {
 
 export type CardIndex = {classes: CardClass[]; cards: Card[]};
 
-/** `fields`: values over the schema's defaults, without `title` and `created`. `body`: markdown under the frontmatter, "" for none. */
+/** `fields`: values over the schema's defaults, without `title` and `created`; null leaves an optional field out. `body`: markdown under the frontmatter, "" for none. */
 export type NewCardRequest = {classPath: string; title: string; fields: Record<string, unknown>; body: string};
 export type CardRef = {id: string; path: string};
 export type RenameCardRequest = {path: string; baseVersion: string};

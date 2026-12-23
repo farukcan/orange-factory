@@ -20,7 +20,7 @@ const numberOf = (id: string): number => Number(id.slice(id.lastIndexOf("-") + 1
 /**
  * The next card of a class: id = highest in the class (all groups) + 1, slug from the title, and
  * frontmatter from the schema: title, `created` = today, the request's fields over the `default`s, required
- * fields left empty; then the request's body. A field that is not the client's to set is a 400. Pure.
+ * fields left empty, an optional field sent as null left out; then the request's body. A field that is not the client's to set is a 400. Pure.
  * Callers hold the class's lock from reading the cards to writing the file.
  */
 export const newCardFile = (cls: CardClass, cards: Card[], {title, fields, body}: Omit<NewCardRequest, "classPath">, today: string): NewCardFile => {
@@ -36,7 +36,7 @@ export const newCardFile = (cls: CardClass, cards: Card[], {title, fields, body}
   const id = `${cls.settings.prefix}-${String(highest + 1).padStart(3, "0")}`;
   const data = Object.fromEntries(Object.entries(properties).flatMap(([key, property]): [string, unknown][] =>
     key === "title" ? [[key, title]] : key === "created" ? [[key, today]]
-      : Object.hasOwn(fields, key) ? [[key, fields[key]]] : "default" in property ? [[key, property.default]] : required.includes(key) ? [[key, null]] : []));
+      : Object.hasOwn(fields, key) ? (fields[key] === null && !required.includes(key) ? [] : [[key, fields[key]]]) : "default" in property ? [[key, property.default]] : required.includes(key) ? [[key, null]] : []));
   const slug = slugify(title);
   const text = `---\n${stringify(data, {nullStr: ""})}---\n${body.trim() === "" ? "" : `\n${body}${body.endsWith("\n") ? "" : "\n"}`}`;
   return {id, path: `${cls.path}/${slug === "" ? id : `${id}-${slug}`}.md`, text};

@@ -38,6 +38,7 @@ export const CodeEditor = ({path, initial, readOnly, reveal, onChange, onSave}: 
     const editor = monaco.editor.create(host.current, {
       model, readOnly, theme: THEME, automaticLayout: true, minimap: {enabled: false}, scrollBeyondLastLine: false,
       fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 13, lineHeight: 20, wordWrap: wraps(path) ? "on" : "off",
+      fixedOverflowWidgets: true, // a scrolling dialog around the editor would cut its suggestion list
       // Turkish letters (ı, ş, ğ) are text here, not suspicious; look-alikes from other scripts still show.
       unicodeHighlight: {nonBasicASCII: false, allowedLocales: {tr: true, en: true}},
     });

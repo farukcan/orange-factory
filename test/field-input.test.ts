@@ -14,7 +14,7 @@ vi.hoisted(() => {
 /** The comma box turns a list into plain texts, so a list with objects must not get one (JOB-068). */
 
 const render = (property: SchemaProperty, value: unknown): string => renderToStaticMarkup(createElement(I18nProvider, null,
-  createElement(FieldInput, {name: "field", property, value, choices: null, onChange: () => undefined})));
+  createElement(FieldInput, {name: "field", property, value, choices: null, note: null, error: null, onChange: () => undefined})));
 
 afterAll(() => vi.unstubAllGlobals());
 

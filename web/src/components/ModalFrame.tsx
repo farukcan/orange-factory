@@ -43,8 +43,11 @@ export const ModalFrame = ({label, locked, onClose, children}: Props) => {
     <dialog ref={frame} className="dialog" aria-label={label}
       onCancel={(event) => {
         // Esc: React decides; the browser must not hide a dialog React still renders.
-        event.preventDefault();
-        request();
+        // A dialog opened inside this one (an enlarged image) bubbles its Esc here: not ours.
+        if (event.target === event.currentTarget) {
+          event.preventDefault();
+          request();
+        }
       }}
       onClose={(event) => {
         // A repeated Esc may be uncancelable (Chrome's close watcher), so the browser closed it

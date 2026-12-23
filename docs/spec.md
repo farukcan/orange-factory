@@ -177,7 +177,12 @@ yenisini ekle, kartları taşı, eskisini sil.
   default'u olmayan zorunlu alanlar boş kalır (kart doldurulana kadar geçersiz görünür).
   `POST /api/cards/new` alanları (`fields`) ve gövdeyi (`body`) de alır: alanlar default'ların üstüne yazılır,
   kart tek seferde oluşur. Id, dosya adı ve `created` server'dan gelir; `fields` içinde şemada olmayan alan,
-  `title` ya da `created` 400 alır ve dosya yazılmaz. `card new` alansız ve gövdesiz oluşturur.
+  `title` ya da `created` 400 alır ve dosya yazılmaz. İsteğe bağlı alan `null` gelirse karta yazılmaz (default'u da).
+  `card new` alansız ve gövdesiz oluşturur.
+- **Yeni kart formu** (panel, [[MD-025]]) şemadan çıkar: başlık, zorunlu alanlar, isteğe bağlı alanlar, gövde (Kaynak / Önizleme).
+  Rollü sınıflarda yalnız zorunlu alanlar sorulur (`status` hariç); `created` hiç sorulmaz. Zorunlu alan boşsa kart
+  oluşmaz, hata alanın altında çıkar; nesne listesi (HD `options`) salt okunurdur ve engellemez. Bir şey yazıldıysa
+  Esc, Vazgeç, arka plan tıklaması ve sayfadan ayrılma önce sorar.
 - **Silme**: önce `cache/history`'ye yedek, panel "geri al" sunar.
 - **Slug yenileme**: başlık değişince dosya adındaki slug başlıkla eşitlenir; id ve wiki-link'ler değişmez.
 - Gruba taşıma ve grup oluşturma panelde yok (Dosyalar / agent yapar).
