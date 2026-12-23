@@ -19,7 +19,7 @@ const SESSION = "11111111-2222-3333-4444-555555555555";
 
 /** A new card of a class with `fields` set, as an agent would fill it. */
 const card = async (classPath: string, title: string, fields: Record<string, unknown>): Promise<{id: string; file: string}> => {
-  const created = await createCard({classPath, title});
+  const created = await createCard({classPath, title, fields: {}, body: ""});
   const file = path.join(dir, created.path);
   await writeFile(file, withFields(await readFile(file, "utf8"), fields));
   return {id: created.id, file};

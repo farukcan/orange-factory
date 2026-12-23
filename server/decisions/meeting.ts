@@ -25,7 +25,7 @@ export const startMeeting = async (request: StartMeetingRequest, panelUrl: strin
   }
   const start = {...request.session, prompt: "/of-meeting", resumeId: null};
   const plan = await planStart(start);
-  const card = await createCard({classPath: request.classPath, title: request.title});
+  const card = await createCard({classPath: request.classPath, title: request.title, fields: {}, body: ""});
   await rewriteCard(card.path, (text) =>
     `${withFields(text, {participants: request.participants, max_rounds: request.maxRounds, status: "running"})}\n${request.agenda}\n`);
   const sessionId = await startPlanned({...start, prompt: `/of-meeting ${card.id}`}, plan, panelUrl).catch(async (error: unknown) => {

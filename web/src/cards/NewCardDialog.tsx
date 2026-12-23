@@ -16,7 +16,7 @@ export const NewCardDialog = ({cls, onClose}: {cls: CardClass; onClose: () => vo
     if (title.trim() === "") {
       throw new Error(t.titleRequired);
     }
-    const created = await postJson<CardRef>("/api/cards/new", {classPath: cls.path, title});
+    const created = await postJson<CardRef>("/api/cards/new", {classPath: cls.path, title, fields: {}, body: ""});
     await refresh();
     window.location.hash = cardHref(created.id);
   };

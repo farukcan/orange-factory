@@ -19,21 +19,27 @@ const numberOf = (id: string): number => Number(id.slice(id.lastIndexOf("-") + 1
 
 /**
  * The next card of a class: id = highest in the class (all groups) + 1, slug from the title, and
- * frontmatter from the schema: title, `created` = today, `default`s, required fields left empty. Pure.
+ * frontmatter from the schema: title, `created` = today, the request's fields over the `default`s, required
+ * fields left empty; then the request's body. A field that is not the client's to set is a 400. Pure.
  * Callers hold the class's lock from reading the cards to writing the file.
  */
-export const newCardFile = (cls: CardClass, cards: Card[], title: string, today: string): NewCardFile => {
+export const newCardFile = (cls: CardClass, cards: Card[], {title, fields, body}: Omit<NewCardRequest, "classPath">, today: string): NewCardFile => {
   if (cls.settings === null || cls.schema === null) {
     return fail(400, `${cls.path} cannot take new cards until it is fixed: ${cls.error}`);
   }
   const {properties, required} = cls.schema;
+  const refused = Object.keys(fields).filter((key) => key === "title" || key === "created" || !Object.hasOwn(properties, key));
+  if (refused.length > 0) {
+    return fail(400, `${cls.path}: fields cannot set ${refused.join(", ")} (not in schema.yaml, or title / created)`);
+  }
   const highest = Math.max(0, ...cards.filter((card) => card.classPath === cls.path).map((card) => numberOf(card.id)));
   const id = `${cls.settings.prefix}-${String(highest + 1).padStart(3, "0")}`;
   const data = Object.fromEntries(Object.entries(properties).flatMap(([key, property]): [string, unknown][] =>
     key === "title" ? [[key, title]] : key === "created" ? [[key, today]]
-      : "default" in property ? [[key, property.default]] : required.includes(key) ? [[key, null]] : []));
+      : Object.hasOwn(fields, key) ? [[key, fields[key]]] : "default" in property ? [[key, property.default]] : required.includes(key) ? [[key, null]] : []));
   const slug = slugify(title);
-  return {id, path: `${cls.path}/${slug === "" ? id : `${id}-${slug}`}.md`, text: `---\n${stringify(data, {nullStr: ""})}---\n`};
+  const text = `---\n${stringify(data, {nullStr: ""})}---\n${body.trim() === "" ? "" : `\n${body}${body.endsWith("\n") ? "" : "\n"}`}`;
+  return {id, path: `${cls.path}/${slug === "" ? id : `${id}-${slug}`}.md`, text};
 };
 
 const localDay = (date: Date): string =>
@@ -45,7 +51,7 @@ const classIn = (index: CardIndex, classPath: string): CardClass =>
 const createLocked = async (request: NewCardRequest): Promise<CardRef> => {
   const index = await loadCardIndex();
   const cls = classIn(index, request.classPath);
-  const file = newCardFile(cls, index.cards, request.title, localDay(new Date()));
+  const file = newCardFile(cls, index.cards, request, localDay(new Date()));
   const target = await resolveNew(file.path);
   await writeExclusive(target.real, target.rel, file.text);
   return {id: file.id, path: file.path};

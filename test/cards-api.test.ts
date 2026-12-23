@@ -1,4 +1,4 @@
-import {mkdir, readFile, rm, symlink, writeFile} from "node:fs/promises";
+import {mkdir, readdir, readFile, rm, symlink, writeFile} from "node:fs/promises";
 import {afterAll, beforeAll, describe, expect, it, vi} from "vitest";
 import type {CardIndex, CardRef} from "../shared/cards";
 import type {FileView} from "../shared/files";
@@ -7,6 +7,7 @@ import {FileEvents} from "../server/events";
 
 // A throwaway class in the repo root (vitest's cwd, the app's project), removed afterwards.
 const DIR = "of-test-cards";
+const DATED = `${DIR}/dated`;
 const PORT = 4322;
 const app = createApp(PORT);
 const headers = {host: `127.0.0.1:${PORT}`, "content-type": "application/json"};
@@ -18,6 +19,10 @@ beforeAll(async () => {
   await mkdir(DIR);
   await writeFile(`${DIR}/schema.yaml`, "type: object\nrequired: [title]\nproperties:\n  title: {type: string}\n  status: {enum: [todo, done], default: todo}\n");
   await writeFile(`${DIR}/index.yaml`, "title: Test cards\nprefix: TST\nviews: [kanban]\nkanban: {field: status}\n");
+  await mkdir(DATED);
+  await writeFile(`${DATED}/schema.yaml`, "type: object\nrequired: [title, owner]\nproperties:\n  title: {type: string}\n"
+    + "  status: {enum: [todo, done], default: todo}\n  created: {type: string}\n  owner: {type: string}\n  tags: {type: array, items: {type: string}}\n");
+  await writeFile(`${DATED}/index.yaml`, "title: Dated cards\nprefix: DTD\n");
 });
 
 afterAll(async () => {
@@ -27,7 +32,7 @@ afterAll(async () => {
 
 describe("card writes", () => {
   it("creates, renames, deletes and undeletes a card", async () => {
-    const created = await (await post("/api/cards/new", {classPath: DIR, title: "Önce bu"})).json() as CardRef;
+    const created = await (await post("/api/cards/new", {classPath: DIR, title: "Önce bu", fields: {}, body: ""})).json() as CardRef;
     expect(created).toEqual({id: "TST-001", path: `${DIR}/TST-001-once-bu.md`});
     expect(await readFile(created.path, "utf8")).toBe("---\ntitle: Önce bu\nstatus: todo\n---\n");
     expect((await get<CardIndex>("/api/cards")).cards.find((card) => card.id === "TST-001")?.errors).toEqual([]);
@@ -53,8 +58,25 @@ describe("card writes", () => {
     expect(await readFile(`${DIR}/TST-050-real.md`, "utf8")).toContain("Real");
   });
 
+  it("writes the request's fields over the defaults, in the schema's order, and the body", async () => {
+    const fields = {tags: ["a", "b"], status: "done"};
+    const created = await (await post("/api/cards/new", {classPath: DATED, title: "Dolu", fields, body: "# Başlık\n\nMetin"})).json() as CardRef;
+    expect(await readFile(created.path, "utf8")).toMatch(
+      /^---\ntitle: Dolu\nstatus: done\ncreated: \d{4}-\d\d-\d\d\nowner:\ntags:\n  - a\n  - b\n---\n\n# Başlık\n\nMetin\n$/);
+  });
+
+  it("refuses fields that are not the client's to set and writes no file", async () => {
+    const before = await readdir(DATED);
+    for (const fields of [{nope: 1}, {toString: "x"}, {created: "2000-01-01"}, {title: "Başka"}]) {
+      const response = await post("/api/cards/new", {classPath: DATED, title: "Olmaz", fields: {status: "done", ...fields}, body: "x"});
+      expect(response.status).toBe(400);
+      expect((await response.json() as {error: string}).error).toContain(Object.keys(fields)[0]);
+    }
+    expect(await readdir(DATED)).toEqual(before);
+  });
+
   it("refuses a new card in a folder that is no class", async () => {
-    expect((await post("/api/cards/new", {classPath: "docs", title: "x"})).status).toBe(404);
+    expect((await post("/api/cards/new", {classPath: "docs", title: "x", fields: {}, body: ""})).status).toBe(404);
   });
 });
 

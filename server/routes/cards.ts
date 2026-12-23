@@ -9,7 +9,9 @@ import {parseBody} from "../http.js";
 
 /** Card classes and cards: the whole index (the panel derives views from it), new cards, slug renames, a class's flow. */
 
-const newSchema: z.ZodType<NewCardRequest> = z.object({classPath: z.string().min(1), title: z.string().trim().min(1)});
+const newSchema: z.ZodType<NewCardRequest> = z.object({
+  classPath: z.string().min(1), title: z.string().trim().min(1), fields: z.record(z.string(), z.unknown()), body: z.string(),
+});
 
 const renameSchema: z.ZodType<RenameCardRequest> = z.object({path: z.string().min(1), baseVersion: z.string().min(1)});
 

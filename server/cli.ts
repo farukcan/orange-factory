@@ -33,7 +33,7 @@ const run = async ([command, ...rest]: string[]): Promise<number> => {
       if (rest[0] !== "new" || rest.length !== 3) {
         return usage();
       }
-      const card = await createCard({classPath: pathArg(rest[1]), title: rest[2]});
+      const card = await createCard({classPath: pathArg(rest[1]), title: rest[2], fields: {}, body: ""});
       // From a worktree the relative path would name a file that is not there.
       console.log(REDIRECTED_FROM === null ? card.path : path.join(ROOT, card.path));
       return 0;

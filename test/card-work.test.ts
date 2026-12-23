@@ -38,7 +38,7 @@ const move = async (dir: string, card: string, event: WorkEvent) => applyWork(aw
 describe("work map", () => {
   it("moves a card through a flow of the project's own statuses and leaves a trace", async () => {
     await cardClass("flow", ["fikir", "yapılıyor", "bakılıyor"], {field: "status", start: {fikir: "yapılıyor"}, review: {"yapılıyor": "bakılıyor"}});
-    const {path: card} = await createCard({classPath: "flow", title: "İş"});
+    const {path: card} = await createCard({classPath: "flow", title: "İş", fields: {}, body: ""});
     await writeFile(card, `${readFileSync(card, "utf8")}\nGövde.\n`);
     expect(await move("flow", card, "start")).toEqual({from: "fikir", to: "yapılıyor"});
     expect(await move("flow", card, "review")).toEqual({from: "yapılıyor", to: "bakılıyor"});
@@ -96,14 +96,14 @@ describe("the end of a turn", () => {
 describe("card new", () => {
   it("gives parallel calls different ids and leaves no lock", async () => {
     await cardClass("many", ["todo"], null);
-    const cards = await Promise.all(Array.from({length: 8}, (_, i) => createCard({classPath: "many", title: `Kart ${i}`})));
+    const cards = await Promise.all(Array.from({length: 8}, (_, i) => createCard({classPath: "many", title: `Kart ${i}`, fields: {}, body: ""})));
     expect(new Set(cards.map((card) => card.id)).size).toBe(8);
     expect((await readdir("many")).filter((name) => name.startsWith("."))).toEqual([]);
   });
 
   it("says which file to delete when a lock was left behind", async () => {
     await writeFile("many/.card-new.lock", "");
-    await expect(createCard({classPath: "many", title: "X"})).rejects.toMatchObject({status: 409, message: expect.stringContaining("many/.card-new.lock")});
+    await expect(createCard({classPath: "many", title: "X", fields: {}, body: ""})).rejects.toMatchObject({status: 409, message: expect.stringContaining("many/.card-new.lock")});
     rmSync("many/.card-new.lock");
   }, 10_000);
 });
@@ -126,6 +126,7 @@ describe("the CLI in a worktree", () => {
     for (const classPath of ["job", path.join(repo, "job")]) {
       const {stdout} = await run(path.join(root, "tree"), process.execPath, cli, "card", "new", classPath, "Kart");
       expect(stdout.trim().startsWith(path.join(repo, "job/JOB-00"))).toBe(true);
+      expect(readFileSync(stdout.trim(), "utf8")).toBe("---\ntitle: Kart\nstatus: todo\n---\n");
     }
     const {stdout, stderr} = await run(path.join(root, "tree"), process.execPath, cli, "validate");
     expect(stdout).toContain("2 cards in 1 classes: 0 invalid");

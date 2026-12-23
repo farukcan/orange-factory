@@ -175,6 +175,9 @@ yenisini ekle, kartları taşı, eskisini sil.
 - **Yeni kart** (panel ve `card new`): id = sınıftaki en büyük + 1 (3 hane), slug başlıktan. Frontmatter:
   şemadaki `default`'lar, `title` alanı varsa başlık, `created` alanı varsa bugün (`YYYY-MM-DD`);
   default'u olmayan zorunlu alanlar boş kalır (kart doldurulana kadar geçersiz görünür).
+  `POST /api/cards/new` alanları (`fields`) ve gövdeyi (`body`) de alır: alanlar default'ların üstüne yazılır,
+  kart tek seferde oluşur. Id, dosya adı ve `created` server'dan gelir; `fields` içinde şemada olmayan alan,
+  `title` ya da `created` 400 alır ve dosya yazılmaz. `card new` alansız ve gövdesiz oluşturur.
 - **Silme**: önce `cache/history`'ye yedek, panel "geri al" sunar.
 - **Slug yenileme**: başlık değişince dosya adındaki slug başlıkla eşitlenir; id ve wiki-link'ler değişmez.
 - Gruba taşıma ve grup oluşturma panelde yok (Dosyalar / agent yapar).
