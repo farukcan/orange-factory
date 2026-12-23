@@ -13,6 +13,7 @@ import {imageSrc} from "../preview/links";
 import {cardLinksPlugin, type CardLinkOptions} from "./card-links";
 import {CODE_LANGUAGES, CODE_THEME} from "./code-highlight";
 import {codeBlockWithMeta, keepReferences} from "./markdown-syntax";
+import {mathEscapes} from "./math-escapes";
 import {mediaViews, type MediaOff} from "./media-view";
 import {mermaidView, type MermaidFailed} from "./mermaid-view";
 import {slashMenu} from "./slash-menu";
@@ -48,6 +49,7 @@ export const visualBuilder = ({root, path, markdown, labelledBy, locale, mediaOf
     .config(keepReferences)
     // No media upload: Crepe would write a blob: address into the file, dead once the page closes.
     .config((ctx) => ctx.update(uploadConfig.key, (config) => ({...config, uploader: async () => []})))
+    .use(mathEscapes)
     .use(codeBlockWithMeta)
     .use(mermaidView(mermaidFailed))
     .use(mediaViews(path, mediaOff))

@@ -27,6 +27,7 @@ const SAMPLES: [string, string][] = Object.entries({
   media: "![](/a/b.png)\n\n![alt|0.75](../clip.mp4 \"T\")\n\nIn ![x](s.mp3) line.\n",
   cardsInAttributes: "T ![See [[JOB-1]]](a.png) end\n\n[a](b \"[[JOB-1]]\") c\n",
   math: "Price $a_b$ and ::: note\n\n$$\nx^2\n$$\n",
+  mathEscapes: "$\\{x\\}$ text\n\n- [ ] do $\\{a\\_b\\}_1$, \\$5 \\*no\\*\n\n> $$\n> \\{a\\} & \\|b\\| \\\\\n> c \\, d\n> $$ & www.example.com\n\n| $\\{x\\}$ | $\\|b\\|$ |\n|---|---|\n| [$\\%$](u) | **$\\{$** |\n",
   blankLines: "\n\n  \nOnly one block\n\n\n",
   crlf: "# Title\r\n\r\nText [[A-1]]\r\n\r\n* a\r\n* b\r\n",
   noFinalNewline: "- a\n- b",
@@ -114,6 +115,50 @@ describe("visual editor round trip", () => {
         const touched = blocks.filter(({start, end: stop}) => start.offset! < to && stop.offset! > from);
         expect(touched.length).toBeLessThanOrEqual(1);
       }
+    });
+  });
+});
+
+describe("formulas in the visual editor", () => {
+  /** `core` written again with "x" typed at its end. */
+  const typedAfter = async (core: string): Promise<string> => {
+    const builder = await opened(core);
+    builder.editor.action((ctx) => {
+      const state = ctx.get(editorStateCtx);
+      ctx.set(editorStateCtx, state.apply(state.tr.insertText("x", textEnds(state.doc).at(-1)!)));
+    });
+    return builder.getMarkdown().trimEnd();
+  };
+
+  it.each([
+    "$\\{x\\}$ text", "\\*a\\* $\\{x\\}$ text", "$a \\\\ b$, $\\|a\\|\\,\\%\\$\\text{a\\_b}$ text", "- [ ] $\\{x\\}$ text",
+    "> $$\n> \\{a\\} \\\\\n> b\n> $$ text", "see <https://example.com> $\\{x\\}$ text", "[$\\{x\\}$](u) text", "$5 \\*a\\* $6 text",
+  ])("keep their backslashes: %s", async (core) => {
+    expect(await typedAfter(core)).toBe(`${core}x`);
+  });
+
+  it("keep their backslashes next to a bare link", async () => {
+    expect(await typedAfter("www.example.com $\\{x\\}$ text")).toMatch(/ \$\\\{x\\\}\$ textx$/);
+  });
+
+  it.each(["Set \\\\$HOME and \\\\$PATH", "C:\\\\$Recycle and D:\\\\$Data"])("do not double the backslashes of %s", async (core) => {
+    const once = await typedAfter(core);
+    await open?.destroy();
+    expect(await typedAfter(once)).toBe(`${once}x`);
+    expect(once.startsWith(core.slice(0, 20))).toBe(true);
+  });
+
+  it("only show backslashes in formulas", async () => {
+    const text = (await opened("\\{a\\} \\${x}$ $5 \\*b\\* $ $\\{x\\}$")).editor.action((ctx) => ctx.get(editorStateCtx).doc.textContent);
+    expect(text).toBe("{a} ${x}$ $5 *b* $ $\\{x\\}$");
+  });
+
+  it.each(["$\\{a*b*c\\}$", "$\\{a\\}_{1} + \\{b\\}_{2}$", "$a &b \\\\ c$", "$\\left\\{ x \\right.$", "\\{no\\} $5"])("read back as typed: %s", async (typed) => {
+    const builder = await opened("GONE");
+    builder.editor.action((ctx) => {
+      const state = ctx.get(editorStateCtx);
+      ctx.set(editorStateCtx, state.apply(state.tr.insertText(typed, 1, 5)));
+      expect(ctx.get(parserCtx)(builder.getMarkdown()).textContent).toBe(typed);
     });
   });
 });

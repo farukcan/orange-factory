@@ -3,6 +3,7 @@ import type {Ctx} from "@milkdown/kit/ctx";
 import {codeBlockSchema} from "@milkdown/kit/preset/commonmark";
 import type {Parents} from "mdast";
 import {defaultHandlers, type Handle, type State} from "mdast-util-to-markdown";
+import {writeFormulas} from "./math-escapes";
 
 /**
  * What Crepe's markdown writer would get wrong in our files (SPEC-005): it escapes `[[CARD-ID]]` and
@@ -28,12 +29,13 @@ export const keepReferences = (ctx: Ctx): void => ctx.update(remarkStringifyOpti
   if (!text) {
     throw new Error("Milkdown's markdown writer has no text handler to wrap");
   }
+  const writeText = writeFormulas(text);
   // An image's alt and a link's title are not text nodes. `peek` tells the writer what they start with.
   const {html, image, link} = defaultHandlers;
   return {...options, handlers: {
     ...options.handlers,
     html: Object.assign((...[node, parent, state]: Parameters<Handle>) => isBlankLine(node.value, parent, state) ? "" : html(node), {peek: html.peek}),
-    text: (...args) => unescaped(text(...args)),
+    text: (...args) => unescaped(writeText(...args)),
     image: Object.assign((...args: Parameters<typeof image>) => unescaped(image(...args)), {peek: image.peek}),
     link: Object.assign((...args: Parameters<typeof link>) => unescaped(link(...args)), {peek: link.peek}),
   }};
