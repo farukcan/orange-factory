@@ -40,12 +40,14 @@ main.main { padding: 28px 32px 48px; display: flex; flex-direction: column; gap:
 .brand-project a span:last-child { flex: none; }
 .nav { display: flex; flex-direction: column; }
 .nav a {
-  text-decoration: none; padding: 11px 32px 11px 20px; border-bottom: 1px solid var(--line);
-  display: flex; justify-content: space-between; align-items: center; text-transform: uppercase; letter-spacing: 0.1em; font-size: 11px;
+  text-decoration: none; padding: 11px 26px 11px 20px; border-bottom: 1px solid var(--line);
+  display: flex; justify-content: space-between; align-items: center; gap: 8px; text-transform: uppercase; letter-spacing: 0.1em; font-size: 11px;
 }
+/* The counts keep their width on one line; a name that does not fit is cut. */
+.nav a > .row { flex: none; }
 /* The + lies over the link's right padding, a column every row keeps free, so the counts never move. */
 .nav-row { position: relative; }
-.nav-new { position: absolute; inset: 0 0 1px auto; width: 28px; padding: 0; border: 0; background: none; font-size: 15px; cursor: pointer; opacity: 0; }
+.nav-new { position: absolute; inset: 0 0 1px auto; width: 24px; padding: 0; border: 0; background: none; font-size: 15px; cursor: pointer; opacity: 0; }
 .nav-row:hover .nav-new, .nav-row:has(:focus-visible) .nav-new { opacity: 1; }
 @media (hover: none) { .nav-new { opacity: 1; } }
 .nav a.active + .nav-new { color: var(--on-fill); }
