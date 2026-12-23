@@ -11,7 +11,8 @@ Yapılış sırası:
 1. [[JOB-068]]: kart formunda HD `options`'ı bozan hata. Bugün de var, hiçbir şeyi beklemez.
 2. [[JOB-069]]: sidebar'daki `+` butonları ([[STORY-006]]).
 3. [[JOB-070]], sonra [[JOB-071]]: şemaya özgü oluşturma formu ([[STORY-007]]).
-4. [[JOB-072]]: Milkdown Crepe spike'ı ([[STORY-008]]). Editörün yapım JOB'ları spike geçince açılır; yazım biçimi kararı [[HD-012]].
+4. [[JOB-072]]: Milkdown Crepe spike'ı ([[STORY-008]]). Geçti. Yazım biçimi kararı [[HD-012]].
+5. [[SPEC-005]] onayı, sonra [[JOB-077]]; ardından [[JOB-078]], [[JOB-080]], [[JOB-081]] ve [[JOB-079]]: editörün yapımı.
 
 ```mermaid
 flowchart LR

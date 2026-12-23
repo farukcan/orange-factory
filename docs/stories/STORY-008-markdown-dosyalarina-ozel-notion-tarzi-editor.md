@@ -7,7 +7,7 @@ feature: FEAT-012
 
 Panel kullanıcısı olarak, markdown dosyalarını ve kart gövdelerini Notion'daki gibi görerek düzenlemek istiyorum; işaretleri elle yazıp Önizleme'ye geçerek kontrol etmek istemiyorum.
 
-Kararlar: [[MD-026]]. İlk iş spike: [[JOB-072]]. Yapım işleri spike geçince açılır.
+Kararlar: [[MD-026]]. Spike geçti: [[JOB-072]]. Kurallar [[SPEC-005]]; yapım işleri [[JOB-077]], [[JOB-078]], [[JOB-080]], [[JOB-081]], [[JOB-079]].
 
 Yazım biçimi ([[HD-012]]): editörün etkisi prettier gibidir. Yalnız düzenlenen dosyada küçük biçim farkları olabilir; içerik kaybı olmaz.
 
@@ -15,6 +15,8 @@ Yazım biçimi ([[HD-012]]): editörün etkisi prettier gibidir. Yalnız düzenl
 
 - [ ] Dosyalar'daki `.md`'de, kart detayında ve yeni kart formunda üçüncü mod "Editör" vardır; varsayılan Önizleme kalır, son seçim hatırlanır.
 - [ ] Başlık, liste, görev listesi, tablo, kod, link, kalın / italik görsel düzenlenir; `/` menüsü ve seçim araç çubuğu vardır.
+- [ ] `[[ID]]` link gibi görünür: tek tık düzenler; çift tık, ⌘/Ctrl+tık ya da ⌘/Ctrl+Enter kartı açar.
+- [ ] Mermaid varsayılan olarak diyagram görünür, düzenlenirken kod bloğu olur.
 - [ ] Açıp dokunmadan çıkmak dosyayı değiştirmez, "kaydedilmemiş" göstermez; modlar arasında geçişte düzenleme kaybolmaz.
 - [ ] Frontmatter bayt bayt korunur.
 - [ ] `[[ID]]`, `![](/yol)`, tablo, görev listesi, mermaid, kod, HTML ve yorumlar kaydedince sağlam kalır (gerçek kartlardan fixture testi).

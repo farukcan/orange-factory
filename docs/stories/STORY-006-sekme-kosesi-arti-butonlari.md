@@ -11,13 +11,13 @@ Hangi sekmede ne açıldığı ve davranış: [[MD-024]]. İş: [[JOB-069]].
 
 ## Kabul ölçütleri
 
-- [ ] `+` hover'da ve klavye odağında görünür, dokunmatikte hep görünür; belirince sayaçlar kaymaz.
-- [ ] Tıklayınca o sekmenin sayfasına gidilir ve kendi oluşturma dialog'u açılır: Oturumlar'da oturum, Agent & Skill'de agent / skill, Toplantılar'da "Toplantı başlat", diğer kart sınıflarında yeni kart.
-- [ ] Zaten o sayfadayken de açılır.
-- [ ] Dialog kapanınca o sayfada kalınır; Geri tuşu dialog'u yeniden açmaz.
-- [ ] Kaydedilmemiş düzenleme varsa önce sorulur; vazgeçilirse sayfa değişmez, dialog açılmaz.
-- [ ] Oluşturması olmayan sekmelerde ve şeması bozuk sınıfta `+` yoktur.
-- [ ] Yalnız klavyeyle: `+`'ya Tab ile gelinir, adı okunur ("Yeni kart: Hikâyeler"), Enter açar, Esc kapatır ve odak `+`'ya döner.
+- [x] `+` hover'da ve klavye odağında görünür, dokunmatikte hep görünür; belirince sayaçlar kaymaz.
+- [x] Tıklayınca o sekmenin sayfasına gidilir ve kendi oluşturma dialog'u açılır: Oturumlar'da oturum, Agent & Skill'de agent / skill, Toplantılar'da "Toplantı başlat", diğer kart sınıflarında yeni kart.
+- [x] Zaten o sayfadayken de açılır.
+- [x] Dialog kapanınca o sayfada kalınır; Geri tuşu dialog'u yeniden açmaz.
+- [x] Kaydedilmemiş düzenleme varsa önce sorulur; vazgeçilirse sayfa değişmez, dialog açılmaz.
+- [x] Oluşturması olmayan sekmelerde ve şeması bozuk sınıfta `+` yoktur.
+- [x] Yalnız klavyeyle: `+`'ya Tab ile gelinir, adı okunur ("Yeni kart: Hikâyeler"), Enter açar, Esc kapatır ve odak `+`'ya döner.
 
 ## Kapsam dışı
 
