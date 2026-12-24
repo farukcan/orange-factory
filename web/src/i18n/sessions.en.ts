@@ -53,6 +53,9 @@ export const sessionsEn: typeof sessionsTr = {
   readingStatus: "reading status…",
   modeUnknown: "mode unknown",
   subagentsRunning: (count: number) => `${count} subagent(s) running`,
+  backgroundCount: (shells: number, monitors: number) =>
+    [shells > 0 ? `${shells} shell(s)` : "", monitors > 0 ? `${monitors} monitor(s)` : ""].filter((part) => part !== "").join(" · "),
+  backgroundStatus: {running: "running", unseen: "end not seen"},
   tool: {lines: (count: number) => `${count} lines`, range: (from: number, to: number) => `lines ${from}–${to}`, background: "in background", allOccurrences: "all occurrences", edits: (count: number) => `${count} edits`, questions: (count: number) => `${count} questions`, todoList: "Todo list", todos: (count: number) => `${count} todos`},
   toolState: {running: "running", done: "done", error: "error"},
   openSubagent: "open subagent →",

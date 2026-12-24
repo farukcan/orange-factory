@@ -2,9 +2,10 @@ import {spawn} from "node:child_process";
 import {randomUUID} from "node:crypto";
 import {once} from "node:events";
 import {claudeEnv} from "../claude/config.js";
-import type {SessionSettings, SessionState, StartSessionRequest, TurnResult} from "../../shared/sessions.js";
+import type {BackgroundTask, SessionSettings, SessionState, StartSessionRequest, TurnResult} from "../../shared/sessions.js";
 import {PERMISSION_BRIDGE} from "../config.js";
 import {fail} from "../http.js";
+import {panelBackground} from "./background.js";
 import type {ControlRequest} from "./control-answer.js";
 import {askProcess} from "./panel-control.js";
 import {beginTurn, stateOf, watchProcess, type PanelProcess} from "./panel-process.js";
@@ -78,7 +79,7 @@ export const startSession = (request: StartSessionRequest, {configDir, folder, a
   const {model, agent, permissionMode, effort} = request;
   const proc: PanelProcess = {sessionId, configDir, settings: {configDir, model, agent, permissionMode, effort}, folder, child, liveness: "panel_running", endedAt: null,
     exitInfo: null, stderrTail: [], waiters: new Map(), turn: null, stopping: false, started: false, startWaiters: [],
-    backgroundTasks: 0, onTurnDone: () => onTurnDone(sessionId)};
+    backgroundTasks: [], monitors: new Set(), onTurnDone: () => onTurnDone(sessionId)};
   processes.set(sessionId, proc);
   watchProcess(proc);
   sendMessage(sessionId, request.prompt);
@@ -111,9 +112,9 @@ const CLOSE_TIMEOUT_MS = 15_000;
  */
 export const closeOthers = async (folder: string, keep: string | null): Promise<void> => {
   const others = [...processes.values()].filter((proc) => proc.endedAt === null && proc.folder.path === folder && proc.sessionId !== keep);
-  const busy = others.find((proc) => proc.liveness === "panel_running" || proc.backgroundTasks > 0);
+  const busy = others.find((proc) => proc.liveness === "panel_running" || proc.backgroundTasks.length > 0);
   if (busy !== undefined) {
-    fail(409, `session ${busy.sessionId} in ${folder} ${busy.liveness === "panel_running" ? "is working" : `still runs ${busy.backgroundTasks} background task(s)`}; wait for it or stop it first`);
+    fail(409, `session ${busy.sessionId} in ${folder} ${busy.liveness === "panel_running" ? "is working" : `still runs ${busy.backgroundTasks.length} background task(s)`}; wait for it or stop it first`);
   }
   await Promise.all(others.map(async (proc) => {
     const closed = once(proc.child, "close", {signal: AbortSignal.timeout(CLOSE_TIMEOUT_MS)});
@@ -145,6 +146,12 @@ export const sessionStarted = (sessionId: string): Promise<void> => new Promise(
 export const panelState = (sessionId: string): SessionState | null => {
   const proc = processes.get(sessionId);
   return proc === undefined ? null : stateOf(proc);
+};
+
+/** The shells and Monitors a session running in the panel left in the background; null when it is not running here. */
+export const panelTasks = (sessionId: string): BackgroundTask[] | null => {
+  const proc = running(sessionId);
+  return proc === null ? null : panelBackground(proc.backgroundTasks, proc.monitors);
 };
 
 /** The folder the panel started a session in, or null when the panel never started it. */

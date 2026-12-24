@@ -2,6 +2,7 @@ import type {ChildProcessWithoutNullStreams} from "node:child_process";
 import {createInterface} from "node:readline";
 import type {SessionLiveness, SessionSettings, SessionState, TurnResult} from "../../shared/sessions.js";
 import type {SessionFolder} from "../work/worktrees.js";
+import {monitorIn} from "../transcripts/background.js";
 import {publish} from "./bus.js";
 import {settleWaiter, type ControlWaiter} from "./panel-control.js";
 import {dropSession} from "./permissions.js";
@@ -34,7 +35,9 @@ export type PanelProcess = {
   started: boolean;
   startWaiters: StartWaiter[];
   /** Commands and agents it left running in the background: Claude Code starts a turn by itself when one ends. */
-  backgroundTasks: number;
+  backgroundTasks: unknown[];
+  /** Which of its tasks are Monitors: the list of tasks does not tell them from shells. */
+  monitors: Set<string>;
   /** Called when a turn ends well with nothing left running. */
   onTurnDone: () => void;
 };
@@ -79,7 +82,7 @@ const end = (proc: PanelProcess, reason: string): void => {
   publish(proc.sessionId, {type: "state", state: stateOf(proc)});
 };
 
-type Message = {type?: unknown; subtype?: unknown; is_error?: unknown; terminal_reason?: unknown; tasks?: unknown};
+type Message = {type?: unknown; subtype?: unknown; is_error?: unknown; terminal_reason?: unknown; tasks?: unknown; tool_use_result?: unknown};
 
 /** shortcut: `terminal_reason` is undocumented; an interrupted turn that stops carrying "aborted…" would read as an error. */
 const turnResult = (result: Message): TurnResult => (String(result.terminal_reason).startsWith("aborted") ? "stopped"
@@ -103,13 +106,17 @@ const onStdoutLine = (proc: PanelProcess, line: string): void => {
   if (message.type === "result") {
     proc.turn = turnResult(message);
     setLiveness(proc, "panel_idle");
-    if (proc.turn === "done" && proc.backgroundTasks === 0) {
+    if (proc.turn === "done" && proc.backgroundTasks.length === 0) {
       proc.onTurnDone();
     }
   }
   // shortcut: undocumented message; should Claude Code stop sending it, a turn with a command still running counts as done.
   if (message.type === "system" && message.subtype === "background_tasks_changed" && Array.isArray(message.tasks)) {
-    proc.backgroundTasks = message.tasks.length;
+    proc.backgroundTasks = message.tasks;
+  }
+  const monitor = message.type === "user" ? monitorIn(message.tool_use_result) : null;
+  if (monitor !== null) {
+    proc.monitors.add(monitor);
   }
   if (message.type === "control_response") {
     settleWaiter(proc, message, line);

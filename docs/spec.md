@@ -242,6 +242,12 @@ RemotionLab'dan tamamı port edilir, job bağlamı (job ↔ session, `link-sessi
 - Maliyet: transcript'teki `cost-state` (API eşdeğeri). Oturum başına (liste + status line) ve Harcama sayfası
   (toplam, bu ay, model bazlı token/maliyet, oturum tablosu).
 - Subagent listesi + kendi timeline'ları; context analizi modalı.
+- Arka plan işleri: durum satırında sayı ("2 shell · 1 monitor") ve her biri için satır (tür, açıklama ya da komut, süre).
+  Üç saniyede bir yenilenir. İki kaynak da Claude Code'un belgelenmemiş çıktısıdır.
+  - Panel oturumu: `background_tasks_changed` listesi. Monitor bu listede shell gibi görünür (`local_bash`); çağrısının
+    sonucundaki `taskId` ile ayrılır. Subagent'lar listede de vardır, yalnız kendi satırlarında gösterilir.
+  - Terminal oturumu: transcript'ten; bitişi yazılmamış iş "bitişi görülmedi" diye gösterilir. Süresi dolan Monitor, oturumu
+    şu an açık tutan process'ten önce başlamış iş ve kapalı oturumun işleri gösterilmez. Subagent'ın başlattıkları okunmaz.
 - **Tur sonu** rozeti (oturum satırı, kart, kanban): "Tur bitti · 4 dosya", "Durduruldu · 3 dosya", "Hata ile bitti",
   "Bilinmiyor" (panel yeniden açılınca ya da oturum terminalde sürünce: panel turun bittiğini görmedi). Agent insanı bekliyor demektir,
   iş bitti değil. Hiçbir yere yazılmaz; çalışan ya da sessiz subagent, bekleyen izin / soru ya da boş diff varsa çıkmaz.

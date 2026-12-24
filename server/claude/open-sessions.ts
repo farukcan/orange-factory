@@ -27,15 +27,17 @@ const alive = (pid: number): boolean => {
   }
 };
 
+type OpenSession = {sessionId: string; startedAt?: number};
+
 /** Null once the process has exited. Rewritten in place, so a read can catch the file empty or cut off: read again. */
-const openIn = async (file: string): Promise<string | null> => {
+const openIn = async (file: string): Promise<OpenSession | null> => {
   for (let read = 0; read < READS; read++) {
     const text = await textOrNull(file);
     if (text === null) {
       return null;
     }
     try {
-      return (JSON.parse(text) as {sessionId: string}).sessionId;
+      return JSON.parse(text) as OpenSession;
     } catch (error) {
       if (!(error instanceof SyntaxError)) {
         throw error;
@@ -48,9 +50,13 @@ const openIn = async (file: string): Promise<string | null> => {
   return null;
 };
 
-export const isOpenSession = async (configDir: string, sessionId: string): Promise<boolean> => {
+/** When the process that has the session open started (0 when its file does not say); null when none has. */
+export const openedAt = async (configDir: string, sessionId: string): Promise<number | null> => {
   const dir = path.join(configDirPath(configDir), "sessions");
   const names = await statOrNull(dir) === null ? [] : await readdir(dir);
   const running = names.filter((name) => PID_FILE.test(name) && alive(Number.parseInt(name, 10)));
-  return (await Promise.all(running.map((name) => openIn(path.join(dir, name))))).includes(sessionId);
+  const open = (await Promise.all(running.map((name) => openIn(path.join(dir, name))))).filter((session) => session?.sessionId === sessionId);
+  return open.length === 0 ? null : Math.min(...open.map((session) => session?.startedAt ?? 0));
 };
+
+export const isOpenSession = async (configDir: string, sessionId: string): Promise<boolean> => await openedAt(configDir, sessionId) !== null;

@@ -141,7 +141,20 @@ export type SubagentSummary = {
   contextTokens: number | null;
 };
 
-/** What a session's status line shows, read from its transcript. */
+/**
+ * A shell or Monitor a session left running in the background. `unseen`: a terminal session's, whose transcript shows
+ * no end; Claude Code does not always write one, so it may be over.
+ */
+export type BackgroundTask = {
+  id: string;
+  kind: "shell" | "monitor";
+  // Its description, or the command when it has none.
+  label: string;
+  startedAt: string;
+  status: "running" | "unseen";
+};
+
+/** What a session's status line shows, read from its transcript (a panel session's background tasks: from its process). */
 export type SessionStatus = {
   // Home shortened to "~".
   cwd: string | null;
@@ -151,6 +164,7 @@ export type SessionStatus = {
   contextTokens: number | null;
   permissionMode: string | null;
   subagents: SubagentSummary[];
+  background: BackgroundTask[];
 };
 
 /** The inbox hooks of this project (server/hooks/install.ts). */

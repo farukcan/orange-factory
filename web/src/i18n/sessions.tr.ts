@@ -54,6 +54,9 @@ export const sessionsTr = {
   readingStatus: "durum okunuyor…",
   modeUnknown: "mod bilinmiyor",
   subagentsRunning: (count: number) => `${count} subagent çalışıyor`,
+  backgroundCount: (shells: number, monitors: number) =>
+    [shells > 0 ? `${shells} shell` : "", monitors > 0 ? `${monitors} monitor` : ""].filter((part) => part !== "").join(" · "),
+  backgroundStatus: {running: "çalışıyor", unseen: "bitişi görülmedi"},
   tool: {lines: (count: number) => `${count} satır`, range: (from: number, to: number) => `satır ${from}–${to}`, background: "arka planda", allOccurrences: "tüm geçişler", edits: (count: number) => `${count} değişiklik`, questions: (count: number) => `${count} soru`, todoList: "Görev listesi", todos: (count: number) => `${count} görev`},
   toolState: {running: "çalışıyor", done: "bitti", error: "hata"},
   openSubagent: "subagent'ı aç →",

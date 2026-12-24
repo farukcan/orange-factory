@@ -118,7 +118,7 @@ describe("how a turn ended", () => {
   const read = async (lines: object[], stopping: boolean): Promise<{proc: PanelProcess; child: EventEmitter}> => {
     const child = Object.assign(new EventEmitter(), {stdin: new PassThrough(), stdout: new PassThrough(), stderr: new PassThrough()});
     const proc = {sessionId: ID, child, liveness: "panel_running", endedAt: null, exitInfo: null, stderrTail: [], waiters: new Map(),
-      turn: null, stopping, started: false, startWaiters: [], backgroundTasks: 0, onTurnDone: vi.fn()} as unknown as PanelProcess;
+      turn: null, stopping, started: false, startWaiters: [], backgroundTasks: [], monitors: new Set(), onTurnDone: vi.fn()} as unknown as PanelProcess;
     watchProcess(proc);
     lines.forEach((line) => child.stdout.write(`${JSON.stringify(line)}\n`));
     child.stdout.end();

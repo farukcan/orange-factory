@@ -4,6 +4,7 @@ import {usePolled} from "../api";
 import {limitLevel, tokens, type LimitLevel} from "../format";
 import {useI18n} from "../i18n/context";
 import type {Dict} from "../i18n/tr";
+import {BackgroundList} from "./BackgroundList";
 import {ContextButton} from "./context/ContextButton";
 import {hoursUntil, minutesUntil, MODE_LABEL, modelLabel} from "./status-format";
 import {SubagentList} from "./SubagentList";
@@ -12,8 +13,9 @@ import "../styles/statusline.css";
 /**
  * The terminal's status line under the message box, drawn in the panel's own style: ruled cells for
  * folder, branch, model, context in use and the account's plan limits, then the permission mode,
- * then the session's subagents. A subagent row opens its timeline in place of the session's (model
- * and context cells follow it; the main session row goes back); the context button opens the breakdown.
+ * then the session's subagents and what it runs in the background. A subagent row opens its timeline
+ * in place of the session's (model and context cells follow it; the main session row goes back); the
+ * context button opens the breakdown. Past 100 lines on purpose: every cell of the line is in one place.
  */
 
 const USAGE_POLL_MS = 60_000;
@@ -82,6 +84,8 @@ export const StatusLine = ({sessionId, configDir, status, selected, onSelect}: P
     ...(status === null ? [] : placeCells(status)), ...(reply === null ? [] : replyCells(reply)), ...limitCells(account, t),
   ].filter((cell) => cell !== false);
   const running = subagents.filter((item) => item.status === "running").length;
+  const background = status?.background ?? [];
+  const monitors = background.filter((task) => task.kind === "monitor").length;
   const mode = status?.permissionMode ?? null;
   return (
     <div className="statusline">
@@ -92,9 +96,11 @@ export const StatusLine = ({sessionId, configDir, status, selected, onSelect}: P
         <span className="sl-glyph">▸▸</span>
         <span className="chip chip-neutral">{mode === null ? t.modeUnknown : MODE_LABEL[mode] ?? `${mode} mode`}</span>
         {running > 0 && <span className="label">{t.subagentsRunning(running)}</span>}
+        {background.length > 0 && <span className="label">{t.backgroundCount(background.length - monitors, monitors)}</span>}
         <ContextButton sessionId={sessionId} agentId={selected} agentType={agent?.agentType ?? null} />
       </p>
       {subagents.length > 0 && <SubagentList subagents={subagents} selected={selected} onSelect={onSelect} />}
+      {background.length > 0 && <BackgroundList tasks={background} />}
     </div>
   );
 };

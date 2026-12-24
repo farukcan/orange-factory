@@ -16,6 +16,8 @@
 .sl-agent { display: flex; gap: 10px; align-items: center; width: 100%; padding: 5px 12px; border: 0; background: none; color: var(--ink); text-align: left; cursor: pointer; }
 .sl-agent:hover { background: var(--alu); }
 .sl-agent.sl-on { background: var(--fill); color: var(--on-fill); }
+/* A background shell or Monitor: a row with nothing to open. */
+.sl-agent.sl-task { box-sizing: border-box; background: none; cursor: default; }
 .sl-agent strong { font-weight: 500; flex: none; }
 .sl-mark { flex: none; width: 10px; color: var(--muted); }
 .sl-on .sl-mark { color: var(--mark-on-fill); }
