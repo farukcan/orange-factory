@@ -17,10 +17,10 @@ const hasJust = ((): boolean => {
 // fixtures/just-dump.json is `just` 1.59's own dump of fixtures/just/justfile.
 const FIXTURE = path.join(import.meta.dirname, "fixtures/just");
 const RECIPES = [
-  {name: "build", doc: "Build the project", groups: ["ci", "dev"], parameters: []},
+  {name: "build", doc: "Build the project", groups: ["ci", "dev"], parameters: [], confirm: false},
   {name: "deploy", doc: null, groups: [], parameters: [
-    {name: "env", kind: "singular"}, {name: "region", kind: "singular"}, {name: "flags", kind: "star"}]},
-  {name: "lint", doc: null, groups: [], parameters: [{name: "files", kind: "plus"}]},
+    {name: "env", kind: "singular"}, {name: "region", kind: "singular"}, {name: "flags", kind: "star"}], confirm: false},
+  {name: "lint", doc: null, groups: [], parameters: [{name: "files", kind: "plus"}], confirm: false},
 ];
 
 describe("parseDump", () => {

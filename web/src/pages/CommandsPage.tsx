@@ -1,45 +1,25 @@
-import {useEffect} from "react";
-import type {Recipe, RecipeList, RecipeParameter} from "../../../shared/recipes";
-import {usePolled} from "../api";
+import {useEffect, useState} from "react";
+import type {RecipeList, RecipeRequest} from "../../../shared/recipes";
+import {messageOf, postJson, usePolled} from "../api";
 import {useCards} from "../cards/CardsContext";
+import {RecipeTable, StopButton, type RunActions} from "../commands/RecipeTable";
+import {RunOutput} from "../commands/RunOutput";
+import {useRecipeRuns, type RecipeRuns} from "../commands/runs";
 import {CopyButton} from "../components/CopyButton";
 import {Empty, ErrorLine, Loading, PageHead} from "../components/ui";
 import {useI18n} from "../i18n/context";
 
-/** The recipes of the project's justfile (SPEC-006), read again when the file changes. */
+/** The recipes of the project's justfile (SPEC-006), read again when the file changes, run and stopped from here. */
 
 const INSTALL_URL = "https://just.systems/man/en/packages.html";
 // shortcut: an imported file with another name does not refresh the list; have the server name the imports if that is missed.
 const JUST_FILES = /(^|\/)\.?justfile$|\.just$/i;
 
-// As `just --list` prints them.
-const PREFIX: Record<RecipeParameter["kind"], string> = {singular: "", plus: "+", star: "*"};
-
-const RecipeTable = ({recipes}: {recipes: Recipe[]}) => {
-  const {t} = useI18n();
-  return (
-    <div className="table-scroll">
-      <table className="table">
-        <thead><tr><th>{t.commandsName}</th><th>{t.commandsDoc}</th><th>{t.commandsGroup}</th></tr></thead>
-        <tbody>
-          {recipes.map(({name, doc, groups, parameters}) => (
-            <tr key={name}>
-              <td><strong>{name}</strong> <span className="muted">{parameters.map((parameter) => `${PREFIX[parameter.kind]}${parameter.name}`).join(" ")}</span></td>
-              <td>{doc}</td>
-              <td>{groups.join(", ")}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-};
-
-const Listing = ({list}: {list: RecipeList}) => {
+const Listing = ({list, runs, actions}: {list: RecipeList; runs: RecipeRuns; actions: RunActions}) => {
   const {t} = useI18n();
   switch (list.state) {
     case "listed":
-      return list.recipes.length === 0 ? <Empty text={t.commandsEmpty} /> : <RecipeTable recipes={list.recipes} />;
+      return list.recipes.length === 0 ? <Empty text={t.commandsEmpty} /> : <RecipeTable recipes={list.recipes} runs={runs} actions={actions} />;
     case "no_justfile":
       return (
         <>
@@ -63,10 +43,31 @@ const Listing = ({list}: {list: RecipeList}) => {
   }
 };
 
+/** Runs the list has no row for: the list could not be read, or lost the recipe while it ran, and it still has to be stoppable. */
+const OtherRuns = ({list, runs, stop}: {list: RecipeList | null; runs: RecipeRuns; stop: RunActions["stop"]}) => {
+  const listed = new Set(list?.state === "listed" ? list.recipes.map(({name}) => name) : []);
+  return [...runs.values()].filter(({name}) => !listed.has(name)).map((run) => (
+    <section key={run.name} className="cell">
+      <div className="spread"><strong>{run.name}</strong>{run.state !== "ended" && <StopButton run={run} stop={stop} />}</div>
+      <RunOutput run={run} />
+    </section>
+  ));
+};
+
 export const CommandsPage = () => {
   const {t} = useI18n();
   const {watchFiles} = useCards();
   const {data, error, reload} = usePolled<RecipeList>("/api/recipes", 0);
+  const runs = useRecipeRuns();
+  const [actionError, setActionError] = useState<string | null>(null);
+  const post = (action: "run" | "stop", name: string): Promise<boolean> => {
+    setActionError(null);
+    return postJson(`/api/recipes/${action}`, {name} satisfies RecipeRequest).then(() => true, (failure: unknown) => {
+      setActionError(messageOf(failure));
+      return false;
+    });
+  };
+  const actions: RunActions = {run: (name) => post("run", name), stop: (name) => void post("stop", name)};
   useEffect(() => watchFiles((paths) => {
     if (paths === null || paths.some((path) => JUST_FILES.test(path))) {
       reload();
@@ -76,7 +77,9 @@ export const CommandsPage = () => {
     <>
       <PageHead index="10" label={t.navCommands} title={t.commandsTitle} actions={null} />
       <ErrorLine error={error} />
-      {data === null ? error === null && <Loading /> : <Listing list={data} />}
+      <ErrorLine error={actionError} />
+      {data === null ? error === null && <Loading /> : <Listing list={data} runs={runs} actions={actions} />}
+      {(data !== null || error !== null) && <OtherRuns list={data} runs={runs} stop={actions.stop} />}
     </>
   );
 };

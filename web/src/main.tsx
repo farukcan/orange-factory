@@ -16,6 +16,7 @@ import "./styles/review.css";
 import "./styles/usage.css";
 import "./styles/decisions.css";
 import "./styles/catalog.css";
+import "./styles/commands.css";
 
 const root = document.getElementById("root");
 if (root === null) {

@@ -7,13 +7,13 @@ import {eventStream, FileEvents} from "./events.js";
 import {EXTRA_MEDIA_TYPES} from "./files/kind.js";
 import {resolveAllowed} from "./files/paths.js";
 import {fail, onError, requestGuard} from "./http.js";
-import {readRecipes} from "./just.js";
 import {PANELS_DIR, runningPanels} from "./panels.js";
 import {cardRoutes} from "./routes/cards.js";
 import {catalogRoutes} from "./routes/catalog.js";
 import {decisionRoutes} from "./routes/decisions.js";
 import {fileRoutes} from "./routes/files.js";
 import {gitRoutes} from "./routes/git.js";
+import {recipeRoutes} from "./routes/recipes.js";
 import {sessionMessageRoutes} from "./routes/session-messages.js";
 import {sessionStatusRoutes} from "./routes/session-status.js";
 import {sessionRoutes} from "./routes/sessions.js";
@@ -41,7 +41,6 @@ export const createApp = (port: number): Hono => {
   app.use("*", requestGuard(port));
   app.get("/api/project", (c) => c.json({name: path.basename(ROOT), root: ROOT} satisfies ProjectInfo));
   app.get("/api/panels", async (c) => c.json(await runningPanels(PANELS_DIR, ROOT, fetch)));
-  app.get("/api/recipes", async (c) => c.json(await readRecipes(ROOT)));
   app.route("/", fileRoutes);
   app.route("/", cardRoutes);
   app.route("/", decisionRoutes(`http://${HOST}:${port}`));
@@ -50,6 +49,7 @@ export const createApp = (port: number): Hono => {
   app.route("/", sessionMessageRoutes);
   app.route("/", sessionStatusRoutes);
   app.route("/", gitRoutes);
+  app.route("/", recipeRoutes);
   app.route("/", workRoutes(`http://${HOST}:${port}`));
   app.get("/api/events", eventStream(new FileEvents(ROOT)));
   // Project files for previews (range requests included): exactly the file the path rules resolved,

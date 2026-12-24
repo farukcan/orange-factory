@@ -1,0 +1,3 @@
+/* Commands page: the output of a run, under its recipe. */
+.run-output { display: flex; flex-direction: column; gap: 8px; }
+.run-text { max-height: 40vh; overflow: auto; background: var(--code-bg); border: 1px solid var(--line); padding: 8px 12px; }

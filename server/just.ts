@@ -4,6 +4,8 @@ import path from "node:path";
 import {promisify} from "node:util";
 import {z} from "zod";
 import type {Recipe, RecipeList} from "../shared/recipes.js";
+import {fail} from "./http.js";
+import {launch} from "./recipe-runs.js";
 
 /** The project's justfile, read by `just` itself: its JSON dump runs nothing in the file (SPEC-006). */
 
@@ -29,19 +31,25 @@ export const parseDump = (json: string): Recipe[] =>
     .filter((recipe) => !recipe.private)
     .map(({name, doc, attributes, parameters}) => ({
       name, doc, parameters,
+      // `[confirm]` and `[confirm("question")]` both come as an object.
+      confirm: attributes.some((attribute) => typeof attribute === "object" && "confirm" in attribute),
       groups: attributes.flatMap((attribute) => (typeof attribute === "object" && typeof attribute.group === "string" ? [attribute.group] : [])),
     }));
 
+/** The names `just` looks for, in any case. Looked up here because `just` would go on to the parent folders. */
+const justfilesIn = async (root: string): Promise<string[]> => (await readdir(root)).filter((name) => /^\.?justfile$/i.test(name));
+
+const baseArgs = (root: string, file: string): string[] => ["--color", "never", "--justfile", path.join(root, file)];
+
 export const readRecipes = async (root: string): Promise<RecipeList> => {
-  // The names `just` looks for, in any case. Looked up here because `just` would go on to the parent folders.
-  const files = (await readdir(root)).filter((name) => /^\.?justfile$/i.test(name));
+  const files = await justfilesIn(root);
   if (files.length === 0) {
     return {state: "no_justfile"};
   }
   if (files.length > 1) {
     return {state: "broken", error: `error: multiple candidate justfiles found: ${files.join(", ")}`}; // `just` refuses this too
   }
-  const args = ["--color", "never", "--justfile", path.join(root, files[0]), "--dump", "--dump-format", "json"];
+  const args = [...baseArgs(root, files[0]), "--dump", "--dump-format", "json"];
   try {
     return {state: "listed", recipes: parseDump((await run("just", args, {cwd: root, timeout: TIMEOUT_MS, maxBuffer: MAX_BYTES})).stdout)};
   } catch (error) {
@@ -55,4 +63,18 @@ export const readRecipes = async (root: string): Promise<RecipeList> => {
     }
     throw new Error(`just ${args.join(" ")} failed: ${(error as Error).message}`, {cause: error});
   }
+};
+
+/** Starts a recipe the justfile has right now; only its name comes from the page. */
+export const runRecipe = async (root: string, name: string): Promise<void> => {
+  const list = await readRecipes(root);
+  const recipe = list.state === "listed" ? list.recipes.find((candidate) => candidate.name === name) : undefined;
+  if (recipe === undefined) {
+    return fail(404, `no recipe "${name}" in the project's justfile`);
+  }
+  if (recipe.parameters.length > 0 || recipe.confirm) {
+    fail(422, `recipe "${name}" ${recipe.confirm ? "asks for confirmation" : "takes parameters"}; the panel cannot run it yet`);
+  }
+  const [file] = await justfilesIn(root);
+  launch(name, "just", [...baseArgs(root, file), name], root);
 };

@@ -595,7 +595,16 @@ açıklama, grup), `just --dump --dump-format json` ile okunur; dump justfile'da
 tarifleri listelenmez. justfile kökte aranır (`justfile` / `.justfile`, büyük/küçük harf duyarsız) ve yolu `just`'a açıkça
 verilir; yoksa `just` üst klasörlere de bakardı. justfile yok (örnek + kopyala), `just` kurulu değil (kurulum linki) ve
 justfile hatalı (`just`'ın kendi metni) ayrı gösterilir. Bir justfile ya da `*.just` dosyası değişince liste yenilenir
-(`files` olayı). Panelden çalıştırma henüz yok.
+(`files` olayı).
+
+Çalıştırma (`server/recipe-runs.ts`, `POST /api/recipes/run` ve `/stop`): sayfa yalnız tarif adını yollar, server onu o anki
+dump'ta arar (yoksa 404). `just` ana klasörde, shell'siz, girdisi kapalı ve ayrı süreç grubunda başlar; insanın kullanıcısıyla,
+sandbox olmadan (HD-018). Aynı tarif aynı anda bir kez çalışır (409), süre sınırı yoktur. Parametre ya da onay isteyen tarif
+listelenir ama henüz çalıştırılamaz (422). Durdur gruba SIGTERM, 5 saniye sonra hâlâ yaşıyorsa SIGKILL yollar. Tarif, grubunda
+süreç kalmayınca biter: arkada bıraktığı süreç de "çalışıyor" görünür ve durdurulabilir; gruptan ayrılan daemon'u panel beklemez ve durduramaz. Panel kapanınca hepsi SIGKILL alır
+(`server/process-group.ts`, `worktree.setup` ile ortak). Her tarifin son çalışması ve çıktısının son 200.000 karakteri panel
+kapanana kadar bellektedir; bütün çalışmalar tek SSE akışından gelir (`GET /api/recipes/runs`), sayfa yenilenince geri gelir.
+justfile bu arada bozulursa ya da tarif silinirse çalışma listenin altında durdurulabilir kalır.
 
 **İçerik araması** (`server/files/search.ts`, `GET /api/files/search`): Dosyalar'daki arama kutusunda Ad / İçerik
 anahtarı. İçerik modu yalnız ağacın listelediği dosyaları okur, her birini açarken uygulanan erişim kontrolüyle (gizli ve

@@ -13,4 +13,12 @@ export const commandsTr = {
   commandsNoJust: "justfile var ama just kurulu değil (PATH'te bulunamadı).",
   commandsInstall: "just kurulumu",
   commandsBroken: "just bu justfile'ı okuyamadı:",
+  commandsAction: "İşlem",
+  commandsRun: "Çalıştır",
+  commandsRunning: "çalışıyor",
+  commandsStopping: "durduruluyor",
+  commandsExit: (code: number): string => `çıkış kodu ${code}`,
+  commandsKilled: (signal: string): string => `${signal} ile bitti`,
+  commandsOutput: (name: string): string => `${name} çıktısı`,
+  commandsNeedsInput: "Parametre ya da onay istiyor: panelden henüz çalıştırılamaz",
 };

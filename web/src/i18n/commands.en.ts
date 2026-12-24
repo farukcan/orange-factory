@@ -15,4 +15,12 @@ export const commandsEn: typeof commandsTr = {
   commandsNoJust: "There is a justfile, but just is not installed (not found on PATH).",
   commandsInstall: "Install just",
   commandsBroken: "just could not read this justfile:",
+  commandsAction: "Action",
+  commandsRun: "Run",
+  commandsRunning: "running",
+  commandsStopping: "stopping",
+  commandsExit: (code: number): string => `exit code ${code}`,
+  commandsKilled: (signal: string): string => `ended by ${signal}`,
+  commandsOutput: (name: string): string => `Output of ${name}`,
+  commandsNeedsInput: "Takes parameters or a confirmation: cannot run from the panel yet",
 };
