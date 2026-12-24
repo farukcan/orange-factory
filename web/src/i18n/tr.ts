@@ -106,6 +106,7 @@ export const tr = {
   fieldRequired: "zorunlu",
   fieldEmpty: "Bu alan boş olamaz",
   fieldNotNumber: "Bu alan sayı olmalı",
+  fieldNotInteger: "Bu alan tam sayı olmalı",
   editInRawLater: "oluşturduktan sonra Ham sekmesinde düzenle",
   newCardUnsaved: "Kart henüz oluşturulmadı; girdiklerin kaybolacak.",
   noCards: "Bu sınıfta henüz kart yok",

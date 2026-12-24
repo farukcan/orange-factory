@@ -12,7 +12,7 @@ import {BodyEditor} from "./BodyEditor";
 import {useCards} from "./CardsContext";
 import {isNumberField, isReadOnly} from "./field-value";
 import {FieldInput} from "./FieldInput";
-import {choicesFor, hasTextAsNumber, missingFields, newCardFields, sentFields, startValues} from "./new-card";
+import {choicesFor, hasBadNumber, missingFields, newCardFields, sentFields, startValues} from "./new-card";
 
 /**
  * A new card: its class's fields and the body, written in one request; the server picks the id and
@@ -32,7 +32,7 @@ export const NewCardDialog = ({cls, settings, schema, onClose}: Props) => {
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [refusals, setRefusals] = useState(0); // Create pressed with a required field empty or text in a number field
+  const [refusals, setRefusals] = useState(0); // Create pressed with a required field empty or a bad number
   const form = useRef<HTMLDivElement>(null);
   useLeaveGuard(touched ? t.newCardUnsaved : null);
   useEffect(() => {
@@ -47,7 +47,7 @@ export const NewCardDialog = ({cls, settings, schema, onClose}: Props) => {
     if (busy) {
       return; // ⌘S in the body while the request runs
     }
-    if (missing.length > 0 || hasTextAsNumber(fields, values)) {
+    if (missing.length > 0 || hasBadNumber(fields, values)) {
       return setRefusals(refusals + 1);
     }
     setBusy(true);

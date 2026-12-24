@@ -23,8 +23,13 @@ export const isNumberField = (property: SchemaProperty): boolean => {
   return property.enum === undefined && !types.includes("string") && (types.includes("number") || types.includes("integer"));
 };
 
-/** Text in a number field: typed here or read from the file. */
-export const isNotNumber = (property: SchemaProperty, value: unknown): boolean => typeof value === "string" && isNumberField(property);
+/** What is wrong with a number field's value, typed here or read from the file, as its message's key: text, or a fraction where only whole numbers go. */
+export const numberError = (property: SchemaProperty, value: unknown): "fieldNotNumber" | "fieldNotInteger" | null =>
+  (!isNumberField(property) ? null : typeof value === "string" ? "fieldNotNumber"
+    : typeof value === "number" && !Number.isInteger(value) && ![property.type].flat().includes("number") ? "fieldNotInteger" : null);
+
+/** Whether a left box's text goes to the field. The same text typed again does only over an error: a quoted "5" becomes 5. */
+export const isToApply = (typed: boolean, text: string, shown: string, invalid: boolean): boolean => typed && (text !== shown || invalid);
 
 /** A number box's text as the field's value. Not a number: the text itself, so the form can show it as an error. */
 export const parseNumber = (text: string): number | string | undefined =>

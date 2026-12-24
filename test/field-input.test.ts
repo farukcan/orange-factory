@@ -2,7 +2,7 @@ import {createElement} from "react";
 import {renderToStaticMarkup} from "react-dom/server";
 import {afterAll, describe, expect, it, vi} from "vitest";
 import type {SchemaProperty} from "../shared/cards.js";
-import {isNumberField, parseList, parseNumber} from "../web/src/cards/field-value.js";
+import {isNumberField, isToApply, parseList, parseNumber} from "../web/src/cards/field-value.js";
 import {FieldInput, oneLine} from "../web/src/cards/FieldInput.js";
 import {I18nProvider} from "../web/src/i18n/context.js";
 
@@ -31,7 +31,17 @@ describe("number field in the card form", () => {
     expect(html).toContain("This field must be a number");
   });
 
-  it.each<[SchemaProperty, unknown]>([[{type: "integer"}, 5], [{type: "integer"}, undefined], [{type: ["integer", "string"]}, "abc"], [{enum: ["a"]}, "a"]])(
+  it("shows a fraction in a whole number field as an error (JOB-092)", () => {
+    expect(render({type: "integer"}, 5.5)).toContain("This field must be a whole number");
+    expect(render({type: ["integer", "null"]}, 5.5)).toContain("This field must be a whole number");
+  });
+
+  it.each([[true, "5", "5", true, true], [true, "5", "5", false, false], [false, "5", "5", true, false], [true, "6", "5", false, true]])(
+    "typed %j, %j over %j, invalid %j: applied %j (JOB-092)", (typed, text, shown, invalid, applied) => {
+      expect(isToApply(typed, text, shown, invalid)).toBe(applied);
+    });
+
+  it.each<[SchemaProperty, unknown]>([[{type: "number"}, 5.5], [{type: ["integer", "number"]}, 5.5], [{type: "integer"}, 5], [{type: "integer"}, undefined], [{type: ["integer", "string"]}, "abc"], [{enum: ["a"]}, "a"]])(
     "shows no error: %j with %j", (property, value) => {
       expect(render(property, value)).not.toContain("aria-invalid");
     });

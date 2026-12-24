@@ -2,12 +2,13 @@ import {useId, type ClipboardEvent} from "react";
 import type {Card, SchemaProperty} from "../../../shared/cards";
 import {useI18n} from "../i18n/context";
 import {valueText} from "./cells";
-import {isNotNumber, isReadOnly, parseList, parseNumber, typeOf} from "./field-value";
+import {isReadOnly, numberError, parseList, parseNumber, typeOf} from "./field-value";
+import {OnBlur, type Invalid} from "./OnBlur";
 
 /**
  * One frontmatter field as a form control, picked from its schema: enum → select, boolean →
  * checkbox, `format: date` → date, relation → id select, number, list (comma separated), text.
- * `note` stands beside the name, `error` under the control (text in a number field shows its own);
+ * `note` stands beside the name, `error` under the control (a number field shows its own);
  * `errorRoom` keeps that line's place while there is no error, so nothing moves when one goes (a button
  * that moves while pressed loses its click). `undefined` from `onChange` removes the field. Objects and
  * lists of objects stay read-only here; `readOnlyHint` says where to edit them.
@@ -24,15 +25,6 @@ type Props = {
   readOnlyHint: string;
   onChange: (value: unknown) => void;
 };
-
-/** Ties a control to the error under it. */
-type Invalid = {"aria-invalid": true; "aria-describedby": string} | null;
-
-/** Typed into a box, applied when the box is left: a list or a number is not whole while being typed. */
-const OnBlur = ({value, invalid, parse}: {value: string; invalid: Invalid; parse: (text: string) => unknown}) => (
-  <input {...invalid} key={value} type="text" defaultValue={value} onBlur={(event) => event.target.value !== value && parse(event.target.value)}
-    onKeyDown={(event) => event.key === "Enter" && event.currentTarget.blur()} />
-);
 
 /** Line breaks become spaces, at the ends too: the text beside the caret must not join the pasted word. */
 export const oneLine = (text: string): string => text.replace(/\s*[\r\n]+\s*/g, " ");
@@ -85,7 +77,8 @@ const Control = ({property, value, choices, invalid, readOnlyHint, onChange}: Pi
 export const FieldInput = ({name, property, value, choices, note, error, errorRoom, readOnlyHint, onChange}: Props) => {
   const {t} = useI18n();
   const errorId = useId();
-  const shownError = error ?? (isNotNumber(property, value) ? t.fieldNotNumber : null);
+  const badNumber = numberError(property, value);
+  const shownError = error ?? (badNumber === null ? null : t[badNumber]);
   return (
     <div className="field">
       <label className="field" title={property.description}>
