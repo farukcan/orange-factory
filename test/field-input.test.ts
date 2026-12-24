@@ -3,7 +3,8 @@ import {renderToStaticMarkup} from "react-dom/server";
 import {afterAll, describe, expect, it, vi} from "vitest";
 import type {SchemaProperty} from "../shared/cards.js";
 import {isNumberField, isToApply, parseList, parseNumber} from "../web/src/cards/field-value.js";
-import {FieldInput, oneLine} from "../web/src/cards/FieldInput.js";
+import {FieldInput} from "../web/src/cards/FieldInput.js";
+import {dropOneLine, oneLine} from "../web/src/cards/one-line.js";
 import {I18nProvider} from "../web/src/i18n/context.js";
 
 // The router reads the address when it loads, so these must exist before the imports run.
@@ -82,6 +83,30 @@ describe("a comma box's text", () => {
 describe("text pasted into a one-line field", () => {
   it.each([["bir\niki", "bir iki"], ["bir\r\n\r\n  iki", "bir iki"], ["\niki", " iki"], ["bir\n", "bir "], ["a  b", "a  b"]])("%j → %j", (pasted, shown) => {
     expect(oneLine(pasted)).toBe(shown);
+  });
+});
+
+describe("text dropped into a one-line field (JOB-094)", () => {
+  /** The text the field inserts itself; `null`: the drop is left to the browser. */
+  const drop = (data: string, before: string[]): string | null => {
+    const field = new EventTarget();
+    const execCommand = vi.fn();
+    vi.stubGlobal("document", {execCommand});
+    dropOneLine(field as HTMLTextAreaElement);
+    before.forEach((type) => field.dispatchEvent(new Event(type)));
+    const event = Object.assign(new Event("beforeinput", {cancelable: true}), {inputType: "insertFromDrop", data});
+    field.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(execCommand.mock.calls.length === 1);
+    return execCommand.mock.calls[0]?.[2] ?? null;
+  };
+
+  it.each<[string, string, string[], string | null]>([
+    ["from elsewhere", "bir\niki", [], "bir iki"],
+    ["one line", "bir", [], null],
+    ["from the field itself", "bir\niki", ["dragstart"], null],
+    ["from elsewhere, after a drag of its own", "bir\niki", ["dragstart", "dragend"], "bir iki"],
+  ])("%s", (_name, data, before, inserted) => {
+    expect(drop(data, before)).toBe(inserted);
   });
 });
 
