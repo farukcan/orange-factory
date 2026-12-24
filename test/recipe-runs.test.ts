@@ -3,9 +3,9 @@ import {mkdtemp, readFile, rm, writeFile} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import path from "node:path";
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
-import {parseDump, runRecipe} from "../server/just";
+import {runRecipe} from "../server/just";
 import {launch, stopRun, streamRuns} from "../server/recipe-runs";
-import {OUTPUT_CHARS, type RecipeRunMessage} from "../shared/recipes";
+import {OUTPUT_CHARS, type RecipeQuestion, type RecipeRunMessage} from "../shared/recipes";
 import {applyRun, type RecipeRun, type RecipeRuns} from "../web/src/commands/runs";
 
 // What the page would show, over the same stream and reducer.
@@ -141,33 +141,56 @@ describe("runRecipe", () => {
     }
   })();
 
-  it("sees a confirmation in the dump, with and without a question", () => {
-    const recipe = (name: string, attributes: unknown[]): unknown => ({name, doc: null, private: false, attributes, parameters: []});
-    const dump = {recipes: {a: recipe("a", [{confirm: null}]), b: recipe("b", [{confirm: "Sure?"}]), c: recipe("c", ["linux"])}};
-    expect(parseDump(JSON.stringify(dump)).map(({confirm}) => confirm)).toEqual([true, true, false]);
-  });
+  const run = (name: string, values: Record<string, string>, confirmed: RecipeQuestion[]): Promise<void> => runRecipe(cwd, {name, values, confirmed});
 
-  it.skipIf(!hasJust)("runs a recipe in the project folder; refuses an unknown, private, parametrized or confirmed one", async () => {
-    await writeFile(path.join(cwd, "justfile"), "ok:\n    @ls\n    @exit 4\n_hidden:\n    echo\nparam x='1':\n    echo\n[confirm]\nsure:\n    echo\n");
-    await runRecipe(cwd, "ok");
+  it.skipIf(!hasJust)("runs a recipe in the project folder; refuses an unknown or private one, and one that takes an option", async () => {
+    await writeFile(path.join(cwd, "justfile"), "ok:\n    @ls\n    @exit 4\n_hidden:\n    echo\n[arg('x', long)]\nopt x='1':\n    echo\n");
+    await run("ok", {}, []);
     await ended("ok", 4000);
     expect(shown("ok")).toMatchObject({exit: 4, output: expect.stringContaining("justfile")});
-    for (const [name, status] of [["nope", 404], ["--list", 404], ["_hidden", 404], ["param", 422], ["sure", 422]] as const) {
-      await expect(runRecipe(cwd, name)).rejects.toMatchObject({status});
+    for (const [name, status] of [["nope", 404], ["--list", 404], ["_hidden", 404], ["opt", 422]] as const) {
+      await expect(run(name, {}, [])).rejects.toMatchObject({status});
     }
   });
 
-  it.skipIf(!hasJust)("does not run a confirmed recipe through one that depends on it", async () => {
-    await writeFile(path.join(cwd, "justfile"), "dep: sure\n    @echo dep\n[confirm]\nsure:\n    @echo ran\n");
-    await runRecipe(cwd, "dep");
+  it.skipIf(!hasJust)("passes each value as one argument, and refuses a missing or an unknown one", async () => {
+    await writeFile(path.join(cwd, "justfile"), "set positional-arguments\nargs a b=`echo made` *rest:\n    @printf '[%s]' \"$@\"\n");
+    await expect(run("args", {}, [])).rejects.toMatchObject({status: 422, message: expect.stringContaining('"a"')});
+    await expect(run("args", {a: "1", more: "2"}, [])).rejects.toMatchObject({status: 422, message: expect.stringContaining('"more"')});
+    await run("args", {a: "--yes it's \"x\"", b: "", rest: ""}, []);
+    await ended("args", 4000);
+    expect(shown("args")).toMatchObject({exit: 0, output: "[--yes it's \"x\"][made]"});
+    await run("args", {a: "1", b: "2", rest: "3 4\n--list\n"}, []);
+    await vi.waitFor(() => expect(shown("args")?.output).toBe("[1][2][3 4][--list]"), {timeout: 4000});
+    await ended("args", 4000);
+  });
+
+  it.skipIf(!hasJust)("runs a confirmed recipe, or one that depends on it, only when that confirmation is approved", async () => {
+    await writeFile(path.join(cwd, "justfile"), "dep: sure\n    @echo dep\n[confirm('Sure?')]\nsure:\n    @echo ran\n");
+    await expect(run("sure", {}, [])).rejects.toMatchObject({status: 422});
+    const asks = (recipe: string, text: string): RecipeQuestion => ({recipe, question: {kind: "text", text}});
+    await expect(run("dep", {}, [asks("sure", "An older question?")])).rejects.toMatchObject({status: 422});
+    await expect(run("dep", {}, [asks("dep", "Sure?")])).rejects.toMatchObject({status: 422, message: expect.stringContaining("sure")});
+    await run("dep", {}, [asks("sure", "Sure?")]);
     await ended("dep", 4000);
-    expect(shown("dep")).toMatchObject({exit: 1, output: expect.stringContaining("not confirmed")});
-    expect(shown("dep")?.output).not.toMatch(/^(ran|dep)$/m);
+    expect(shown("dep")).toMatchObject({exit: 0, output: "ran\ndep\n"});
+  });
+
+  it.skipIf(!hasJust)("asks for the confirmation of a private recipe that runs after it, and of one in a module", async () => {
+    await writeFile(path.join(cwd, "justfile"), "mod tools\nall: tools::outer && _after\n    @echo all\n[confirm('After?')]\n_after:\n    @echo after\n");
+    await writeFile(path.join(cwd, "tools.just"), "outer: inner\n    @echo outer\n[confirm]\ninner:\n    @echo inner\n");
+    const after: RecipeQuestion = {recipe: "_after", question: {kind: "text", text: "After?"}};
+    await expect(run("all", {}, [after])).rejects.toMatchObject({status: 422, message: expect.stringContaining("tools::inner")});
+    const inner: RecipeQuestion = {recipe: "tools::inner", question: {kind: "none"}};
+    await expect(run("all", {}, [inner])).rejects.toMatchObject({status: 422, message: expect.stringContaining("_after")});
+    await run("all", {}, [after, inner]);
+    await ended("all", 4000);
+    expect(shown("all")).toMatchObject({exit: 0, output: "inner\nouter\nall\nafter\n"});
   });
 
   it.skipIf(!hasJust)("starts once when asked several times at the same moment", async () => {
     await writeFile(path.join(cwd, "justfile"), "race:\n    @sleep 1\n");
-    const starts = await Promise.allSettled([1, 2, 3, 4].map(() => runRecipe(cwd, "race")));
+    const starts = await Promise.allSettled([1, 2, 3, 4].map(() => run("race", {}, [])));
     expect(starts.filter(({status}) => status === "fulfilled")).toHaveLength(1);
     expect(starts.filter((start) => start.status === "rejected" && start.reason.status === 409)).toHaveLength(3);
     await ended("race", 4000);

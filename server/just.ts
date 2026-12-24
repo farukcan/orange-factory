@@ -1,10 +1,11 @@
 import {execFile} from "node:child_process";
 import {readdir} from "node:fs/promises";
 import path from "node:path";
-import {promisify} from "node:util";
-import {z} from "zod";
-import type {Recipe, RecipeList} from "../shared/recipes.js";
+import {isDeepStrictEqual, promisify} from "node:util";
+import {recipeArguments, type RecipeArguments} from "../shared/recipe-arguments.js";
+import type {RecipeList, RecipeRunRequest} from "../shared/recipes.js";
 import {fail} from "./http.js";
+import {parseDump} from "./just-dump.js";
 import {launch} from "./recipe-runs.js";
 
 /** The project's justfile, read by `just` itself: its JSON dump runs nothing in the file (SPEC-006). */
@@ -13,28 +14,11 @@ const run = promisify(execFile);
 const TIMEOUT_MS = 15_000;
 const MAX_BYTES = 4 * 1024 * 1024;
 
-// Only what the panel uses: other fields differ between `just` versions.
-const dumpSchema = z.object({
-  recipes: z.record(z.string(), z.object({
-    name: z.string(),
-    doc: z.string().nullable(),
-    private: z.boolean(),
-    // "private", {"group": "dev"}, {"confirm": null}, …
-    attributes: z.array(z.union([z.string(), z.record(z.string(), z.unknown())])),
-    parameters: z.array(z.object({name: z.string(), kind: z.enum(["singular", "plus", "star"])})),
-  })),
-});
-
-/** The recipes of a dump without the private ones; a module's recipes are in its own part of the dump and stay out. */
-export const parseDump = (json: string): Recipe[] =>
-  Object.values(dumpSchema.parse(JSON.parse(json)).recipes)
-    .filter((recipe) => !recipe.private)
-    .map(({name, doc, attributes, parameters}) => ({
-      name, doc, parameters,
-      // `[confirm]` and `[confirm("question")]` both come as an object.
-      confirm: attributes.some((attribute) => typeof attribute === "object" && "confirm" in attribute),
-      groups: attributes.flatMap((attribute) => (typeof attribute === "object" && typeof attribute.group === "string" ? [attribute.group] : [])),
-    }));
+const PROBLEMS: Record<Extract<RecipeArguments, {ok: false}>["problem"], string> = {
+  missing: "no value for the required parameter",
+  gap: "a parameter is given after the empty",
+  unknown: "there is no parameter",
+};
 
 /** The names `just` looks for, in any case. Looked up here because `just` would go on to the parent folders. */
 const justfilesIn = async (root: string): Promise<string[]> => (await readdir(root)).filter((name) => /^\.?justfile$/i.test(name));
@@ -65,16 +49,28 @@ export const readRecipes = async (root: string): Promise<RecipeList> => {
   }
 };
 
-/** Starts a recipe the justfile has right now; only its name comes from the page. */
-export const runRecipe = async (root: string, name: string): Promise<void> => {
+/** Starts a recipe the justfile has right now; its name, the parameters' values and the approvals come from the page. */
+export const runRecipe = async (root: string, {name, values, confirmed}: RecipeRunRequest): Promise<void> => {
   const list = await readRecipes(root);
   const recipe = list.state === "listed" ? list.recipes.find((candidate) => candidate.name === name) : undefined;
   if (recipe === undefined) {
     return fail(404, `no recipe "${name}" in the project's justfile`);
   }
-  if (recipe.parameters.length > 0 || recipe.confirm) {
-    fail(422, `recipe "${name}" ${recipe.confirm ? "asks for confirmation" : "takes parameters"}; the panel cannot run it yet`);
+  const flag = recipe.parameters.find((parameter) => parameter.flag);
+  if (flag !== undefined) {
+    return fail(422, `recipe "${name}" takes "${flag.name}" as an option; the panel cannot run it`);
+  }
+  // The question too, not only whose it is: a page that is behind the justfile showed another one.
+  const asked = recipe.confirm.filter((question) => !confirmed.some((shown) => isDeepStrictEqual(shown, question)));
+  if (asked.length > 0) {
+    return fail(422, `recipe "${name}" needs a confirmation for: ${asked.map((question) => question.recipe).join(", ")}`);
+  }
+  const result = recipeArguments(recipe.parameters, values);
+  if (!result.ok) {
+    return fail(422, `recipe "${name}": ${PROBLEMS[result.problem]} "${result.parameter}"`);
   }
   const [file] = await justfilesIn(root);
-  launch(name, "just", [...baseArgs(root, file), name], root);
+  const yes = recipe.confirm.length > 0 ? ["--yes"] : [];
+  // After `--` nothing is an option of `just` itself.
+  launch(name, "just", [...baseArgs(root, file), ...yes, "--", name, ...result.args], root);
 };

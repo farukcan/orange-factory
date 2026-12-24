@@ -1,6 +1,7 @@
-import {Fragment, useState} from "react";
+import {Fragment, useState, type ReactNode} from "react";
 import type {Recipe, RecipeParameter} from "../../../shared/recipes";
 import {useI18n} from "../i18n/context";
+import {RunDialog} from "./RunDialog";
 import {RunOutput} from "./RunOutput";
 import type {RecipeRun, RecipeRuns} from "./runs";
 
@@ -40,12 +41,22 @@ const RunButton = ({name, last, run}: {name: string; last: number | null; run: R
 
 const Action = ({recipe, last, actions}: {recipe: Recipe; last: RecipeRun | undefined; actions: RunActions}) => {
   const {t} = useI18n();
-  if (last !== undefined && last.state !== "ended") {
-    return <StopButton run={last} stop={actions.stop} />;
-  }
-  return recipe.parameters.length > 0 || recipe.confirm
-    ? <span className="muted">{t.commandsNeedsInput}</span>
-    : <RunButton name={recipe.name} last={last?.startedAt ?? null} run={actions.run} />;
+  const [asking, setAsking] = useState(false);
+  const {name, parameters, confirm} = recipe;
+  const button = (): ReactNode => {
+    if (last !== undefined && last.state !== "ended") {
+      return <StopButton run={last} stop={actions.stop} />;
+    }
+    const flag = parameters.find((parameter) => parameter.flag);
+    if (flag !== undefined) {
+      return <span className="muted">{t.commandsFlag(flag.name)}</span>;
+    }
+    return parameters.length > 0 || confirm.length > 0
+      ? <button type="button" className="btn btn-primary" aria-haspopup="dialog" aria-label={`${t.commandsRun}: ${name}`} onClick={() => setAsking(true)}>{t.commandsRun}</button>
+      : <RunButton name={name} last={last?.startedAt ?? null} run={actions.run} />;
+  };
+  // Beside the button, not in its place: a run started in another tab must not take the typed values away.
+  return <>{button()}{asking && <RunDialog recipe={recipe} onClose={() => setAsking(false)} />}</>;
 };
 
 export const RecipeTable = ({recipes, runs, actions}: {recipes: Recipe[]; runs: RecipeRuns; actions: RunActions}) => {

@@ -1,5 +1,5 @@
 import {useEffect, useState} from "react";
-import type {RecipeList, RecipeRequest} from "../../../shared/recipes";
+import type {RecipeList, RecipeRequest, RecipeRunRequest} from "../../../shared/recipes";
 import {messageOf, postJson, usePolled} from "../api";
 import {useCards} from "../cards/CardsContext";
 import {RecipeTable, StopButton, type RunActions} from "../commands/RecipeTable";
@@ -60,14 +60,17 @@ export const CommandsPage = () => {
   const {data, error, reload} = usePolled<RecipeList>("/api/recipes", 0);
   const runs = useRecipeRuns();
   const [actionError, setActionError] = useState<string | null>(null);
-  const post = (action: "run" | "stop", name: string): Promise<boolean> => {
+  const post = (action: "run" | "stop", body: RecipeRequest | RecipeRunRequest): Promise<boolean> => {
     setActionError(null);
-    return postJson(`/api/recipes/${action}`, {name} satisfies RecipeRequest).then(() => true, (failure: unknown) => {
+    return postJson(`/api/recipes/${action}`, body).then(() => true, (failure: unknown) => {
       setActionError(messageOf(failure));
       return false;
     });
   };
-  const actions: RunActions = {run: (name) => post("run", name), stop: (name) => void post("stop", name)};
+  const actions: RunActions = {
+    run: (name) => post("run", {name, values: {}, confirmed: []} satisfies RecipeRunRequest),
+    stop: (name) => void post("stop", {name}),
+  };
   useEffect(() => watchFiles((paths) => {
     if (paths === null || paths.some((path) => JUST_FILES.test(path))) {
       reload();

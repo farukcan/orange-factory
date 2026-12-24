@@ -3,7 +3,8 @@ import {mkdir, mkdtemp, readFile, rm, writeFile} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import path from "node:path";
 import {afterEach, beforeEach, describe, expect, it} from "vitest";
-import {parseDump, readRecipes} from "../server/just";
+import {readRecipes} from "../server/just";
+import {parseDump} from "../server/just-dump";
 
 const hasJust = ((): boolean => {
   try {
@@ -17,15 +18,35 @@ const hasJust = ((): boolean => {
 // fixtures/just-dump.json is `just` 1.59's own dump of fixtures/just/justfile.
 const FIXTURE = path.join(import.meta.dirname, "fixtures/just");
 const RECIPES = [
-  {name: "build", doc: "Build the project", groups: ["ci", "dev"], parameters: [], confirm: false},
+  {name: "build", doc: "Build the project", groups: ["ci", "dev"], parameters: [], confirm: []},
   {name: "deploy", doc: null, groups: [], parameters: [
-    {name: "env", kind: "singular"}, {name: "region", kind: "singular"}, {name: "flags", kind: "star"}], confirm: false},
-  {name: "lint", doc: null, groups: [], parameters: [{name: "files", kind: "plus"}], confirm: false},
+    {name: "env", kind: "singular", default: {kind: "none"}, flag: false},
+    {name: "region", kind: "singular", default: {kind: "text", text: "eu"}, flag: false},
+    {name: "flags", kind: "star", default: {kind: "none"}, flag: false}], confirm: []},
+  {name: "lint", doc: null, groups: [], parameters: [{name: "files", kind: "plus", default: {kind: "computed"}, flag: false}], confirm: []},
 ];
 
 describe("parseDump", () => {
   it("lists recipes with their doc, groups and parameters; private and module recipes stay out", async () => {
     expect(parseDump(await readFile(path.join(import.meta.dirname, "fixtures/just-dump.json"), "utf8"))).toEqual(RECIPES);
+  });
+
+  it("collects the questions of a recipe and of all it depends on, through modules too", () => {
+    const recipe = (name: string, attributes: unknown[], needs: string[]): unknown =>
+      ({name, doc: null, private: false, attributes, parameters: [], dependencies: needs.map((needed) => ({recipe: needed}))});
+    const dump = {
+      recipes: {
+        a: recipe("a", [{confirm: "Sure?"}], []), b: recipe("b", ["linux"], ["a", "tools::outer"]),
+        c: recipe("c", [{confirm: ["variable", "q"]}], []), d: recipe("d", ["linux"], []), e: recipe("e", [], ["gone"])},
+      modules: {tools: {recipes: {outer: recipe("outer", [], ["inner"]), inner: recipe("inner", [{confirm: null}], [])}, modules: {}}},
+    };
+    expect(parseDump(JSON.stringify(dump)).map(({confirm}) => confirm)).toEqual([
+      [{recipe: "a", question: {kind: "text", text: "Sure?"}}],
+      [{recipe: "a", question: {kind: "text", text: "Sure?"}}, {recipe: "tools::inner", question: {kind: "none"}}],
+      [{recipe: "c", question: {kind: "computed"}}],
+      [],
+      [{recipe: "gone", question: {kind: "computed"}}],
+    ]);
   });
 
   it("refuses a dump of another shape", () => {
