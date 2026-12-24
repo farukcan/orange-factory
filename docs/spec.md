@@ -169,6 +169,11 @@ yenisini ekle, kartları taşı, eskisini sil.
   hatırlanmaz). Agent ve skill dosyalarında Editör yok.
   - Editördeki değişiklik hemen "kaydedilmemiş" sayılır; markdown'ı yalnız Kaydet, ⌘S ve mod ya da sekme değişiminde alınır
     (`web/src/files/useHeldEdits.ts`). Frontmatter ile gövdenin baş ve sondaki boş satırları editöre verilmez.
+  - Dosyalar'da Editör'ün üstünde frontmatter özellik satırları olur (`web/src/files/PropertyRows.tsx`): kartta alanlar ve ilişkiler
+    şemadan, boş olanlar da; başka dosyada tür değerden çıkar (metin, sayı, evet / hayır, liste). Özellik eklenir ve silinir.
+    Nesneler, nesne listeleri ve virgül kutusunun bozacağı listeler (öğesinde virgül olan, karışık türlü) salt okunur, Kaynak'ta düzenlenir.
+    Dokunulmayan frontmatter bayt bayt kalır, değişende yorumlar ve alan sırası korunur; son özellik silinince blok kalkar.
+    Geçersiz YAML'da ya da alan listesi olmayan frontmatter'da satır yerine hata çıkar, gövde düzenlenir.
   - Editör yüklenemezse yerinde hata kutusu çıkar, metin Kaynak'ta durur.
 - **Wiki-link**: önizlemede `[[SPEC-012]]` kart detayına link olur (kod bloklarında değil).
 - **Medya**: önizlemede `![](…)` uzantıya göre görsel, video (mp4 / mov / webm / m4v) ya da ses (mp3 / wav / m4a /

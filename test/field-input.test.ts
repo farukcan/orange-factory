@@ -2,7 +2,7 @@ import {createElement} from "react";
 import {renderToStaticMarkup} from "react-dom/server";
 import {afterAll, describe, expect, it, vi} from "vitest";
 import type {SchemaProperty} from "../shared/cards.js";
-import {isNumberField, parseNumber} from "../web/src/cards/field-value.js";
+import {isNumberField, parseList, parseNumber} from "../web/src/cards/field-value.js";
 import {FieldInput, oneLine} from "../web/src/cards/FieldInput.js";
 import {I18nProvider} from "../web/src/i18n/context.js";
 
@@ -15,7 +15,7 @@ vi.hoisted(() => {
 /** The comma box turns a list into plain texts, so a list with objects must not get one (JOB-068). */
 
 const render = (property: SchemaProperty, value: unknown): string => renderToStaticMarkup(createElement(I18nProvider, null,
-  createElement(FieldInput, {name: "field", property, value, choices: null, note: null, error: null, errorRoom: false, onChange: () => undefined})));
+  createElement(FieldInput, {name: "field", property, value, choices: null, note: null, error: null, errorRoom: false, readOnlyHint: "Edit in the Raw tab", onChange: () => undefined})));
 
 afterAll(() => vi.unstubAllGlobals());
 
@@ -49,6 +49,7 @@ describe("list field in the card form", () => {
     ["the schema says objects", {type: "array", items: {type: "object"}}, [{title: "A"}, {title: "B"}]],
     ["the schema says objects, no value yet", {type: "array", items: {type: "object"}}, undefined],
     ["only the value has an object", {type: "array"}, ["a", {title: "B"}]],
+    ["a text has a comma of its own", {type: "array", items: {type: "string"}}, ["a, b", "c"]],
   ])("is read-only: %s", (_name, property, value) => {
     const html = render(property, value);
     expect(html).toContain("field-readonly");
@@ -61,6 +62,13 @@ describe("list field in the card form", () => {
   });
 });
 
+describe("a comma box's text", () => {
+  it("is a list of texts, or of numbers when the items are", () => {
+    expect(parseList({type: "array"}, " 1, b ,,")).toEqual(["1", "b"]);
+    expect(parseList({type: "array", items: {type: "integer"}}, "1, 2")).toEqual([1, 2]);
+  });
+});
+
 describe("text pasted into a one-line field", () => {
   it.each([["bir\niki", "bir iki"], ["bir\r\n\r\n  iki", "bir iki"], ["\niki", " iki"], ["bir\n", "bir "], ["a  b", "a  b"]])("%j → %j", (pasted, shown) => {
     expect(oneLine(pasted)).toBe(shown);
@@ -69,7 +77,7 @@ describe("text pasted into a one-line field", () => {
 
 describe("the error's line", () => {
   const field = (error: string | null, errorRoom: boolean): string => renderToStaticMarkup(createElement(I18nProvider, null,
-    createElement(FieldInput, {name: "field", property: {type: "string"}, value: "", choices: null, note: null, error, errorRoom, onChange: () => undefined})));
+    createElement(FieldInput, {name: "field", property: {type: "string"}, value: "", choices: null, note: null, error, errorRoom, readOnlyHint: "", onChange: () => undefined})));
 
   it("keeps its place once the error is gone, without marking the field invalid (JOB-075)", () => {
     expect(field("Empty", true)).toContain("Empty</p>");

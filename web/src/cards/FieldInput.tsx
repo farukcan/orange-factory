@@ -2,7 +2,7 @@ import {useId, type ClipboardEvent} from "react";
 import type {Card, SchemaProperty} from "../../../shared/cards";
 import {useI18n} from "../i18n/context";
 import {valueText} from "./cells";
-import {isNotNumber, isReadOnly, parseNumber, typeOf} from "./field-value";
+import {isNotNumber, isReadOnly, parseList, parseNumber, typeOf} from "./field-value";
 
 /**
  * One frontmatter field as a form control, picked from its schema: enum → select, boolean →
@@ -10,7 +10,7 @@ import {isNotNumber, isReadOnly, parseNumber, typeOf} from "./field-value";
  * `note` stands beside the name, `error` under the control (text in a number field shows its own);
  * `errorRoom` keeps that line's place while there is no error, so nothing moves when one goes (a button
  * that moves while pressed loses its click). `undefined` from `onChange` removes the field. Objects and
- * lists of objects stay read-only here (Raw tab).
+ * lists of objects stay read-only here; `readOnlyHint` says where to edit them.
  */
 
 type Props = {
@@ -21,6 +21,7 @@ type Props = {
   note: string | null;
   error: string | null;
   errorRoom: boolean;
+  readOnlyHint: string;
   onChange: (value: unknown) => void;
 };
 
@@ -46,7 +47,7 @@ const pasteOneLine = (event: ClipboardEvent<HTMLTextAreaElement>): void => {
   }
 };
 
-const Control = ({property, value, choices, invalid, onChange}: Pick<Props, "property" | "value" | "choices" | "onChange"> & {invalid: Invalid}) => {
+const Control = ({property, value, choices, invalid, readOnlyHint, onChange}: Pick<Props, "property" | "value" | "choices" | "readOnlyHint" | "onChange"> & {invalid: Invalid}) => {
   const {t} = useI18n();
   const type = typeOf(property);
   const options = choices !== null && type !== "array" ? choices.map((card) => ({value: card.id as unknown, label: `${card.id} · ${card.title ?? card.slug}`}))
@@ -66,10 +67,10 @@ const Control = ({property, value, choices, invalid, onChange}: Pick<Props, "pro
     return <input {...invalid} type="checkbox" checked={value === true} onChange={(event) => onChange(event.target.checked)} />;
   }
   if (isReadOnly(property, value)) {
-    return <code className="field-readonly" title={t.editInRaw}>{valueText(value, t.yes, t.no)}</code>;
+    return <code className="field-readonly" title={readOnlyHint}>{valueText(value, t.yes, t.no)}</code>;
   }
   if (type === "array") {
-    return <OnBlur invalid={invalid} value={valueText(value, t.yes, t.no)} parse={(text) => onChange(text.split(",").map((item) => item.trim()).filter((item) => item !== ""))} />;
+    return <OnBlur invalid={invalid} value={valueText(value, t.yes, t.no)} parse={(text) => onChange(parseList(property, text))} />;
   }
   if (type === "number" || type === "integer") {
     return <OnBlur invalid={invalid} value={valueText(value, t.yes, t.no)} parse={(text) => onChange(parseNumber(text))} />;
@@ -81,7 +82,7 @@ const Control = ({property, value, choices, invalid, onChange}: Pick<Props, "pro
       onKeyDown={(event) => event.key === "Enter" && event.preventDefault()} onPaste={pasteOneLine} />;
 };
 
-export const FieldInput = ({name, property, value, choices, note, error, errorRoom, onChange}: Props) => {
+export const FieldInput = ({name, property, value, choices, note, error, errorRoom, readOnlyHint, onChange}: Props) => {
   const {t} = useI18n();
   const errorId = useId();
   const shownError = error ?? (isNotNumber(property, value) ? t.fieldNotNumber : null);
@@ -89,7 +90,7 @@ export const FieldInput = ({name, property, value, choices, note, error, errorRo
     <div className="field">
       <label className="field" title={property.description}>
         <span><span className="label" lang="en">{name}</span>{note !== null && <span className="mono-id"> · {note}</span>}</span>
-        <Control property={property} value={value} choices={choices} onChange={onChange}
+        <Control property={property} value={value} choices={choices} readOnlyHint={readOnlyHint} onChange={onChange}
           invalid={shownError === null ? null : {"aria-invalid": true, "aria-describedby": errorId}} />
       </label>
       {(shownError !== null || errorRoom) && <p id={errorId} className="bad-text">{shownError ?? "\u00a0"}</p>}

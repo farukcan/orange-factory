@@ -22,6 +22,19 @@
 .file-viewer { display: flex; flex-direction: column; gap: 10px; }
 .file-bar { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; background: var(--cell); border: 1px solid var(--line); padding: 10px 12px; }
 .file-path { font-weight: 500; word-break: break-all; }
+/* A file's frontmatter above the visual editor: the name beside its value, the remove button at the end. */
+.property-rows { display: flex; flex-direction: column; background: var(--cell); border: 1px solid var(--line); }
+.property-row { display: grid; grid-template-columns: minmax(0, 1fr) 32px; align-items: start; border-bottom: 1px solid var(--alu-dark); padding: 3px 6px 3px 12px; }
+.property-row label.field { display: grid; grid-template-columns: minmax(96px, 180px) minmax(0, 1fr); align-items: center; gap: 12px; }
+.property-row label.field > span { overflow-wrap: anywhere; }
+.property-row .field :is(input:not([type="checkbox"]), select, textarea):not(:hover, :focus, [aria-invalid]) { border-color: transparent; }
+.property-row .bad-text { padding-left: 10px; }
+.property-remove { border: 0; background: none; height: 32px; color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.property-remove:hover { color: var(--ink); background: var(--alu); }
+.property-add { align-self: flex-start; margin: 6px 12px; }
+.property-new { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 6px 12px; }
+.property-new :is(input, select) { width: auto; flex: 0 1 220px; min-width: 0; }
+.property-new .bad-text { flex-basis: 100%; }
 .editor-box { height: 70vh; border: 1px solid var(--line); background: var(--cell); }
 .visual-body { height: 100%; }
 .editor-box.short { height: 36vh; }

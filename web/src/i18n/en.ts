@@ -6,6 +6,7 @@ import {decisionsEn} from "./decisions.en";
 import {flowEn} from "./flow.en";
 import {gitEn} from "./git.en";
 import {sessionsEn} from "./sessions.en";
+import {propertiesEn} from "./properties.en";
 import {reviewEn} from "./review.en";
 import {workEn} from "./work.en";
 import type {Dict} from "./tr";
@@ -20,6 +21,7 @@ export const en: Dict = {
   ...sessionsEn,
   ...gitEn,
   ...workEn,
+  ...propertiesEn,
   ...reviewEn,
   ...closingEn,
   ...flowEn,

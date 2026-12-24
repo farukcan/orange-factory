@@ -1,4 +1,4 @@
-import {parse, parseDocument} from "yaml";
+import {isMap, isScalar, isSeq, parse, parseDocument} from "yaml";
 
 /**
  * A markdown file's YAML frontmatter split from its body, and edits to either part. Pure. Agents,
@@ -42,9 +42,19 @@ export const withFields = (text: string, fields: Record<string, unknown>): strin
   if (doc.errors.length > 0) {
     throw new Error(`frontmatter is not valid YAML: ${doc.errors[0].message}`);
   }
-  for (const [key, value] of Object.entries(fields)) {
+  for (const [name, value] of Object.entries(fields)) {
+    // By its own node: a name such as 2024 or true is not a text in YAML.
+    const key: unknown = (isMap(doc.contents) ? doc.contents.items.find((pair) => isScalar(pair.key) && String(pair.key.value) === name)?.key : null) ?? name;
+    const before = doc.get(key, true);
     if (value === undefined) {
       doc.delete(key);
+    } else if (Array.isArray(value) && isSeq(before) && before.items.length > 0) {
+      // Within the old list: its comments and its [a, b] or "- a" style stay.
+      const old = [...before.items];
+      before.items = value.map((item: unknown) => {
+        const at = old.findIndex((node) => isScalar(node) && node.value === item);
+        return at < 0 ? doc.createNode(item) : old.splice(at, 1)[0];
+      });
     } else {
       doc.set(key, value);
     }

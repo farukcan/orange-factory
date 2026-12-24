@@ -6,6 +6,7 @@ import {decisionsTr} from "./decisions.tr";
 import {flowTr} from "./flow.tr";
 import {gitTr} from "./git.tr";
 import {sessionsTr} from "./sessions.tr";
+import {propertiesTr} from "./properties.tr";
 import {reviewTr} from "./review.tr";
 import {workTr} from "./work.tr";
 
@@ -22,6 +23,7 @@ export const tr = {
   ...sessionsTr,
   ...gitTr,
   ...workTr,
+  ...propertiesTr,
   ...reviewTr,
   ...closingTr,
   ...flowTr,
