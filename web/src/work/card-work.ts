@@ -13,6 +13,12 @@ export const cardMove = (cls: CardClass, card: Card, event: WorkEvent): CardMove
   return typeof from === "string" && to !== undefined ? {from, to} : null;
 };
 
+/** Whether moving a card by hand to `column` of a kanban by `field` asks to start the stage's agent: a stage marked `auto` (HD-014). */
+export const asksToStart = (cls: CardClass, field: string, column: string): boolean => {
+  const work = cls.settings?.work ?? null;
+  return work?.field === field && work.auto?.includes(column) === true;
+};
+
 /** The stage the card is in while a session works on it: where `move` takes it, else where it is now; null without a flow. */
 const workStage = (cls: CardClass, card: Card, move: CardMove): string | null => {
   const work = cls.settings?.work ?? null;

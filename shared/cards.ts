@@ -17,7 +17,7 @@ export type WorkEvent = (typeof WORK_EVENTS)[number];
 export const FLOW_MOVES = [...WORK_EVENTS, "by_agent"] as const;
 export type FlowMove = (typeof FLOW_MOVES)[number];
 
-/** `agents`: the agent a session starts as in each stage. `auto`: the stages whose agent starts by itself once a card gets there. */
+/** `agents`: the agent a session starts as in each stage. `auto`: the stages whose agent starts by itself when a turn's end brings a card there; moved there by hand on the kanban, the panel asks (HD-014). */
 export type WorkMap = {field: string; agents: Record<string, string> | null; auto: string[] | null} & Record<FlowMove, Record<string, string> | null>;
 
 /** index.yaml, defaults filled in. `relations` targets are resolved to project-relative class paths. */

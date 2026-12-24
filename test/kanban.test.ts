@@ -1,5 +1,7 @@
 import {describe, expect, it} from "vitest";
+import type {CardClass} from "../shared/cards";
 import {isMoveKey, keyTarget, NONE} from "../web/src/cards/views/kanbanColumns";
+import {asksToStart} from "../web/src/work/card-work";
 
 describe("kanban keyboard", () => {
   const columns = ["todo", "doing", "done", NONE];
@@ -19,5 +21,19 @@ describe("kanban keyboard", () => {
     expect(keyTarget(columns, "todo", "ArrowLeft")).toBeNull();
     expect(keyTarget(columns, "done", "ArrowRight")).toBeNull();
     expect(keyTarget(columns, NONE, "ArrowRight")).toBe("todo");
+  });
+});
+
+describe("moving a card by hand", () => {
+  const cls = (work: object | null): CardClass => ({settings: {work}}) as unknown as CardClass;
+  const flow = cls({field: "status", agents: {review: "qa"}, auto: ["review"]});
+
+  it("asks to start an agent only at an auto stage of the flow's own field", () => {
+    expect(asksToStart(flow, "status", "review")).toBe(true);
+    expect(asksToStart(flow, "status", "doing")).toBe(false);
+    expect(asksToStart(flow, "status", NONE)).toBe(false);
+    expect(asksToStart(flow, "priority", "review")).toBe(false);
+    expect(asksToStart(cls({field: "status", auto: null}), "status", "review")).toBe(false);
+    expect(asksToStart(cls(null), "status", "review")).toBe(false);
   });
 });

@@ -30,14 +30,14 @@ export const noted = (text: string, note: string, at: Date): string => {
 };
 
 /** `text` with the move made and a line at the end saying the panel made it. Pure. */
-export const moved = (text: string, field: string, move: NonNullable<CardMove>, event: WorkEvent, at: Date): string =>
-  noted(withFields(text, {[field]: move.to}), `${move.from} → ${move.to} · work.${event}`, at);
+export const moved = (text: string, field: string, move: NonNullable<CardMove>, by: string, at: Date): string =>
+  noted(withFields(text, {[field]: move.to}), `${move.from} → ${move.to} · ${by}`, at);
 
 /** Leaves a line on the card for something the panel could not do: the human sees it where the work is. */
 export const noteOnCard = (cardPath: string, note: string): Promise<void> => rewriteCard(cardPath, (text) => noted(text, note, new Date()));
 
-/** Reads the card again at the moment of writing: an agent that moved it meanwhile keeps its status. */
-export const applyWork = async (cls: CardClass, cardPath: string, event: WorkEvent): Promise<CardMove> => {
+/** Reads the card again at the moment of writing: `next` decides from its frontmatter then. `by` names the mover on the card. */
+const applyMove = async (cls: CardClass, cardPath: string, by: string, next: (data: Record<string, unknown>) => CardMove): Promise<CardMove> => {
   const field = cls.settings?.work?.field;
   if (field === undefined) {
     return null;
@@ -48,8 +48,22 @@ export const applyWork = async (cls: CardClass, cardPath: string, event: WorkEve
     if (frontmatter.kind !== "data") {
       return fail(409, `${cardPath} has no valid frontmatter: its ${field} was not changed`);
     }
-    move = nextMove(cls, (frontmatter.data ?? {}) as Record<string, unknown>, event);
-    return move === null ? text : moved(text, field, move, event, new Date());
+    move = next((frontmatter.data ?? {}) as Record<string, unknown>);
+    return move === null ? text : moved(text, field, move, by, new Date());
   });
   return move;
 };
+
+/** An agent that moved the card meanwhile keeps its status. */
+export const applyWork = (cls: CardClass, cardPath: string, event: WorkEvent): Promise<CardMove> =>
+  applyMove(cls, cardPath, `work.${event}`, (data) => nextMove(cls, data, event));
+
+/** The human's own move to the stage `to`, from the status `from` it had when they asked; one changed while the session started is refused, not overwritten. */
+export const applyStage = (cls: CardClass, cardPath: string, from: unknown, to: string): Promise<CardMove> =>
+  applyMove(cls, cardPath, "kanban", (data) => {
+    const now = data[cls.settings?.work?.field ?? ""];
+    if (now === to) {
+      return null;
+    }
+    return now === from ? {from: String(from ?? "—"), to} : fail(409, `${cardPath} was moved to ${String(now)} meanwhile, not to ${to}`);
+  });

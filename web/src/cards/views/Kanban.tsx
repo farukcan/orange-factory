@@ -2,6 +2,8 @@ import {useState, type KeyboardEvent} from "react";
 import type {Card, CardClass, CardSchema} from "../../../../shared/cards";
 import {ErrorLine} from "../../components/ui";
 import {useI18n} from "../../i18n/context";
+import {sessionHref} from "../../router";
+import {MoveStartDialog} from "../../work/MoveStartDialog";
 import {CardLeftOpen, CardTurn} from "../../work/TurnBadge";
 import {byRecent, CardLink, Updated, valueText} from "../cells";
 import {isMoveKey, keyTarget, NONE} from "./kanbanColumns";
@@ -10,7 +12,7 @@ import {useKanbanMove} from "./useKanbanMove";
 /**
  * Cards in columns by `kanban.field`: the field's enum (or the values found), plus "—" while some
  * card has none. Dropping a card on a column, or Alt+←/→ on it, moves it there (useKanbanMove: only that
- * field is written).
+ * field is written; a stage marked `auto` asks first whether its agent starts).
  */
 
 const columnsOf = (cards: Card[], schema: CardSchema, field: string): string[] => {
@@ -22,7 +24,7 @@ const columnsOf = (cards: Card[], schema: CardSchema, field: string): string[] =
 export const Kanban = ({cls, cards, schema, field}: {cls: CardClass; cards: Card[]; schema: CardSchema; field: string}) => {
   const {t} = useI18n();
   const [over, setOver] = useState<string | null>(null);
-  const {board, move, error, announce} = useKanbanMove(cards, schema, field);
+  const {board, move, error, announce, asked, moveOnly, started, cancel, unmoved} = useKanbanMove(cls, cards, schema, field);
   const columnOf = (card: Card): string => valueText(card.data[field], "true", "false") || NONE;
   // "—" only while some card has no value: dropping there would clear a field the schema likely needs.
   const columns = [...columnsOf(cards, schema, field), ...(cards.some((card) => columnOf(card) === NONE) ? [NONE] : [])];
@@ -47,6 +49,9 @@ export const Kanban = ({cls, cards, schema, field}: {cls: CardClass; cards: Card
   return (
     <div className="card-view">
       <ErrorLine error={error} />
+      {unmoved !== null && (
+        <p className="error-line">{t.cardNotMoved(unmoved.cardError ?? "")} <a href={sessionHref(unmoved.sessionId)}>{t.openSession}</a></p>
+      )}
       <p className="mono-id">{t.kanbanHint(field)}</p>
       <p className="sr-only" aria-live="polite">{announce}</p>
       <div className="kanban" ref={board}>
@@ -70,6 +75,10 @@ export const Kanban = ({cls, cards, schema, field}: {cls: CardClass; cards: Card
           );
         })}
       </div>
+      {asked !== null && (
+        <MoveStartDialog card={asked.card} cls={cls} from={columnOf(asked.card)} to={asked.column}
+          onStarted={(result) => started(asked, result)} onMoveOnly={() => moveOnly(asked)} onClose={cancel} />
+      )}
     </div>
   );
 };

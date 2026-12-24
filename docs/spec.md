@@ -156,6 +156,8 @@ yenisini ekle, kartları taşı, eskisini sil.
 - **Kanban**: `kanban.field` enum'u sütun; sütun içinde son değişen üstte. Sürükle-bırak sadece alanı yazar
   (YAML yorumları, alan sırası ve diğer alanların yazımı korunur); kendi sütununa bırakmak bir şey yazmaz. Klavyeyle:
   kart linki odaktayken Alt+←/→ komşu sütuna taşır, odak kartta kalır ve taşıma ekran okuyucuya duyurulur.
+  Kanban'ın alanı `work.field` ise ve hedef sütun `work.auto`'daysa kart hemen taşınmaz, panel sorar (HD-014, §4
+  "Karttan çalışma"): "Taşı ve çalıştır", "Sadece taşı", "İptal".
 - **Ağaç/liste**: grup klasörleriyle.
 - **Timeline**: `timeline.start/end` tarih alanları.
 - **Kart detayı**: "Form" sekmesi (şemadan: enum → select, boolean → checkbox, `format: date` → tarih,
@@ -364,8 +366,13 @@ flowchart LR
   worktree'de yeni oturumla başlar, boştaki eski oturum kapanır; hesap, model, izin modu ve effort bitenden gelir.
   Agent'ı worktree'de de `~/.claude/agents`'ta da bulunamayan aşama başlamaz (Claude Code onu sessizce varsayılan agent'la çalıştırırdı).
   Zincir insanın son "Başlat" / "Geri gönder"inden başlar ve her aşama zincirde en çok bir kez başlar
-  (`doing → review → doing`'de ikinci `doing` insanı bekler). Sürükleme, elle düzenleme, ana klasör, hatalı ya da
+  (`doing → review → doing`'de ikinci `doing` insanı bekler). Elle düzenleme, ana klasör, hatalı ya da
   durdurulan tur ve panelin yeniden açılması hiçbir şey başlatmaz (zincirler bellektedir). Merge hiç otomatik değildir.
+- **Kanban'da `auto` aşamaya taşıma** (HD-014; sürükleme ve Alt+←/→; `MoveStartDialog`): modal Başlat'ın alanlarını hedef
+  aşamanın agent'ı ve `by_agent` cümlesiyle gösterir. "Taşı ve çalıştır" oturum açıldıktan sonra kartı o aşamaya yazar
+  (`- panel: doing → review · kanban · …`); oturum açılamazsa kart yerinde kalır, hata modalda görünür. Açık worktree
+  kullanılır: boştaki oturumu kapanır, çalışan varsa düğme kapalıdır. Zincir hedef aşamadan başlar; sayfa kanban'da kalır.
+  "Sadece taşı" yalnız alanı yazar; İptal ve Esc hiçbir şey yazmaz, odak karta döner.
 
 **Merge ve discard** (SPEC-003 A3; inceleme ekranında "Bitir"; `server/work/merge.ts`, `discard.ts`). İkisi de önce
 dialog açar (`GET …/close`): commit'lenecek ve ignore'lu dosyalar, kartın yeni statüsü. İkisi de boştaki worktree

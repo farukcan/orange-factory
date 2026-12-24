@@ -1,3 +1,4 @@
+import type {CardClass} from "../../shared/cards.js";
 import type {StartSessionRequest} from "../../shared/sessions.js";
 import type {CardMove, StartedWork, StartWorkRequest} from "../../shared/work.js";
 import {applyWork} from "../cards/work.js";
@@ -5,22 +6,37 @@ import {fail} from "../http.js";
 import {panelRunsIn, sessionStarted} from "../sessions/manager.js";
 import {planStart, startPlanned} from "../sessions/start-request.js";
 import {beginChain} from "./auto-start.js";
-import {moveCard as moveCardTo, requireCard} from "./card.js";
+import {moveCard, requireCard} from "./card.js";
+import {claimWork} from "./claim.js";
 import {openWorktree} from "./open.js";
 import {worktreeDir} from "./paths.js";
+import {startInWorktree} from "./send-back.js";
 
 /** Starting a session from a card, in its worktree or in the main folder, and handing its work to review. */
 
+/** The stage a card was dropped on must be one of its class's, checked before anything is opened. */
+const requireStage = ({settings, schema, path}: CardClass, to: string): void => {
+  const field = settings?.work?.field;
+  if (field === undefined || schema?.properties[field]?.enum?.includes(to) !== true) {
+    fail(400, `${path} has no stage ${to} in its work flow`);
+  }
+};
+
 /** The card moves only once the session runs: a start that failed must not leave it `doing`. */
-export const startWork = async (cardId: string, {place, moveCard, prompt, session}: StartWorkRequest, panelUrl: string): Promise<StartedWork> => {
+export const startWork = async (cardId: string, {place, move, prompt, session}: StartWorkRequest, panelUrl: string): Promise<StartedWork> => {
   const card = await requireCard(cardId);
+  const dropped = typeof move === "object" && move !== null;
+  if (dropped) {
+    requireStage(card.cls, move.to);
+  }
   const request: StartSessionRequest = {...session, prompt, resumeId: null};
   const plan = await planStart(request);
   const worktree = place === "main" ? null : await openWorktree(cardId);
-  const folder = worktree === null ? plan.folder : {path: worktree.path, worktree};
-  const sessionId = await startPlanned(request, {...plan, folder, cardId}, panelUrl);
+  // A drop hands the worktree to the next stage's agent, so the last one's waiting session is closed as in a chain.
+  const sessionId = worktree !== null && dropped ? await claimWork(cardId, () => startInWorktree(request, worktree, panelUrl))
+    : await startPlanned(request, {...plan, folder: worktree === null ? plan.folder : {path: worktree.path, worktree}, cardId}, panelUrl);
   await sessionStarted(sessionId);
-  const cardError = moveCard ? await moveCardTo(card, "start") : null;
+  const cardError = move === null ? null : await moveCard(card, move);
   // Only work in a worktree goes on by itself (SPEC-004): the main folder is the human's.
   if (worktree !== null) {
     await beginChain(sessionId, cardId);

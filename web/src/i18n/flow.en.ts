@@ -10,7 +10,7 @@ const moves: Record<FlowMove, string> = {
 export const flowEn: typeof flowTr = {
   navFlow: "Flow",
   flowTitle: "Project flow",
-  flowIntro: "A row is a stage. Move columns: the stage a card in that stage goes to when the event happens. Agent: the agent a session starts as in that stage; auto: the agent starts by itself once a card gets there.",
+  flowIntro: "A row is a stage. Move columns: the stage a card in that stage goes to when the event happens. Agent: the agent a session starts as in that stage; auto: the agent starts by itself when a worktree session the panel started from the card ends its turn without an error and the card gets to that stage; when you move the card there on the kanban, the panel asks.",
   flowNone: "No class has a flow to edit: classes without a role whose kanban or work field is an enum show up here.",
   flowMoves: moves,
   flowStage: "Stage",

@@ -9,7 +9,7 @@ const moves: Record<FlowMove, string> = {
 export const flowTr = {
   navFlow: "Akış",
   flowTitle: "Proje akışı",
-  flowIntro: "Satır bir aşama. Geçiş sütunları: kart o aşamadayken olay olunca gideceği aşama. Agent: o aşamada oturumun başladığı agent; otomatik: kart oraya gelince agent'ı kendiliğinden başlar.",
+  flowIntro: "Satır bir aşama. Geçiş sütunları: kart o aşamadayken olay olunca gideceği aşama. Agent: o aşamada oturumun başladığı agent; otomatik: panelin karttan başlattığı worktree oturumunun turu hatasız bitip kart o aşamaya geçince agent kendiliğinden başlar; kartı kanban'da elle taşıyınca panel sorar.",
   flowNone: "Akışı düzenlenebilen sınıf yok: rolü olmayan ve kanban ya da work alanı bir enum olan sınıflar burada görünür.",
   flowMoves: moves,
   flowStage: "Aşama",

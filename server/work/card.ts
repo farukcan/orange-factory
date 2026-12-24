@@ -1,7 +1,7 @@
 import type {Card, CardClass, WorkEvent} from "../../shared/cards.js";
 import type {Worktree} from "../../shared/work.js";
 import {loadCardIndex} from "../cards/load.js";
-import {applyWork} from "../cards/work.js";
+import {applyStage, applyWork} from "../cards/work.js";
 import {fail} from "../http.js";
 import {listWorktrees} from "./worktrees.js";
 
@@ -24,9 +24,9 @@ export const requireWorktree = async (cardId: string): Promise<{worktree: Worktr
 };
 
 /** Moves the card after a session took the work. The session cannot be taken back, so a failure is returned for the page to show, not thrown. */
-export const moveCard = async ({card, cls}: {card: Card; cls: CardClass}, event: WorkEvent): Promise<string | null> => {
+export const moveCard = async ({card, cls}: {card: Card; cls: CardClass}, move: WorkEvent | {to: string}): Promise<string | null> => {
   try {
-    await applyWork(cls, card.path, event);
+    await (typeof move === "string" ? applyWork(cls, card.path, move) : applyStage(cls, card.path, card.data[cls.settings?.work?.field ?? ""], move.to));
     return null;
   } catch (error) {
     return (error as Error).message;

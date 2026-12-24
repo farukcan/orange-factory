@@ -16,7 +16,7 @@ import {reviewWork, startWork} from "../work/start.js";
 /** Work on a card (SPEC-003): its worktree, starting a session from it, handing it to review, its diff, sending it back, merging and discarding it. */
 
 const startSchema: z.ZodType<StartWorkRequest> = z.object({
-  place: z.enum(PLACES), moveCard: z.boolean(), prompt: z.string().trim().min(1), session: settingsSchema,
+  place: z.enum(PLACES), move: z.union([z.literal("start"), z.object({to: z.string()})]).nullable(), prompt: z.string().trim().min(1), session: settingsSchema,
 });
 
 const sendBackSchema: z.ZodType<SendBackRequest> = z.object({
