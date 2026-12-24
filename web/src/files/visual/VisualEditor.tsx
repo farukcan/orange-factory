@@ -28,6 +28,7 @@ export type VisualEditorHandle = {
 export type VisualEditorProps = {
   path: string;
   initial: string;
+  eol: string; // the file's line ending, for a body that has none
   onDirty: (dirty: boolean) => void;
   ref: Ref<VisualEditorHandle>;
 };
@@ -44,7 +45,7 @@ const setTexts = (builder: ReturnType<typeof visualBuilder>, lang: Lang): void =
   toolbar?.setAttribute("aria-keyshortcuts", "Alt+F10");
 };
 
-export const VisualEditor = ({path, initial, onDirty, ref}: VisualEditorProps) => {
+export const VisualEditor = ({path, initial, eol, onDirty, ref}: VisualEditorProps) => {
   const {lang, t} = useI18n();
   const labelId = useId();
   const host = useRef<HTMLDivElement>(null);
@@ -53,6 +54,7 @@ export const VisualEditor = ({path, initial, onDirty, ref}: VisualEditorProps) =
   const [failure, setFailure] = useState<Error | null>(null);
   // The first document only: later ones arrive through a remount.
   const [doc] = useState(initial);
+  const [parts] = useState(() => bodyParts(initial, eol));
   useEffect(() => {
     latest.current = {onDirty, t, lang};
   });
@@ -62,7 +64,7 @@ export const VisualEditor = ({path, initial, onDirty, ref}: VisualEditorProps) =
       return undefined;
     }
     const builder = visualBuilder({
-      root, path, markdown: bodyParts(doc).core, labelledBy: labelId, locale: CREPE_LOCALE[latest.current.lang],
+      root, path, markdown: parts.core, labelledBy: labelId, locale: CREPE_LOCALE[latest.current.lang],
       mediaOff: (what) => latest.current.t.mediaOff(what),
       mermaidFailed: (message) => latest.current.t.mermaidFailed(message),
       menuLabel: () => LABELS[latest.current.lang].menu,
@@ -102,7 +104,7 @@ export const VisualEditor = ({path, initial, onDirty, ref}: VisualEditorProps) =
       shown.current = null;
       void builder.destroy();
     };
-  }, [doc, path, labelId]);
+  }, [parts, path, labelId]);
   useEffect(() => {
     if (shown.current !== null) {
       setTexts(shown.current.builder, lang);
@@ -116,11 +118,11 @@ export const VisualEditor = ({path, initial, onDirty, ref}: VisualEditorProps) =
         return doc;
       }
       const {builder} = shown.current;
-      const body = joinedBody(bodyParts(doc), builder.getMarkdown());
+      const body = joinedBody(parts, builder.getMarkdown());
       shown.current = {builder, clean: builder.editor.ctx.get(editorViewCtx).state.doc};
       return body;
     },
-  }), [doc]);
+  }), [doc, parts]);
   if (failure !== null) {
     throw failure; // to the error boundary around it (LazyVisualEditor)
   }

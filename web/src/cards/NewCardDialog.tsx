@@ -81,7 +81,7 @@ export const NewCardDialog = ({cls, settings, schema, onClose}: Props) => {
             })}
           </div>
           <p className="mono-id">{cls.path}/{settings.prefix}-NNN{title === "" ? "" : `-${slugify(title)}`}.md</p>
-          <BodyEditor path={`${cls.path}/${settings.prefix}-NNN.md`} docKey="new" text={body} place="new-card" merge={(_text, next) => next} onSave={() => void create()}
+          <BodyEditor path={`${cls.path}/${settings.prefix}-NNN.md`} docKey="new" text={body} eol={"\n"} place="new-card" merge={(_text, next) => next} onSave={() => void create()}
             held={{hold: (write) => { hold(write); if (write !== null) { setTouched(true); } }, settle}}
             onChange={(text) => { setBody(text); setTouched(true); }} />
         </div>

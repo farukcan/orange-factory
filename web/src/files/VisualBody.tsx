@@ -8,12 +8,13 @@ import type {VisualEditorHandle} from "./visual/VisualEditor";
 type Props = {
   path: string;
   body: string; // where it starts from; another document is a remount with a new `key`
+  eol: string; // the file's line ending, for a body that has none
   hold: HeldEdits["hold"];
   merge: (text: string, body: string) => string; // the owner's text with this body in it
   onSave: () => void;
 };
 
-export const VisualBody = ({path, body, hold, merge, onSave}: Props) => {
+export const VisualBody = ({path, body, eol, hold, merge, onSave}: Props) => {
   const editor = useRef<VisualEditorHandle>(null);
   const write = (text: string): string => {
     if (editor.current === null) {
@@ -28,7 +29,7 @@ export const VisualBody = ({path, body, hold, merge, onSave}: Props) => {
         onSave();
       }
     }}>
-      <LazyVisualEditor ref={editor} path={path} initial={body} onDirty={(dirty) => hold(dirty ? write : null)} />
+      <LazyVisualEditor ref={editor} path={path} initial={body} eol={eol} onDirty={(dirty) => hold(dirty ? write : null)} />
     </div>
   );
 };

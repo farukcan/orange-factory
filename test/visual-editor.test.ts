@@ -3,9 +3,9 @@ import {join} from "node:path";
 import type {CrepeBuilder} from "@milkdown/crepe/builder";
 import {editorStateCtx, parserCtx, remarkCtx} from "@milkdown/kit/core";
 import type {Node} from "@milkdown/kit/prose/model";
-import type {EditorState} from "@milkdown/kit/prose/state";
+import {EditorState} from "@milkdown/kit/prose/state";
 import {afterEach, describe, expect, it} from "vitest";
-import {splitMarkdown} from "../shared/markdown";
+import {eolOf, splitMarkdown, withBody} from "../shared/markdown";
 import {visualBuilder, type BuilderOptions} from "../web/src/files/visual/builder";
 import {cardAt, cardLinksKey} from "../web/src/files/visual/card-links";
 import {bodyParts, joinedBody, unescaped} from "../web/src/files/visual/markdown-syntax";
@@ -90,12 +90,12 @@ const cases = [...SAMPLES, ...docs];
 
 describe("visual editor round trip", () => {
   it.each(cases)("gives %s back byte for byte when untouched", async (_name, body) => {
-    const parts = bodyParts(body);
+    const parts = bodyParts(body, "\n");
     expect(joinedBody(parts, (await opened(parts.core)).getMarkdown())).toBe(body);
   });
 
   it.each(cases)("rewrites only the block typed in, across %s", async (_name, body) => {
-    const parts = bodyParts(body);
+    const parts = bodyParts(body, "\n");
     const builder = await opened(parts.core);
     builder.editor.action((ctx) => {
       const state = ctx.get(editorStateCtx);
@@ -110,8 +110,8 @@ describe("visual editor round trip", () => {
         const written = joinedBody(parts, builder.getMarkdown());
         expect(written).not.toMatch(/\\\[\\\[[A-Z][A-Z0-9]*-\d+|\\\[!/);
         // Read back, it is the edited document: the change is of form only.
-        expect(meaning(ctx.get(parserCtx)(bodyParts(written).core))).toBe(meaning(edited.doc));
-        const [from, to] = changedSpan(parts.core, bodyParts(written).core);
+        expect(meaning(ctx.get(parserCtx)(bodyParts(written, "\n").core))).toBe(meaning(edited.doc));
+        const [from, to] = changedSpan(parts.core, bodyParts(written, "\n").core);
         const touched = blocks.filter(({start, end: stop}) => start.offset! < to && stop.offset! > from);
         expect(touched.length).toBeLessThanOrEqual(1);
       }
@@ -166,7 +166,7 @@ describe("formulas in the visual editor", () => {
 describe("visual editor line endings", () => {
   /** `body` with an "x" typed at the end of every block. */
   const typedIn = async (body: string): Promise<string> => {
-    const parts = bodyParts(body);
+    const parts = bodyParts(body, "\n");
     const builder = await opened(parts.core);
     builder.editor.action((ctx) => {
       const state = ctx.get(editorStateCtx);
@@ -186,9 +186,24 @@ describe("visual editor line endings", () => {
     expect(written.replaceAll("\r\n", "")).not.toMatch(/[\r\n]/);
   });
 
+  // The line ending of a body without one comes from the frontmatter (JOB-091).
+  it.each(["", "hi"])("are the file's in a body that has none: %j", async (body) => {
+    const head = "---\r\ntitle: a\r\n---";
+    const parts = bodyParts(body, eolOf(head));
+    const builder = await opened(parts.core);
+    expect(joinedBody(parts, builder.getMarkdown())).toBe(body);
+    builder.editor.action((ctx) => ctx.set(editorStateCtx, EditorState.create({doc: ctx.get(parserCtx)("new\n\nblock")})));
+    const written = joinedBody(parts, builder.getMarkdown());
+    expect(written).toMatch(/^new\r\n\r\nblock/);
+    for (const opening of [head, `${head}\r\n`]) {
+      expect(withBody(opening, written)).toBe(`${head}\r\n${written}`);
+      expect(withBody(opening, written).replaceAll("\r\n", "")).not.toMatch(/[\r\n]/);
+    }
+  });
+
   it("stay as they were in the untouched blocks of a body that mixes both", () => {
     const body = "a\r\nb\r\n\r\nc\nd\n";
-    const parts = bodyParts(body);
+    const parts = bodyParts(body, "\n");
     expect(joinedBody(parts, parts.core)).toBe(body);
     expect(joinedBody(parts, `${parts.core}x`)).toBe("a\r\nb\r\n\r\nc\ndx\n");
   });

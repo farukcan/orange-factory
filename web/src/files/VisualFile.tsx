@@ -1,5 +1,5 @@
 import {useEffect, useRef, useState} from "react";
-import {splitMarkdown} from "../../../shared/markdown";
+import {eolOf, splitMarkdown} from "../../../shared/markdown";
 import {messageOf} from "../api";
 import {ErrorLine} from "../components/ui";
 import {useI18n} from "../i18n/context";
@@ -44,7 +44,7 @@ export const VisualFile = ({editor, path, onSave}: {editor: FileEditor; path: st
       ) : <ErrorLine error={`${frontmatter.kind === "invalid" ? t.frontmatterInvalid(frontmatter.error) : t.frontmatterNotMap} · ${t.fixInSource}`} />}
       <ErrorLine error={refused === null ? null : `${t.propertyRefused(refused)} · ${t.editInSource}`} />
       <div className="editor-box">
-        <VisualBody path={path} body={file.body} hold={editor.hold} merge={(_text, body) => update({...latest.current.file, body})} onSave={onSave} />
+        <VisualBody path={path} body={file.body} eol={eolOf(editor.text)} hold={editor.hold} merge={(_text, body) => update({...latest.current.file, body})} onSave={onSave} />
       </div>
     </>
   );

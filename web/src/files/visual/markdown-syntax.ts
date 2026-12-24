@@ -72,14 +72,16 @@ export const codeBlockWithMeta = codeBlockSchema.extendSchema((base) => (ctx) =>
   };
 });
 
-export type BodyParts = {lead: string; core: string; tail: string; eol: "\n" | "\r\n"};
+export type BodyParts = {lead: string; core: string; tail: string; eol: string};
 
 /**
  * A body and the blank lines around it; the first line's indentation stays with the body. The parts of a
  * CRLF body have LF, which is all the editor writes; one that mixes both keeps its line endings as they are.
+ * `fileEol` is the file's line ending, for a body without a line break of its own.
  */
-export const bodyParts = (body: string): BodyParts => {
-  const eol = body.includes("\n") && !/(?<!\r)\n/.test(body) ? "\r\n" : "\n";
+export const bodyParts = (body: string, fileEol: string): BodyParts => {
+  const ownEol = /(?<!\r)\n/.test(body) ? "\n" : "\r\n";
+  const eol = body.includes("\n") ? ownEol : fileEol;
   const text = body.replaceAll(eol, "\n");
   const lead = /^(?:[ \t]*\r?\n)*/.exec(text)?.[0] ?? "";
   const core = text.slice(lead.length).trimEnd();

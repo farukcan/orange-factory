@@ -12,6 +12,7 @@ type Props = {
   path: string;
   docKey: string;
   text: string;
+  eol: string; // the file's line ending, for a body that has none
   place: ModePlace;
   held: HeldEdits;
   merge: (text: string, body: string) => string; // the text `held` keeps, with this body in it
@@ -19,7 +20,7 @@ type Props = {
   onSave: () => void;
 };
 
-export const BodyEditor = ({path, docKey, text, place, held, merge, onChange, onSave}: Props) => {
+export const BodyEditor = ({path, docKey, text, eol, place, held, merge, onChange, onSave}: Props) => {
   const [mode, setMode] = useState(() => openingMode(path, place));
   const show = (next: MarkdownMode): void => {
     held.settle();
@@ -33,7 +34,7 @@ export const BodyEditor = ({path, docKey, text, place, held, merge, onChange, on
         <ModeToggle path={path} mode={mode} onChange={show} />
       </div>
       {mode === "visual" ? (
-        <div className="editor-box short"><VisualBody key={docKey} path={path} body={text} hold={held.hold} merge={merge} onSave={onSave} /></div>
+        <div className="editor-box short"><VisualBody key={docKey} path={path} body={text} eol={eol} hold={held.hold} merge={merge} onSave={onSave} /></div>
       ) : (
         // Kept mounted while the preview shows: its undo history survives a look at the result.
         <div className="editor-box short" hidden={mode === "preview"}>
