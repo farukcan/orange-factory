@@ -1,8 +1,9 @@
 import type {Card, CardClass, WorkEvent} from "../../../shared/cards";
+import type {GitChange} from "../../../shared/git";
 import type {SessionSummary} from "../../../shared/sessions";
 import type {CardMove} from "../../../shared/work";
 
-/** What the card's class says the panel may do to it, and the sessions of its worktree. Pure. */
+/** What the card's class says the panel may do to it, the sessions of its worktree and what a new one would miss. Pure. */
 
 /** The status change `event` makes on the card now; null when its class has no such move. Mirrors server/cards/work.ts, which decides. */
 export const cardMove = (cls: CardClass, card: Card, event: WorkEvent): CardMove => {
@@ -71,3 +72,13 @@ export const workSessions = (sessions: SessionSummary[], cardId: string): Sessio
 export const mentioningSessions = (sessions: SessionSummary[], results: ReadonlyMap<string, unknown>, cardId: string): SessionSummary[] =>
   sessions.filter((session) => results.has(session.sessionId) && session.worktree?.cardId !== cardId)
     .sort((a, b) => b.lastActivityAt.localeCompare(a.lastActivityAt));
+
+/**
+ * The files with uncommitted content in the main folder that a new worktree will not have. Not the card folders: a session reads
+ * those in the main folder, except a class at the project's top (server/work/session-args.ts). Not deleted files: the worktree has them.
+ */
+export const leftBehind = (changes: GitChange[], classPaths: string[]): string[] => {
+  const shared = classPaths.filter((dir) => dir !== ".").map((dir) => `${dir}/`);
+  return changes.filter((change) => (change.unstaged ?? change.staged) !== "D" && !shared.some((dir) => change.path.startsWith(dir)))
+    .map((change) => change.path);
+};

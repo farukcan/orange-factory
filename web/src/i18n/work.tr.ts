@@ -32,6 +32,8 @@ export const workTr = {
   mainFolderWarning: "Değişiklikler doğrudan ana klasöre yazılır; ayrı inceleme ve geri alma yok.",
   workBlocked: blocked,
   worktreeNew: (branch: string, base: string) => `Yeni worktree: ${branch} ← ${base}. Son commit'ten başlar; ana klasördeki commit'lenmemiş değişiklikler gelmez.`,
+  worktreeLeftBehind: "Commit'lenmemiş şu dosyalar worktree'ye gelmeyecek:",
+  worktreeOpenGit: "Git sayfasını yeni sekmede aç",
   worktreeReused: (branch: string, base: string) => `Açık worktree kullanılır: ${branch} ← ${base}.`,
   worktreeSetup: "Kurulum komutu (bir kez çalışır)",
   worktreeHome: "~/.orange-factory klasörü ilk kez oluşturulur.",

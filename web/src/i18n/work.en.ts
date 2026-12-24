@@ -34,6 +34,8 @@ export const workEn: typeof workTr = {
   mainFolderWarning: "Changes go straight into the main folder; there is no separate review or undo.",
   workBlocked: blocked,
   worktreeNew: (branch, base) => `New worktree: ${branch} ← ${base}. It starts from the last commit; uncommitted changes in the main folder do not come along.`,
+  worktreeLeftBehind: "These uncommitted files will not come to the worktree:",
+  worktreeOpenGit: "Open the Git page in a new tab",
   worktreeReused: (branch, base) => `Uses the open worktree: ${branch} ← ${base}.`,
   worktreeSetup: "Setup command (runs once)",
   worktreeHome: "The folder ~/.orange-factory is created for the first time.",

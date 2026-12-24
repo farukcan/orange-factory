@@ -306,6 +306,9 @@ açılmaz).
 - Worktree: branch `of/<KART>`, klasör `~/.orange-factory/worktrees/<proje>-<hash>/<KART>` (proje dışında). Ana
   klasörün son commit'inden açılır; commit'lenmemiş değişiklikler ve agent dosyaları gelmez (eksik agent 409). Base
   branch git config'te: `branch.of/<KART>.ofbase`. Panel ayrı kayıt tutmaz.
+- Yeni worktree açılacaksa dialog, ana klasörde commit'lenmemiş dosyaları listeler ve Git sayfasına link verir (MD-030).
+  Kart sınıflarının klasörleri listede yoktur (oturum onları ana klasörden okur), silinmiş dosyalar da (worktree'de
+  dururlar). Liste boşsa bir şey görünmez; Başlat hiçbir durumda engellenmez.
 - Kurulum: `.orange-factory/config.yaml`'da `worktree: {setup: npm ci}`; yeni worktree'de bir kez, 10 dakika sınırıyla
   çalışır, ana klasörün yolu `$ORANGE_FACTORY_ROOT`'ta. Hata verirse oturum başlamaz, yarım worktree kalmaz.
 - Worktree kartına klasörüyle bağlıdır: oturum branch değiştirse ya da rebase'de kalsa da kartın sayılır.
