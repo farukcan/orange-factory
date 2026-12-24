@@ -3,6 +3,7 @@
 .turn { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; border: 1px solid var(--line); padding: 1px 6px; background: var(--cell); white-space: nowrap; }
 .turn-done { background: var(--accent); color: var(--on-accent); }
 .turn-error { background: var(--yellow); color: var(--on-bright); }
+.turn-open { background: var(--warn-bg); color: var(--ink); }
 .turn svg { flex: none; }
 
 .work-places { border: 1px solid var(--line); padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }

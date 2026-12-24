@@ -1,3 +1,4 @@
+import {TriangleAlert} from "lucide-react";
 import {useState} from "react";
 import type {Card, CardClass} from "../../../shared/cards";
 import type {Closing} from "../../../shared/closing";
@@ -8,7 +9,7 @@ import {ErrorLine} from "../components/ui";
 import {useI18n} from "../i18n/context";
 import {navigate, reviewHref, sessionHref} from "../router";
 import {useSessions} from "../session/SessionsContext";
-import {cardMove, isWorking, outsideFlow, workSessions} from "./card-work";
+import {cardMove, isWorking, leftOpen, outsideFlow, workSessions} from "./card-work";
 import {CloseButton} from "./CloseButton";
 import {FolderPath} from "./FolderPath";
 import {SessionLine} from "./SessionLine";
@@ -34,7 +35,8 @@ export const WorkPanel = ({card, cls}: {card: Card; cls: CardClass}) => {
   const unfinished = finishing ?? info.data?.unfinished ?? null;
   const sessions = workSessions(useSessions().sessions.data ?? [], card.id);
   const review = cardMove(cls, card, "review");
-  const outside = outsideFlow(cls, card);
+  const forgotten = leftOpen(cls, card, info.data?.open === true);
+  const outside = forgotten ? null : outsideFlow(cls, card);
   const started = (result: StartedWork): void => {
     if (result.cardError === null) {
       return navigate(sessionHref(result.sessionId));
@@ -56,6 +58,9 @@ export const WorkPanel = ({card, cls}: {card: Card; cls: CardClass}) => {
         )}
       </div>
       <ErrorLine error={error ?? info.error} />
+      {forgotten && (
+        <p className="work-warning"><TriangleAlert size={12} aria-hidden="true" /> {t.leftOpenHint} <a href={reviewHref(card.id)}>{t.review}</a></p>
+      )}
       {unmoved !== null && (
         <p className="error-line">{t.cardNotMoved(unmoved.cardError ?? "")} <a href={sessionHref(unmoved.sessionId)}>{t.openSession}</a></p>
       )}

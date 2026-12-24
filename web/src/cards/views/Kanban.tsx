@@ -1,8 +1,8 @@
 import {useState, type KeyboardEvent} from "react";
-import type {Card, CardSchema} from "../../../../shared/cards";
+import type {Card, CardClass, CardSchema} from "../../../../shared/cards";
 import {ErrorLine} from "../../components/ui";
 import {useI18n} from "../../i18n/context";
-import {CardTurn} from "../../work/TurnBadge";
+import {CardLeftOpen, CardTurn} from "../../work/TurnBadge";
 import {byRecent, CardLink, Updated, valueText} from "../cells";
 import {isMoveKey, keyTarget, NONE} from "./kanbanColumns";
 import {useKanbanMove} from "./useKanbanMove";
@@ -19,7 +19,7 @@ const columnsOf = (cards: Card[], schema: CardSchema, field: string): string[] =
   return [...new Set([...declared, ...found])];
 };
 
-export const Kanban = ({cards, schema, field}: {cards: Card[]; schema: CardSchema; field: string}) => {
+export const Kanban = ({cls, cards, schema, field}: {cls: CardClass; cards: Card[]; schema: CardSchema; field: string}) => {
   const {t} = useI18n();
   const [over, setOver] = useState<string | null>(null);
   const {board, move, error, announce} = useKanbanMove(cards, schema, field);
@@ -63,6 +63,7 @@ export const Kanban = ({cards, schema, field}: {cards: Card[]; schema: CardSchem
                   <CardLink card={card} />
                   <Updated card={card} />
                   <CardTurn cardId={card.id} />
+                  <CardLeftOpen cls={cls} card={card} />
                 </div>
               ))}
             </section>

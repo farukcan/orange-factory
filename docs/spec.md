@@ -375,6 +375,10 @@ oturumunu kapatır; biri çalışıyorsa ya da worktree `of/<KART>` branch'inde 
 - **Yarım kalırsa** (panel kapandı, worktree silinemedi) kartta ve inceleme ekranında "Tamamla" çıkar, aynı işlem
   kaldığı yerden sürer. Durum her adımda git'ten okunur; niyet `branch.of/<KART>.ofclosing`'te, branch ile silinir.
 - Kart `work` haritasında o statüden geçiş yoksa yerinde kalır; merge yine olur, dialog önceden söyler.
+- **Worktree hâlâ açık** (MD-027): kart `work.merge` hedeflerinden birindeyken (elle, agent'la ya da panelle) worktree'si
+  diskteyse kanban kartında rozet, kart sayfasında İncele linkli uyarı çıkar; merge ya da discard bitince kaybolur. Taşımak
+  engellenmez. Kanban worktree'yi oturumlarından bilir: hiç oturumu yoksa yalnız kart sayfası uyarır. Merge statüyü
+  worktree'den önce yazdığı için rozet o arada kısa süre görünebilir.
 - Base branch silindiyse ya da adı değiştiyse yalnız discard açıktır.
 - Worktree'nin içinde başka bir git repo'su varsa (`git clone`, `git init`) ikisi de reddedilir: commit onun dosyalarını
   değil yalnız bir işaretçi tutar. Önce onu dışarı taşı.

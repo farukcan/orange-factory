@@ -39,6 +39,8 @@ export const workTr = {
     (state === "error" || files === null ? turn[state] : `${turn[state]} · ${files} dosya`),
   turnShort: (state: SessionTurn["state"], files: number | null) => (state === "error" || files === null ? turn[state] : `${turn[state]} · ${files}`),
   turnHint: "Agent seni bekliyor: tur bitti, iş bitti demek değil.",
+  leftOpen: "Worktree hâlâ açık",
+  leftOpenHint: "Worktree hâlâ açık: merge et ya da at.",
   readOnlyTerminal: "Bu oturum worktree'de bir terminalde açık: buradan mesaj gitmez. Terminalde kapatınca panelden devam ettirebilirsin.",
   readOnlyForeign: (path: string) => `Bu oturum panelin açmadığı bir worktree'de çalıştı (${path}): burada salt okunur.`,
   readOnlyGone: "Bu oturumun worktree'si artık yok: oturum salt okunur.",

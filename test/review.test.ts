@@ -5,7 +5,7 @@ import path from "node:path";
 import {afterAll, describe, expect, it} from "vitest";
 import type {Card, CardClass} from "../shared/cards";
 import {foldedBy, listOnly, type ReviewFile} from "../shared/review";
-import {outsideFlow} from "../web/src/work/card-work";
+import {leftOpen, outsideFlow} from "../web/src/work/card-work";
 
 // A throwaway repository and home, set before config.ts and paths.ts are imported. Past 100 lines on purpose: every kind
 // of change is made once, in one worktree.
@@ -203,5 +203,25 @@ describe("a status outside the review's flow", () => {
     expect(outsideFlow(cls(flow), card({}))).toBe("—");
     expect(outsideFlow(cls({field: "stage", start: {todo: "doing"}}), card({stage: "todo"}))).toBeNull();
     expect(outsideFlow(cls(null), card({stage: "todo"}))).toBeNull();
+  });
+});
+
+describe("a finished card whose worktree is still open", () => {
+  const cls = (work: object | null): CardClass => ({settings: {work}}) as unknown as CardClass;
+  const card = (data: object): Card => ({data}) as unknown as Card;
+  const flow = {field: "aşama", merge: {"bakılıyor": "bitti", acil: "yayında"}};
+
+  it("is marked in every status a merge leads to, whatever its name", () => {
+    expect(leftOpen(cls(flow), card({"aşama": "bitti"}), true)).toBe(true);
+    expect(leftOpen(cls(flow), card({"aşama": "yayında"}), true)).toBe(true);
+    expect(leftOpen(cls(flow), card({"aşama": "bakılıyor"}), true)).toBe(false);
+    expect(leftOpen(cls(flow), card({status: "bitti"}), true)).toBe(false);
+  });
+
+  it("is not marked without a worktree or without a merge move", () => {
+    expect(leftOpen(cls(flow), card({"aşama": "bitti"}), false)).toBe(false);
+    expect(leftOpen(cls({field: "aşama", merge: null}), card({"aşama": "bitti"}), true)).toBe(false);
+    expect(leftOpen(cls({field: "aşama", merge: null}), card({}), true)).toBe(false);
+    expect(leftOpen(cls(null), card({"aşama": "bitti"}), true)).toBe(false);
   });
 });

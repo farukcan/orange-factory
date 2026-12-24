@@ -54,7 +54,7 @@ export const CardClassPage = ({classPath, view, creating}: {classPath: string; v
           <button type="button" className="btn btn-primary" onClick={newCard.show}>{t.newCard}</button></>} />
       {cards.length === 0 ? <Empty text={t.noCards} />
         : shown === "table" ? <CardTable cards={cards} schema={schema} />
-          : shown === "kanban" ? <Kanban cards={cards} schema={schema} field={settings.kanban?.field ?? ""} />
+          : shown === "kanban" ? <Kanban cls={cls} cards={cards} schema={schema} field={settings.kanban?.field ?? ""} />
             : shown === "tree" ? <TreeList cards={cards} />
               : <Timeline cards={cards} start={settings.timeline?.start ?? ""} end={settings.timeline?.end ?? null} />}
       {newCard.open && <NewCardDialog cls={cls} settings={settings} schema={schema} onClose={newCard.close} />}

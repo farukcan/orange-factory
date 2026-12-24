@@ -50,6 +50,12 @@ export const outsideFlow = (cls: CardClass, card: Card): string | null => {
   return status === null || known.length === 0 || known.includes(status) ? null : status;
 };
 
+/** Whether the card is where a merge takes it while its worktree is still on disk (`present`): merge or discard was forgotten (MD-027). */
+export const leftOpen = (cls: CardClass, card: Card, present: boolean): boolean => {
+  const work = cls.settings?.work ?? null;
+  return present && work !== null && Object.values(work.merge ?? {}).some((target) => target === card.data[work.field]);
+};
+
 /** Whether one of them works now: nothing else may start there. */
 export const isWorking = (sessions: SessionSummary[]): boolean =>
   sessions.some((session) => session.liveness === "panel_running" || session.liveness === "terminal_active");

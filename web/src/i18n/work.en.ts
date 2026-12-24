@@ -41,6 +41,8 @@ export const workEn: typeof workTr = {
   turnLabel: (state, count) => (state === "error" || count === null ? turn[state] : `${turn[state]} · ${files(count)}`),
   turnShort: (state, count) => (state === "error" || count === null ? turn[state] : `${turn[state]} · ${count}`),
   turnHint: "The agent is waiting for you: the turn is over, which does not mean the work is done.",
+  leftOpen: "Worktree still open",
+  leftOpenHint: "The worktree is still open: merge or discard it.",
   readOnlyTerminal: "This session is open in a terminal in its worktree: no message goes there from here. Once it is closed there, you can resume it in the panel.",
   readOnlyForeign: (path) => `This session ran in a worktree the panel did not open (${path}): it is read-only here.`,
   readOnlyGone: "This session's worktree is gone: it is read-only.",
