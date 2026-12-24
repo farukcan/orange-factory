@@ -4,6 +4,7 @@ import {afterAll, describe, expect, it, vi} from "vitest";
 import type {SchemaProperty} from "../shared/cards.js";
 import {isNumberField, isToApply, parseList, parseNumber} from "../web/src/cards/field-value.js";
 import {FieldInput} from "../web/src/cards/FieldInput.js";
+import {OnBlur, type Invalid} from "../web/src/cards/OnBlur.js";
 import {dropOneLine, oneLine} from "../web/src/cards/one-line.js";
 import {I18nProvider} from "../web/src/i18n/context.js";
 
@@ -16,7 +17,7 @@ vi.hoisted(() => {
 /** The comma box turns a list into plain texts, so a list with objects must not get one (JOB-068). */
 
 const render = (property: SchemaProperty, value: unknown): string => renderToStaticMarkup(createElement(I18nProvider, null,
-  createElement(FieldInput, {name: "field", property, value, choices: null, note: null, error: null, errorRoom: false, readOnlyHint: "Edit in the Raw tab", onChange: () => undefined})));
+  createElement(FieldInput, {name: "field", property, value, choices: null, note: null, error: null, errorRoom: false, readOnlyHint: "Edit in the Raw tab", onChange: () => undefined, onTyping: () => undefined})));
 
 afterAll(() => vi.unstubAllGlobals());
 
@@ -45,6 +46,26 @@ describe("number field in the card form", () => {
   it.each<[SchemaProperty, unknown]>([[{type: "number"}, 5.5], [{type: ["integer", "number"]}, 5.5], [{type: "integer"}, 5], [{type: "integer"}, undefined], [{type: ["integer", "string"]}, "abc"], [{enum: ["a"]}, "a"]])(
     "shows no error: %j with %j", (property, value) => {
       expect(render(property, value)).not.toContain("aria-invalid");
+    });
+});
+
+describe("text not applied yet in a number or list box (JOB-107)", () => {
+  const bad: Invalid = {"aria-invalid": true, "aria-describedby": "error"};
+
+  it.each<[string, Invalid, string, boolean]>([["5", null, "59", true], ["5", null, "5", false], ["5", bad, "5", true], ["a, b", null, "a, b,", true], ["5", null, "", true]])(
+    "%j (invalid %j) with %j typed: waiting %j, and not once the box is left", (value, invalid, text, waiting) => {
+      const onTyping = vi.fn();
+      const parse = vi.fn();
+      let box: ReturnType<typeof OnBlur> | null = null;
+      const Probe = () => (box = OnBlur({value, invalid, parse, onTyping}));
+      renderToStaticMarkup(createElement(Probe));
+      const {onInput, onBlur} = box!.props;
+      onInput({currentTarget: {value: text}});
+      expect(onTyping.mock.calls).toEqual([[waiting]]);
+      expect(parse).not.toHaveBeenCalled();
+      onBlur({target: {value: text}});
+      expect(onTyping).toHaveBeenLastCalledWith(false);
+      expect(parse.mock.calls).toEqual(waiting ? [[text]] : []);
     });
 });
 
@@ -112,7 +133,7 @@ describe("text dropped into a one-line field (JOB-094)", () => {
 
 describe("the error's line", () => {
   const field = (error: string | null, errorRoom: boolean): string => renderToStaticMarkup(createElement(I18nProvider, null,
-    createElement(FieldInput, {name: "field", property: {type: "string"}, value: "", choices: null, note: null, error, errorRoom, readOnlyHint: "", onChange: () => undefined})));
+    createElement(FieldInput, {name: "field", property: {type: "string"}, value: "", choices: null, note: null, error, errorRoom, readOnlyHint: "", onChange: () => undefined, onTyping: () => undefined})));
 
   it("keeps its place once the error is gone, without marking the field invalid (JOB-075)", () => {
     expect(field("Empty", true)).toContain("Empty</p>");

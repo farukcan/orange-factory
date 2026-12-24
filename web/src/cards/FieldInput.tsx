@@ -12,7 +12,8 @@ import {dropOneLine, pasteOneLine} from "./one-line";
  * `note` stands beside the name, `error` under the control (a number field shows its own);
  * `errorRoom` keeps that line's place while there is no error, so nothing moves when one goes (a button
  * that moves while pressed loses its click). `undefined` from `onChange` removes the field. Objects and
- * lists of objects stay read-only here; `readOnlyHint` says where to edit them.
+ * lists of objects stay read-only here; `readOnlyHint` says where to edit them. `onTyping` (stable) says whether
+ * a number or list box holds text it has not given to `onChange` yet.
  */
 
 type Props = {
@@ -25,9 +26,10 @@ type Props = {
   errorRoom: boolean;
   readOnlyHint: string;
   onChange: (value: unknown) => void;
+  onTyping: (typing: boolean) => void;
 };
 
-const Control = ({property, value, choices, invalid, readOnlyHint, onChange}: Pick<Props, "property" | "value" | "choices" | "readOnlyHint" | "onChange"> & {invalid: Invalid}) => {
+const Control = ({property, value, choices, invalid, readOnlyHint, onChange, onTyping}: Pick<Props, "property" | "value" | "choices" | "readOnlyHint" | "onChange" | "onTyping"> & {invalid: Invalid}) => {
   const {t} = useI18n();
   const type = typeOf(property);
   const options = choices !== null && type !== "array" ? choices.map((card) => ({value: card.id as unknown, label: `${card.id} · ${card.title ?? card.slug}`}))
@@ -50,10 +52,10 @@ const Control = ({property, value, choices, invalid, readOnlyHint, onChange}: Pi
     return <code className="field-readonly" title={readOnlyHint}>{valueText(value, t.yes, t.no)}</code>;
   }
   if (type === "array") {
-    return <OnBlur invalid={invalid} value={valueText(value, t.yes, t.no)} parse={(text) => onChange(parseList(property, text))} />;
+    return <OnBlur invalid={invalid} value={valueText(value, t.yes, t.no)} parse={(text) => onChange(parseList(property, text))} onTyping={onTyping} />;
   }
   if (type === "number" || type === "integer") {
-    return <OnBlur invalid={invalid} value={valueText(value, t.yes, t.no)} parse={(text) => onChange(parseNumber(text))} />;
+    return <OnBlur invalid={invalid} value={valueText(value, t.yes, t.no)} parse={(text) => onChange(parseNumber(text))} onTyping={onTyping} />;
   }
   const change = (text: string): void => onChange(text === "" ? undefined : text);
   // Text wraps and grows (a long description stays readable); neither Enter, a paste nor a drop adds a line.
@@ -62,7 +64,7 @@ const Control = ({property, value, choices, invalid, readOnlyHint, onChange}: Pi
       onKeyDown={(event) => event.key === "Enter" && event.preventDefault()} onPaste={pasteOneLine} ref={dropOneLine} />;
 };
 
-export const FieldInput = ({name, property, value, choices, note, error, errorRoom, readOnlyHint, onChange}: Props) => {
+export const FieldInput = ({name, property, value, choices, note, error, errorRoom, readOnlyHint, onChange, onTyping}: Props) => {
   const {t} = useI18n();
   const errorId = useId();
   const badNumber = numberError(property, value);
@@ -71,7 +73,7 @@ export const FieldInput = ({name, property, value, choices, note, error, errorRo
     <div className="field">
       <label className="field" title={property.description}>
         <span><span className="label" lang="en">{name}</span>{note !== null && <span className="mono-id"> · {note}</span>}</span>
-        <Control property={property} value={value} choices={choices} readOnlyHint={readOnlyHint} onChange={onChange}
+        <Control property={property} value={value} choices={choices} readOnlyHint={readOnlyHint} onChange={onChange} onTyping={onTyping}
           invalid={shownError === null ? null : {"aria-invalid": true, "aria-describedby": errorId}} />
       </label>
       {(shownError !== null || errorRoom) && <p id={errorId} className="bad-text">{shownError ?? "\u00a0"}</p>}

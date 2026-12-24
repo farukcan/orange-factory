@@ -161,7 +161,8 @@ yenisini ekle, kartları taşı, eskisini sil.
 - **Ağaç/liste**: grup klasörleriyle.
 - **Timeline**: `timeline.start/end` tarih alanları.
 - **Kart detayı**: "Form" sekmesi (şemadan: enum → select, boolean → checkbox, `format: date` → tarih,
-  relation → id seçici; sayı kutusuna yazılan metin atılmaz, değer olur ve altında hata çıkar; nesne ve
+  relation → id seçici; sayı kutusuna yazılan metin atılmaz, değer olur ve altında hata çıkar; sayı ve liste
+  kutusunun değeri kutudan çıkınca uygulanır ama yazılır yazılmaz "kaydedilmemiş" sayılır, Dosyalar'da da; nesne ve
   nesne listesi salt okunur, Ham'da düzenlenir; gövde Editör / Önizleme / Kaynak) ve "Ham" sekmesi (tüm md Monaco'da). Kart
   Form sekmesiyle açılır (şeması bozuk sınıfta Ham). Yanda ilişkiler +
   backlink'ler. Kaydetme Dosyalar'daki version-checked save'i kullanır, yedek `cache/`'e; "Yedekler" düğmesi

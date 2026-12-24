@@ -26,6 +26,7 @@ export type FileEditor = HeldEdits & {
   notice: string | null;
   historyKey: number;
   setText: Dispatch<SetStateAction<string>>; // an updater edits the latest buffer (form fields and body in turn)
+  setTyping: (typing: boolean) => void; // a field box holds text not in `text` yet; every way to save leaves the box first
   revert: () => void;
   reload: () => void;
   refresh: () => void; // takes a newer version from the disk, once no edits are pending here
@@ -51,7 +52,8 @@ export const useFileEditor = (path: string): FileEditor => {
   const [historyKey, setHistoryKey] = useState(0);
   const [busy, setBusy] = useState(false);
   const {holding, hold, settle} = useHeldEdits(text, setText);
-  const dirty = holding || text !== saved;
+  const [typing, setTyping] = useState(false);
+  const dirty = holding || typing || text !== saved;
   const shown = useRef(view);
   useEffect(() => {
     shown.current = view;
@@ -148,5 +150,5 @@ export const useFileEditor = (path: string): FileEditor => {
     setDocKey((value) => value + 1);
   };
   return {view, loadError, text, docKey, dirty, busy, conflict, actionError, notice, historyKey,
-    setText, hold, settle, revert, reload, refresh, run, dismissConflict: () => setConflict(null)};
+    setText, setTyping, hold, settle, revert, reload, refresh, run, dismissConflict: () => setConflict(null)};
 };

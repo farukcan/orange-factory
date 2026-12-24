@@ -38,7 +38,7 @@ export const CardForm = ({editor, schema, choicesFor}: Props) => {
       <div className="field-grid">
         {Object.entries(schema.properties).map(([name, property]) => (
           <FieldInput key={name} name={name} property={property} value={data[name]}
-            choices={choicesFor(name)} note={null} error={null} errorRoom={false} readOnlyHint={t.editInRaw}
+            choices={choicesFor(name)} note={null} error={null} errorRoom={false} readOnlyHint={t.editInRaw} onTyping={editor.setTyping}
             onChange={(value) => editor.setText((text) => withFields(text, {[name]: value}))} />
         ))}
       </div>

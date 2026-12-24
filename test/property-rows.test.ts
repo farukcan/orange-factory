@@ -26,7 +26,7 @@ afterAll(() => vi.unstubAllGlobals());
 
 const rows = (path: string, values: Fields): Record<string, string> => {
   const html = renderToStaticMarkup(createElement(I18nProvider, null,
-    createElement(PropertyRows, {path, values, onChange: () => undefined, onSave: () => undefined})));
+    createElement(PropertyRows, {path, values, onChange: () => undefined, onTyping: () => undefined, onSave: () => undefined})));
   return Object.fromEntries(html.split('<div class="property-row" data-name="').slice(1).map((row) => [row.slice(0, row.indexOf('"')), row]));
 };
 

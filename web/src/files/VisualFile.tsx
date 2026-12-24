@@ -40,7 +40,7 @@ export const VisualFile = ({editor, path, onSave}: {editor: FileEditor; path: st
   return (
     <>
       {hasRows(frontmatter) ? (
-        <PropertyRows path={path} values={valuesOf(file)} onSave={() => latest.current.onSave()} onChange={change} />
+        <PropertyRows path={path} values={valuesOf(file)} onSave={() => latest.current.onSave()} onChange={change} onTyping={editor.setTyping} />
       ) : <ErrorLine error={`${frontmatter.kind === "invalid" ? t.frontmatterInvalid(frontmatter.error) : t.frontmatterNotMap} · ${t.fixInSource}`} />}
       <ErrorLine error={refused === null ? null : `${t.propertyRefused(refused)} · ${t.editInSource}`} />
       <div className="editor-box">

@@ -14,11 +14,11 @@ import {propertyOf, type Fields} from "./properties";
  * schema, the empty ones too; any other field is edited by what its value is.
  */
 
-type Props = {path: string; values: Fields; onChange: (name: string, value: unknown) => void; onSave: () => void};
+type Props = {path: string; values: Fields; onChange: (name: string, value: unknown) => void; onTyping: (typing: boolean) => void; onSave: () => void};
 
 const CONTROL = "input, select, textarea";
 
-export const PropertyRows = ({path, values, onChange, onSave}: Props) => {
+export const PropertyRows = ({path, values, onChange, onTyping, onSave}: Props) => {
   const {t} = useI18n();
   const {index} = useCards();
   const section = useRef<HTMLElement>(null);
@@ -61,7 +61,8 @@ export const PropertyRows = ({path, values, onChange, onSave}: Props) => {
         return (
           <div key={name} className="property-row" data-name={name}>
             <FieldInput name={name} property={property} value={values[name]} choices={cls === undefined || index === null ? null : choicesFor(name, cls, index)}
-              note={null} error={null} errorRoom={false} readOnlyHint={t.editInSource} onChange={(value) => onChange(name, value === undefined ? emptied : value)} />
+              note={null} error={null} errorRoom={false} readOnlyHint={t.editInSource} onTyping={onTyping}
+              onChange={(value) => onChange(name, value === undefined ? emptied : value)} />
             {Object.hasOwn(values, name) && (
               <button type="button" className="property-remove" aria-label={t.propertyRemove(name)} title={t.propertyRemove(name)} onClick={() => {
                 onChange(name, undefined);
