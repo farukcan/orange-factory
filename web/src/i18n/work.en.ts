@@ -21,6 +21,13 @@ export const workEn: typeof workTr = {
   startWorkOn: (cardId) => `Work on ${cardId}`,
   workPrompt: (cardId, path) => `Do the work on card ${cardId}: ${path}`,
   byAgentPrompt: (field, to) => `When your work is done, set the card's \`${field}\` field to \`${to}\`.`,
+  writeCard: "Write with an agent",
+  writeCardPrompt: (classPath) => [
+    `Open and write a new card in the class ${classPath}.`,
+    `Read ${classPath}/index.md first and follow its rules; follow the /of-card skill if it is installed.`,
+    "Write the card in the project's language. Ask me if something essential is unclear.",
+    "Request: ",
+  ].join("\n"),
   workPlace: "Where it runs",
   inWorktree: "In a worktree (recommended)",
   inMainFolder: "In the main folder",

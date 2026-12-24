@@ -198,6 +198,9 @@ yenisini ekle, kartları taşı, eskisini sil.
   Rollü sınıflarda yalnız zorunlu alanlar sorulur (`status` hariç); `created` hiç sorulmaz. Zorunlu alan boşsa ya da
   sayı alanında metin varsa kart oluşmaz, hata alanın altında çıkar; nesne listesi (HD `options`) salt okunurdur ve
   engellemez. Bir şey yazıldıysa Esc, Vazgeç, arka plan tıklaması ve sayfadan ayrılma önce sorar.
+- **Agent'a yazdır** (panel, [[MD-030]]): sınıf sayfasında "Yeni kart"ın yanında, rolsüz sınıflarda. Başlat dialog'unu sınıfın yolu,
+  `index.md`'si ve `/of-card` yazılı, düzenlenebilir bir prompt'la açar; insan isteğini sonuna ekler. Oturum ana klasörde başlar ve
+  sayfası açılır; kart agent'ın `card new` komutuyla, commit'siz oluşur. Rollü sınıflarda düğme yoktur.
 - **Silme**: önce `cache/history`'ye yedek, panel "geri al" sunar.
 - **Slug yenileme**: başlık değişince dosya adındaki slug başlıkla eşitlenir; id ve wiki-link'ler değişmez.
 - Gruba taşıma ve grup oluşturma panelde yok (Dosyalar / agent yapar).

@@ -18,6 +18,14 @@ export const workTr = {
   startWorkOn: (cardId: string) => `${cardId} üzerinde çalış`,
   workPrompt: (cardId: string, path: string) => `${cardId} kartındaki işi yap: ${path}`,
   byAgentPrompt: (field: string, to: string) => `İşin bitince kartın \`${field}\` alanını \`${to}\` yap.`,
+  writeCard: "Agent'a yazdır",
+  // Must not start with a slash: Claude Code would run it as a command and fail where the skill is not installed.
+  writeCardPrompt: (classPath: string) => [
+    `${classPath} sınıfında yeni bir kart aç ve yaz.`,
+    `Önce ${classPath}/index.md dosyasını oku ve kurallarına uy; kuruluysa /of-card skill'ini izle.`,
+    "Kartı projenin dilinde yaz. Önemli bir şey belirsizse bana sor.",
+    "İstek: ",
+  ].join("\n"),
   workPlace: "Nerede çalışsın",
   inWorktree: "Worktree'de (önerilen)",
   inMainFolder: "Ana klasörde",
