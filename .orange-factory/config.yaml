@@ -142,7 +142,7 @@ installed:
   .claude/agents/qa.md:
     template: agents/qa.md
     dir: docs
-    sha256: 7baceeaeb849d0541b1674821d1268cefafdec1813516af9245e0e955d444954
+    sha256: 143344456f39d6775eb120019317fa9a03bc9ca57075c9644b66fb6ceab2029f
   .claude/agents/researcher.md:
     template: agents/researcher.md
     dir: docs
