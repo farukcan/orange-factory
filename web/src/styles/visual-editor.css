@@ -1,5 +1,6 @@
 /* The visual markdown editor (loaded with its chunk): Crepe's own styles for the features in use, then
-   its variables bound to the panel's tokens, so both themes follow styles/theme.css. */
+   its variables bound to the panel's tokens, so both themes follow styles/theme.css.
+   Past 100 lines on purpose: all of it overrides one library's styles. */
 
 @import "@milkdown/crepe/theme/common/prosemirror.css";
 @import "@milkdown/crepe/theme/common/reset.css";
@@ -78,6 +79,17 @@
 
 .visual-editor .milkdown .milkdown-code-block .language-button::before { content: var(--code-language); }
 .visual-editor .milkdown .milkdown-code-block .tools:focus-within button { opacity: 1; }
+/* Its language list: a few rows that scroll. Like the "/" menu it is on the screen, held to its button by CSS,
+   as Crepe only places it in the text (hence !important). A browser without anchors keeps it there. */
+.visual-editor .milkdown .milkdown-code-block .language-list { height: auto; max-height: min(200px, 30dvh); }
+@supports (anchor-scope: --a) and (position-area: block-end) {
+  .visual-editor .milkdown .milkdown-code-block .tools { anchor-scope: --code-language; }
+  .visual-editor .milkdown .milkdown-code-block .language-button { anchor-name: --code-language; }
+  .visual-editor .milkdown .milkdown-code-block .language-picker {
+    position: fixed; inset: auto !important; padding: 4px 0;
+    position-anchor: --code-language; position-area: block-end span-inline-end; position-try-fallbacks: flip-block;
+  }
+}
 
 /* The "/" menu (slash-menu.ts): on the screen, not in the text, so that a small dialog does not cut it off. */
 .visual-editor .milkdown .milkdown-slash-menu { position: fixed; max-height: min(240px, 50dvh); overflow: auto; overscroll-behavior: contain; padding: 6px; border-radius: 0; font-size: 12px; }
