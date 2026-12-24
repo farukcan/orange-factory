@@ -12,6 +12,7 @@ import {uploadConfig} from "@milkdown/kit/plugin/upload";
 import {imageSrc} from "../preview/links";
 import {cardLinksPlugin, type CardLinkOptions} from "./card-links";
 import {CODE_LANGUAGES, CODE_THEME} from "./code-highlight";
+import {codeWithoutEscapes, escapedDollarMark} from "./escaped-dollar";
 import {codeBlockWithMeta, keepReferences} from "./markdown-syntax";
 import {mathEscapes} from "./math-escapes";
 import {mediaViews, type MediaOff} from "./media-view";
@@ -63,6 +64,8 @@ export const visualBuilder = ({root, path, markdown, labelledBy, locale, mediaOf
     // No media upload: Crepe would write a blob: address into the file, dead once the page closes.
     .config((ctx) => ctx.update(uploadConfig.key, (config) => ({...config, uploader: async () => []})))
     .use(mathEscapes)
+    .use(escapedDollarMark)
+    .use(codeWithoutEscapes)
     .use(codeBlockWithMeta)
     .use(mermaidView(mermaidFailed))
     .use(mediaViews(path, mediaOff))

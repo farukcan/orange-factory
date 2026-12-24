@@ -1,11 +1,13 @@
 import {$remark} from "@milkdown/kit/utils";
-import type {Nodes, Parents, Text} from "mdast";
+import type {Nodes, Parents, PhrasingContent, Text} from "mdast";
 import type {CompileContext, Extension} from "mdast-util-from-markdown";
 import type {Handle} from "mdast-util-to-markdown";
+import type {} from "./escaped-dollar"; // the mdast type of an escaped dollar
 
 /**
  * Backslashes in a formula (SPEC-005). Markdown reads the `\{` of `$\{x\}$` as an escaped "{" and drops the
  * backslash, which changes the formula. Here the text of a formula keeps it, and it is written back as it is.
+ * Past 100 lines on purpose: the reader and the writer must agree on what a formula is.
  */
 
 // $$…$$, or $…$ as Pandoc reads it, so that "$5 and $6" is none. The first branch steps over escapes outside
@@ -21,37 +23,53 @@ const formulaEscapes = (text: string, escape: RegExp): number[] =>
   [...text.matchAll(FORMULA)].filter(([match]) => match.startsWith("$"))
     .flatMap(({0: formula, index}) => [...formula.matchAll(escape)].map((found) => index + found.index));
 
-/** `value` with the backslashes it had in the source before `offsets`, where they belong to a formula. */
+/**
+ * `value` with the backslashes it had in the source before `offsets`, where they belong to a formula. A "$" that
+ * was escaped outside one is "\0".
+ */
 const withFormulaEscapes = (value: string, offsets: number[]): string => {
   const pieces = [0, ...offsets].map((from, index) => value.slice(from, offsets[index]));
-  const kept = new Set(formulaEscapes(pieces.join("\\"), LATEX_ESCAPE));
-  // In the source, the nth backslash has n others before it.
-  const text = pieces.map((piece, index) => index > 0 && kept.has(offsets[index - 1]! + index - 1) ? `\\${piece}` : piece).join("");
+  const inFormula = new Set(formulaEscapes(pieces.join("\\"), LATEX_ESCAPE));
+  const textWith = (kept: Set<number>): string => pieces.map((piece, index) => {
+    // In the source, the nth backslash has n others before it.
+    if (index > 0 && kept.has(offsets[index - 1]! + index - 1)) {
+      return `\\${piece}`;
+    }
+    return index > 0 ? piece.replace(/^\$/, "\0") : piece;
+  }).join("");
+  const text = textWith(inFormula);
   // The writer sees only this text. Where it finds other formulas (`\\$HOME and \\$PATH`), it would escape the
   // backslashes again on every edit.
-  return formulaEscapes(text, LATEX_ESCAPE).length === kept.size ? text : value;
+  return formulaEscapes(text, LATEX_ESCAPE).length === inFormula.size ? text : textWith(new Set());
 };
+
+/** `text` as nodes, with each "\0" of `value` an escaped dollar. */
+const nodesOf = (text: Text, value: string): PhrasingContent[] =>
+  value.split(/(\0)/).filter((piece) => piece !== "")
+    .map((piece) => piece === "\0" ? {type: "escapedDollar", value: "$", position: text.position} : {...text, value: piece});
 
 /** Notes the escapes of each text while markdown is read, and puts back those of formulas once it is whole. */
 const readEscapes = (): Extension => {
-  const noted = new Map<Text, {start: number; offsets: number[]}>();
+  const noted = new Map<Text, {parent: Parents; start: number; offsets: number[]}>();
   return {
     exit: {
       characterEscapeValue(this: CompileContext, token) {
         const text = this.stack.at(-1);
         // In a table "\|" is the table's own escape: the writer puts it back.
         if (text?.type === "text" && !(this.sliceSerialize(token) === "|" && this.stack.some(({type}) => type === "tableCell"))) {
-          const note = noted.get(text) ?? {start: text.position!.start.offset!, offsets: []};
+          const note = noted.get(text) ?? {parent: this.stack.at(-2) as Parents, start: text.position!.start.offset!, offsets: []};
           noted.set(text, {...note, offsets: [...note.offsets, text.value.length]});
         }
         this.config.exit.data!.call(this, token);
       },
     },
     transforms: [(): undefined => {
-      for (const [text, {start, offsets}] of noted) {
+      for (const [text, {parent, start, offsets}] of noted) {
         // A task's text loses its first space after it is read.
         const cut = text.position!.start.offset! - start;
-        text.value = withFormulaEscapes(text.value, offsets.map((offset) => offset - cut));
+        const value = withFormulaEscapes(text.value, offsets.map((offset) => offset - cut));
+        const siblings: Nodes[] = parent.children;
+        siblings.splice(siblings.indexOf(text), 1, ...nodesOf(text, value));
       }
       noted.clear();
     }],

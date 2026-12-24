@@ -3,6 +3,7 @@ import type {Ctx} from "@milkdown/kit/ctx";
 import {codeBlockSchema} from "@milkdown/kit/preset/commonmark";
 import type {Parents} from "mdast";
 import {defaultHandlers, type Handle, type State} from "mdast-util-to-markdown";
+import {writeEscapedDollar} from "./escaped-dollar";
 import {writeFormulas} from "./math-escapes";
 
 /**
@@ -35,6 +36,7 @@ export const keepReferences = (ctx: Ctx): void => ctx.update(remarkStringifyOpti
   return {...options, handlers: {
     ...options.handlers,
     html: Object.assign((...[node, parent, state]: Parameters<Handle>) => isBlankLine(node.value, parent, state) ? "" : html(node), {peek: html.peek}),
+    escapedDollar: writeEscapedDollar,
     text: (...args) => unescaped(writeText(...args)),
     image: Object.assign((...args: Parameters<typeof image>) => unescaped(image(...args)), {peek: image.peek}),
     link: Object.assign((...args: Parameters<typeof link>) => unescaped(link(...args)), {peek: link.peek}),

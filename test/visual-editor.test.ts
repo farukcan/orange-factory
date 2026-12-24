@@ -3,7 +3,10 @@ import {join} from "node:path";
 import type {CrepeBuilder} from "@milkdown/crepe/builder";
 import {editorStateCtx, parserCtx, remarkCtx} from "@milkdown/kit/core";
 import type {Node} from "@milkdown/kit/prose/model";
-import {EditorState} from "@milkdown/kit/prose/state";
+import {EditorState, TextSelection, type Transaction} from "@milkdown/kit/prose/state";
+import type {EditorView} from "@milkdown/kit/prose/view";
+import type {Nodes} from "mdast";
+import {fromMarkdown} from "mdast-util-from-markdown";
 import {afterEach, describe, expect, it} from "vitest";
 import {eolOf, splitMarkdown, withBody} from "../shared/markdown";
 import {visualBuilder, type BuilderOptions} from "../web/src/files/visual/builder";
@@ -146,6 +149,34 @@ describe("formulas in the visual editor", () => {
     await open?.destroy();
     expect(await typedAfter(once)).toBe(`${once}x`);
     expect(once.startsWith(core.slice(0, 20))).toBe(true);
+  });
+
+  it.each([
+    "yolu \\$HOME\\\\.config:\\$PATH yap", "\\$\\\\{x\\\\}\\$", "awk '\\$1 ~ /\\\\.md\\$/'", "grep \"\\$x\\\\|\\$y\"",
+    "\\$\\\\{x\\\\}\\$ and $\\{x\\}$ text", "**\\$a\\\\.b\\$** [c \\$\\\\{d\\$](u) \\$\\$ text", "C:\\\\\\$a\\\\.b\\$ text",
+    "- [ ] \\$\\\\{x\\$ text", "\\$a\\\\.b\nc\\$ text",
+  ])("are not made of escaped dollars: %s", async (core) => {
+    // Read by a plain parser, not by the editor's own.
+    const plain = (node: Nodes): string => "children" in node ? node.children.map(plain).join("") : "value" in node ? node.value : "";
+    const textOf = (markdown: string): string => plain(fromMarkdown(markdown));
+    const written = await typedAfter(core);
+    expect(textOf(written)).toBe(`${textOf(core)}x`);
+    await open?.destroy();
+    expect(await typedAfter(written)).toBe(`${written}x`);
+  });
+
+  it.each([["run `echo \\$HOME now", "run `echo $HOME now`"], ["a `b\\$", "a `b$`"]])("stay whole in code typed around them: %s", async (core, written) => {
+    const builder = await opened(core.replace("`", "\\`"));
+    builder.editor.action((ctx) => {
+      let state = ctx.get(editorStateCtx);
+      const view = {composing: false, dispatch: (tr: Transaction) => { state = state.apply(tr); }, get state() { return state; }} as unknown as EditorView;
+      const end = textEnds(state.doc).at(-1)!;
+      state = state.apply(state.tr.setSelection(TextSelection.create(state.doc, end)));
+      // The input rules see the closing backtick before it is in the text.
+      expect(state.plugins.some((plugin) => plugin.props.handleTextInput?.call(plugin, view, end, end, "`", () => state.tr) === true)).toBe(true);
+      ctx.set(editorStateCtx, state);
+    });
+    expect(builder.getMarkdown().trimEnd()).toBe(written);
   });
 
   it("only show backslashes in formulas", async () => {
