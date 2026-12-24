@@ -2,6 +2,7 @@ import {contentTr} from "./content.tr";
 import {contextTr} from "./context.tr";
 import {catalogTr} from "./catalog.tr";
 import {closingTr} from "./closing.tr";
+import {commandsTr} from "./commands.tr";
 import {decisionsTr} from "./decisions.tr";
 import {flowTr} from "./flow.tr";
 import {gitTr} from "./git.tr";
@@ -27,6 +28,7 @@ export const tr = {
   ...reviewTr,
   ...closingTr,
   ...flowTr,
+  ...commandsTr,
   locale: "tr-TR",
   brandLabel: "Agentic panel",
   navFiles: "Dosyalar",

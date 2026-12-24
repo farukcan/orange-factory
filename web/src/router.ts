@@ -25,6 +25,7 @@ export type Route =
   | {page: "card"; id: string}
   | {page: "review"; id: string}
   | {page: "flow"; classPath: string | null}
+  | {page: "commands"}
   | {page: "missing"; hash: string};
 
 export const cardsHref = (classPath: string, view: ViewKind | null): string =>
@@ -59,6 +60,7 @@ const FIXED: Record<string, Route> = {
   "/usage": {page: "usage"},
   "/accounts": {page: "accounts"},
   "/flow": {page: "flow", classPath: null},
+  "/commands": {page: "commands"},
 };
 
 const decoded = (value: string): string | null => {

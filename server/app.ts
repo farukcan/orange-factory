@@ -7,6 +7,7 @@ import {eventStream, FileEvents} from "./events.js";
 import {EXTRA_MEDIA_TYPES} from "./files/kind.js";
 import {resolveAllowed} from "./files/paths.js";
 import {fail, onError, requestGuard} from "./http.js";
+import {readRecipes} from "./just.js";
 import {PANELS_DIR, runningPanels} from "./panels.js";
 import {cardRoutes} from "./routes/cards.js";
 import {catalogRoutes} from "./routes/catalog.js";
@@ -40,6 +41,7 @@ export const createApp = (port: number): Hono => {
   app.use("*", requestGuard(port));
   app.get("/api/project", (c) => c.json({name: path.basename(ROOT), root: ROOT} satisfies ProjectInfo));
   app.get("/api/panels", async (c) => c.json(await runningPanels(PANELS_DIR, ROOT, fetch)));
+  app.get("/api/recipes", async (c) => c.json(await readRecipes(ROOT)));
   app.route("/", fileRoutes);
   app.route("/", cardRoutes);
   app.route("/", decisionRoutes(`http://${HOST}:${port}`));

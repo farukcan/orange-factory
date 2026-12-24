@@ -32,6 +32,7 @@ const ITEMS: Item[] = [
   {href: "#/usage", label: (t) => t.navUsage, pages: ["usage"], lang: undefined, create: null},
   {href: "#/accounts", label: (t) => t.navAccounts, pages: ["accounts"], lang: undefined, create: null},
   {href: "#/flow", label: (t) => t.navFlow, pages: ["flow"], lang: undefined, create: null},
+  {href: "#/commands", label: (t) => t.navCommands, pages: ["commands"], lang: undefined, create: null},
 ];
 
 const LiveList = ({route}: {route: Route}) => {

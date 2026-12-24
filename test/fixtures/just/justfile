@@ -1,0 +1,22 @@
+mod tools
+
+files := 'src'
+
+# Build the project
+[group('dev')]
+[group('ci')]
+build:
+    echo build
+
+deploy env region='eu' *flags:
+    echo {{env}} {{region}} {{flags}}
+
+lint +files=files:
+    echo {{files}}
+
+_helper:
+    echo helper
+
+[private]
+secret:
+    echo secret

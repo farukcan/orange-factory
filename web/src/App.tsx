@@ -15,6 +15,7 @@ import {useI18n} from "./i18n/context";
 import {CardClassPage} from "./pages/CardClassPage";
 import {CardPage} from "./pages/CardPage";
 import {AccountsPage} from "./pages/AccountLimits";
+import {CommandsPage} from "./pages/CommandsPage";
 import {GitPage} from "./pages/GitPage";
 import {Overview} from "./pages/Overview";
 import {ProjectFiles} from "./pages/ProjectFiles";
@@ -64,6 +65,8 @@ const PageFor = ({route}: {route: Route}) => {
       return <ReviewPage key={route.id} id={route.id} />;
     case "flow":
       return <FlowPage classPath={route.classPath} />;
+    case "commands":
+      return <CommandsPage />;
     case "missing":
       return <Empty text={t.pageMissing(route.hash)} />;
   }

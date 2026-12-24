@@ -24,6 +24,7 @@ Ayrıntılı tasarım ve kararlar: [docs/spec.md](docs/spec.md).
 | **06 Git** | Değişiklikler ve diff, stage, commit, push, branch, geçmiş. |
 | **07 Harcama · 08 Hesaplar** | Oturum ve model bazında token/maliyet; hesapların 5 saatlik ve 7 günlük limitleri. |
 | **09 Akış** | Her kart sınıfının aşamaları, aşama başına agent ve geçişler tek tabloda; kaydedince `schema.yaml` ve `index.yaml` yazılır. İşaretli aşamada agent, önceki tur bitince kendiliğinden başlar ([spec §3.2](docs/spec.md#32-sınıf-klasörü)). |
+| **10 Komutlar** | Proje kökündeki `justfile`'ın tarifleri: ad, parametreler, açıklama, grup. [`just`](https://just.systems) kurulu olmalı; panelden çalıştırma henüz yok ([spec §7](docs/spec.md#7-panel-yapısı)). |
 | **Kartı anan oturumlar** | Kart sayfası, mesajlarında kart id'si geçen oturumları kendiliğinden listeler; bir sonuç o mesaja atlar ([spec §4](docs/spec.md#4-claude-oturumları)). |
 | **Tema** | Sistem / Açık / Koyu, sidebar'ın altında; Sistem işletim sisteminin temasını izler. |
 | **Proje değiştirici** | Başka projelerin panelleri de açıksa sidebar'daki proje adı listeye dönüşür, seçilen panele geçilir ([spec §7](docs/spec.md#7-panel-yapısı)). |

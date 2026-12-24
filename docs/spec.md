@@ -545,7 +545,7 @@ flowchart LR
 Sidebar iki bölüm:
 
 1. **Sabit**: 01 Genel bakış · 02 Kararlar · 03 Oturumlar · 04 Agent & Skill · 05 Dosyalar · 06 Git · 07 Harcama ·
-   08 Hesaplar · 09 Akış (§3.2). Init sayfası banner'dan ve Agent & Skill'den açılır. 02 Kararlar: bekleyen HD'ler, verilmiş HD'ler, MD'ler (itiraz), AD'ler; filtreli.
+   08 Hesaplar · 09 Akış (§3.2) · 10 Komutlar. Init sayfası banner'dan ve Agent & Skill'den açılır. 02 Kararlar: bekleyen HD'ler, verilmiş HD'ler, MD'ler (itiraz), AD'ler; filtreli.
 2. **Kartlar**: keşfedilen sınıflar (`index.yaml` `order`'a göre). Sağda: kırmızı `!` (sınıf hatalı), kırmızı geçersiz
    kart sayısı, turuncu `badge` sayacı (§3.2), toplam kart sayısı.
 
@@ -581,6 +581,13 @@ izin bekleyenler (yerinde onay / ret), harcama özeti, hesap limitleri (M2); bek
 tarafı tek metin olarak renklenir), stage / commit, push, branch değiştir /
 oluştur, geçmiş (log + commit diff'i). Gizli yollar (aşağıda) değişiklik listesinde ve commit'in dosya listesinde
 adıyla görünür, içerikleri (diff) hiç gösterilmez; gizli bir yoldan yeniden adlandırılan dosyanın diff'i de.
+
+**Komutlar sayfası** (SPEC-006; `server/just.ts`, `GET /api/recipes`): proje kökündeki justfile'ın tarifleri (ad, parametreler,
+açıklama, grup), `just --dump --dump-format json` ile okunur; dump justfile'daki hiçbir komutu çalıştırmaz. `private` ve modül
+tarifleri listelenmez. justfile kökte aranır (`justfile` / `.justfile`, büyük/küçük harf duyarsız) ve yolu `just`'a açıkça
+verilir; yoksa `just` üst klasörlere de bakardı. justfile yok (örnek + kopyala), `just` kurulu değil (kurulum linki) ve
+justfile hatalı (`just`'ın kendi metni) ayrı gösterilir. Bir justfile ya da `*.just` dosyası değişince liste yenilenir
+(`files` olayı). Panelden çalıştırma henüz yok.
 
 **İçerik araması** (`server/files/search.ts`, `GET /api/files/search`): Dosyalar'daki arama kutusunda Ad / İçerik
 anahtarı. İçerik modu yalnız ağacın listelediği dosyaları okur, her birini açarken uygulanan erişim kontrolüyle (gizli ve
