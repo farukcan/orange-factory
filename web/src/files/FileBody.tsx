@@ -1,5 +1,6 @@
 import {Empty, Loading} from "../components/ui";
 import {useI18n} from "../i18n/context";
+import {ZoomButton} from "../lightbox/ZoomButton";
 import type {EditorReveal} from "./CodeEditor";
 import {LazyEditor} from "./LazyEditor";
 import type {MarkdownMode} from "./markdown-mode";
@@ -25,7 +26,11 @@ export const FileBody = ({editor, mode, reveal, onOpen}: Props) => {
   };
   switch (view.kind) {
     case "image":
-      return <a href={view.url} target="_blank" rel="noreferrer"><img className="file-media" src={view.url} alt={view.path} /></a>;
+      return (
+        <ZoomButton pictures={[{url: view.url, alt: "", name: view.path}]} index={0}>
+          <img className="file-media" src={view.url} alt={view.path} />
+        </ZoomButton>
+      );
     case "video":
       return <video className="file-media" src={view.url} controls preload="metadata" />;
     case "audio":

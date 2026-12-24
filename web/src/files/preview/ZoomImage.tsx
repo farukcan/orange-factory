@@ -1,42 +1,16 @@
-import {createContext, useContext, useState} from "react";
-import {createPortal} from "react-dom";
-import {ModalFrame} from "../../components/ModalFrame";
-import {useI18n} from "../../i18n/context";
+import {createContext, useContext} from "react";
+import type {Picture} from "../../lightbox/ImageViewer";
+import {ZoomButton} from "../../lightbox/ZoomButton";
 
-/**
- * An image that opens large in a modal on click (name, "open in a new tab"; Esc or the backdrop close it).
- * Inside a markdown link it stays a plain image, so the link keeps the click.
- */
+/** An image that opens in the viewer on click. Inside a markdown link it stays a plain image, so the link keeps the click. */
 
 export const InsideLink = createContext(false);
 
-type Props = {url: string; alt: string; name: string};
+type Props = {pictures: Picture[]; index: number};
 
-export const ZoomImage = ({url, alt, name}: Props) => {
-  const {t} = useI18n();
+export const ZoomImage = ({pictures, index}: Props) => {
   const inLink = useContext(InsideLink);
-  const [open, setOpen] = useState(false);
-  if (inLink) {
-    return <img className="media" src={url} alt={alt} />;
-  }
-  const label = alt === "" ? name : alt;
-  return (
-    <>
-      <button type="button" className="zoom" aria-label={t.zoomImage(label)} onClick={() => setOpen(true)}>
-        <img className="media" src={url} alt={alt} />
-      </button>
-      {/* Portalled: a markdown image sits in a <p>, where a <dialog> may not. */}
-      {open && createPortal(
-        <ModalFrame label={label} locked={false} onClose={() => setOpen(false)}>
-          <div className="lightbox">
-            <img src={url} alt={alt} />
-            <div className="dialog-actions">
-              <span className="mono-id lightbox-name">{name}</span>
-              <a className="btn" href={url} target="_blank" rel="noreferrer">{t.openInNewTab}</a>
-              <button type="button" className="btn" onClick={() => setOpen(false)}>{t.close}</button>
-            </div>
-          </div>
-        </ModalFrame>, document.body)}
-    </>
-  );
+  const {url, alt} = pictures[index];
+  const image = <img className="media" src={url} alt={alt} />;
+  return inLink ? image : <ZoomButton pictures={pictures} index={index}>{image}</ZoomButton>;
 };

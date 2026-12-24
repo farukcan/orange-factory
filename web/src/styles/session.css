@@ -64,7 +64,7 @@
 /* Pictures: screenshots and pasted images as a strip of thumbnails, each opening the viewer. */
 .tl-shots { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 8px 8px; }
 .tl-row-images .tl-shots, .tl-row-user .tl-shots { padding: 0; }
-.tl-shots .lb-trigger { width: auto; flex: none; border: 1px solid var(--line); padding: 0; background: var(--alu); cursor: zoom-in; }
+.tl-shots .zoom { flex: none; border: 1px solid var(--line); background: var(--alu); }
 .tl-shots img { display: block; height: 110px; max-width: 220px; object-fit: cover; }
 
 .tl-working { display: flex; align-items: center; gap: 8px; padding: 10px 12px 14px 80px; color: var(--muted); font-size: 12px; }

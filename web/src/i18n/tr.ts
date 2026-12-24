@@ -159,6 +159,12 @@ export const tr = {
   cardRefHint: "Kartı aç: çift tık, ⌘/Ctrl + tık ya da imleç içindeyken ⌘/Ctrl + Enter",
   zoomImage: (what: string): string => `Büyüt: ${what}`,
   openInNewTab: "Yeni sekmede aç",
+  zoomIn: "Yakınlaştır (+)",
+  zoomOut: "Uzaklaştır (−)",
+  zoomFit: "Sığdır",
+  zoomActual: "1:1 · Gerçek boyut (1)",
+  previousImage: "Önceki görsel (←)",
+  nextImage: "Sonraki görsel (→)",
   linkOnlyInBrowser: (path: string): string => `${path} · yalnızca dosya tarayıcısında açılır`,
 };
 

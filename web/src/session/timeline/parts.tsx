@@ -1,5 +1,6 @@
 import {Fragment} from "react";
 import type {JsonValue} from "../../../../shared/sessions";
+import {ZoomButton} from "../../lightbox/ZoomButton";
 
 /** Small pieces of the timeline's tool cards: a shell line, tool output, arguments, pictures. */
 
@@ -36,13 +37,13 @@ export type Shot = {url: string; title: string};
 export const numbered = (urls: string[], title: string): Shot[] =>
   urls.map((url, index) => ({url, title: urls.length > 1 ? `${title} · ${index + 1}/${urls.length}` : title}));
 
-/** Pictures a call returned or a person pasted; each opens full size in a new tab. */
+/** Pictures a call returned or a person pasted; each opens in the viewer, which goes through the strip. */
 export const ImageStrip = ({shots}: {shots: Shot[]}) => (
   <div className="tl-shots">
-    {shots.map((shot) => (
-      <a key={shot.url} className="lb-trigger" href={shot.url} target="_blank" rel="noreferrer" title={shot.title}>
-        <img src={shot.url} alt={shot.title} loading="lazy" />
-      </a>
+    {shots.map((shot, index) => (
+      <ZoomButton key={shot.url} pictures={shots.map(({url, title}) => ({url, alt: "", name: title}))} index={index}>
+        <img src={shot.url} alt={shot.title} title={shot.title} loading="lazy" />
+      </ZoomButton>
     ))}
   </div>
 );

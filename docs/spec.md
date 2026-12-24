@@ -178,8 +178,12 @@ yenisini ekle, kartları taşı, eskisini sil.
 - **Wiki-link**: önizlemede `[[SPEC-012]]` kart detayına link olur (kod bloklarında değil).
 - **Medya**: önizlemede `![](…)` uzantıya göre görsel, video (mp4 / mov / webm / m4v) ya da ses (mp3 / wav / m4a /
   ogg / flac / aac) oynatıcısı olur. Yol dosyaya göre, baştaki `/` proje köküne göre; http(s) URL olduğu gibi,
-  başka şema (javascript:, data:) gösterilmez. Görsele tıklamak onu modal'da büyük açar (ad + "Yeni sekmede aç";
-  Esc ya da arka plan kapatır); kart galerisi ve karar formundaki görseller de.
+  başka şema (javascript:, data:) gösterilmez. Görsele tıklamak onu görüntüleyicide açar.
+- **Görsel görüntüleyici** (`web/src/lightbox/`, [[MD-029]]): önizlemedeki, oturum timeline'ındaki, Dosyalar'daki ve kart
+  galerisindeki (karar formu dahil) görsel aynı modalda açılır. Tekerlek, trackpad, `+` `−` yakınlaştırır; `0` sığdırır, `1`
+  gerçek boyut; düğmeleri de var. Sığdırılmış hâlden küçülmez. Yakınlaşmışken sürükleme ve oklar kaydırır; sığdırılmışken
+  ← → aynı şeritteki ya da galerideki görsellerde gezer ("2 / 5"). Esc ya da arka plan kapatır, odak tıklanan görsele döner.
+  "Yeni sekmede aç" modaldadır. Mermaid ve video burada açılmaz.
 
 ### 3.5 Kart işlemleri ve canlı güncelleme
 
@@ -449,7 +453,7 @@ sequenceDiagram
 - Bekleyen HD'ler: Kararlar sayfası (02) ve Genel bakış kuyruğu (yerinde karar), HD kart sayfasında karar formu,
   02 Kararlar rozeti, sekme başlığında sayı ve tarayıcı bildirimi. Kuyruk önceliğe, sonra yaşa göre sıralı.
 - Medya (oyun projelerinde stil, karakter, animasyon, ses kararları): seçeneğin `media`'sı (proje köküne göre yol ya
-  da URL; görsel, video, ses; birden çok) seçeneğin altında galeri olur, her biri adıyla tam boy açılır. Kararlar ve
+  da URL; görsel, video, ses; birden çok) seçeneğin altında adlarıyla galeri olur; görsel görüntüleyicide (§3.4), video ve ses adındaki linkten yeni sekmede açılır. Kararlar ve
   Genel bakış'taki formda kartın gövdesi "Bağlam" altında açılır; gövdedeki medya da görünür. Ayrı medya klasörü
   kuralı yok: agent projenin kendi asset'ine bağlanır.
 - Kapalı oturum: mesaj inbox'ta bekler (terminalde resume edilirse hook'lar teslim eder); karar ekranında
