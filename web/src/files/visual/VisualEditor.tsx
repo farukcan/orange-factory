@@ -3,6 +3,7 @@ import type {Node} from "@milkdown/kit/prose/model";
 import {useEffect, useId, useImperativeHandle, useRef, useState, type CSSProperties, type KeyboardEvent, type Ref} from "react";
 import {useI18n, type Lang} from "../../i18n/context";
 import {cardHref} from "../../router";
+import {hasTypedAddress, setTypedAddresses} from "./address-input";
 import {visualBuilder} from "./builder";
 import {cardLinksKey} from "./card-links";
 import {CREPE_LOCALE, LABELS} from "./locale";
@@ -89,7 +90,7 @@ export const VisualEditor = ({path, initial, eol, onDirty, ref}: VisualEditorPro
       shown.current = {builder, clean: view.state.doc};
       builder.on((listeners) => listeners.stateUpdated((_ctx, state, before) => {
         if (shown.current !== null && state.doc !== before.doc) {
-          latest.current.onDirty(!state.doc.eq(shown.current.clean));
+          latest.current.onDirty(!state.doc.eq(shown.current.clean) || hasTypedAddress(root));
         }
       }));
       setTexts(builder, latest.current.lang); // it may have changed since create()
@@ -114,9 +115,10 @@ export const VisualEditor = ({path, initial, eol, onDirty, ref}: VisualEditorPro
     take: () => {
       // An image's caption reaches the document a second after the last key, or on blur.
       host.current?.querySelector(".caption-input:focus")?.dispatchEvent(new FocusEvent("blur"));
-      if (shown.current === null) {
+      if (shown.current === null || host.current === null) {
         return doc;
       }
+      setTypedAddresses(host.current);
       const {builder} = shown.current;
       const body = joinedBody(parts, builder.getMarkdown());
       shown.current = {builder, clean: builder.editor.ctx.get(editorViewCtx).state.doc};
@@ -136,9 +138,12 @@ export const VisualEditor = ({path, initial, eol, onDirty, ref}: VisualEditorPro
   // Shown before the language of a code block, and so read with it (visual-editor.css).
   const style = {"--code-language": JSON.stringify(`${LABELS[lang].codeLanguage}: `)} as CSSProperties;
   return (
-    <div className="visual-editor" ref={host} style={style} onKeyDown={onKeyDown} onInput={({target}) => {
+    <div className="visual-editor" ref={host} style={style} onKeyDown={onKeyDown} onInput={({target, currentTarget}) => {
       if (target instanceof HTMLElement && target.matches(".caption-input")) {
         onDirty(true); // the document hears of it a second later
+      } else if (target instanceof HTMLElement && target.matches(".image-edit .link-input-area") && shown.current !== null) {
+        const {builder, clean} = shown.current; // the document hears of it on Enter, the button or `take`
+        onDirty(hasTypedAddress(currentTarget) || !builder.editor.ctx.get(editorViewCtx).state.doc.eq(clean));
       }
     }}>
       <span id={labelId} hidden>{LABELS[lang].editor}</span>

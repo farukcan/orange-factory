@@ -6,7 +6,8 @@ import type {NodeView, NodeViewConstructor} from "@milkdown/kit/prose/view";
 /**
  * The box that asks a new image for its address, in place of Crepe's: that one previews the address on every
  * key, and so sends a request for each half of it. Nothing is fetched here; Enter or the button sets the
- * address, and the image is then drawn. Crepe's class names, icons and texts.
+ * address, and the image is then drawn; so does taking the editor's text (`setTypedAddresses`). Crepe's class
+ * names, icons and texts.
  */
 export const addressInput = (ctx: Ctx, inline: boolean): NodeViewConstructor => (node, view, getPos): NodeView => {
   const block = ctx.get(imageBlockConfig.key);
@@ -65,3 +66,11 @@ export const addressInput = (ctx: Ctx, inline: boolean): NodeViewConstructor => 
     deselectNode: () => dom.classList.remove("selected"),
   };
 };
+
+/** Whether a box holds an address that is not in the document yet. */
+export const hasTypedAddress = (root: ParentNode): boolean =>
+  [...root.querySelectorAll<HTMLInputElement>(".image-edit .link-input-area")].some(({value}) => value !== "");
+
+/** Sets every typed address, as the boxes' own buttons do; an empty box stays. */
+export const setTypedAddresses = (root: ParentNode): void =>
+  root.querySelectorAll<HTMLButtonElement>(".image-edit .confirm").forEach((confirm) => confirm.click());
