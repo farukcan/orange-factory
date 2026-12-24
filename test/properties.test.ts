@@ -38,6 +38,13 @@ describe("properties and body of an open file", () => {
     expect(fileText(withChange(openedFile("---\na: 1\n---\nBody\n"), "a", undefined))).toBe("Body\n");
   });
 
+  it("keep CRLF line endings when a block starts or goes", () => {
+    const added = withChange(openedFile("One.\r\nTwo.\r\n"), "a", "v");
+    expect(fileText(added)).toBe("---\r\na: v\r\n---\r\nOne.\r\nTwo.\r\n");
+    expect(fileText(withChange(added, "a", undefined))).toBe("One.\r\nTwo.\r\n");
+    expect(fileText(withChange(openedFile("---\r\na: 1\r\n---\r\nOne.\r\n"), "a", undefined))).toBe("One.\r\n");
+  });
+
   it("never let a body that begins with --- be read as the frontmatter", () => {
     const body = "---\nx: 1\n---\nBody\n";
     const removed = fileText(withChange(openedFile(`---\na: 1\n---\n${body}`), "a", undefined));

@@ -1,5 +1,5 @@
 import type {SchemaProperty} from "../../../shared/cards";
-import {splitMarkdown, withFields, withHead, type Frontmatter} from "../../../shared/markdown";
+import {eolOf, splitMarkdown, withFields, withHead, type Frontmatter} from "../../../shared/markdown";
 
 /** A markdown file open in the visual editor: its frontmatter block as it was, the fields changed since, and its body. Pure. */
 
@@ -35,9 +35,10 @@ export const fileText = ({head, changes, body}: OpenedFile): string => {
   if (Object.keys(changes).length === 0) {
     return withHead(head, body);
   }
-  const edited = withFields(head, changes);
+  const eol = eolOf(head === "" ? body : head); // withFields sees no body: a first block would come back in LF
+  const edited = withFields(head, changes).replace(/\r?\n/g, eol);
   // An empty block goes, unless the body would then be read as one.
-  return edited === NO_FIELDS && splitMarkdown(body).frontmatter.kind === "none" ? body : withHead(edited, body);
+  return edited === NO_FIELDS.replaceAll("\n", eol) && splitMarkdown(body).frontmatter.kind === "none" ? body : withHead(edited, body);
 };
 
 /** How a field without a schema is edited; a list the comma box would change is read-only. */
