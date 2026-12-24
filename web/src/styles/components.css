@@ -48,6 +48,8 @@ div.empty span { background: var(--alu); padding: 4px 12px; }
 /* Grids are lines, not gaps: an ink container with 1px gaps between flat cells. */
 .grid { display: grid; background: var(--line); gap: 1px; border: 1px solid var(--line); }
 .cell { background: var(--cell); box-shadow: var(--edge); padding: 14px 16px; min-width: 0; }
+/* A label that wraps its input, with a note beside it: lined up with the cells that are labels themselves. */
+.cell > label.label { display: block; }
 .cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }

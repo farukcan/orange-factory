@@ -1,6 +1,7 @@
 import {useEffect, useState} from "react";
 import {FLOW_MOVES, type Card} from "../../../shared/cards";
 import {addStage, type Flow, type SaveFlowRequest} from "../../../shared/flow";
+import type {AgentOption} from "../../../shared/sessions";
 import {messageOf, postJson, usePolled} from "../api";
 import {useCards} from "../cards/CardsContext";
 import {ErrorLine} from "../components/ui";
@@ -24,13 +25,14 @@ const same = (a: Flow, b: Flow): boolean => JSON.stringify(a, sortedKeys) === JS
 export const FlowEditor = ({classPath, latest, cards}: Props) => {
   const {t} = useI18n();
   const {refresh} = useCards();
-  const agents = usePolled<string[]>("/api/agents", 0);
+  const agents = usePolled<AgentOption[]>("/api/agents", 0);
   const [base, setBase] = useState(latest);
   const [flow, setFlow] = useState(latest);
   const [stage, setStage] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const agentNames = agents.data?.map((agent) => agent.name) ?? null;
   const dirty = !same(base, flow);
   useLeaveGuard(dirty ? t.flowUnsaved(classPath) : null);
   useEffect(() => {
@@ -71,7 +73,7 @@ export const FlowEditor = ({classPath, latest, cards}: Props) => {
             </tr>
           </thead>
           <tbody>
-            {flow.stages.map((name) => <StageRow key={name} flow={flow} stage={name} cards={count(name)} agents={agents.data} onChange={change} />)}
+            {flow.stages.map((name) => <StageRow key={name} flow={flow} stage={name} cards={count(name)} agents={agentNames} onChange={change} />)}
           </tbody>
         </table>
       </div>

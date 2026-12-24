@@ -1,5 +1,6 @@
 import {useState} from "react";
 import type {StartedMeeting, StartMeetingRequest} from "../../../shared/decisions";
+import type {AgentOption} from "../../../shared/sessions";
 import {postJson, usePolled} from "../api";
 import {useCards} from "../cards/CardsContext";
 import {Dialog} from "../components/Dialog";
@@ -21,7 +22,7 @@ const StartMeetingDialog = ({classPath, onClose}: {classPath: string; onClose: (
   const [agenda, setAgenda] = useState("");
   const [participants, setParticipants] = useState<string[]>([]);
   const [maxRounds, setMaxRounds] = useState(DEFAULT_ROUNDS);
-  const agents = usePolled<string[]>("/api/agents", 0);
+  const agents = usePolled<AgentOption[]>("/api/agents", 0);
   const fields = useSessionFields({kind: "pick", exclude: null}, null);
   const toggle = (name: string): void =>
     setParticipants((list) => (list.includes(name) ? list.filter((item) => item !== name) : [...list, name]));
@@ -38,7 +39,7 @@ const StartMeetingDialog = ({classPath, onClose}: {classPath: string; onClose: (
       <fieldset className="meeting-agents">
         <legend className="label">{t.meetingParticipants}</legend>
         {agents.data?.length === 0 && <p className="muted">{t.noAgentsForMeeting}</p>}
-        {(agents.data ?? []).map((name) => (
+        {(agents.data ?? []).map(({name}) => (
           <label key={name} className="row"><input type="checkbox" checked={participants.includes(name)} onChange={() => toggle(name)} /> {name}</label>
         ))}
       </fieldset>

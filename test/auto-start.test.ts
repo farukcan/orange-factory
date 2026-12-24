@@ -4,7 +4,7 @@ import {setTimeout as sleep} from "node:timers/promises";
 import {tmpdir} from "node:os";
 import path from "node:path";
 import {afterAll, beforeAll, describe, expect, it, vi} from "vitest";
-import type {SessionSettings} from "../shared/sessions";
+import {agentModel, type SessionSettings} from "../shared/sessions";
 
 // A throwaway repository, home and `claude` on PATH, set before the server's modules are imported. The fake one logs its
 // agent, model and messages, sets the card's status as the `by_agent` sentence says, and ends its turn half a second
@@ -56,7 +56,8 @@ git("-c", "user.name=T", "-c", "user.email=t@example.com", "commit", "-qm", "fir
 
 const {openWorktree} = await import("../server/work/open");
 const {sendBack} = await import("../server/work/send-back");
-const {livePanelSessions, panelState, stopSession} = await import("../server/sessions/manager");
+const {requireWorktree} = await import("../server/work/card");
+const {livePanelSessions, panelSettings, panelState, stopSession} = await import("../server/sessions/manager");
 
 const session: SessionSettings = {configDir: "~/.claude", model: "haiku", agent: null, permissionMode: "auto", effort: null};
 const back = async (message: string) => sendBack("JOB-001", {target: null, message, session}, "http://127.0.0.1:1");
@@ -102,5 +103,31 @@ describe("a stage's agent starting by itself", () => {
     await back("fix\nWhen your work is done, set the card's `status` field to `review`.");
     await vi.waitFor(() => expect(readFileSync(card, "utf8")).toMatch(/- panel: auto-start: the agent ghost of stage review is not in the worktree's \.claude\/agents/), {timeout: 10_000});
     expect(starts()).toHaveLength(4);
+  });
+
+  it("starts each stage's agent on its own model, else on the one the chain began with, not the last stage's", {timeout: 30_000}, async () => {
+    writeFileSync(path.join(root, "job/schema.yaml"), "type: object\nproperties: {title: {type: string}, status: {enum: [doing, review, check]}}\n");
+    writeFileSync(path.join(root, "job/index.yaml"), "title: Jobs\nprefix: JOB\nwork: {field: status, send_back: {review: doing}, "
+      + "by_agent: {doing: review, review: check}, agents: {doing: dev, review: qa, check: dev}, auto: [review, check]}\n");
+    // The worktree's own file counts, not the user's of the same name.
+    const {worktree} = await requireWorktree("JOB-001");
+    mkdirSync(path.join(worktree.path, ".claude/agents"), {recursive: true});
+    writeFileSync(path.join(worktree.path, ".claude/agents/qa.md"), "---\nname: qa\nmodel: sonnet\n---\n");
+    writeFileSync(path.join(base, "home/.claude/agents/qa.md"), "---\nname: qa\nmodel: fable\n---\n");
+    writeFileSync(path.join(base, "home/.claude/agents/dev.md"), "---\nname: dev\nmodel: inherit\n---\n");
+    inReview();
+    const {sessionId} = await sendBack("JOB-001", {target: null, message: "fix\nWhen your work is done, set the card's `status` field to `review`.",
+      session: {...session, model: "opus", permissionMode: "plan", effort: "low"}}, "http://127.0.0.1:1");
+    await vi.waitFor(() => expect(starts()).toHaveLength(7), {timeout: 20_000});
+    expect(starts().slice(4)).toEqual([{agent: null, model: "opus"}, {agent: "qa", model: "sonnet"}, {agent: "dev", model: "opus"}]);
+    const last = livePanelSessions().find((state) => state.sessionId !== sessionId && state.liveness !== "inactive")!;
+    expect(panelSettings(last.sessionId)).toEqual({configDir: "~/.claude", model: "opus", agent: "dev", permissionMode: "plan", effort: "low"});
+  });
+});
+
+describe("an agent's model", () => {
+  it("counts only when the panel offers it", () => {
+    expect(["sonnet", "claude-sonnet-4-5", null].map((model) => agentModel({name: "qa", model}))).toEqual(["sonnet", null, null]);
+    expect(agentModel(undefined)).toBeNull();
   });
 });

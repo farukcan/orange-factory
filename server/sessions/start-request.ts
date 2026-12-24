@@ -54,9 +54,11 @@ const knownConfigDir = (configDir: string): string => {
   return known.includes(configDir) ? configDir : fail(400, `unknown Claude config dir ${configDir}; known: ${known.join(", ")}`);
 };
 
+const hasAgent = async (folder: string, agent: string): Promise<boolean> => (await listAgents(folder)).some(({name}) => name === agent);
+
 /** Claude Code runs without the agent, and says nothing, when its file is missing: one not committed yet is not in a worktree. */
 export const requireAgent = async (agent: string | null, {path, worktree}: SessionFolder): Promise<void> => {
-  if (agent !== null && worktree !== null && !(await listAgents(path)).includes(agent) && (await listAgents(ROOT)).includes(agent)) {
+  if (agent !== null && worktree !== null && !(await hasAgent(path, agent)) && await hasAgent(ROOT, agent)) {
     fail(409, `the agent ${agent} is not in ${path}: commit its file in .claude/agents/ there, or start in the main folder`);
   }
 };

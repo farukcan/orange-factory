@@ -1,6 +1,6 @@
 import type {Card, CardClass} from "../../shared/cards.js";
 import {noteOnCard} from "../cards/work.js";
-import type {StartSessionRequest} from "../../shared/sessions.js";
+import {agentModel, type StartSessionRequest} from "../../shared/sessions.js";
 import {ROOT} from "../config.js";
 import {listAgents} from "../claude/agents.js";
 import {panelSettings, panelState, panelTurn} from "../sessions/manager.js";
@@ -11,13 +11,16 @@ import {startInWorktree} from "./send-back.js";
 /**
  * A stage's agent starting by itself once a card gets to a stage marked `auto` (SPEC-004, HD-007): only after a good turn
  * of a worktree session the panel started for the card ("Başlat", "Geri gönder" or this), on that session's account,
- * model, permission mode and effort. A chain runs from where the human last acted; each stage starts at most once in it,
- * so `doing → review → doing` waits for the human at the second `doing`.
+ * permission mode and effort, and on the agent's own model, else the one the chain began with (MD-031).
+ * A chain runs from where the human last acted; each stage starts at most once in it, so `doing → review → doing` waits for the human at the second `doing`.
  * shortcut: chains live in memory, so a restarted panel starts nothing by itself (as HD-007 wants).
  */
 
-/** Session id → the stages its chain has worked in. */
-const chains = new Map<string, string[]>();
+/** `model`: the one the human started the chain with; a stage's agent on its own model does not change it. */
+type Chain = {stages: string[]; model: StartSessionRequest["model"]};
+
+/** Session id → its chain, with the stages it has worked in. */
+const chains = new Map<string, Chain>();
 
 const stageOf = (card: Card, cls: CardClass): string | null => {
   const field = cls.settings?.work?.field;
@@ -44,7 +47,11 @@ export const beginChain = async (sessionId: string, cardId: string): Promise<voi
   try {
     const {card, cls} = await requireCard(cardId);
     const stage = stageOf(card, cls);
-    chains.set(sessionId, stage === null ? [] : [stage]);
+    const settings = panelSettings(sessionId);
+    if (settings === null) {
+      throw new Error("the panel did not start this session");
+    }
+    chains.set(sessionId, {stages: stage === null ? [] : [stage], model: settings.model});
   } catch (error) {
     warn("cannot start a chain: no agent will start by itself after this session", sessionId, cardId, error);
   }
@@ -69,20 +76,21 @@ export const startNext = async (sessionId: string, cardId: string, panelUrl: str
     const {card, cls} = await requireCard(cardId);
     const stage = stageOf(card, cls);
     const agents = cls.settings?.work?.agents ?? {};
-    if (stage === null || !Object.hasOwn(agents, stage) || chain.includes(stage) || cls.settings?.work?.auto?.includes(stage) !== true) {
+    if (stage === null || !Object.hasOwn(agents, stage) || chain.stages.includes(stage) || cls.settings?.work?.auto?.includes(stage) !== true) {
       return;
     }
-    const request: StartSessionRequest = {...settings, agent: agents[stage], prompt: promptFor(card, cls, stage), resumeId: null};
     const next = await claimWork(cardId, async () => {
       const {worktree} = await requireWorktree(cardId);
       // Claude Code runs a missing agent as its default one and says nothing: no session starts unattended like that.
-      if (!(await listAgents(worktree.path)).includes(agents[stage])) {
+      const agent = (await listAgents(worktree.path)).find(({name}) => name === agents[stage]);
+      if (agent === undefined) {
         throw new Error(`the agent ${agents[stage]} of stage ${stage} is not in the worktree's .claude/agents nor in ~/.claude/agents`);
       }
+      const request: StartSessionRequest = {...settings, agent: agent.name, model: agentModel(agent) ?? chain.model, prompt: promptFor(card, cls, stage), resumeId: null};
       return startInWorktree(request, worktree, panelUrl);
     });
     chains.delete(sessionId);
-    chains.set(next, [...chain, stage]);
+    chains.set(next, {...chain, stages: [...chain.stages, stage]});
   } catch (error) {
     warn("cannot start the next stage's agent by itself", sessionId, cardId, error);
     await tellCard(sessionId, cardId, error);

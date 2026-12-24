@@ -243,7 +243,8 @@ RemotionLab'dan tamamı port edilir, job bağlamı (job ↔ session, `link-sessi
   panelden ya da `claude --resume <id>` ile devam edilir.
 - Başlatma dialoğu: prompt, hesap, model (opus / fable / sonnet / haiku), opsiyonel `--agent`
   (`.claude/agents/` + `~/.claude/agents/`, `/api/agents`), permission mode (auto varsayılan / manual /
-  acceptEdits / plan; CLI'nın eski "default"u artık "manual"), effort. auto'nun sorduğu ve diğer modların
+  acceptEdits / plan; CLI'nın eski "default"u artık "manual"), effort. Model: elle seçilen, yoksa seçili agent'ın
+  dosyasındaki, o da yoksa (boş, `inherit` ya da listede olmayan ad) `opus`; alanın altında kaynağı yazar (MD-031). auto'nun sorduğu ve diğer modların
   izinleri permission bridge MCP ile panelde onay kartı olur. `AskUserQuestion` aynı yoldan soru formu olur
   (seçenekler ya da kendi cevap; bridge cevapları `updatedInput.answers` ile döner). Seçeneğin `preview`'u (markdown:
   mockup, kod, proje görselleri) seçeneğin altında gösterilir. Status line modu transcript'ten okur:
@@ -364,7 +365,8 @@ flowchart LR
   geçişi varsa prompt'a "İşin bitince kartın `status` alanını `review` yap." cümlesi eklenir.
 - **Kendiliğinden başlatma** (`work.auto`, HD-007; `server/work/auto-start.ts`): panelin kart için worktree'de başlattığı
   oturumun turu hatasız bitince (otomatik `work.review`'dan sonra) kart `auto` bir aşamadaysa o aşamanın agent'ı aynı
-  worktree'de yeni oturumla başlar, boştaki eski oturum kapanır; hesap, model, izin modu ve effort bitenden gelir.
+  worktree'de yeni oturumla başlar, boştaki eski oturum kapanır; hesap, izin modu ve effort bitenden gelir.
+  Model agent'ın worktree'deki dosyasından, orada yoksa zinciri başlatan oturumdan gelir, bir önceki aşamadan değil (MD-031).
   Agent'ı worktree'de de `~/.claude/agents`'ta da bulunamayan aşama başlamaz (Claude Code onu sessizce varsayılan agent'la çalıştırırdı).
   Zincir insanın son "Başlat" / "Geri gönder"inden başlar ve her aşama zincirde en çok bir kez başlar
   (`doing → review → doing`'de ikinci `doing` insanı bekler). Elle düzenleme, ana klasör, hatalı ya da

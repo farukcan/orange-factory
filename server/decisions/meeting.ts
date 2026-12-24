@@ -18,7 +18,7 @@ export const startMeeting = async (request: StartMeetingRequest, panelUrl: strin
   if (!index.classes.some((cls) => cls.path === request.classPath && cls.settings?.role === "meeting")) {
     fail(400, `${request.classPath} is not a meeting class (index.yaml role: meeting)`);
   }
-  const known = await listAgents(ROOT);
+  const known = (await listAgents(ROOT)).map(({name}) => name);
   const unknown = request.participants.filter((name) => !known.includes(name));
   if (unknown.length > 0) {
     fail(400, `unknown agents: ${unknown.join(", ")}; known: ${known.join(", ")}`);

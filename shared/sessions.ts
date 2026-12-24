@@ -98,6 +98,13 @@ export type StartSessionRequest = {
   effort: (typeof EFFORTS)[number] | null;
 };
 
+/** An agent a session can start as. `model`: what its file names (any text); null for none or `inherit`. */
+export type AgentOption = {name: string; model: string | null};
+
+/** The agent's model when the panel offers it; null leaves the choice to the caller (MD-031). */
+export const agentModel = (agent: AgentOption | undefined): StartSessionRequest["model"] | null =>
+  MODELS.find((model) => model === agent?.model) ?? null;
+
 /** What every panel start takes besides its prompt (and the session it resumes). */
 export type SessionSettings = Omit<StartSessionRequest, "prompt" | "resumeId">;
 
