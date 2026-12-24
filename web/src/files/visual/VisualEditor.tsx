@@ -8,7 +8,7 @@ import {visualBuilder} from "./builder";
 import {cardLinksKey} from "./card-links";
 import {CREPE_LOCALE, LABELS} from "./locale";
 import {bodyParts, joinedBody} from "./markdown-syntax";
-import {handleFloatingKey} from "./toolbar-keys";
+import {closeLeftLanguageList, handleFloatingKey} from "./toolbar-keys";
 import "../../styles/preview.css"; // the note for media that cannot be shown
 import "../../styles/preview-code.css"; // the mermaid diagrams
 import "../../styles/visual-editor.css";
@@ -138,7 +138,9 @@ export const VisualEditor = ({path, initial, eol, onDirty, ref}: VisualEditorPro
   // Shown before the language of a code block, and so read with it (visual-editor.css).
   const style = {"--code-language": JSON.stringify(`${LABELS[lang].codeLanguage}: `)} as CSSProperties;
   return (
-    <div className="visual-editor" ref={host} style={style} onKeyDown={onKeyDown} onInput={({target, currentTarget}) => {
+    <div className="visual-editor" ref={host} style={style} onKeyDown={onKeyDown} onBlur={({target, relatedTarget}) => {
+      closeLeftLanguageList(target, relatedTarget);
+    }} onInput={({target, currentTarget}) => {
       if (target instanceof HTMLElement && target.matches(".caption-input")) {
         onDirty(true); // the document hears of it a second later
       } else if (target instanceof HTMLElement && target.matches(".image-edit .link-input-area") && shown.current !== null) {
