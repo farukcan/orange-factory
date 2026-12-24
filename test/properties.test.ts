@@ -73,3 +73,15 @@ it("a name that YAML does not read as a text is the same field", () => {
 it("a field another one refers to is refused, not half removed", () => {
   expect(() => fileText(withChange(openedFile("---\na: &x p\nb: *x\n---\n"), "a", undefined))).toThrow("alias");
 });
+
+it("numbers of fields that do not change are written as they were, also past 2^53", () => {
+  const kept = "id: 12345678901234567890 # n\nm: {id: 12345678901234567890}\n12345678901234567890: key\nids: [12345678901234567890, -9007199254740993]\nlong: 0.12345678901234567890\nv: 1.10\nhex: 0x1F\noct: 0o17\nexp: 1e3\nn: 42\n";
+  expect(withFields(`---\n${kept}x: 1\n---\n`, {x: 2})).toBe(`---\n${kept}x: 2\n---\n`);
+  expect(withFields("---\nid: 12345678901234567890\nids: [12345678901234567890, 2]\n---\n", {id: 7, ids: [12345678901234567890, 3]}))
+    .toBe("---\nid: 7\nids: [12345678901234567890, 3]\n---\n");
+});
+
+it("a number set in place of another value is written as the new number", () => {
+  expect(withFields("---\na:\nb: \"\"\nc: \"0b11\"\nd: \" 5 \"\ne: 1.5\n---\n", {a: 0, b: 0, c: 3, d: 5, e: 2}))
+    .toBe("---\na: 0\nb: 0\nc: 3\nd: 5\ne: 2\n---\n");
+});

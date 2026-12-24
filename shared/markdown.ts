@@ -1,4 +1,4 @@
-import {isMap, isScalar, isSeq, parse, parseDocument} from "yaml";
+import {isMap, isScalar, isSeq, parse, parseDocument, type Tags} from "yaml";
 
 /**
  * A markdown file's YAML frontmatter split from its body, and edits to either part. Pure. Agents,
@@ -32,13 +32,19 @@ export const splitMarkdown = (text: string): SplitMarkdown => {
 /** The line ending `text` uses, read from its first line; LF when it has no line break. */
 export const eolOf = (text: string): string => /\r?\n/.exec(text)?.[0] ?? "\n";
 
+// A number read from the text is written as it was: 2^53 and up would come back rounded.
+const numbersAsWritten = (tags: Tags): Tags => tags.map((tag) =>
+  typeof tag === "object" && /:(int|float)$/.test(tag.tag) && tag.collection === undefined
+    ? {...tag, stringify: (node, ...rest) => node.source ?? tag.stringify?.(node, ...rest) ?? String(node.value)}
+    : tag);
+
 /**
  * `text` with frontmatter fields set (`undefined` removes one), keeping comments, field order, line
  * endings and the body as they are. Throws on frontmatter that is not valid YAML: rewriting it would lose it.
  */
 export const withFields = (text: string, fields: Record<string, unknown>): string => {
   const match = BLOCK.exec(text);
-  const doc = parseDocument(match === null ? "" : match[1]);
+  const doc = parseDocument(match === null ? "" : match[1], {customTags: numbersAsWritten});
   if (doc.errors.length > 0) {
     throw new Error(`frontmatter is not valid YAML: ${doc.errors[0].message}`);
   }
@@ -56,6 +62,9 @@ export const withFields = (text: string, fields: Record<string, unknown>): strin
         return at < 0 ? doc.createNode(item) : old.splice(at, 1)[0];
       });
     } else {
+      if (isScalar(before)) {
+        delete before.source; // set() keeps the node, and its old text with it
+      }
       doc.set(key, value);
     }
   }
