@@ -77,9 +77,21 @@ export const addressInput = (ctx: Ctx, inline: boolean): NodeViewConstructor => 
   };
 };
 
+const inputsIn = (root: ParentNode): HTMLInputElement[] =>
+  [...root.querySelectorAll<HTMLInputElement>(".image-edit .link-input-area")];
+
 /** Whether a box holds an address that is not in the document yet. */
-export const hasTypedAddress = (root: ParentNode): boolean =>
-  [...root.querySelectorAll<HTMLInputElement>(".image-edit .link-input-area")].some(({value}) => value !== "");
+export const hasTypedAddress = (root: ParentNode): boolean => inputsIn(root).some(({value}) => value !== "");
+
+/** Runs `redraw`, which makes the boxes of the same document anew, and puts the typed addresses back in them. */
+export const keepTypedAddresses = (root: ParentNode, redraw: () => void): void => {
+  const typed = inputsIn(root).map(({value}) => value);
+  redraw();
+  inputsIn(root).forEach((input, index) => {
+    input.value = typed[index];
+    input.dispatchEvent(new Event("input")); // shows the box's button
+  });
+};
 
 /** Sets every typed address, as the boxes' own buttons do; an empty box stays. */
 export const setTypedAddresses = (root: ParentNode): void =>

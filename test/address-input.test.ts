@@ -3,7 +3,7 @@ import {Schema} from "@milkdown/kit/prose/model";
 import {EditorState, type Transaction} from "@milkdown/kit/prose/state";
 import type {EditorView} from "@milkdown/kit/prose/view";
 import {afterEach, expect, it, vi} from "vitest";
-import {addressInput, hasTypedAddress, setTypedAddresses} from "../web/src/files/visual/address-input";
+import {addressInput, hasTypedAddress, keepTypedAddresses, setTypedAddresses} from "../web/src/files/visual/address-input";
 
 /** Stand-in for the DOM (node has none): the image boxes of an editor, by what is typed in them. */
 const editorWith = (values: string[]) => {
@@ -27,6 +27,18 @@ it("presses the button of every box", () => {
   const {root, pressed} = editorWith(["a.png", "b.png"]);
   setTypedAddresses(root);
   expect(pressed).toEqual(["a.png", "b.png"]);
+});
+
+it("puts the typed addresses back in the boxes drawn anew", () => {
+  const drawn = () => ["", "", ""].map((value) => ({value, dispatchEvent: vi.fn()}));
+  let boxes = drawn();
+  boxes[0].value = "a.png";
+  boxes[2].value = "c.png";
+  keepTypedAddresses({querySelectorAll: () => boxes} as unknown as ParentNode, () => {
+    boxes = drawn();
+  });
+  expect(boxes.map(({value}) => value)).toEqual(["a.png", "", "c.png"]);
+  expect(boxes[0].dispatchEvent).toHaveBeenCalledOnce();
 });
 
 const schema = new Schema({nodes: {

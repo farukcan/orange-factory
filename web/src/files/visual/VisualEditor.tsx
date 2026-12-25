@@ -3,7 +3,7 @@ import type {Node} from "@milkdown/kit/prose/model";
 import {useEffect, useId, useImperativeHandle, useRef, useState, type CSSProperties, type KeyboardEvent, type Ref} from "react";
 import {useI18n, type Lang} from "../../i18n/context";
 import {cardHref} from "../../router";
-import {hasTypedAddress, setTypedAddresses} from "./address-input";
+import {hasTypedAddress, keepTypedAddresses, setTypedAddresses} from "./address-input";
 import {visualBuilder} from "./builder";
 import {cardLinksKey} from "./card-links";
 import {CREPE_LOCALE, LABELS} from "./locale";
@@ -37,8 +37,10 @@ export type VisualEditorProps = {
 /** Crepe's texts and the card links' hint, in `lang`; the code blocks take them only when drawn again. */
 const setTexts = (builder: ReturnType<typeof visualBuilder>, lang: Lang): void => {
   const view = builder.editor.ctx.get(editorViewCtx);
-  builder.setLocale(CREPE_LOCALE[lang]);
-  view.setProps({nodeViews: {...view.props.nodeViews}});
+  keepTypedAddresses(view.dom, () => {
+    builder.setLocale(CREPE_LOCALE[lang]);
+    view.setProps({nodeViews: {...view.props.nodeViews}});
+  });
   view.dispatch(view.state.tr.setMeta(cardLinksKey, true));
   const toolbar = view.dom.parentElement?.querySelector(".milkdown-toolbar");
   toolbar?.setAttribute("role", "toolbar");
