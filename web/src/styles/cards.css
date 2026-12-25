@@ -13,11 +13,13 @@
 
 .panel-section { background: var(--cell); border: 1px solid var(--line); padding: 12px; display: flex; flex-direction: column; gap: 6px; }
 .bad-box { background: var(--warn-bg); color: var(--ink); }
-.error-list { margin: 0; padding-left: 18px; font-size: 12px; }
+.error-list { margin: 0; padding-left: 18px; font-size: 12px; overflow-wrap: anywhere; }
 .overview-row { display: flex; flex-direction: column; gap: 2px; padding-bottom: 6px; border-bottom: 1px solid var(--alu-dark); }
-.card-link { display: inline-flex; gap: 8px; align-items: baseline; text-decoration: none; min-width: 0; }
+.card-link { display: inline-flex; gap: 8px; align-items: baseline; text-decoration: none; min-width: 0; overflow-wrap: anywhere; }
+/* In a table a breakable title would shrink its column to a letter; the table scrolls instead. */
+.table .card-link { overflow-wrap: normal; }
 .card-link:hover span:nth-child(2) { text-decoration: underline; }
-.card-link .mono-id { white-space: nowrap; }
+.card-link .mono-id, .card-link .badge { white-space: nowrap; }
 
 .card-view { display: flex; flex-direction: column; gap: 10px; }
 .table-scroll { overflow-x: auto; }

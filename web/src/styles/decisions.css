@@ -1,6 +1,7 @@
 /* Human decision cards (answered in place), their options, and the contest box. */
 .decision-card { border: 1px solid var(--warn-line); background: var(--warn-bg); padding: 12px; display: flex; flex-direction: column; gap: 8px; }
 .decision-card h3 { margin: 0; font-size: 15px; }
+.decision-card h3, .decision-option { overflow-wrap: anywhere; }
 .decision-card .spread { margin: 0; }
 .decision-option { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--line); background: var(--cell); padding: 8px 10px; cursor: pointer; }
 .decision-option.chosen { outline: 2px solid var(--accent); outline-offset: -2px; }

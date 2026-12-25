@@ -1,4 +1,4 @@
-/* Git page: branch bar, change and commit lists beside a diff pane. Industrial mono: ink rules,
+/* Git page: branch bar, change and commit lists beside a diff pane (above it when narrow). Industrial mono: ink rules,
    aluminium headers, fills for status letters (text on orange is --on-accent). */
 
 .btn-small { padding: 2px 8px; font-size: 10.5px; }
@@ -10,6 +10,7 @@
 
 .git-split { display: grid; grid-template-columns: minmax(300px, 420px) minmax(0, 1fr); gap: 16px; align-items: start; }
 .git-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.git-main { min-width: 0; }
 .git-list { border: 1px solid var(--line); background: var(--cell); max-height: 52vh; overflow: auto; display: flex; flex-direction: column; }
 .git-section + .git-section { border-top: 1px solid var(--line); }
 .git-section-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 10px; background: var(--alu); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 1; }
@@ -42,7 +43,7 @@
 .git-unpushed { margin-left: 8px; background: var(--yellow); color: var(--on-bright); padding: 0 6px; font-size: 10.5px; }
 .git-side > .btn, .git-list > .btn { margin: 8px; }
 
-.git-diff-pane { display: flex; flex-direction: column; gap: 8px; min-width: 0; background: var(--cell); border: 1px solid var(--line); padding: 12px; }
+.git-diff-pane { display: flex; flex-direction: column; gap: 8px; min-width: 0; background: var(--cell); border: 1px solid var(--line); padding: 12px; overflow-wrap: anywhere; }
 .git-body { white-space: pre-wrap; background: var(--tint); padding: 8px 12px; font-size: 12px; }
 .git-files { font-size: 12px; }
 .git-files td { padding: 2px 8px; }
@@ -66,3 +67,9 @@
 .git-branch-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: center; padding: 6px 10px; border-bottom: 1px solid var(--alu); }
 .git-outgoing { margin: 0; padding-left: 18px; max-height: 240px; overflow: auto; font-size: 12px; }
 .dialog .row > input[type="text"] { flex: 1; }
+
+/* The lists above the diff, not beside it, as on the files page. */
+@media (max-width: 1100px) {
+  .git-split { grid-template-columns: minmax(0, 1fr); }
+  .git-main:has(> .git-diff-pane) { min-height: 100vh; } /* room to scroll to the diff while it still loads */
+}

@@ -14,21 +14,23 @@ import {TemplateUpdates} from "./TemplateUpdates";
 const Table = ({items}: {items: AgentSkill[]}) => {
   const {t} = useI18n();
   return items.length === 0 ? <Empty text={t.noAgentSkills} /> : (
-    <table className="table">
-      <thead><tr><th>{t.colName}</th><th>{t.colDescription}</th><th>{t.colScope}</th></tr></thead>
-      <tbody>
-        {items.map((item) => (
-          <tr key={item.path}>
-            <td><a className="mono-id" href={agentSkillHref(item.path)}>{item.name}</a></td>
-            <td className="agent-description" title={item.description}>{item.description}</td>
-            <td>
-              <Chip tone="neutral">{item.scope === "project" ? t.scopeProject : t.scopeUser}</Chip>
-              {item.accounts.length > 0 && <span className="muted"> {item.accounts.join(", ")}</span>}
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <div className="table-scroll">
+      <table className="table">
+        <thead><tr><th>{t.colName}</th><th>{t.colDescription}</th><th>{t.colScope}</th></tr></thead>
+        <tbody>
+          {items.map((item) => (
+            <tr key={item.path}>
+              <td><a className="mono-id" href={agentSkillHref(item.path)}>{item.name}</a></td>
+              <td className="agent-description" title={item.description}>{item.description}</td>
+              <td>
+                <Chip tone="neutral">{item.scope === "project" ? t.scopeProject : t.scopeUser}</Chip>
+                {item.accounts.length > 0 && <span className="muted"> {item.accounts.join(", ")}</span>}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 };
 

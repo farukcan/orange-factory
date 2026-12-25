@@ -2,6 +2,7 @@ import {useState} from "react";
 import type {GitCommitDetail, GitLog} from "../../../shared/git";
 import {usePolled} from "../api";
 import {Empty, ErrorLine, Loading} from "../components/ui";
+import {useShowPicked} from "../files/useShowPicked";
 import {dateTime} from "../format";
 import {useI18n} from "../i18n/context";
 import {DiffView} from "./DiffView";
@@ -46,6 +47,7 @@ export const HistoryTab = ({head}: {head: string}) => {
   const [limit, setLimit] = useState(PAGE);
   const [selected, setSelected] = useState<string | null>(null);
   const log = usePolled<GitLog>(`/api/git/log?skip=0&count=${limit}&head=${encodeURIComponent(head)}`, 0);
+  const main = useShowPicked(selected, null);
   return (
     <div className="git-split">
       <div className="git-side">
@@ -65,7 +67,9 @@ export const HistoryTab = ({head}: {head: string}) => {
           </div>
         )}
       </div>
-      {selected === null ? <Empty text={t.gitPickCommit} /> : <CommitView key={selected} sha={selected} />}
+      <div className="git-main" ref={main}>
+        {selected === null ? <Empty text={t.gitPickCommit} /> : <CommitView key={selected} sha={selected} />}
+      </div>
     </div>
   );
 };

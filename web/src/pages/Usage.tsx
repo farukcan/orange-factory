@@ -57,35 +57,39 @@ export const Usage = () => {
       </div>
       <SectionTitle letter="A" title={t.byModel} />
       <StackedBar parts={models.map((usage, index) => ({key: usage.model, label: usage.model, value: usage.costUSD, color: MODEL_COLORS[index % MODEL_COLORS.length]}))} />
-      <table className="table">
-        <thead><tr><th>{t.model}</th><th className="num">{t.ctxReply.input}</th><th className="num">{t.ctxReply.output}</th><th className="num">{t.ctxReply.cacheRead}</th><th className="num">{t.ctxReply.cacheWrite}</th><th className="num">{t.cost}</th></tr></thead>
-        <tbody>
-          {models.map((usage, index) => (
-            <tr key={usage.model}>
-              <td><span className="swatch" style={{background: MODEL_COLORS[index % MODEL_COLORS.length]}} /> {usage.model}</td>
-              <td className="num">{tokens(usage.inputTokens)}</td><td className="num">{tokens(usage.outputTokens)}</td>
-              <td className="num">{tokens(usage.cacheReadTokens)}</td><td className="num">{tokens(usage.cacheWriteTokens)}</td>
-              <td className="num">{usd(usage.costUSD)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <SectionTitle letter="B" title={t.bySession} />
-      {ranked.length === 0 ? <Empty text={t.noSessions} /> : (
+      <div className="table-scroll">
         <table className="table">
-          <thead><tr><th>{t.sessionName}</th><th>{t.sourceColumn}</th><th>{t.account}</th><th className="num">{t.lastActivity}</th><th className="num">{t.cost}</th></tr></thead>
+          <thead><tr><th>{t.model}</th><th className="num">{t.ctxReply.input}</th><th className="num">{t.ctxReply.output}</th><th className="num">{t.ctxReply.cacheRead}</th><th className="num">{t.ctxReply.cacheWrite}</th><th className="num">{t.cost}</th></tr></thead>
           <tbody>
-            {ranked.map((session) => (
-              <tr key={session.sessionId} className="link-row" onClick={() => navigate(sessionHref(session.sessionId))}>
-                <td>{session.title ?? shortId(session.sessionId)}</td>
-                <td>{t.source[session.source]}</td>
-                <td className="mono-id">{session.configDir}</td>
-                <td className="num">{dateTime(session.lastActivityAt, t.locale)}</td>
-                <td className="num">{usd(session.costUSD)}</td>
+            {models.map((usage, index) => (
+              <tr key={usage.model}>
+                <td><span className="swatch" style={{background: MODEL_COLORS[index % MODEL_COLORS.length]}} /> {usage.model}</td>
+                <td className="num">{tokens(usage.inputTokens)}</td><td className="num">{tokens(usage.outputTokens)}</td>
+                <td className="num">{tokens(usage.cacheReadTokens)}</td><td className="num">{tokens(usage.cacheWriteTokens)}</td>
+                <td className="num">{usd(usage.costUSD)}</td>
               </tr>
             ))}
           </tbody>
         </table>
+      </div>
+      <SectionTitle letter="B" title={t.bySession} />
+      {ranked.length === 0 ? <Empty text={t.noSessions} /> : (
+        <div className="table-scroll">
+          <table className="table">
+            <thead><tr><th>{t.sessionName}</th><th>{t.sourceColumn}</th><th>{t.account}</th><th className="num">{t.lastActivity}</th><th className="num">{t.cost}</th></tr></thead>
+            <tbody>
+              {ranked.map((session) => (
+                <tr key={session.sessionId} className="link-row" onClick={() => navigate(sessionHref(session.sessionId))}>
+                  <td>{session.title ?? shortId(session.sessionId)}</td>
+                  <td>{t.source[session.source]}</td>
+                  <td className="mono-id">{session.configDir}</td>
+                  <td className="num">{dateTime(session.lastActivityAt, t.locale)}</td>
+                  <td className="num">{usd(session.costUSD)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
       <p className="muted">{t.costSource}</p>
     </>
