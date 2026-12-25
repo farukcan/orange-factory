@@ -5,12 +5,13 @@ import {once} from "node:events";
 import {createServer, type AddressInfo} from "node:net";
 import {tmpdir} from "node:os";
 import path from "node:path";
+import {setTimeout as sleep} from "node:timers/promises";
 import {afterAll, afterEach, beforeEach, expect, it, vi} from "vitest";
 
 // `work start` against a real panel server: a throwaway repository, home and `claude` on PATH, set before the server's modules
 // are imported. The fake one logs its arguments and first message; it breaks the card's frontmatter first when `break` exists.
 // Over 100 lines: every case needs this one set-up, and the modules read it only once.
-const before = {cwd: process.cwd(), home: process.env.HOME, path: process.env.PATH, claudecode: process.env.CLAUDECODE};
+const before = {cwd: process.cwd(), home: process.env.HOME, path: process.env.PATH, claudecode: process.env.CLAUDECODE, session: process.env.CLAUDE_CODE_SESSION_ID};
 const base = realpathSync(mkdtempSync(path.join(tmpdir(), "of-cli-")));
 const root = path.join(base, "project");
 const home = path.join(base, "home");
@@ -73,6 +74,7 @@ let out: string[] = [];
 let err: string[] = [];
 beforeEach(() => {
   delete process.env.CLAUDECODE;
+  delete process.env.CLAUDE_CODE_SESSION_ID;
   [out, err] = [[], []];
   vi.spyOn(console, "log").mockImplementation((line: string) => void out.push(line));
   vi.spyOn(console, "error").mockImplementation((line: string) => void err.push(line));
@@ -90,7 +92,8 @@ afterEach(async () => {
 });
 afterAll(() => {
   process.chdir(before.cwd);
-  Object.assign(process.env, {HOME: before.home, PATH: before.path}, before.claudecode === undefined ? {} : {CLAUDECODE: before.claudecode});
+  Object.assign(process.env, {HOME: before.home, PATH: before.path}, before.claudecode === undefined ? {} : {CLAUDECODE: before.claudecode},
+    before.session === undefined ? {} : {CLAUDE_CODE_SESSION_ID: before.session});
   rmSync(base, {recursive: true, force: true});
 });
 
@@ -115,7 +118,7 @@ it("opens one session for two commands on a card, at once or one after the other
   expect(logged()).toHaveLength(1);
 });
 
-it("says apart that no panel is open, that two are, and that agents may not start work yet", async () => {
+it("says apart that no panel is open, that two are, and that one does not answer", async () => {
   expect(await workStartCommand("JOB-001", null)).toBe(1);
   expect(err.at(-1)).toContain(`no panel is open for ${root}`);
   const ports = [await openPanel(), await openPanel()].sort((a, b) => a - b);
@@ -130,9 +133,6 @@ it("says apart that no panel is open, that two are, and that agents may not star
   expect(await workStartCommand("JOB-001", null)).toBe(1);
   expect(err.at(-1)).toContain(`cannot reach a panel of ${root} (port ${port}: no answer in 1000 ms)`);
   silent.close();
-  process.env.CLAUDECODE = "1";
-  expect(await workStartCommand("JOB-001", null)).toBe(1);
-  expect(err.at(-1)).toContain("not open to agents yet");
   expect(logged()).toEqual([]);
 });
 
@@ -155,7 +155,7 @@ it("prints the session id and the error when the card could not be moved", async
   await openPanel();
   expect(await workStartCommand("JOB-001", null)).toBe(0);
   expect(out).toEqual([logged()[0].id]);
-  expect(err.at(-1)).toMatch(/started, but JOB-001 was not moved: .*frontmatter/);
+  expect(err.at(-1)).toMatch(/started, but JOB-001 was not updated: .*frontmatter/);
 });
 
 it("starts without an agent, on the default model, a card whose stage has none, and leaves it in place", async () => {
@@ -192,4 +192,56 @@ it("passes on the panel's refusal of a card it does not have", async () => {
   await openPanel();
   expect(await workStartCommand("JOB-404", null)).toBe(1);
   expect(err.at(-1)).toBe("orange-factory: no card JOB-404");
+});
+
+const CALLER = "22222222-2222-4222-8222-222222222222";
+const asAgent = (sessionId: string): void => void Object.assign(process.env, {CLAUDECODE: "1", CLAUDE_CODE_SESSION_ID: sessionId});
+
+it("starts for an agent, says so on the card, and refuses the session it started", async () => {
+  await openPanel();
+  asAgent(CALLER);
+  expect(await workStartCommand("JOB-001", null), err.join("\n")).toBe(0);
+  const text = readFileSync(card, "utf8");
+  expect(text).toMatch(new RegExp(`- panel: todo → doing · work\\.start · .*\n- panel: started by an agent \\(session ${CALLER}\\) · `));
+  livePanelSessions().forEach((state) => stopSession(state.sessionId));
+  await vi.waitFor(() => expect(livePanelSessions()).toEqual([]));
+  asAgent(out[0]);
+  expect(await workStartCommand("JOB-001", null)).toBe(1);
+  expect(err.at(-1)).toContain(`an agent started this session (${out[0]}), so it may not start other work`);
+  expect(readFileSync(card, "utf8")).toBe(text);
+  expect(logged()).toHaveLength(1);
+});
+
+it("refuses an agent whose session it cannot tell", async () => {
+  await openPanel();
+  process.env.CLAUDECODE = "1";
+  expect(await workStartCommand("JOB-001", null)).toBe(1);
+  expect(err.at(-1)).toContain("CLAUDE_CODE_SESSION_ID is not set");
+  asAgent("../x");
+  expect(await workStartCommand("JOB-001", null)).toBe(1);
+  expect(err.at(-1)).toContain("not a session id: ../x");
+  expect(logged()).toEqual([]);
+});
+
+it("goes on to the next stage by itself after the human's start, not after an agent's", {timeout: 20_000}, async () => {
+  const index = path.join(root, "job/index.yaml");
+  const flow = readFileSync(index, "utf8");
+  writeFileSync(index, flow.replace("agents: {doing: dev}", "agents: {doing: dev, review: dev}, auto: [review]"));
+  const toReview = (): void => writeFileSync(card, todo.replace("todo", "review"));
+  await openPanel();
+  asAgent(CALLER);
+  expect(await workStartCommand("JOB-001", null)).toBe(0);
+  toReview();
+  // Past the 2 s the panel waits after a turn before it looks at the card.
+  await sleep(3000);
+  expect(logged()).toHaveLength(1);
+  livePanelSessions().forEach((state) => stopSession(state.sessionId));
+  await vi.waitFor(() => expect(livePanelSessions()).toEqual([]));
+  delete process.env.CLAUDECODE;
+  writeFileSync(card, todo);
+  expect(await workStartCommand("JOB-001", null)).toBe(0);
+  expect(readFileSync(card, "utf8")).not.toContain("started by an agent");
+  toReview();
+  await vi.waitFor(() => expect(logged()).toHaveLength(3), {timeout: 10_000});
+  writeFileSync(index, flow);
 });

@@ -20,7 +20,7 @@ const startSchema: z.ZodType<StartWorkRequest> = z.object({
   place: z.enum(PLACES), move: z.union([z.literal("start"), z.object({to: z.string()})]).nullable(), prompt: z.string().trim().min(1), session: settingsSchema,
 });
 
-const startDefaultSchema = z.object({account: z.string().min(1).nullable()});
+const startDefaultSchema = z.object({account: z.string().min(1).nullable(), caller: z.string().transform(requireSessionId).nullable()});
 
 const sendBackSchema: z.ZodType<SendBackRequest> = z.object({
   target: z.string().transform(requireSessionId).nullable(), message: z.string().trim().min(1), session: settingsSchema,
@@ -44,9 +44,12 @@ const cardIdOf = (c: Context): string => {
 
 export const workRoutes = (panelUrl: string): Hono => new Hono()
   .get("/api/work/:cardId", async (c) => c.json(await workInfo(cardIdOf(c))))
-  .post("/api/work/:cardId/start", async (c) => c.json(await startWork(cardIdOf(c), await parseBody(c, startSchema), panelUrl)))
+  .post("/api/work/:cardId/start", async (c) => c.json(await startWork(cardIdOf(c), await parseBody(c, startSchema), null, panelUrl)))
   // `orange-factory work start`: the panel picks what the dialog would.
-  .post("/api/work/:cardId/start-default", async (c) => c.json(await startDefault(cardIdOf(c), (await parseBody(c, startDefaultSchema)).account, panelUrl)))
+  .post("/api/work/:cardId/start-default", async (c) => {
+    const {account, caller} = await parseBody(c, startDefaultSchema);
+    return c.json(await startDefault(cardIdOf(c), account, caller, panelUrl));
+  })
   .post("/api/work/:cardId/review", async (c) => c.json(await reviewWork(cardIdOf(c))))
   .get("/api/work/:cardId/changes", async (c) => c.json(await workReview(cardIdOf(c))))
   .get("/api/work/:cardId/patch", async (c) => c.json(await workPatch(cardIdOf(c), patchQuery(c))))

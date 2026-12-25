@@ -62,14 +62,16 @@ const refusal = ({status, body}: Answer): string => {
   return `the panel answered ${status}: ${body.slice(0, 200)}${status === 404 ? "; it may be an older version, restart it" : ""}`;
 };
 
+/** The agent's session the command runs in, null in the human's own terminal. The panel cannot limit an agent it cannot name. */
+const callerSession = (): string | null => (process.env.CLAUDECODE === undefined ? null
+  : process.env.CLAUDE_CODE_SESSION_ID ?? fail(400, "run by an agent, but CLAUDE_CODE_SESSION_ID is not set; ask the human to start the card"));
+
 const start = async (cardId: string, account: string | null): Promise<StartedWork> => {
-  if (process.env.CLAUDECODE !== undefined) {
-    throw new Error("work start is not open to agents yet (JOB-117); ask the human to start the card");
-  }
+  const caller = callerSession();
   const port = await requirePanel(PANELS_DIR);
   console.error(`orange-factory: starting ${cardId} in the panel on port ${port}; a new worktree can take minutes`);
   const answer = await post(port, `/api/work/${encodeURIComponent(cardId)}/start-default`,
-    {account: account === null ? null : accountName(account, os.homedir())});
+    {account: account === null ? null : accountName(account, os.homedir()), caller});
   if (answer.status !== 200) {
     throw new Error(refusal(answer));
   }
@@ -82,7 +84,7 @@ export const workStartCommand = async (cardId: string, account: string | null): 
     const {sessionId, cardError} = await start(cardId, account);
     console.log(sessionId);
     if (cardError !== null) {
-      console.error(`orange-factory: session ${sessionId} started, but ${cardId} was not moved: ${cardError}`);
+      console.error(`orange-factory: session ${sessionId} started, but ${cardId} was not updated: ${cardError}`);
     }
     return 0;
   } catch (error) {

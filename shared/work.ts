@@ -51,7 +51,7 @@ export type StartWorkRequest = {place: (typeof PLACES)[number]; move: "start" | 
 /** `target`: a session of the card's worktree, or null for a new one there. `session`: its settings when it has to be started or resumed. */
 export type SendBackRequest = {target: string | null; message: string; session: SessionSettings};
 
-/** `cardError`: the session runs, but the card could not be moved. */
+/** `cardError`: the session runs, but the card could not be moved, or an agent's start not noted on it. */
 export type StartedWork = {sessionId: string; cardError: string | null};
 
 /** A status the panel wrote on a card, or null when the class's `work` map has no move for it. */

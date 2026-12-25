@@ -5,8 +5,9 @@ import {applyWork} from "../cards/work.js";
 import {fail} from "../http.js";
 import {panelRunsIn, sessionStarted} from "../sessions/manager.js";
 import {planStart, startPlanned} from "../sessions/start-request.js";
+import {noteAgentStarted} from "../sessions/source.js";
 import {beginChain} from "./auto-start.js";
-import {moveCard, requireCard} from "./card.js";
+import {moveCard, noteCaller, requireCard} from "./card.js";
 import {claimWork} from "./claim.js";
 import {openWorktree} from "./open.js";
 import {worktreeDir} from "./paths.js";
@@ -22,8 +23,11 @@ const requireStage = ({settings, schema, path}: CardClass, to: string): void => 
   }
 };
 
-/** The card moves only once the session runs: a start that failed must not leave it `doing`. */
-export const startWork = async (cardId: string, {place, move, prompt, session}: StartWorkRequest, panelUrl: string): Promise<StartedWork> => {
+/**
+ * The card moves only once the session runs: a start that failed must not leave it `doing`.
+ * `caller`: the session of the agent that asked for the start; null when the human did.
+ */
+export const startWork = async (cardId: string, {place, move, prompt, session}: StartWorkRequest, caller: string | null, panelUrl: string): Promise<StartedWork> => {
   const card = await requireCard(cardId);
   const dropped = typeof move === "object" && move !== null;
   if (dropped) {
@@ -35,10 +39,15 @@ export const startWork = async (cardId: string, {place, move, prompt, session}: 
   // A drop hands the worktree to the next stage's agent, so the last one's waiting session is closed as in a chain.
   const sessionId = worktree !== null && dropped ? await claimWork(cardId, () => startInWorktree(request, worktree, panelUrl))
     : await startPlanned(request, {...plan, folder: worktree === null ? plan.folder : {path: worktree.path, worktree}, cardId}, panelUrl);
+  if (caller !== null) {
+    noteAgentStarted(sessionId);
+  }
   await sessionStarted(sessionId);
-  const cardError = move === null ? null : await moveCard(card, move);
-  // Only work in a worktree goes on by itself (SPEC-004): the main folder is the human's.
-  if (worktree !== null) {
+  const moveError = move === null ? null : await moveCard(card, move);
+  const noteError = caller === null ? null : await noteCaller(card, caller);
+  const cardError = moveError ?? noteError;
+  // Only work in a worktree goes on by itself (SPEC-004): the main folder is the human's. Nor does what an agent started (HD-017).
+  if (worktree !== null && caller === null) {
     await beginChain(sessionId, cardId);
   }
   return {sessionId, cardError};

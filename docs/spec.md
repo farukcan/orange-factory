@@ -51,7 +51,7 @@ flowchart LR
 ├── .orange-factory/
 │   ├── config.yaml     # proje adı, dil, kart klasörü, kurulu şablon dosyalarının sha256'sı
 │   ├── hooks/          # panelin "Kur"duğu plain-node hook script'leri (gitignore; her tool call'da çalışır, hızlı olmalı)
-│   └── cache/          # gitignore: inbox, history (dosya yedekleri), panel-sessions, waiters, probe kopyaları
+│   └── cache/          # gitignore: inbox, history (dosya yedekleri), panel-sessions, agent-started, waiters, probe kopyaları
 ├── .claude/skills/of-*/, .claude/agents/*.md, .claude/settings.json (`card new` allow kuralı),
 │   .claude/settings.local.json (hook kayıtları, commit edilmez)
 ├── CLAUDE.md                                  # Init'in işaretli Orange Factory bloğu (`<!-- orange-factory:start -->`)
@@ -371,7 +371,7 @@ flowchart LR
   Model agent'ın worktree'deki dosyasından, orada yoksa zinciri başlatan oturumdan gelir, bir önceki aşamadan değil (MD-031).
   Agent'ı worktree'de de `~/.claude/agents`'ta da bulunamayan aşama başlamaz (Claude Code onu sessizce varsayılan agent'la çalıştırırdı).
   Zincir insanın son "Başlat" / "Geri gönder"inden başlar ve her aşama zincirde en çok bir kez başlar
-  (`doing → review → doing`'de ikinci `doing` insanı bekler). Elle düzenleme, ana klasör, hatalı ya da
+  (`doing → review → doing`'de ikinci `doing` insanı bekler). Elle düzenleme, ana klasör, agent'ın `work start`'ı (HD-017), hatalı ya da
   durdurulan tur ve panelin yeniden açılması hiçbir şey başlatmaz (zincirler bellektedir). Merge hiç otomatik değildir.
 - **Kanban'da `auto` aşamaya taşıma** (HD-014; sürükleme ve Alt+←/→; `MoveStartDialog`): modal Başlat'ın alanlarını hedef
   aşamanın agent'ı ve `by_agent` cümlesiyle gösterir. "Taşı ve çalıştır" oturum açıldıktan sonra kartı o aşamaya yazar
@@ -690,8 +690,11 @@ kullanılır; buradaki pin güncellemeleri ancak bir sonraki release commit'i ç
   agent'ın modeli (MD-031; yoksa `opus`), izin modu `auto`, kartın `work.start` geçişi. İlk mesaj otomatik akışınkidir (İngilizce).
 - Birden çok Claude hesabı varsa `--account` zorunludur; yoksa hesaplar sayılır, oturum açılmaz.
 - Exit 1, nedeni stderr'de: panel kapalı; aynı projede birden çok panel açık (portlarıyla); panele ulaşılamıyor (sandbox izin
-  vermiyor ya da port yanıtsız); panelin kendi reddi; çağıran bir agent (`CLAUDECODE`; HD-017, JOB-117'ye kadar).
-- Oturum açıldı ama kart taşınamadıysa session id stdout'a, hata stderr'e yazılır ve exit 0'dır: script yeniden denemesin.
+  vermiyor ya da port yanıtsız); panelin kendi reddi.
+- Agent çağırınca (`CLAUDECODE`) istek onun session id'sini taşır (`CLAUDE_CODE_SESSION_ID`). Panel yeni oturumu
+  `cache/agent-started/`'a yazar, karta `started by an agent (session …)` notu düşer ve otomatik zincir açmaz; o oturumdan
+  gelen `work start`'ı 403 ile reddeder (HD-017). Kazaya karşı frendir, güvenlik sınırı değildir.
+- Oturum açıldı ama kart yazılamadıysa (taşıma ya da not) session id stdout'a, hata stderr'e yazılır ve exit 0'dır: script yeniden denemesin.
 - Yanıtı süre sınırı olmadan bekler (yeni worktree'nin `worktree.setup`'ı 10 dakika sürebilir). İkinci istek 409 alır.
 
 Bir kartın worktree'sinde çalıştırılan komut ana klasörü kullanır (git common dir'den bulur) ve `card new` o zaman tam

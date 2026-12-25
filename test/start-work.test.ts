@@ -46,7 +46,7 @@ const {startWork} = await import("../server/work/start");
 const {livePanelSessions, panelState, stopSession} = await import("../server/sessions/manager");
 
 const start = (move: StartWorkRequest["move"], model: "haiku" | "opus") => startWork("JOB-001",
-  {place: "worktree", move, prompt: "go", session: {configDir: "~/.claude", model, agent: null, permissionMode: "auto", effort: null}}, "http://127.0.0.1:1");
+  {place: "worktree", move, prompt: "go", session: {configDir: "~/.claude", model, agent: null, permissionMode: "auto", effort: null}}, null, "http://127.0.0.1:1");
 const starts = (): number => (existsSync(log) ? readFileSync(log, "utf8").trim().split("\n").length : 0);
 
 beforeEach(() => writeFileSync(card, text));

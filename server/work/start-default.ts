@@ -5,6 +5,7 @@ import {listAgents} from "../claude/agents.js";
 import {claudeConfigDirs} from "../claude/config.js";
 import {ROOT} from "../config.js";
 import {fail} from "../http.js";
+import {isAgentStarted} from "../sessions/source.js";
 import {allSessions} from "../sessions/summary.js";
 import {promptFor, stageOf} from "./auto-start.js";
 import {requireCard} from "./card.js";
@@ -31,7 +32,14 @@ const lastAgent = async (cardId: string): Promise<string | null> =>
   (await allSessions()).filter((session) => session.worktree?.cardId === cardId)
     .sort((a, b) => a.firstSeenAt.localeCompare(b.firstSeenAt)).at(-1)?.agent ?? null;
 
-export const startDefault = async (cardId: string, account: string | null, panelUrl: string): Promise<StartedWork> => {
+/**
+ * `caller`: the agent's session the command was run in, null for the human. One an agent started is refused, so agents
+ * cannot start each other without end (HD-017): a brake against accidents, not a security boundary.
+ */
+export const startDefault = async (cardId: string, account: string | null, caller: string | null, panelUrl: string): Promise<StartedWork> => {
+  if (caller !== null && isAgentStarted(caller)) {
+    return fail(403, `an agent started this session (${caller}), so it may not start other work; ask the human to start ${cardId}`);
+  }
   const configDir = accountOf(account);
   const {card, cls} = await requireCard(cardId);
   const move = nextMove(cls, card.data, "start");
@@ -41,5 +49,5 @@ export const startDefault = async (cardId: string, account: string | null, panel
   return startWork(cardId, {
     place: "worktree", move: move === null ? null : "start", prompt: promptFor(card, cls, stage),
     session: {configDir, model: agentModel(agent) ?? DEFAULT_MODEL, agent: agent?.name ?? null, permissionMode: "auto", effort: null},
-  }, panelUrl);
+  }, caller, panelUrl);
 };
