@@ -85,7 +85,7 @@ export const SessionsPage = ({creating}: {creating: boolean}) => {
         </table>
       )}
       {starting.open && (
-        <StartDialog title={t.newSession} resumeId={null} account={{kind: "pick", exclude: null}} initialPrompt=""
+        <StartDialog title={t.newSession} resumeId={null} account={{kind: "pick", exclude: null}} initialPrompt="" initialFiles={[]}
           onStarted={(id) => navigate(sessionHref(id))} onClose={starting.close} />
       )}
       {renaming !== null && (

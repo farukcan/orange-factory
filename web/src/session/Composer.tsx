@@ -33,7 +33,7 @@ export const Composer = ({sessionId, state, queue, onStarted}: Props) => {
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [dialog, setDialog] = useState<"resume" | "move" | "stop" | null>(null);
-  const attachments = useAttachments();
+  const attachments = useAttachments([]);
   const accounts = usePolled<string[]>("/api/claude-configs", 0);
   const worktree = useSessions().sessions.data?.find((session) => session.sessionId === sessionId)?.worktree ?? null;
   if (state === null) {
@@ -54,7 +54,7 @@ export const Composer = ({sessionId, state, queue, onStarted}: Props) => {
     postJson<MessageDelivery>(`/api/sessions/${sessionId}/messages`, {text: message})
       .then(() => { setText(""); attachments.clear(); }, (failure: unknown) => setError(messageOf(failure)));
   };
-  // The dialogs render inside this box: a file dropped on one would be attached behind it, too late for its message.
+  // The dialogs render inside this box: a file dropped on one would be attached behind it, not to the dialog's message.
   const dropZone = dialog === null ? attachments.dropZone : {};
   return (
     <div className={attachments.dropping ? "composer dropping" : "composer"} {...dropZone}>
@@ -87,7 +87,7 @@ export const Composer = ({sessionId, state, queue, onStarted}: Props) => {
       {(dialog === "resume" || dialog === "move") && (
         <StartDialog title={dialog === "move" ? t.resumeElsewhere : t.resumeSession} resumeId={sessionId}
           account={dialog === "move" ? {kind: "pick", exclude: state.configDir} : {kind: "own"}}
-          initialPrompt={message === "" ? t.carryOn : message}
+          initialPrompt={message === "" ? t.carryOn : text} initialFiles={attachments.items}
           onStarted={(id) => { setText(""); attachments.clear(); onStarted(id); }} onClose={() => setDialog(null)} />
       )}
       {dialog === "stop" && (

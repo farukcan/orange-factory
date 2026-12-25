@@ -63,7 +63,7 @@ export const CardClassPage = ({classPath, view, creating}: {classPath: string; v
               : <Timeline cards={cards} start={settings.timeline?.start ?? ""} end={settings.timeline?.end ?? null} />}
       {newCard.open && <NewCardDialog cls={cls} settings={settings} schema={schema} onClose={newCard.close} />}
       {writing && (
-        <StartDialog title={`${t.writeCard} · ${settings.title}`} resumeId={null} account={{kind: "pick", exclude: null}} initialPrompt={t.writeCardPrompt(cls.path)}
+        <StartDialog title={`${t.writeCard} · ${settings.title}`} resumeId={null} account={{kind: "pick", exclude: null}} initialPrompt={t.writeCardPrompt(cls.path)} initialFiles={[]}
           onStarted={(id) => navigate(sessionHref(id))} onClose={() => setWriting(false)} />
       )}
     </>

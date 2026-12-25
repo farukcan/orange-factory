@@ -1,11 +1,15 @@
 import {useState} from "react";
+import {messageWithFiles} from "../../../shared/attachments";
 import type {StartSessionRequest} from "../../../shared/sessions";
 import {postJson} from "../api";
 import {Dialog} from "../components/Dialog";
 import {shortId} from "../format";
 import {useI18n} from "../i18n/context";
+import type {Attachment} from "./AttachmentList";
 import type {AccountMode} from "./ConfigDirField";
+import {MessageField} from "./MessageField";
 import {useSessionFields} from "./SessionFields";
+import {useAttachments} from "./useAttachments";
 
 /**
  * Starts a session on a chosen Claude account, or resumes one on its own account or on another
@@ -17,24 +21,25 @@ type Props = {
   resumeId: string | null;
   account: AccountMode;
   initialPrompt: string;
+  initialFiles: Attachment[];
   onStarted: (sessionId: string) => void;
   onClose: () => void;
 };
 
-export const StartDialog = ({title, resumeId, account, initialPrompt, onStarted, onClose}: Props) => {
+export const StartDialog = ({title, resumeId, account, initialPrompt, initialFiles, onStarted, onClose}: Props) => {
   const {t} = useI18n();
   const [prompt, setPrompt] = useState(initialPrompt);
+  const attachments = useAttachments(initialFiles);
   const fields = useSessionFields(account, null);
   const start = async (): Promise<void> => {
-    const body: StartSessionRequest = {...fields.settings(), prompt: prompt.trim(), resumeId};
+    const body: StartSessionRequest = {...fields.settings(), prompt: messageWithFiles(prompt, attachments.paths), resumeId};
     onStarted((await postJson<{sessionId: string}>("/api/sessions", body)).sessionId);
   };
   return (
-    <Dialog title={title} confirmLabel={t.start} destructive={false} onConfirm={start} onClose={onClose}>
+    <Dialog title={title} confirmLabel={t.start} destructive={false} blocked={!attachments.ready} onConfirm={start} onClose={onClose}>
       {resumeId !== null && <p className="muted">{account.kind === "own"
         ? t.resumeOwn(shortId(resumeId)) : t.resumeMove(shortId(resumeId), account.exclude ?? "")}</p>}
-      <label className="label" htmlFor="start-prompt">{t.message}</label>
-      <textarea id="start-prompt" rows={5} value={prompt} onChange={(event) => setPrompt(event.target.value)} />
+      <MessageField id="start-prompt" rows={5} value={prompt} onChange={setPrompt} attachments={attachments} />
       {fields.view}
     </Dialog>
   );

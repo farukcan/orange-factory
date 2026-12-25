@@ -24,7 +24,7 @@ export const StartWorkDialog = ({card, cls, info, lastAgent, onStarted, onClose}
   const stay = moveCard ? move : null;
   const work = useStartWork(card, cls, info, stay, lastAgent);
   return (
-    <Dialog title={t.startWorkOn(card.id)} confirmLabel={t.start} destructive={false}
+    <Dialog title={t.startWorkOn(card.id)} confirmLabel={t.start} destructive={false} blocked={!work.ready}
       onConfirm={async () => onStarted(await work.start(stay === null ? null : "start"))} onClose={onClose}>
       {work.view}
       {move !== null && (

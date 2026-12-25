@@ -10,10 +10,12 @@ import {admit, isOnlyNames, pickedFrom, type Picked} from "./picked-files";
  * The files of a message being written, uploaded as they are added (MD-033). A file that fails to
  * upload stays, to retry or remove: until then the message is not `ready`. `clear` drops the files
  * of the render it was taken from, so one added while the message was being sent is kept.
+ * `initial`: files already uploaded, handed on from another message box.
  * Past 100 lines on purpose: every way in and out of one list.
  */
 
-type Attachments = {
+export type Attachments = {
+  items: Attachment[];
   paths: string[];
   ready: boolean;
   clear: () => void;
@@ -51,9 +53,9 @@ const useNoStrayDrops = (): void => useEffect(() => {
   return () => { window.removeEventListener("dragover", refuse); window.removeEventListener("drop", refuse); };
 }, []);
 
-export const useAttachments = (): Attachments => {
+export const useAttachments = (initial: Attachment[]): Attachments => {
   const {t} = useI18n();
-  const [items, setItems] = useState<Attachment[]>([]);
+  const [items, setItems] = useState<Attachment[]>(initial);
   const [refused, setRefused] = useState<string[]>([]);
   const [announced, setAnnounced] = useState("");
   const [dropping, setDropping] = useState(false);
@@ -83,6 +85,7 @@ export const useAttachments = (): Attachments => {
     setAnnounced(t.detached(gone.file.name, items.length - 1, MAX_ATTACHMENTS));
   };
   return {
+    items,
     paths: items.flatMap((item) => (item.path === null ? [] : [item.path])),
     ready: items.every((item) => item.path !== null),
     clear: () => {

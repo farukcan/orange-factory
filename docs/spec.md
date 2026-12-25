@@ -264,6 +264,8 @@ RemotionLab'dan tamamı port edilir, job bağlamı (job ↔ session, `link-sessi
   mesajın sonuna `Attached files:` altında mutlak yolu eklenir. Panel oturumu, terminal kuyruğu ve kapalı oturumu sürdürme aynı metni alır.
   - Dosya başı 10 MB (sunucu da denetler), mesaj başı 5 dosya; klasör eklenmez. Yüklenemeyen ek listede kalır (tekrar dene / kaldır),
     o sürede Gönder kapalıdır.
+  - Başlat dialog'ları (yeni oturum, sürdürme, "Agent'a yazdır", karttan ve kanban'dan başlatma) aynı alanı kullanır (`MessageField`);
+    composer'daki ekler sürdürme dialog'una taşınır. Başlatma başarısızsa metin ve ekler dialog'da kalır.
   - 30 günden eski ek panel açılınca ve günde bir silinir; inbox'ta bekleyen mesajın eki kalır. Listeden kaldırılan ek de o zaman silinir.
   - Agent'ın `Read`'i HEIC ve BMP açmaz; ek yine gönderilir, agent açamadığını söyler.
 - Çoklu hesap (`~/.claude`, `~/.claude-*`), başka hesapta devam, 5 saat / 7 gün limitleri (Hesaplar sayfası).

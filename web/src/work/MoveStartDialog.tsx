@@ -27,7 +27,7 @@ export const MoveStartDialog = ({card, cls, from, to, onStarted, onMoveOnly, onC
   // The session this dialog is starting is not one to wait for.
   const working = isWorking(workSessions(useSessions().sessions.data ?? [], card.id)) && !work.starting;
   return (
-    <Dialog title={t.moveStartTitle(card.id, from, to)} confirmLabel={t.moveAndStart} destructive={false} blocked={info.data === null || working}
+    <Dialog title={t.moveStartTitle(card.id, from, to)} confirmLabel={t.moveAndStart} destructive={false} blocked={info.data === null || working || !work.ready}
       other={{label: t.moveOnly, onClick: onMoveOnly}} onConfirm={async () => onStarted(await work.start({to}))} onClose={onClose}>
       {working && <p className="work-warning" role="status">{t.moveStartWorking}</p>}
       {info.data === null && info.error === null && <Loading />}

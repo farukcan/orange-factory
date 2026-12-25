@@ -48,7 +48,7 @@ const NoticeRow = ({entry}: {entry: Entry}) => {
       </span>
       <ErrorLine error={error} />
       {resuming && notice.kind === "waiting" && (
-        <StartDialog title={t.resumeWithDecision} resumeId={notice.sessionId} account={{kind: "own"}} initialPrompt={notice.text}
+        <StartDialog title={t.resumeWithDecision} resumeId={notice.sessionId} account={{kind: "own"}} initialPrompt={notice.text} initialFiles={[]}
           onClose={() => setResuming(false)}
           onStarted={(sessionId) => {
             // Taken back from the inbox once the panel runs the session, so its hook cannot deliver it a second time.
