@@ -8,16 +8,16 @@ import {choicesFor} from "../cards/new-card";
 import {useI18n} from "../i18n/context";
 import {AddProperty} from "./AddProperty";
 import {propertyOf, type Fields} from "./properties";
-import {CONTROL, onSaveKey} from "./save-key";
+import {CONTROL} from "./save-key";
 
 /**
  * A file's frontmatter as rows, name and value, above the visual editor. A card's fields come from its class's
  * schema, the empty ones too; any other field is edited by what its value is.
  */
 
-type Props = {path: string; values: Fields; onChange: (name: string, value: unknown) => void; onTyping: (typing: boolean) => void; onSave: () => void};
+type Props = {path: string; values: Fields; onChange: (name: string, value: unknown) => void; onTyping: (typing: boolean) => void};
 
-export const PropertyRows = ({path, values, onChange, onTyping, onSave}: Props) => {
+export const PropertyRows = ({path, values, onChange, onTyping}: Props) => {
   const {t} = useI18n();
   const {index} = useCards();
   const section = useRef<HTMLElement>(null);
@@ -36,7 +36,7 @@ export const PropertyRows = ({path, values, onChange, onTyping, onSave}: Props) 
     section.current?.querySelector(`[data-name="${CSS.escape(name)}"]`)?.querySelector<HTMLElement>(CONTROL)?.focus();
   };
   return (
-    <section className="property-rows" ref={section} aria-label={t.properties} onKeyDown={(event) => onSaveKey(event, onSave)}>
+    <section className="property-rows" ref={section} aria-label={t.properties}>
       {names.map((name) => {
         const known = Object.hasOwn(schema, name);
         const property = known ? schema[name] : types[name] ?? propertyOf(values[name]);

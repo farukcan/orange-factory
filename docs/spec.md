@@ -172,6 +172,7 @@ yenisini ekle, kartları taşı, eskisini sil.
   hatırlanmaz). Agent ve skill dosyalarında Editör yok.
   - Editördeki değişiklik hemen "kaydedilmemiş" sayılır; markdown'ı yalnız Kaydet, ⌘S ve mod ya da sekme değişiminde alınır
     (`web/src/files/useHeldEdits.ts`). Frontmatter ile gövdenin baş ve sondaki boş satırları editöre verilmez.
+  - ⌘S / Ctrl+S Dosyalar'da ve Ham sekmesinde de odak neredeyse orada kaydeder (`web/src/files/useSaveKey.ts`).
   - Dosyalar'da Editör'ün üstünde frontmatter özellik satırları olur (`web/src/files/PropertyRows.tsx`): kartta alanlar ve ilişkiler
     şemadan, boş olanlar da; başka dosyada tür değerden çıkar (metin, sayı, evet / hayır, liste). Özellik eklenir ve silinir.
     Nesneler, nesne listeleri ve virgül kutusunun bozacağı listeler (öğesinde virgül olan, karışık türlü) salt okunur, Kaynak'ta düzenlenir.
