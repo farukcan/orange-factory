@@ -1,5 +1,6 @@
 import {useState} from "react";
 import type {BackupEntry} from "../../../shared/files";
+import {eolOf} from "../../../shared/markdown";
 import {getJson, messageOf, usePolled} from "../api";
 import {Dialog} from "../components/Dialog";
 import {ErrorLine, Loading} from "../components/ui";
@@ -52,7 +53,7 @@ export const HistoryList = ({path, historyKey, onRestore}: Props) => {
             <button type="button" className="btn" onClick={() => setPreview(null)}>{t.close}</button>
           </div>
           <div className="editor-box short">
-            <LazyEditor key={preview.id} path={path} initial={preview.text} readOnly reveal={null} onChange={ignore} onSave={ignore} />
+            <LazyEditor key={preview.id} path={path} initial={preview.text} eol={eolOf(preview.text)} readOnly reveal={null} onChange={ignore} onSave={ignore} />
           </div>
         </div>
       )}

@@ -14,18 +14,20 @@ export type EditorReveal = {line: number; column: number; length: number};
 export type CodeEditorProps = {
   path: string;
   initial: string;
+  eol: string; // the file's line ending, for a document that has none
   readOnly: boolean;
   reveal: EditorReveal | null;
   onChange: (text: string) => void;
   onSave: () => void;
 };
 
-export const CodeEditor = ({path, initial, readOnly, reveal, onChange, onSave}: CodeEditorProps) => {
+export const CodeEditor = ({path, initial, eol, readOnly, reveal, onChange, onSave}: CodeEditorProps) => {
   const host = useRef<HTMLDivElement>(null);
   const shown = useRef<monaco.editor.IStandaloneCodeEditor | null>(null);
   const callbacks = useRef({onChange, onSave});
   // The first document only: later ones arrive through a remount.
   const [doc] = useState(initial);
+  const [docEol] = useState(eol);
   useEffect(() => {
     callbacks.current = {onChange, onSave};
   });
@@ -35,6 +37,10 @@ export const CodeEditor = ({path, initial, readOnly, reveal, onChange, onSave}: 
     }
     // A unique URI per editor (a file and its backup may be open at once); the extension picks the language.
     const model = monaco.editor.createModel(doc, undefined, monaco.Uri.file(`/${crypto.randomUUID()}/${path}`));
+    if (model.getLineCount() === 1) {
+      // Without a line break to go by, Monaco would take the operating system's.
+      model.setEOL(docEol === "\r\n" ? monaco.editor.EndOfLineSequence.CRLF : monaco.editor.EndOfLineSequence.LF);
+    }
     const editor = monaco.editor.create(host.current, {
       model, readOnly, theme: THEME, automaticLayout: true, minimap: {enabled: false}, scrollBeyondLastLine: false,
       fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 13, lineHeight: 20, wordWrap: wraps(path) ? "on" : "off",
@@ -51,7 +57,7 @@ export const CodeEditor = ({path, initial, readOnly, reveal, onChange, onSave}: 
       editor.dispose();
       model.dispose();
     };
-  }, [doc, path, readOnly]);
+  }, [doc, docEol, path, readOnly]);
   useEffect(() => {
     const editor = shown.current;
     if (editor === null || reveal === null) {
