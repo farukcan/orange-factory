@@ -43,7 +43,7 @@ export const en: Dict = {
   searchLimited: (limit) => `Showing the first ${limit} matches.`,
   treeTruncated: "The list hit its limit; not every file is shown or searched.",
   refreshList: "Refresh list",
-  pickFile: "Pick a file on the left",
+  pickFile: "Pick a file",
   kindText: "text",
   kindImage: "image",
   kindVideo: "video",

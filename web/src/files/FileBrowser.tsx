@@ -1,4 +1,4 @@
-import {useState} from "react";
+import {useEffect, useRef, useState} from "react";
 import type {FileTree as Tree} from "../../../shared/files";
 import {usePolled} from "../api";
 import {Empty, ErrorLine, Loading} from "../components/ui";
@@ -9,7 +9,7 @@ import {FileViewer} from "./FileViewer";
 import type {GuardedOpen} from "./useGuardedOpen";
 
 /**
- * The project's files beside the open one, found by name (the tree) or by content. Both stay mounted
+ * The project's files beside the open one (above it on a narrow screen), found by name (the tree) or by content. Both stay mounted
  * so a switch keeps each one's search. Selection lives in the owner's `useGuardedOpen`.
  */
 
@@ -17,6 +17,15 @@ export const FileBrowser = ({files}: {files: GuardedOpen}) => {
   const {t} = useI18n();
   const tree = usePolled<Tree>("/api/files/tree", 0);
   const [byContent, setByContent] = useState(false);
+  const main = useRef<HTMLDivElement>(null);
+  // With the list above the file (narrow, styles/files.css) a pick would open it below the screen: the page goes to it.
+  // Before the editor gets a search hit's place, so it centres that line from here.
+  useEffect(() => {
+    const file = main.current;
+    if (file !== null && files.selected !== null && file.offsetTop > (file.previousElementSibling as HTMLElement).offsetTop) {
+      file.scrollIntoView();
+    }
+  }, [files.selected, files.reveal]);
   return (
     <div className="file-browser">
       <div className="file-side">
@@ -35,7 +44,7 @@ export const FileBrowser = ({files}: {files: GuardedOpen}) => {
           <ContentSearch selected={files.selected} reveal={files.reveal} onOpenAt={files.openAt} />
         </div>
       </div>
-      <div className="file-main">
+      <div className="file-main" ref={main}>
         {files.selected === null ? <Empty text={t.pickFile} />
           : <FileViewer key={files.selected} path={files.selected} reveal={files.reveal} onDirtyChange={files.onDirtyChange} onOpen={files.open} />}
       </div>

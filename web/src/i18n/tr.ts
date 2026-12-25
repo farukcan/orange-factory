@@ -46,7 +46,7 @@ export const tr = {
   searchLimited: (limit: number): string => `İlk ${limit} eşleşme gösteriliyor.`,
   treeTruncated: "Liste sınıra ulaştı; dosyaların hepsi gösterilmiyor ve içerik aramasına girmiyor.",
   refreshList: "Listeyi yenile",
-  pickFile: "Soldan bir dosya seç",
+  pickFile: "Bir dosya seç",
   kindText: "metin",
   kindImage: "görsel",
   kindVideo: "video",

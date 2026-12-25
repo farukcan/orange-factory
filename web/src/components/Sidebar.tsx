@@ -14,7 +14,7 @@ import {SessionCounts} from "./SessionCounts";
 import {ThemeToggle} from "./ThemeToggle";
 
 /**
- * Fixed navigation column: brand and project (with the other running panels), numbered pages (Decisions carries the count of pending
+ * Fixed navigation column (above the page on a narrow screen): brand and project (with the other running panels), numbered pages (Decisions carries the count of pending
  * human decisions, Sessions those of running and idle live sessions and of open permission prompts),
  * card classes (a page or class with a create dialog has a + for it), the sessions working now, language, theme and notification switches.
  */
