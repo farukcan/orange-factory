@@ -1,6 +1,6 @@
 ---
 title: "Sidebar'daki + ile o bölümde yeni kayıt oluştururum"
-status: todo
+status: done
 created: 2026-12-23
 feature: FEAT-011
 ---

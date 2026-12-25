@@ -41,3 +41,7 @@ oysa aynı worktree'de düzeltilmesi daha doğru.
 - Kod gerektirmeyen adım, `qa.md`'ye üç kural: işi yeniden yapma, diff'i ve kabul ölçütlerini denetle; kartın sonuna "QA: geçti" ya da
   "QA: kaldı" ve tekrar adımlarıyla sorun listesini yaz, statüye dokunma; yalnız kapsam dışı sorun için yeni JOB aç.
 - Yeni özellik: QA'nın bulduğunu insansız developer'a göndermek. Tur sınırı ve yapılandırılmış QA sonucu ister.
+
+## Toplantı sonucu ([[MTG-007]])
+
+`qa.md`'nin üç kuralı şimdi yapılıyor: [[JOB-097]]. Otomatik merge ve otomatik geri gönderme ertelendi ([[MD-030]]); fikir bu kısım için `new` kalıyor.

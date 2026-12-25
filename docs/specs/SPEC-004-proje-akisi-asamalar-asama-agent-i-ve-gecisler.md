@@ -75,7 +75,8 @@ başınadır (`work.auto`); işaretlenmeyen aşamada bugünkü gibi insan başla
   yanlışlıkla ya da toplu oturum açardı; insan zaten "Başlat"a basabilir. Ana klasörde başlatılan işte de çalışmaz.
 - **Döngü koruması:** insan araya girmeden her aşama bir zincirde en çok bir kez kendiliğinden başlar. `doing → review → doing`
   akışında ikinci `doing` insanı bekler; zincir en çok aşama sayısı kadar uzar.
-- **Harcama ve izin:** hesap, model, izin modu ve effort zinciri başlatan oturumdan gelir. Hata ile biten ya da durdurulan tur zinciri
+- **Harcama ve izin:** hesap, izin modu ve effort zinciri başlatan oturumdan gelir. Model aşama agent'ının dosyasından gelir; orada yoksa
+  (boş, `inherit` ya da panelin listesinde olmayan ad) zinciri başlatan oturumun modeli kullanılır, bir önceki aşamanınki değil ([[MD-031]]). Hata ile biten ya da durdurulan tur zinciri
   keser. İzin sorusu bugünkü gibi panelde insanı bekler.
 - **Merge hiçbir zaman otomatik değildir.**
 
@@ -139,6 +140,7 @@ Sapmalar ve kalanlar:
 - 2026-12-20: otomatik başlatma akıştaki aşama ayarına bağlı (`work.auto`, varsayılan kapalı).
 - 2026-12-20: akış bugünkü iki dosyada saklanır; ayrı `flow:` bloğu yok ([[HD-006]]).
 - 2026-12-20: otomatik başlatma yalnız panelin gördüğü tur sonunda; sürükleme başlatmaz; her aşama zincirde en çok bir kez ([[HD-007]]).
+- 2026-12-24: kanban'da `auto` aşamaya taşırken panel sorar: Taşı ve çalıştır, Sadece taşı, İptal ([[HD-014]]). Sürükleme yine sormadan başlatmaz. Yapımı: [[JOB-098]].
 
 ## Kapsam dışı
 

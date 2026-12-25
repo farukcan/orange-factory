@@ -1,6 +1,6 @@
 ---
 title: auto-start testindeki yarışı gider
-status: todo
+status: done
 created: 2026-12-23
 ---
 
@@ -19,3 +19,25 @@ created: 2026-12-23
 1. 83. satırdaki `expect(logged().at(-1))…` kontrolünü `vi.waitFor(() => …, {timeout: 10_000})` içine al.
 
 **Doğrulama:** yukarıdaki gecikmeyle 3/3 geçiyor (geçici kopyada denendi, geçti); gecikme silinince de geçiyor.
+
+- panel: todo → doing · work.start · 2026-12-24 02:09
+
+## Sonuç
+
+`test/auto-start.test.ts` içinde son satır kontrolü `vi.waitFor(…, {timeout: 10_000})` içine alındı (branch `of/JOB-086`).
+
+- Gecikmeyle: düzeltmeden önce 3/3 düştü, sonra 3 koşuda 3/3 geçti. Gecikme silinince 5 koşuda 3/3 geçti.
+- `npm run typecheck` temiz. `npm test`: 723/726; düşen 3 test `port`, `cards-api` (file events) ve `card-work` (CLI) içinde, sandbox kaynaklı, bu dosyayla ilgisiz.
+
+Statü `done` → `review` olarak düzeltildi: `of/JOB-086` henüz merge edilmedi.
+
+## QA (2026-12-24)
+
+Geçti; yeni hata yok.
+
+- Eski test + 300 ms gecikme: 3/3 düştü (karttaki hatalarla aynı).
+- Yeni test: 300 ms gecikmeyle 3 koşu, gecikmesiz 5 koşu, 1 s ve 3 s gecikmeyle birer koşu, 6 paralel koşu — hepsi 3/3.
+- `npm run typecheck` temiz. `npm test`: 723/726; düşenler `port`, `cards-api` (file events) ve `card-work` (CLI), bu dosyayla ilgisiz.
+- Değişiklik worktree'de commit edilmemiş duruyor; panelin merge'ü kalanları commit eder. Elle `git merge of/JOB-086` yapılırsa değişiklik gelmez.
+
+- panel: review → done · work.merge · 2026-12-24 02:20

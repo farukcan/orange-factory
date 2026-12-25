@@ -1,6 +1,6 @@
 ---
 title: Başlat'tan önce commit'lenmemiş kartlar unutulmasın
-status: new
+status: accepted
 created: 2026-12-23
 ---
 
@@ -37,3 +37,7 @@ hangileri olduğunu söylemez.
 - Açık worktree'ler: `main`'e sonradan giren kart ve kararlar oraya nasıl ulaşacak?
 
 Worktree tasarımı: [[SPEC-003]].
+
+## Toplantı sonucu ([[MTG-007]])
+
+Kabul, daraltılarak ([[MD-030]]), iş: [[JOB-096]]. "Agent yeni kartı bulamaz" gerekçesi büyük ölçüde geçersiz çıktı: worktree oturumuna kartları ana klasörden okuması zaten söyleniyor. Gerçek eksik, commit'siz kod, agent ve ayar dosyaları; dialog onları listeleyecek.

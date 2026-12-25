@@ -27,6 +27,9 @@ Görsel editörün ([[STORY-008]]) markdown'a ne yapabileceği. Dayanak: [[HD-01
 Bilinen sınırlar:
 - Kaynakta bilerek kaçışlanmış `\[\[ID]]`, o blok düzenlenirse gerçek `[[ID]]` linki olur.
 - Kaynak bloklarla eşleştirilemezse Crepe bütün gövdeyi yeniden yazar; o zaman hiç kullanılmayan `[ad]: url` tanımları düşer.
+- Formül (`$…$`, `$$…$$`) içindeki LaTeX kaçışları (`\{`, `\\`, `\,`…) korunur ([[JOB-082]]). Şu durumlarda blok düzenlenince yine düşer: formülü vurgu bölüyorsa (`$\{*a*\}$`), formül görselin alt metnindeyse ya da link başlığındaysa, aynı paragrafta `\\$HOME … \\$PATH` gibi ters bölülü `$`'lar varsa.
+- Editörde elle yazılan iki `$` arası formül sayılır: `$HOME\.config:$PATH` yazılınca `\.`'nın ters bölüsü düşer. Kaynakta `\$` olan dolarlar formül sayılmaz ([[JOB-105]]).
+- Düzenlenen blokta formüldeki `_`, `*`, `[` önüne `\` gelebilir (`$x_{1}$` → `$x\_{1}$`): markdown için aynı metin, LaTeX için değil.
 
 ## Referans ve mermaid
 
@@ -45,5 +48,8 @@ flowchart LR
 ```
 
 - `CrepeBuilder`, `preserveSource: true`, `tabIndent: false`; LaTeX, AI ve MDX eklenmez ([[AD-004]]).
-- Serializer'a iki ek: `[[ID]]` ve `[!NOTE]` kaçışını geri alan text handler, kod bloğu şemasında `meta`.
+- Parser'a bir ek: formüldeki kaçışlar metinde ham kalır; serializer onları aynen yazar (`math-escapes.ts`).
+- Kaynaktaki `\$` görünmez bir mark taşır ve yine `\$` yazılır (`escaped-dollar.ts`, [[AD-018]]).
+- Koda çevrilen seçimdeki satır sonu ve görsel kendisi olarak yazılır; kod onların iki yanında ayrı ayrı durur (`escaped-dollar.ts`, [[JOB-123]]).
+- Serializer'a iki ek daha: `[[ID]]` ve `[!NOTE]` kaçışını geri alan text handler, kod bloğu şemasında `meta`.
 - Markdown her tuşta üretilmez: 46 KB'lık `docs/spec.md`'de bir üretim 0,7 sn'ye kadar sürdü. İlk değişiklikte "kaydedilmemiş" işaretlenir, metin kayıtta ve mod değişiminde alınır.

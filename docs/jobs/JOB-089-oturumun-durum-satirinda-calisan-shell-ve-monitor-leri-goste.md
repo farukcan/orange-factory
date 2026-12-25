@@ -1,6 +1,6 @@
 ---
 title: Oturumun durum satırında çalışan shell ve monitor'leri göster
-status: todo
+status: done
 created: 2026-12-23
 ---
 
@@ -41,3 +41,40 @@ Shell'i panelden durdurma, çıktısını gösterme, sidebar'daki oturum rozetle
 - Yalnız subagent çalışırken shell ya da monitor sayısı çıkmaz.
 - Çıkarım mantığı için test: bitiş, `TaskStop`, Monitor ara olayı, bitiş işareti olmayan iş.
 - Otomatik `work.review` testleri, typecheck ve `npm test` temiz.
+
+- panel: todo → doing · work.start · 2026-12-24 02:28
+
+## Sonuç (2026-12-24)
+
+Kod `of/JOB-089` worktree'sinde, commit'lenmedi. Karar: [[AD-013]].
+
+- **Gerçek örnek** (Claude Code 2.1.357, `claude -p`): `background_tasks_changed` öğesi `task_id`, `task_type`, `description`, `start_time` taşıyor. Subagent'lar da listede (`local_agent`). Monitor shell ile aynı `local_bash`; çağrı sonucundaki `taskId` + `timeoutMs` ile ayrılıyor. Kayıt: `test/fixtures/background-tasks.jsonl`.
+- **Terminal çıkarımı** bu makinedeki 297 transcript'te, 313 arka plan shell'inde denendi: yalnız 2'sinin bitişi yok ve ikisinin oturumu da `sessions/<pid>.json`'da `status: shell`. Karttaki 275'te 136 oranı bu yöntemle çıkmadı.
+- Liste durum satırının 3 saniyelik yenilemesiyle güncellenir, ayrı bir olay eklenmedi.
+- Subagent'ın başlattığı işler terminal oturumunda gösterilmez (kendi transcript'indedir).
+
+**Doğrulandı:** typecheck; `npm test` 748 geçti, 2 hata (`port`, `cards-api` dosya olayı) değişiklikten önce de sandbox'ta vardı; otomatik `work.review` testleri temiz; satırların HTML çıktısı.
+
+**Kaldı (insan):** sandbox port açtırmadığı için canlı panel denenmedi.
+
+- [ ] Panel oturumunda shell ve Monitor başlat: ikisi görünüyor, bitince ya da durdurulunca kayboluyor.
+- [ ] Terminal oturumunda aynısı; oturum kapanınca satırlar kalkıyor.
+- [ ] Satırların görünüşü (açık ve koyu tema).
+- [ ] `npm test` sandbox dışında temiz.
+
+## QA (2026-12-24)
+
+Hata bulunmadı, yeni iş açılmadı.
+
+- [x] **Panel oturumu, gerçek `claude -p` (haiku):** panelin `startSession`'ı ile shell, Monitor ve `TaskStop` ile durdurulan ikinci shell. Üçü de doğru türle çıktı; biten ve durdurulan kayboldu; `onTurnDone` ancak son iş bitince çalıştı. Oturum durdurulunca liste kalktı.
+- [x] **Terminal çıkarımı, gerçek transcript:** canlı bir oturumda başlangıç, bitiş, `TaskStop`, Monitor ara olayı ve süresi dolan Monitor doğru. Çıktısında `<status>` geçen Monitor bitmiş sayılmıyor (Claude Code escape ediyor). Bu projenin 43 transcript'inde 45 shell'den yalnız 1'i açık kaldı, oturumu da `status: shell`.
+- [x] **Yalnız subagent:** sayı ve satır çıkmıyor (fixture ve ekran görüntüsü).
+- [x] **Görünüş, açık ve koyu tema:** uzun komut kesiliyor, çok satırlı komut tek satırda, 12 iş kaydırılıyor.
+- [x] Typecheck temiz. `npm test`: 750'de 747 geçti. `card-work` yalnız `dist` olmadığı için düştü, build sonrası geçti. `port` (port açılamıyor, EPERM) ve `cards-api` dosya olayı (EMFILE) sandbox'ta düşüyor.
+
+**Kaldı (insan, sandbox dışında):**
+
+- [ ] `npm test`: `port` ve `cards-api` geçiyor.
+- [ ] Çalışan panelde bir terminal oturumu: satırlar görünüyor, oturum kapanınca kalkıyor. Sandbox başka process'in pid'ini yoklatmadığı için burada pid kontrolü taklit edildi; kapanma yalnız birim testiyle doğrulandı.
+
+- panel: review → done · work.merge · 2026-12-24 20:01
