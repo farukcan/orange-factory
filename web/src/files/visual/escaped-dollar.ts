@@ -39,7 +39,20 @@ export const escapedDollarMark = $markSchema("escapedDollar", () => ({
   },
 }));
 
-/** Code has no escapes: a "$" that becomes code loses the mark, which would split the code around it. */
-export const codeWithoutEscapes = inlineCodeSchema.extendSchema((base) => (ctx) => ({...base(ctx), excludes: "inlineCode escapedDollar"}));
+/**
+ * Code has no escapes: a "$" that becomes code loses the mark, which would split the code around it. What is not
+ * text (a line break, an image) is written as itself between two codes: Milkdown would write it as an empty code.
+ */
+export const codeWithoutEscapes = inlineCodeSchema.extendSchema((base) => (ctx) => {
+  const schema = base(ctx);
+  return {
+    ...schema,
+    excludes: "inlineCode escapedDollar",
+    toMarkdown: {
+      ...schema.toMarkdown,
+      runner: (state, mark, node) => node.isText ? schema.toMarkdown.runner(state, mark, node) : false,
+    },
+  };
+});
 
 export const writeEscapedDollar: Handle = ({value}: EscapedDollar): string => value.replaceAll("$", "\\$");

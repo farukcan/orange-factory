@@ -1,7 +1,8 @@
 import {readdirSync, readFileSync} from "node:fs";
 import {join} from "node:path";
 import type {CrepeBuilder} from "@milkdown/crepe/builder";
-import {editorStateCtx, parserCtx, remarkCtx} from "@milkdown/kit/core";
+import {commandsCtx, editorStateCtx, parserCtx, remarkCtx} from "@milkdown/kit/core";
+import {toggleInlineCodeCommand} from "@milkdown/kit/preset/commonmark";
 import type {Node} from "@milkdown/kit/prose/model";
 import {EditorState, TextSelection, type Transaction} from "@milkdown/kit/prose/state";
 import type {EditorView} from "@milkdown/kit/prose/view";
@@ -190,6 +191,24 @@ describe("formulas in the visual editor", () => {
       const state = ctx.get(editorStateCtx);
       ctx.set(editorStateCtx, state.apply(state.tr.insertText(typed, 1, 5)));
       expect(ctx.get(parserCtx)(builder.getMarkdown()).textContent).toBe(typed);
+    });
+  });
+});
+
+describe("code made of a whole paragraph", () => {
+  it.each([
+    ["ab\ncd", "`ab`\n`cd`"], ["ab\\\ncd", "`ab`\\\n`cd`"], ["**a\nb** c\nd", "`a`\n`b c`\n`d`"],
+    ["> ab\n> cd", "> `ab`\n> `cd`"], ["ab ![x](a.png) cd", "`ab `![x](a.png)` cd`"],
+    ["ab<br>cd", "`ab`<br>`cd`"],
+  ])("keeps what is not text in it: %j", async (core, written) => {
+    const builder = await opened(core);
+    builder.editor.action((ctx) => {
+      const state = ctx.get(editorStateCtx);
+      const selected = state.apply(state.tr.setSelection(TextSelection.create(state.doc, core.startsWith(">") ? 2 : 1, textEnds(state.doc).at(-1)!)));
+      expect(ctx.get(commandsCtx).get(toggleInlineCodeCommand.key)()(selected, (tr) => ctx.set(editorStateCtx, selected.apply(tr)))).toBe(true);
+      const lines = (doc: Node): string => doc.textBetween(0, doc.content.size, "\n", "\n");
+      expect(builder.getMarkdown().trimEnd()).toBe(written);
+      expect(lines(ctx.get(parserCtx)(written))).toBe(lines(state.doc));
     });
   });
 });
