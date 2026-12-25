@@ -164,7 +164,7 @@ yenisini ekle, kartları taşı, eskisini sil.
   relation → id seçici; sayı ya da sayı listesi kutusuna yazılan metin atılmaz, değer olur ve altında hata çıkar; sayı ve liste
   kutusunun değeri kutudan çıkınca uygulanır ama yazılır yazılmaz "kaydedilmemiş" sayılır, Dosyalar'da da; nesne ve
   nesne listesi salt okunur, Ham'da düzenlenir; gövde Editör / Önizleme / Kaynak) ve "Ham" sekmesi (tüm md Monaco'da). Kart
-  Form sekmesiyle açılır (şeması bozuk sınıfta Ham). Yanda ilişkiler +
+  Form sekmesiyle açılır (şeması bozuk sınıfta Ham). ⌘S / Ctrl+S her alanda kaydeder, kutuda yazılanla birlikte. Yanda ilişkiler +
   backlink'ler. Kaydetme Dosyalar'daki version-checked save'i kullanır, yedek `cache/`'e; "Yedekler" düğmesi
   Dosyalar'daki yedek listesini (göster, geri yükle) editörün altında açar.
 - **Markdown modları** (Dosyalar'daki `.md`, kart gövdesi, yeni kart formu; [[STORY-008]], [[SPEC-005]]): Editör (görsel),

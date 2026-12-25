@@ -1,6 +1,8 @@
+import {useEffect, useRef} from "react";
 import type {Card, CardSchema} from "../../../shared/cards";
 import {eolOf, splitMarkdown, withBody, withFields} from "../../../shared/markdown";
 import {ErrorLine} from "../components/ui";
+import {onSaveKey} from "../files/save-key";
 import type {FileEditor} from "../files/useFileEditor";
 import {useI18n} from "../i18n/context";
 import {BodyEditor} from "./BodyEditor";
@@ -17,6 +19,10 @@ const isRecord = (value: unknown): value is Record<string, unknown> => typeof va
 
 export const CardForm = ({editor, schema, choicesFor}: Props) => {
   const {t} = useI18n();
+  const latest = useRef(editor);
+  useEffect(() => {
+    latest.current = editor;
+  });
   const path = editor.view?.path ?? "";
   const {frontmatter, body} = splitMarkdown(editor.text);
   if (frontmatter.kind === "invalid") {
@@ -29,13 +35,14 @@ export const CardForm = ({editor, schema, choicesFor}: Props) => {
   const data = frontmatter.kind === "data" && isRecord(frontmatter.data) ? frontmatter.data : {};
   const extra = Object.keys(data).filter((key) => !(key in schema.properties));
   const save = (): void => {
-    if (editor.dirty && !editor.busy) {
-      void editor.run({kind: "save"});
+    const {dirty, busy, run} = latest.current; // ⌘S in a field applies what was typed first, which draws the form anew
+    if (dirty && !busy) {
+      void run({kind: "save"});
     }
   };
   return (
     <div className="card-form">
-      <div className="field-grid">
+      <div className="field-grid" onKeyDown={(event) => onSaveKey(event, save)}>
         {Object.entries(schema.properties).map(([name, property]) => (
           <FieldInput key={name} name={name} property={property} value={data[name]}
             choices={choicesFor(name)} note={null} error={null} errorRoom={false} readOnlyHint={t.editInRaw} onTyping={editor.setTyping}

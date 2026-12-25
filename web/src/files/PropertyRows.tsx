@@ -8,6 +8,7 @@ import {choicesFor} from "../cards/new-card";
 import {useI18n} from "../i18n/context";
 import {AddProperty} from "./AddProperty";
 import {propertyOf, type Fields} from "./properties";
+import {CONTROL, onSaveKey} from "./save-key";
 
 /**
  * A file's frontmatter as rows, name and value, above the visual editor. A card's fields come from its class's
@@ -15,8 +16,6 @@ import {propertyOf, type Fields} from "./properties";
  */
 
 type Props = {path: string; values: Fields; onChange: (name: string, value: unknown) => void; onTyping: (typing: boolean) => void; onSave: () => void};
-
-const CONTROL = "input, select, textarea";
 
 export const PropertyRows = ({path, values, onChange, onTyping, onSave}: Props) => {
   const {t} = useI18n();
@@ -36,23 +35,8 @@ export const PropertyRows = ({path, values, onChange, onTyping, onSave}: Props) 
     });
     section.current?.querySelector(`[data-name="${CSS.escape(name)}"]`)?.querySelector<HTMLElement>(CONTROL)?.focus();
   };
-  const save = (): void => {
-    // A list or a number is applied when its box is left; the box may be drawn anew then, so the focus is put back.
-    const box = document.activeElement;
-    const row = box?.closest(".property-row");
-    if (row && box instanceof HTMLElement) {
-      flushSync(() => box.blur());
-      (box.isConnected ? box : row.querySelector<HTMLElement>(CONTROL))?.focus();
-    }
-    onSave();
-  };
   return (
-    <section className="property-rows" ref={section} aria-label={t.properties} onKeyDown={(event) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "s") {
-        event.preventDefault();
-        save();
-      }
-    }}>
+    <section className="property-rows" ref={section} aria-label={t.properties} onKeyDown={(event) => onSaveKey(event, onSave)}>
       {names.map((name) => {
         const known = Object.hasOwn(schema, name);
         const property = known ? schema[name] : types[name] ?? propertyOf(values[name]);
