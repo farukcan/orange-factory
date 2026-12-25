@@ -6,6 +6,7 @@ import {useI18n} from "../../i18n/context";
 import {CodeBlock} from "./CodeBlock";
 import {splitMarkdown} from "../../../../shared/markdown";
 import {FrontmatterCard} from "./FrontmatterCard";
+import {remarkHtmlImages} from "./htmlImages";
 import {linkTarget} from "./links";
 import {MediaView} from "./MediaView";
 import {MermaidBlock} from "./MermaidBlock";
@@ -17,7 +18,7 @@ import "../../styles/preview-code.css";
 /**
  * A markdown file rendered: frontmatter as a card, then GitHub-flavoured markdown (tables, task
  * lists, strikethrough, footnotes, autolinks) with highlighted code and mermaid diagrams. Raw HTML
- * is not rendered (shown as text), so a file cannot run script in the panel. Links to other files
+ * is not rendered (shown as text) except `<img>`, so a file cannot run script in the panel. Links to other files
  * open them in the panel's file browser; "#section" links scroll within the preview; [[CARD-ID]]
  * links open the card.
  */
@@ -85,7 +86,7 @@ export const MarkdownPreview = ({path, text, onOpen}: MarkdownPreviewProps) => {
   // Parsing a long doc is the expensive part: kept while the text is unchanged, so re-renders
   // redraw neither the markdown nor the mermaid diagrams in it.
   const rendered = useMemo(() => (
-    <Markdown remarkPlugins={[remarkGfm, remarkWikiLinks]} rehypePlugins={[[rehypeSlug, {prefix: SLUG_PREFIX}]]} components={components}>{body}</Markdown>
+    <Markdown remarkPlugins={[remarkGfm, remarkWikiLinks, remarkHtmlImages]} rehypePlugins={[[rehypeSlug, {prefix: SLUG_PREFIX}]]} components={components}>{body}</Markdown>
   ), [body, components]);
   return (
     <div className="md-preview" ref={root}>

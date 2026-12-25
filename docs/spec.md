@@ -186,7 +186,8 @@ yenisini ekle, kartları taşı, eskisini sil.
 - **Wiki-link**: önizlemede `[[SPEC-012]]` kart detayına link olur (kod bloklarında değil).
 - **Medya**: önizlemede `![](…)` uzantıya göre görsel, video (mp4 / mov / webm / m4v) ya da ses (mp3 / wav / m4a /
   ogg / flac / aac) oynatıcısı olur. Yol dosyaya göre, baştaki `/` proje köküne göre; http(s) URL olduğu gibi,
-  başka şema (javascript:, data:) gösterilmez. Görsele tıklamak onu görüntüleyicide açar.
+  başka şema (javascript:, data:) gösterilmez. HTML `<img>` etiketi de böyle gösterilir
+  (yalnız `src` ve `alt`); başka ham HTML metin kalır. Görsele tıklamak onu görüntüleyicide açar.
 - **Görsel görüntüleyici** (`web/src/lightbox/`, [[MD-029]]): önizlemedeki, oturum timeline'ındaki, Dosyalar'daki ve kart
   galerisindeki (karar formu dahil) görsel aynı modalda açılır. Tekerlek, trackpad, `+` `−` yakınlaştırır; `0` sığdırır, `1`
   gerçek boyut; düğmeleri de var. Sığdırılmış hâlden küçülmez. Yakınlaşmışken sürükleme ve oklar kaydırır; sığdırılmışken
