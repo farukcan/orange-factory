@@ -36,8 +36,13 @@
 .property-new :is(input, select) { width: auto; flex: 0 1 220px; min-width: 0; }
 .property-new .bad-text { flex-basis: 100%; }
 .editor-box { height: 70vh; border: 1px solid var(--line); background: var(--cell); }
-.visual-body { height: 100%; }
 .editor-box.short { height: 36vh; }
+/* The visual editor: as long as its text, so the page (or the new card form) scrolls it. */
+.editor-box.grow { flex: none; height: auto; min-height: 36vh; }
+/* The bars over it stay in view, under what floats over the text (10 and up). The file's bar measures itself (FileHead.tsx). */
+.file-head { display: flex; flex-direction: column; gap: 10px; background: var(--alu); }
+.file-viewer:has(.editor-box.grow) > .file-head { position: sticky; top: var(--head-top, 0px); z-index: 6; }
+.body-bar:has(+ .editor-box.grow) { position: sticky; top: var(--head-height, 0px); z-index: 5; padding: 5px 0; margin: -5px 0; background: var(--alu); }
 .code-host { height: 100%; }
 .file-media { max-width: 100%; max-height: 70vh; border: 1px solid var(--line); background: var(--code-bg); display: block; }
 .notice { background: var(--green); color: var(--on-bright); padding: 6px 12px; border: 1px solid var(--line); }

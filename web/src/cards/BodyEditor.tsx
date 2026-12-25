@@ -29,12 +29,12 @@ export const BodyEditor = ({path, docKey, text, eol, place, held, merge, onChang
   };
   return (
     <>
-      <div className="spread">
+      <div className="spread body-bar">
         <p className="label" lang="en">body</p>
         <ModeToggle path={path} mode={mode} onChange={show} />
       </div>
       {mode === "visual" ? (
-        <div className="editor-box short"><VisualBody key={docKey} path={path} body={text} eol={eol} hold={held.hold} merge={merge} onSave={onSave} /></div>
+        <div className="editor-box grow"><VisualBody key={docKey} path={path} body={text} eol={eol} hold={held.hold} merge={merge} onSave={onSave} /></div>
       ) : (
         // Kept mounted while the preview shows: its undo history survives a look at the result.
         <div className="editor-box short" hidden={mode === "preview"}>

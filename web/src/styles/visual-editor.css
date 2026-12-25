@@ -14,8 +14,7 @@
 @import "@milkdown/crepe/theme/common/toolbar.css";
 @import "@milkdown/crepe/theme/common/table.css";
 
-/* 120px: room for the toolbar or the link box under a single line; they scroll with the text and would be cut off. */
-.visual-editor { height: 100%; min-height: 120px; overflow: auto; background: var(--cell); }
+.visual-editor { background: var(--cell); }
 
 .visual-editor .milkdown {
   --crepe-color-background: var(--cell);
@@ -41,11 +40,10 @@
   --crepe-font-code: inherit;
   --crepe-shadow-1: 0 0 0 1px var(--line);
   --crepe-shadow-2: 0 0 0 1px var(--line);
-  min-height: 100%;
 }
 
 /* The left margin holds the block handle: 42px and its 16px gap. A narrow screen has no handle (block-edit.css). */
-.visual-editor .milkdown .ProseMirror { padding: 22px 26px 26px 58px; min-height: 100%; }
+.visual-editor .milkdown .ProseMirror { padding: 22px 26px 26px 58px; min-height: calc(36vh - 2px); }
 @media (max-width: 720px) { .visual-editor .milkdown .ProseMirror { padding-left: 26px; } }
 /* As much as a paragraph has above its text: the handle is placed at the top of the block. */
 .visual-editor .milkdown .milkdown-block-handle { padding: 4px 0; }

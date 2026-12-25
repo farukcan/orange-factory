@@ -1,5 +1,6 @@
 import type {BlockEditFeatureConfig, SlashMenuRenderContext, SlashMenuRenderer, SlashMenuState} from "@milkdown/crepe/feature/block-edit";
 import {editorViewCtx} from "@milkdown/kit/core";
+import {visibleArea} from "./visible-area";
 
 /**
  * The "/" menu as a listbox: the focus stays in the text, which points at the option the arrows are on
@@ -78,8 +79,8 @@ export const slashMenu = (id: string, label: () => string): BlockEditFeatureConf
       const view = ctx.get(editorViewCtx);
       if (target instanceof Node && target.contains(view.dom)) {
         const {top, bottom} = view.coordsAtPos(view.state.selection.head);
-        const box = view.dom.closest(".visual-editor")?.getBoundingClientRect();
-        if (box !== undefined && (bottom < box.top || top > box.bottom)) {
+        const area = visibleArea(view.dom);
+        if (bottom < area.top || top > area.bottom) {
           hide();
           return;
         }

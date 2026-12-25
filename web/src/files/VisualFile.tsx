@@ -43,7 +43,7 @@ export const VisualFile = ({editor, path, onSave}: {editor: FileEditor; path: st
         <PropertyRows path={path} values={valuesOf(file)} onSave={() => latest.current.onSave()} onChange={change} onTyping={editor.setTyping} />
       ) : <ErrorLine error={`${frontmatter.kind === "invalid" ? t.frontmatterInvalid(frontmatter.error) : t.frontmatterNotMap} · ${t.fixInSource}`} />}
       <ErrorLine error={refused === null ? null : `${t.propertyRefused(refused)} · ${t.editInSource}`} />
-      <div className="editor-box">
+      <div className="editor-box grow">
         <VisualBody path={path} body={file.body} eol={eolOf(editor.text)} hold={editor.hold} merge={(_text, body) => update({...latest.current.file, body})} onSave={onSave} />
       </div>
     </>

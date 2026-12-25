@@ -177,6 +177,8 @@ yenisini ekle, kartları taşı, eskisini sil.
     Nesneler, nesne listeleri ve virgül kutusunun bozacağı listeler (öğesinde virgül olan, karışık türlü) salt okunur, Kaynak'ta düzenlenir.
     Dokunulmayan frontmatter bayt bayt kalır, değişende yorumlar ve alan sırası korunur; son özellik silinince blok kalkar.
     Geçersiz YAML'da ya da alan listesi olmayan frontmatter'da satır yerine hata çıkar, gövde düzenlenir.
+  - Editör metin kadar uzar (en az `36vh`), sayfa kayar; yeni kartta form kayar ([[MD-034]]). Dosya adı ve Kaydet çubuğu,
+    reddedilen kaydın uyarısı ve kart gövdesinin mod düğmeleri üstte kalır (`web/src/files/FileHead.tsx`).
   - Editör yüklenemezse yerinde hata kutusu çıkar, metin Kaynak'ta durur.
 - **Wiki-link**: önizlemede `[[SPEC-012]]` kart detayına link olur (kod bloklarında değil).
 - **Medya**: önizlemede `![](…)` uzantıya göre görsel, video (mp4 / mov / webm / m4v) ya da ses (mp3 / wav / m4a /

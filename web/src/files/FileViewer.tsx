@@ -8,8 +8,8 @@ import {useI18n} from "../i18n/context";
 import {useLeaveGuard} from "../router";
 import type {Dict} from "../i18n/tr";
 import type {EditorReveal} from "./CodeEditor";
-import {ConflictNotice} from "./ConflictNotice";
 import {FileBody} from "./FileBody";
+import {FileHead} from "./FileHead";
 import {HistoryList} from "./HistoryList";
 import {isMarkdown, openingMode, rememberMode, type MarkdownMode} from "./markdown-mode";
 import {ModeToggle} from "./preview/ModeToggle";
@@ -65,12 +65,13 @@ export const FileViewer = ({path, reveal, onDirtyChange, onOpen}: Props) => {
   const editable = view.kind === "text" && view.version !== null;
   return (
     <div className="file-viewer">
-      <div className="file-bar">
-        <div>
+      <FileHead editor={editor} name={
+        <>
           <p className="file-path">{view.path}</p>
           <p className="mono-id">{kindLabel(view.kind, t)} · {bytes(view.bytes)} · {dateTime(view.modifiedAt, t.locale)}</p>
-        </div>
-        <div className="row">
+        </>
+      } buttons={
+        <>
           {editable && isMarkdown(view.path) && <ModeToggle path={view.path} mode={mode} onChange={show} />}
           <a className="btn" href={view.url} target="_blank" rel="noreferrer">{t.open}</a>
           {editable && (
@@ -82,10 +83,8 @@ export const FileViewer = ({path, reveal, onDirtyChange, onOpen}: Props) => {
               </button>
             </>
           )}
-        </div>
-      </div>
-      <ConflictNotice editor={editor} />
-      <ErrorLine error={editor.actionError} />
+        </>
+      } />
       {editor.notice !== null && <p className="notice">{editor.notice}</p>}
       <FileBody editor={editor} mode={mode} reveal={revealed} onOpen={onOpen} />
       {reverting && (

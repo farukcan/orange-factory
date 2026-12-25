@@ -1,3 +1,4 @@
+import {EditorView} from "@codemirror/view";
 import {CrepeBuilder, type CrepeLocale} from "@milkdown/crepe/builder";
 import {blockEdit} from "@milkdown/crepe/feature/block-edit";
 import {codeMirror} from "@milkdown/crepe/feature/code-mirror";
@@ -8,6 +9,7 @@ import {listItem} from "@milkdown/crepe/feature/list-item";
 import {placeholder} from "@milkdown/crepe/feature/placeholder";
 import {table} from "@milkdown/crepe/feature/table";
 import {toolbar} from "@milkdown/crepe/feature/toolbar";
+import {editorViewOptionsCtx} from "@milkdown/kit/core";
 import {uploadConfig} from "@milkdown/kit/plugin/upload";
 import {imageSrc} from "../preview/links";
 import {cardLinksPlugin, type CardLinkOptions} from "./card-links";
@@ -18,11 +20,12 @@ import {mathEscapes} from "./math-escapes";
 import {mediaViews, type MediaOff} from "./media-view";
 import {mermaidView, type MermaidFailed} from "./mermaid-view";
 import {slashMenu} from "./slash-menu";
+import {scrollSides} from "./visible-area";
 
 /** Crepe as the panel sets it up (AD-004): untouched blocks keep their source byte for byte. */
 
 export type BuilderOptions = {
-  root: Node;
+  root: Element;
   path: string; // of the markdown file: its relative media paths resolve against it
   markdown: string;
   labelledBy: string;
@@ -45,7 +48,10 @@ const handleShift = (type: string, el: HTMLElement): number => {
 
 export const visualBuilder = ({root, path, markdown, labelledBy, locale, mediaOff, mermaidFailed, menuLabel, cardLinks}: BuilderOptions): CrepeBuilder => {
   const builder = new CrepeBuilder({root, defaultValue: markdown, preserveSource: true, tabIndent: false, ariaLabelledBy: labelledBy, locale})
-    .addFeature(codeMirror, {languages: CODE_LANGUAGES, theme: CODE_THEME})
+    .addFeature(codeMirror, {
+      languages: CODE_LANGUAGES, theme: CODE_THEME,
+      extensions: [EditorView.scrollMargins.of(() => ({top: scrollSides(root, 0).top}))],
+    })
     .addFeature(listItem)
     .addFeature(linkTooltip)
     .addFeature(cursor)
@@ -61,6 +67,8 @@ export const visualBuilder = ({root, path, markdown, labelledBy, locale, mediaOf
     .addFeature(table, {selectCellOnClick: false});
   builder.editor
     .config(keepReferences)
+    // The caret stays clear of the bars over the text (5: ProseMirror's own margin).
+    .config((ctx) => ctx.update(editorViewOptionsCtx, (options) => ({...options, scrollThreshold: scrollSides(root, 0), scrollMargin: scrollSides(root, 5)})))
     // No media upload: Crepe would write a blob: address into the file, dead once the page closes.
     .config((ctx) => ctx.update(uploadConfig.key, (config) => ({...config, uploader: async () => []})))
     .use(mathEscapes)

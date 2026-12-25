@@ -1,8 +1,8 @@
 import {useEffect, useState} from "react";
 import type {Card, CardClass, CardIndex} from "../../../shared/cards";
 import {ErrorLine, Loading} from "../components/ui";
-import {ConflictNotice} from "../files/ConflictNotice";
 import {FileBody} from "../files/FileBody";
+import {FileHead} from "../files/FileHead";
 import {FormRawControls, type EditTab} from "../files/FormRawControls";
 import {HistoryList} from "../files/HistoryList";
 import {useFileEditor} from "../files/useFileEditor";
@@ -61,21 +61,20 @@ export const CardDetail = ({card, cls, index, movedAway, onDirtyChange, onDelete
   }
   return (
     <div className="file-viewer">
-      <div className="file-bar">
-        <div>
+      <FileHead editor={editor} name={
+        <>
           <p className="file-path"><span className="mono-id">{card.id}</span> {card.title ?? card.slug}</p>
           <p className="mono-id">
             <a href={cardsHref(cls.path, null)}>{cls.settings?.title ?? cls.path}</a> · {card.path} · {dateTime(editor.view.modifiedAt, t.locale)}
           </p>
-        </div>
-        <div className="row">
+        </>
+      } buttons={
+        <>
           <button type="button" className={historyOpen ? "btn btn-ink" : "btn"} aria-pressed={historyOpen} onClick={() => setHistoryOpen(!historyOpen)}>{t.backups}</button>
           <FormRawControls editor={editor} path={card.path} tab={tab} formDisabled={schema === null} onTab={setTab} />
-        </div>
-      </div>
+        </>
+      } />
       {movedAway && <p className="conflict">{t.cardMovedOnDisk(card.path)}</p>}
-      <ConflictNotice editor={editor} />
-      <ErrorLine error={editor.actionError} />
       {editor.notice !== null && <p className="notice">{editor.notice}</p>}
       <div className="card-detail">
         <div className="card-main">
