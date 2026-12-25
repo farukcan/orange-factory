@@ -130,6 +130,8 @@ export const en: Dict = {
   fieldEmpty: "This field cannot be empty",
   fieldNotNumber: "This field must be a number",
   fieldNotInteger: "This field must be a whole number",
+  itemNotNumber: "Use only numbers",
+  itemNotInteger: "Use only whole numbers",
   editInRawLater: "edit in the Raw tab once created",
   newCardUnsaved: "The card is not created yet; what you entered will be lost.",
   noCards: "No cards in this class yet",

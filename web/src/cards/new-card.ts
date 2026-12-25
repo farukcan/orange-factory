@@ -31,7 +31,7 @@ const isEmpty = (value: unknown): boolean =>
 export const missingFields = (fields: NewCardField[], values: FieldValues): string[] => fields
   .filter(({name, property, required}) => required && !isReadOnly(property, values[name]) && isEmpty(values[name])).map(({name}) => name);
 
-/** A number field holds text or a fraction it does not take: the card cannot be created. */
+/** A number field or list holds text or a fraction it does not take: the card cannot be created. */
 export const hasBadNumber = (fields: NewCardField[], values: FieldValues): boolean =>
   fields.some(({name, property}) => numberError(property, values[name]) !== null);
 

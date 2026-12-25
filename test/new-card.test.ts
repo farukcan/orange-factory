@@ -48,6 +48,14 @@ describe("a bad value in a number field", () => {
   });
 });
 
+describe("a bad item in a number list (JOB-110)", () => {
+  const fields = newCardFields({required: ["title"], properties: {title: {type: "string"}, counts: {type: "array", items: {type: "integer"}}}}, null);
+
+  it.each([[[1, 2.5], true], [[1, "x"], true], [[1, 2], false], [[], false], [undefined, false]])("%j stops the card: %j", (counts, stops) => {
+    expect(hasBadNumber(fields, {title: "A", counts})).toBe(stops);
+  });
+});
+
 describe("empty required fields", () => {
   const fields = newCardFields(JOB, null);
 

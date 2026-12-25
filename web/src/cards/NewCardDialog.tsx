@@ -10,7 +10,7 @@ import {useI18n} from "../i18n/context";
 import {cardHref, navigate, useLeaveGuard} from "../router";
 import {BodyEditor} from "./BodyEditor";
 import {useCards} from "./CardsContext";
-import {isNumberField, isReadOnly} from "./field-value";
+import {isReadOnly, takesNumbers} from "./field-value";
 import {FieldInput} from "./FieldInput";
 import {choicesFor, hasBadNumber, missingFields, newCardFields, sentFields, startValues} from "./new-card";
 
@@ -75,7 +75,7 @@ export const NewCardDialog = ({cls, settings, schema, onClose}: Props) => {
               return (
                 <FieldInput key={name} name={name} property={property} value={values[name]} choices={index === null ? null : choicesFor(name, cls, index)}
                   note={notes.length === 0 ? null : notes.join(" · ")} error={refusals > 0 && missing.includes(name) ? t.fieldEmpty : null}
-                  errorRoom={(refusals > 0 && required) || isNumberField(property) /* its error comes and goes before a refusal too */} readOnlyHint={t.editInRaw} onTyping={() => undefined /* onInput above */}
+                  errorRoom={(refusals > 0 && required) || takesNumbers(property) /* its error comes and goes before a refusal too */} readOnlyHint={t.editInRaw} onTyping={() => undefined /* onInput above */}
                   onChange={(value) => setValues((current) => ({...current, [name]: value}))} />
               );
             })}

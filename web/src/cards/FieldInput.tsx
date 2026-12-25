@@ -9,7 +9,7 @@ import {dropOneLine, pasteOneLine} from "./one-line";
 /**
  * One frontmatter field as a form control, picked from its schema: enum → select, boolean →
  * checkbox, `format: date` → date, relation → id select, number, list (comma separated), text.
- * `note` stands beside the name, `error` under the control (a number field shows its own);
+ * `note` stands beside the name, `error` under the control (a number field or list shows its own);
  * `errorRoom` keeps that line's place while there is no error, so nothing moves when one goes (a button
  * that moves while pressed loses its click). `undefined` from `onChange` removes the field. Objects and
  * lists of objects stay read-only here; `readOnlyHint` says where to edit them. `onTyping` (stable) says whether

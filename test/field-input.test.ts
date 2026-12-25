@@ -2,7 +2,7 @@ import {createElement} from "react";
 import {renderToStaticMarkup} from "react-dom/server";
 import {afterAll, describe, expect, it, vi} from "vitest";
 import type {SchemaProperty} from "../shared/cards.js";
-import {isNumberField, isToApply, parseList, parseNumber} from "../web/src/cards/field-value.js";
+import {isToApply, parseList, parseNumber, takesNumbers} from "../web/src/cards/field-value.js";
 import {FieldInput} from "../web/src/cards/FieldInput.js";
 import {OnBlur, type Invalid} from "../web/src/cards/OnBlur.js";
 import {dropOneLine, oneLine} from "../web/src/cards/one-line.js";
@@ -71,8 +71,9 @@ describe("text not applied yet in a number or list box (JOB-107)", () => {
 
 describe("fields that keep room for the number error", () => {
   it.each<[SchemaProperty, boolean]>([[{type: "integer"}, true], [{type: ["number", "null"]}, true], [{type: ["integer", "string"]}, false],
-    [{type: "integer", enum: [1, 2]}, false], [{type: "string"}, false]])("%j: %j", (property, keeps) => {
-    expect(isNumberField(property)).toBe(keeps);
+    [{type: "integer", enum: [1, 2]}, false], [{type: "string"}, false],
+    [{type: "array", items: {type: "integer"}}, true], [{type: "array", items: {type: "string"}}, false], [{type: "array"}, false]])("%j: %j", (property, keeps) => {
+    expect(takesNumbers(property)).toBe(keeps);
   });
 });
 
@@ -99,6 +100,24 @@ describe("a comma box's text", () => {
     expect(parseList({type: "array"}, " 1, b ,,")).toEqual(["1", "b"]);
     expect(parseList({type: "array", items: {type: "integer"}}, "1, 2")).toEqual([1, 2]);
   });
+});
+
+describe("a list of numbers in the card form (JOB-110)", () => {
+  const INTEGERS: SchemaProperty = {type: "array", items: {type: "integer"}};
+  const NUMBERS: SchemaProperty = {type: "array", items: {type: "number"}};
+
+  it.each<[SchemaProperty, string, string]>([[INTEGERS, "1, 2.5", "Use only whole numbers"], [INTEGERS, "1, x", "Use only numbers"], [NUMBERS, "2.5, x", "Use only numbers"]])(
+    "%j with %j: %s", (property, text, message) => {
+      const html = render(property, parseList(property, text));
+      expect(html).toContain(`value="${text}"`);
+      expect(html).toContain('aria-invalid="true"');
+      expect(html).toContain(message);
+    });
+
+  it.each<[SchemaProperty, string]>([[INTEGERS, "1, 2"], [INTEGERS, ""], [NUMBERS, "2.5"], [{type: "array", items: {type: "string"}}, "1, x"]])(
+    "shows no error: %j with %j", (property, text) => {
+      expect(render(property, parseList(property, text))).not.toContain("aria-invalid");
+    });
 });
 
 describe("text pasted into a one-line field", () => {

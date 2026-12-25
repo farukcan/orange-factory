@@ -18,15 +18,35 @@ export const isReadOnly = (property: SchemaProperty, value: unknown): boolean =>
 };
 
 /** A field that also allows text is not one: it takes any text. */
-export const isNumberField = (property: SchemaProperty): boolean => {
+const isNumberField = (property: SchemaProperty): boolean => {
   const types = [property.type].flat();
   return property.enum === undefined && !types.includes("string") && (types.includes("number") || types.includes("integer"));
 };
 
-/** What is wrong with a number field's value, typed here or read from the file, as its message's key: text, or a fraction where only whole numbers go. */
-export const numberError = (property: SchemaProperty, value: unknown): "fieldNotNumber" | "fieldNotInteger" | null =>
+const isNumberList = (property: SchemaProperty): boolean =>
+  property.enum === undefined && typeOf(property) === "array" && property.items !== undefined && isNumberField(property.items);
+
+/** Whether `numberError` can find something in the field. */
+export const takesNumbers = (property: SchemaProperty): boolean => isNumberField(property) || isNumberList(property);
+
+const singleError = (property: SchemaProperty, value: unknown): "fieldNotNumber" | "fieldNotInteger" | null =>
   (!isNumberField(property) ? null : typeof value === "string" ? "fieldNotNumber"
     : typeof value === "number" && !Number.isInteger(value) && ![property.type].flat().includes("number") ? "fieldNotInteger" : null);
+
+const ITEM_ERRORS = {fieldNotNumber: "itemNotNumber", fieldNotInteger: "itemNotInteger"} as const;
+
+/**
+ * What is wrong with a number field's value or a number list's first bad item, typed here or read from the file, as
+ * its message's key: text, or a fraction where only whole numbers go.
+ */
+export const numberError = (property: SchemaProperty, value: unknown): keyof typeof ITEM_ERRORS | (typeof ITEM_ERRORS)[keyof typeof ITEM_ERRORS] | null => {
+  const {items} = property;
+  if (items === undefined || !isNumberList(property) || !Array.isArray(value)) {
+    return singleError(property, value);
+  }
+  const error = value.map((item) => singleError(items, item)).find((found) => found !== null);
+  return error === undefined ? null : ITEM_ERRORS[error];
+};
 
 /** Whether a left box's text goes to the field. The same text typed again does only over an error: a quoted "5" becomes 5. */
 export const isToApply = (typed: boolean, text: string, shown: string, invalid: boolean): boolean => typed && (text !== shown || invalid);
@@ -38,5 +58,5 @@ export const parseNumber = (text: string): number | string | undefined =>
 /** A comma box's text as the field's list; numbers where the schema says so. */
 export const parseList = (property: SchemaProperty, text: string): unknown[] => {
   const items = text.split(",").map((item) => item.trim()).filter((item) => item !== "");
-  return property.items !== undefined && isNumberField(property.items) ? items.map(parseNumber) : items;
+  return isNumberList(property) ? items.map(parseNumber) : items;
 };
