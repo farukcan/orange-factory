@@ -5,8 +5,8 @@ import {messageOf, postJson} from "../api";
 import {Dialog} from "../components/Dialog";
 import {ModalFrame} from "../components/ModalFrame";
 import {ErrorLine} from "../components/ui";
-import {onSaveKey} from "../files/save-key";
 import {useHeldEdits} from "../files/useHeldEdits";
+import {useSaveKey} from "../files/useSaveKey";
 import {useI18n} from "../i18n/context";
 import {cardHref, navigate, useLeaveGuard} from "../router";
 import {BodyEditor} from "./BodyEditor";
@@ -64,10 +64,7 @@ export const NewCardDialog = ({cls, settings, schema, onClose}: Props) => {
       setBusy(false);
     }
   };
-  const latest = useRef(create); // ⌘S in a field applies what was typed first, which draws the form anew
-  useEffect(() => {
-    latest.current = create;
-  });
+  useSaveKey(form, () => void create());
   const heading = t.newCardIn(settings.title);
   return (
     <>
@@ -75,7 +72,7 @@ export const NewCardDialog = ({cls, settings, schema, onClose}: Props) => {
         <p className="dialog-head">{heading}</p>
         {/* onInput: a list or number box reports its value only when left, but it counts as typed at once. */}
         <div ref={form} className="dialog-body new-card" onInput={() => setTouched(true)}>
-          <div className="field-grid" onKeyDown={(event) => onSaveKey(event, () => void latest.current())}>
+          <div className="field-grid">
             {fields.map(({name, property, required}) => {
               const notes = [...(required ? [t.fieldRequired] : []), ...(isReadOnly(property, values[name]) ? [t.editInRawLater] : [])];
               return (

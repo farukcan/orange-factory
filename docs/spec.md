@@ -164,7 +164,7 @@ yenisini ekle, kartları taşı, eskisini sil.
   relation → id seçici; sayı ya da sayı listesi kutusuna yazılan metin atılmaz, değer olur ve altında hata çıkar; sayı ve liste
   kutusunun değeri kutudan çıkınca uygulanır ama yazılır yazılmaz "kaydedilmemiş" sayılır, Dosyalar'da da; nesne ve
   nesne listesi salt okunur, Ham'da düzenlenir; gövde Editör / Önizleme / Kaynak) ve "Ham" sekmesi (tüm md Monaco'da). Kart
-  Form sekmesiyle açılır (şeması bozuk sınıfta Ham). ⌘S / Ctrl+S her alanda kaydeder, kutuda yazılanla birlikte. Yanda ilişkiler +
+  Form sekmesiyle açılır (şeması bozuk sınıfta Ham). ⌘S / Ctrl+S odak neredeyse orada kaydeder, kutuda yazılanla birlikte. Yanda ilişkiler +
   backlink'ler. Kaydetme Dosyalar'daki version-checked save'i kullanır, yedek `cache/`'e; "Yedekler" düğmesi
   Dosyalar'daki yedek listesini (göster, geri yükle) editörün altında açar.
 - **Markdown modları** (Dosyalar'daki `.md`, kart gövdesi, yeni kart formu; [[STORY-008]], [[SPEC-005]]): Editör (görsel),
@@ -205,7 +205,7 @@ yenisini ekle, kartları taşı, eskisini sil.
   Rollü sınıflarda yalnız zorunlu alanlar sorulur (`status` hariç); `created` hiç sorulmaz. Zorunlu alan boşsa ya da
   sayı alanında ya da sayı listesinde metin varsa kart oluşmaz, hata alanın altında çıkar; nesne listesi (HD `options`) salt okunurdur ve
   engellemez. Bir şey yazıldıysa Esc, Vazgeç, arka plan tıklaması ve sayfadan ayrılma önce sorar.
-  ⌘S / Ctrl+S alanlarda da gövdede de kartı oluşturur, kutuda yazılanla birlikte.
+  ⌘S / Ctrl+S odak neredeyse orada kartı oluşturur, kutuda yazılanla birlikte.
 - **Agent'a yazdır** (panel, [[MD-030]]): sınıf sayfasında "Yeni kart"ın yanında, rolsüz sınıflarda. Başlat dialog'unu sınıfın yolu,
   `index.md`'si ve `/of-card` yazılı, düzenlenebilir bir prompt'la açar; insan isteğini sonuna ekler. Oturum ana klasörde başlar ve
   sayfası açılır; kart agent'ın `card new` komutuyla, commit'siz oluşur. Rollü sınıflarda düğme yoktur.

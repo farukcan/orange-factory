@@ -1,6 +1,6 @@
 import type {KeyboardEvent} from "react";
 import {afterEach, describe, expect, it, vi} from "vitest";
-import {onSaveKey} from "../web/src/files/save-key.js";
+import {onFormSaveKey, onSaveKey} from "../web/src/files/save-key.js";
 
 /** ⌘S / Ctrl+S while a form field has the focus (JOB-112). */
 
@@ -34,5 +34,25 @@ describe("the save key in a field", () => {
 
   it.each([{metaKey: false, ctrlKey: false, key: "s"}, {metaKey: true, ctrlKey: false, key: "a"}])("%j is left to the browser", (keys) => {
     expect(press(keys, false)).toEqual([]);
+  });
+});
+
+/** The key with the focus outside every field, e.g. after Enter in a list box (JOB-126). */
+describe("the save key outside the fields", () => {
+  const pressOver = (own: string | null, open: string[]): string[] => {
+    const calls: string[] = [];
+    vi.stubGlobal("document", {activeElement: null, querySelectorAll: () => open});
+    const event = {metaKey: true, ctrlKey: false, key: "s", preventDefault: () => calls.push("prevent")};
+    onFormSaveKey(event, {closest: () => own} as unknown as Element, () => calls.push("save"));
+    return calls;
+  };
+
+  it.each([
+    ["a form on the page", null, [], ["prevent", "save"]],
+    ["a form in the open dialog", "form", ["form"], ["prevent", "save"]],
+    ["a form whose own question is open", "form", ["form", "question"], ["prevent"]],
+    ["a page form under a dialog", null, ["other"], []],
+  ])("%s", (_name, own, open, calls) => {
+    expect(pressOver(own, open)).toEqual(calls);
   });
 });
