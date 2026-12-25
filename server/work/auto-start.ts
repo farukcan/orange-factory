@@ -1,6 +1,8 @@
 import type {Card, CardClass} from "../../shared/cards.js";
+import type {Language} from "../../shared/catalog.js";
 import {noteOnCard} from "../cards/work.js";
 import {agentModel, type StartSessionRequest} from "../../shared/sessions.js";
+import {WORK_PROMPTS} from "../../shared/work-prompt.js";
 import {ROOT} from "../config.js";
 import {listAgents} from "../claude/agents.js";
 import {panelSettings, panelState, panelTurn} from "../sessions/manager.js";
@@ -14,6 +16,7 @@ import {startInWorktree} from "./send-back.js";
  * permission mode and effort, and on the agent's own model, else the one the chain began with (MD-031).
  * A chain runs from where the human last acted; each stage starts at most once in it, so `doing → review → doing` waits for the human at the second `doing`.
  * shortcut: chains live in memory, so a restarted panel starts nothing by itself (as HD-007 wants).
+ * Past 100 lines on purpose: the rules of a chain read together.
  */
 
 /** `model`: the one the human started the chain with; a stage's agent on its own model does not change it. */
@@ -59,11 +62,12 @@ export const beginChain = async (sessionId: string, cardId: string): Promise<voi
 };
 
 /** The first message of a session the server starts on a card, working in `stage`. */
-export const promptFor = (card: Card, cls: CardClass, stage: string | null): string => {
+export const promptFor = (card: Card, cls: CardClass, stage: string | null, language: Language): string => {
+  const text = WORK_PROMPTS[language];
   const work = cls.settings?.work ?? null;
   const done = stage === null ? undefined : work?.by_agent?.[stage];
-  return [`Do the work on card ${card.id}: ${ROOT}/${card.path}`,
-    ...(work === null || done === undefined ? [] : [`When your work is done, set the card's \`${work.field}\` field to \`${done}\`.`])].join("\n");
+  return [text.work(card.id, `${ROOT}/${card.path}`),
+    ...(work === null || done === undefined ? [] : [text.byAgent(work.field, done)])].join("\n");
 };
 
 /** After a good turn of a chain's session (and the review move that may follow it): the stage's agent, when `auto` and new to the chain. */
@@ -88,7 +92,7 @@ export const startNext = async (sessionId: string, cardId: string, panelUrl: str
       if (agent === undefined) {
         throw new Error(`the agent ${agents[stage]} of stage ${stage} is not in the worktree's .claude/agents nor in ~/.claude/agents`);
       }
-      const request: StartSessionRequest = {...settings, agent: agent.name, model: agentModel(agent) ?? chain.model, prompt: promptFor(card, cls, stage), resumeId: null};
+      const request: StartSessionRequest = {...settings, agent: agent.name, model: agentModel(agent) ?? chain.model, prompt: promptFor(card, cls, stage, "en"), resumeId: null};
       return startInWorktree(request, worktree, panelUrl);
     });
     chains.delete(sessionId);

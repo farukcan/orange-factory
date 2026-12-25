@@ -1,12 +1,15 @@
 import {serveStatic} from "@hono/node-server/serve-static";
 import {Hono, type Context} from "hono";
 import path from "node:path";
+import {z} from "zod";
 import type {ProjectInfo} from "../shared/api.js";
+import {LANGUAGES} from "../shared/catalog.js";
 import {HOST, ROOT, WEB_DIST} from "./config.js";
 import {eventStream, FileEvents} from "./events.js";
 import {EXTRA_MEDIA_TYPES} from "./files/kind.js";
 import {resolveAllowed} from "./files/paths.js";
-import {fail, onError, requestGuard} from "./http.js";
+import {fail, onError, parseBody, requestGuard} from "./http.js";
+import {savePanelLanguage} from "./panel-language.js";
 import {PANELS_DIR, runningPanels} from "./panels.js";
 import {attachmentRoutes} from "./routes/attachments.js";
 import {cardRoutes} from "./routes/cards.js";
@@ -26,6 +29,7 @@ import {workRoutes} from "./routes/work.js";
  */
 
 const FILES_PREFIX = "/files/";
+const languageSchema = z.object({language: z.enum(LANGUAGES)});
 
 // c.req.path is decodeURI'd with "%25" kept, so one decodeURIComponent yields the file name exactly.
 const filesRel = (c: Context): string => {
@@ -42,6 +46,11 @@ export const createApp = (port: number): Hono => {
   app.use("*", requestGuard(port));
   app.get("/api/project", (c) => c.json({name: path.basename(ROOT), root: ROOT} satisfies ProjectInfo));
   app.get("/api/panels", async (c) => c.json(await runningPanels(PANELS_DIR, ROOT, fetch)));
+  app.post("/api/language", async (c) => {
+    const {language} = await parseBody(c, languageSchema);
+    await savePanelLanguage(language);
+    return c.json({language});
+  });
   app.route("/", fileRoutes);
   app.route("/", cardRoutes);
   app.route("/", decisionRoutes(`http://${HOST}:${port}`));

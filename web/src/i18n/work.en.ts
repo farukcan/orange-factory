@@ -1,5 +1,6 @@
 import type {SessionTurn} from "../../../shared/sessions";
 import type {WorkBlock} from "../../../shared/work";
+import {WORK_PROMPTS} from "../../../shared/work-prompt";
 import type {workTr} from "./work.tr";
 
 /** English strings of work started from a card, like work.tr.ts. */
@@ -19,8 +20,8 @@ export const workEn: typeof workTr = {
   work: "Work",
   startWork: "Start",
   startWorkOn: (cardId) => `Work on ${cardId}`,
-  workPrompt: (cardId, path) => `Do the work on card ${cardId}: ${path}`,
-  byAgentPrompt: (field, to) => `When your work is done, set the card's \`${field}\` field to \`${to}\`.`,
+  workPrompt: WORK_PROMPTS.en.work,
+  byAgentPrompt: WORK_PROMPTS.en.byAgent,
   writeCard: "Write with an agent",
   writeCardPrompt: (classPath) => [
     `Open and write a new card in the class ${classPath}.`,

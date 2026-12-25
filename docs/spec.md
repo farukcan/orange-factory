@@ -51,7 +51,7 @@ flowchart LR
 ├── .orange-factory/
 │   ├── config.yaml     # proje adı, dil, kart klasörü, kurulu şablon dosyalarının sha256'sı
 │   ├── hooks/          # panelin "Kur"duğu plain-node hook script'leri (gitignore; her tool call'da çalışır, hızlı olmalı)
-│   └── cache/          # gitignore: inbox, attachments (mesaj ekleri), history (dosya yedekleri), panel-sessions, agent-started, waiters, probe kopyaları
+│   └── cache/          # gitignore: inbox, attachments (mesaj ekleri), history (dosya yedekleri), panel-sessions, agent-started, panel-language, waiters, probe kopyaları
 ├── .claude/skills/of-*/, .claude/agents/*.md, .claude/settings.json (`card new` allow kuralı),
 │   .claude/settings.local.json (hook kayıtları, commit edilmez)
 ├── CLAUDE.md                                  # Init'in işaretli Orange Factory bloğu (`<!-- orange-factory:start -->`)
@@ -695,7 +695,9 @@ kullanılır; buradaki pin güncellemeleri ancak bir sonraki release commit'i ç
 **`work start`** (`server/commands/work-start.ts` → `POST /api/work/<KART>/start-default`, `server/work/start-default.ts`):
 
 - Varsayılanları panel doldurur, "Başlat" dialog'una hiç dokunmamakla aynıdır: aşamanın agent'ı (yoksa kartın son oturumununki),
-  agent'ın modeli (MD-031; yoksa `opus`), izin modu `auto`, kartın `work.start` geçişi. İlk mesaj otomatik akışınkidir (İngilizce).
+  agent'ın modeli (MD-031; yoksa `opus`), izin modu `auto`, kartın `work.start` geçişi. İlk mesaj da dialog'unkidir
+  (`shared/work-prompt.ts`), panelin dilinde: tarayıcı dili açılışta ve değişince `POST /api/language` ile bildirir, `cache/panel-language`'da
+  durur; panel tarayıcıda hiç açılmadıysa İngilizce (AD-025). Otomatik akışın mesajı hep İngilizcedir.
 - Birden çok Claude hesabı varsa `--account` zorunludur; yoksa hesaplar sayılır, oturum açılmaz.
 - Exit 1, nedeni stderr'de: panel kapalı; aynı projede birden çok panel açık (portlarıyla); panele ulaşılamıyor (sandbox izin
   vermiyor ya da port yanıtsız); panelin kendi reddi.

@@ -1,8 +1,10 @@
 import {createContext, useContext, useEffect, useState, type ReactNode} from "react";
+import {messageOf, postJson} from "../api";
 import {en} from "./en";
 import {tr, type Dict} from "./tr";
 
-/** The UI language: chosen in the sidebar, kept in this browser; first visit follows the browser's language. */
+/** The UI language: chosen in the sidebar, kept in this browser; first visit follows the browser's language.
+ * The server is told, for the first message of `work start`. */
 
 export type Lang = "tr" | "en";
 
@@ -27,6 +29,8 @@ export const I18nProvider = ({children}: {children: ReactNode}) => {
   // <html lang> drives CSS uppercasing: Turkish "i" becomes "İ" only under lang="tr".
   useEffect(() => {
     document.documentElement.lang = lang;
+    postJson("/api/language", {language: lang}).catch((failure: unknown) =>
+      console.warn("the server was not told the panel's language", {lang, error: messageOf(failure)}));
   }, [lang]);
   const setLang = (next: Lang): void => {
     localStorage.setItem(STORAGE_KEY, next);

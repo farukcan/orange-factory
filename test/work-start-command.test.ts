@@ -7,6 +7,8 @@ import {tmpdir} from "node:os";
 import path from "node:path";
 import {setTimeout as sleep} from "node:timers/promises";
 import {afterAll, afterEach, beforeEach, expect, it, vi} from "vitest";
+import {workEn} from "../web/src/i18n/work.en";
+import {workTr} from "../web/src/i18n/work.tr";
 
 // `work start` against a real panel server: a throwaway repository, home and `claude` on PATH, set before the server's modules
 // are imported. The fake one logs its arguments and first message; it breaks the card's frontmatter first when `break` exists.
@@ -68,6 +70,11 @@ const openPanel = async (): Promise<number> => {
   await registerPanel(PANELS_DIR, {name: "project", root, port});
   return port;
 };
+const tellLanguage = async (port: number, language: string): Promise<void> => {
+  const response = await fetch(`http://127.0.0.1:${port}/api/language`,
+    {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({language})});
+  expect(response.status).toBe(200);
+};
 const logged = (): Record<string, unknown>[] => (existsSync(log) ? readFileSync(log, "utf8").trim().split("\n").map((line) => JSON.parse(line) as Record<string, unknown>) : []);
 
 let out: string[] = [];
@@ -86,7 +93,7 @@ afterEach(async () => {
   livePanelSessions().forEach((state) => stopSession(state.sessionId));
   await vi.waitFor(() => expect(livePanelSessions()).toEqual([]));
   servers.splice(0).forEach((server) => server.close());
-  for (const extra of [PANELS_DIR, path.join(home, ".claude-two"), path.join(base, "break")]) {
+  for (const extra of [PANELS_DIR, path.join(root, ".orange-factory/cache/panel-language"), path.join(home, ".claude-two"), path.join(base, "break")]) {
     rmSync(extra, {recursive: true, force: true});
   }
 });
@@ -106,6 +113,30 @@ it("starts the card as the untouched dialog would and prints only the session id
   expect(started.cwd).toMatch(/\.orange-factory\/worktrees\/project-\w+\/JOB-001$/);
   expect(out).toEqual([started.id]);
   expect(readFileSync(card, "utf8")).toMatch(/status: doing\n---\n\n- panel: todo → doing · work\.start · /);
+});
+
+it("sends the dialog's message in the panel's language, the last one chosen", async () => {
+  const port = await openPanel();
+  const dialogs = {tr: workTr, en: workEn};
+  for (const language of ["tr", "en"] as const) {
+    await tellLanguage(port, language);
+    writeFileSync(card, todo);
+    expect(await workStartCommand("JOB-001", null), err.join("\n")).toBe(0);
+    const t = dialogs[language];
+    expect(logged().at(-1)?.text).toBe(`${t.workPrompt("JOB-001", card)}\n${t.byAgentPrompt("status", "review")}`);
+    livePanelSessions().forEach((state) => stopSession(state.sessionId));
+    await vi.waitFor(() => expect(livePanelSessions()).toEqual([]));
+  }
+  expect(logged().map(({text}) => String(text).split(":")[0])).toEqual(["JOB-001 kartındaki işi yap", "Do the work on card JOB-001"]);
+});
+
+it("refuses a language it has no message for and keeps the one it knows", async () => {
+  const port = await openPanel();
+  await tellLanguage(port, "tr");
+  const response = await fetch(`http://127.0.0.1:${port}/api/language`,
+    {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({language: "de"})});
+  expect(response.status).toBe(400);
+  expect(readFileSync(path.join(root, ".orange-factory/cache/panel-language"), "utf8")).toBe("tr");
 });
 
 it("opens one session for two commands on a card, at once or one after the other", async () => {
@@ -228,7 +259,7 @@ it("goes on to the next stage by itself after the human's start, not after an ag
   const flow = readFileSync(index, "utf8");
   writeFileSync(index, flow.replace("agents: {doing: dev}", "agents: {doing: dev, review: dev}, auto: [review]"));
   const toReview = (): void => writeFileSync(card, todo.replace("todo", "review"));
-  await openPanel();
+  await tellLanguage(await openPanel(), "tr");
   asAgent(CALLER);
   expect(await workStartCommand("JOB-001", null)).toBe(0);
   toReview();
@@ -243,5 +274,7 @@ it("goes on to the next stage by itself after the human's start, not after an ag
   expect(readFileSync(card, "utf8")).not.toContain("started by an agent");
   toReview();
   await vi.waitFor(() => expect(logged()).toHaveLength(3), {timeout: 10_000});
+  // The panel is Turkish; the automatic flow still writes English.
+  expect(logged().map(({text}) => String(text).split(":")[0])).toEqual([...Array(2).fill("JOB-001 kartındaki işi yap"), "Do the work on card JOB-001"]);
   writeFileSync(index, flow);
 });

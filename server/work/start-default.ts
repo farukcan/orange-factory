@@ -5,6 +5,7 @@ import {listAgents} from "../claude/agents.js";
 import {claudeConfigDirs} from "../claude/config.js";
 import {ROOT} from "../config.js";
 import {fail} from "../http.js";
+import {panelLanguage} from "../panel-language.js";
 import {isAgentStarted} from "../sessions/source.js";
 import {allSessions} from "../sessions/summary.js";
 import {promptFor, stageOf} from "./auto-start.js";
@@ -47,7 +48,7 @@ export const startDefault = async (cardId: string, account: string | null, calle
   const name = (stage === null ? undefined : cls.settings?.work?.agents?.[stage]) ?? await lastAgent(cardId);
   const agent = (await listAgents(ROOT)).find((option) => option.name === name);
   return startWork(cardId, {
-    place: "worktree", move: move === null ? null : "start", prompt: promptFor(card, cls, stage),
+    place: "worktree", move: move === null ? null : "start", prompt: promptFor(card, cls, stage, await panelLanguage()),
     session: {configDir, model: agentModel(agent) ?? DEFAULT_MODEL, agent: agent?.name ?? null, permissionMode: "auto", effort: null},
   }, caller, panelUrl);
 };

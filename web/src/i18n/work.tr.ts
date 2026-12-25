@@ -1,5 +1,6 @@
 import type {SessionTurn} from "../../../shared/sessions";
 import type {WorkBlock} from "../../../shared/work";
+import {WORK_PROMPTS} from "../../../shared/work-prompt";
 
 /** Turkish strings of work started from a card: its worktree, its sessions and the turn badge (spread into tr.ts). */
 
@@ -16,8 +17,8 @@ export const workTr = {
   work: "İş",
   startWork: "Başlat",
   startWorkOn: (cardId: string) => `${cardId} üzerinde çalış`,
-  workPrompt: (cardId: string, path: string) => `${cardId} kartındaki işi yap: ${path}`,
-  byAgentPrompt: (field: string, to: string) => `İşin bitince kartın \`${field}\` alanını \`${to}\` yap.`,
+  workPrompt: WORK_PROMPTS.tr.work,
+  byAgentPrompt: WORK_PROMPTS.tr.byAgent,
   writeCard: "Agent'a yazdır",
   // Must not start with a slash: Claude Code would run it as a command and fail where the skill is not installed.
   writeCardPrompt: (classPath: string) => [
