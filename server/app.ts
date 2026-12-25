@@ -8,6 +8,7 @@ import {EXTRA_MEDIA_TYPES} from "./files/kind.js";
 import {resolveAllowed} from "./files/paths.js";
 import {fail, onError, requestGuard} from "./http.js";
 import {PANELS_DIR, runningPanels} from "./panels.js";
+import {attachmentRoutes} from "./routes/attachments.js";
 import {cardRoutes} from "./routes/cards.js";
 import {catalogRoutes} from "./routes/catalog.js";
 import {decisionRoutes} from "./routes/decisions.js";
@@ -47,6 +48,7 @@ export const createApp = (port: number): Hono => {
   app.route("/", catalogRoutes(`http://${HOST}:${port}`));
   app.route("/", sessionRoutes(`http://${HOST}:${port}`));
   app.route("/", sessionMessageRoutes);
+  app.route("/", attachmentRoutes);
   app.route("/", sessionStatusRoutes);
   app.route("/", gitRoutes);
   app.route("/", recipeRoutes);

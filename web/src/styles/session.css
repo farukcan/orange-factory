@@ -83,6 +83,11 @@
 .queue-item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 6px 8px; background: var(--hatch), var(--alu); }
 .queue-text { background: var(--cell); padding: 2px 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .composer { border-top: 1px solid var(--line); padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+.composer.dropping { outline: 2px solid var(--accent); outline-offset: -2px; }
+.attachments { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px; background: var(--line); border: 1px solid var(--line); }
+.attachments li { display: flex; align-items: center; gap: 10px; padding: 4px 8px; background: var(--cell); }
+.attachments img { flex: none; width: 40px; height: 40px; object-fit: cover; border: 1px solid var(--line); }
+.attachment-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .composer .composer-hint { text-transform: none; letter-spacing: 0; }
 
 /* Session search hits under a row's name: who and when, then the snippet with the words marked. */

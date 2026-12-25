@@ -64,6 +64,24 @@ describe("the settings a worktree session gets", () => {
       .toThrow(expect.objectContaining({status: 2}));
   });
 
+  it("let the attachments be read by both paths of a linked cache folder, brackets escaped", () => {
+    const [odd, elsewhere] = [path.join(base, "st * ? [v2] (a)"), path.join(base, "elsewhere")];
+    const allowed = (): unknown =>
+      worktreeSettings({main: odd, worktree, cards: [], gitDir: path.join(odd, ".git"), base: null, project: {}}).permissions?.allow;
+    const rule = `Read(/${base}/st * ? \\[v2\\] (a)/.orange-factory/cache/attachments/**)`;
+    expect(allowed()).toEqual([rule]);
+    rmSync(path.join(odd, ".orange-factory/cache"), {recursive: true});
+    mkdirSync(elsewhere);
+    symlinkSync(elsewhere, path.join(odd, ".orange-factory/cache"));
+    expect(allowed()).toEqual([rule, `Read(/${elsewhere}/attachments/**)`]);
+  });
+
+  it("leave the attachments out of the folders Bash may write", () => {
+    const settings = worktreeSettings({main, worktree, cards: ["docs/jobs"], gitDir: path.join(main, ".git"), base: null, project: {}});
+    const {allowWrite} = (settings.sandbox as {filesystem: {allowWrite: string[]}}).filesystem;
+    expect(allowWrite).toEqual([path.join(main, "docs/jobs"), "~/.npm"]);
+  });
+
   it("pass on the project's local port and file events grants, and no other", () => {
     const network = (project: Settings): unknown =>
       (worktreeSettings({main, worktree, cards: [], gitDir: path.join(main, ".git"), base: null, project}).sandbox as {network?: unknown}).network;

@@ -1,6 +1,7 @@
 import {serve} from "@hono/node-server";
 import path from "node:path";
 import {createApp} from "../app.js";
+import {keepAttachmentsSwept} from "../attachments.js";
 import {ensureCacheDir, HOST, ROOT} from "../config.js";
 import {PANELS_DIR, panelFile, registerPanel} from "../panels.js";
 import {findPort} from "../port.js";
@@ -10,12 +11,13 @@ import {systemOpen} from "../system-open.js";
 /** `orange-factory [serve]`: the panel for the project in the current folder. */
 
 export const serveCommand = async (): Promise<void> => {
-  // Created up front with its .gitignore: inbox, session notes and probe copies all live under it.
+  // Created up front with its .gitignore: inbox, session notes, attachments and probe copies all live under it.
   await ensureCacheDir();
   const swept = await sweepSubagentCopies();
   if (swept > 0) {
     console.warn("orange-factory: removed subagent copies a stopped context probe left behind", {count: swept});
   }
+  keepAttachmentsSwept();
   const port = await findPort(HOST, ROOT);
   const url = `http://${HOST}:${port}`;
   serve({fetch: createApp(port).fetch, hostname: HOST, port}, () => {

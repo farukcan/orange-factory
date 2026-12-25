@@ -51,7 +51,7 @@ flowchart LR
 ├── .orange-factory/
 │   ├── config.yaml     # proje adı, dil, kart klasörü, kurulu şablon dosyalarının sha256'sı
 │   ├── hooks/          # panelin "Kur"duğu plain-node hook script'leri (gitignore; her tool call'da çalışır, hızlı olmalı)
-│   └── cache/          # gitignore: inbox, history (dosya yedekleri), panel-sessions, agent-started, waiters, probe kopyaları
+│   └── cache/          # gitignore: inbox, attachments (mesaj ekleri), history (dosya yedekleri), panel-sessions, agent-started, waiters, probe kopyaları
 ├── .claude/skills/of-*/, .claude/agents/*.md, .claude/settings.json (`card new` allow kuralı),
 │   .claude/settings.local.json (hook kayıtları, commit edilmez)
 ├── CLAUDE.md                                  # Init'in işaretli Orange Factory bloğu (`<!-- orange-factory:start -->`)
@@ -256,6 +256,13 @@ RemotionLab'dan tamamı port edilir, job bağlamı (job ↔ session, `link-sessi
   `.claude/settings.local.json`'a kaydeder (var olan ayarlar korunur).
   Oturum, onu açık tutan bir process (`<hesap>/sessions/<pid>.json`) varsa ve son 2 dakikada yazdıysa "terminalde
   aktif"tir; kapanan oturuma mesaj kuyruklanmaz, panelden devam ettirilir.
+- Mesaj eki (MD-033): görsel yapıştırılır, dosya sürüklenir ya da "Dosya ekle" ile seçilir. Dosya hemen `POST /api/attachments` ile
+  (JSON içinde base64: tarayıcı guard'ı yalnız JSON yazma kabul eder) `cache/attachments/<8 hex>-<temizlenmiş ad>`'a yazılır; gönderilen
+  mesajın sonuna `Attached files:` altında mutlak yolu eklenir. Panel oturumu, terminal kuyruğu ve kapalı oturumu sürdürme aynı metni alır.
+  - Dosya başı 10 MB (sunucu da denetler), mesaj başı 5 dosya; klasör eklenmez. Yüklenemeyen ek listede kalır (tekrar dene / kaldır),
+    o sürede Gönder kapalıdır.
+  - 30 günden eski ek panel açılınca ve günde bir silinir; inbox'ta bekleyen mesajın eki kalır. Listeden kaldırılan ek de o zaman silinir.
+  - Agent'ın `Read`'i HEIC ve BMP açmaz; ek yine gönderilir, agent açamadığını söyler.
 - Çoklu hesap (`~/.claude`, `~/.claude-*`), başka hesapta devam, 5 saat / 7 gün limitleri (Hesaplar sayfası).
 - Maliyet: transcript'teki `cost-state` (API eşdeğeri). Oturum başına (liste + status line) ve Harcama sayfası
   (toplam, bu ay, model bazlı token/maliyet, oturum tablosu).
@@ -325,7 +332,8 @@ açılmaz).
   Sandbox'ta `gh`, docker, watchman ve commit imzalama çalışmaz. Claude Code bu oturumda projenin
   `.claude/settings.json`'ındaki sandbox izinlerini saymaz; panel yalnız ikisini ana klasördeki dosyadan iletir (HD-013):
   `sandbox.network.allowLocalBinding` (yerel port, localhost'taki her port) ve `allowMachLookup`'ta `com.apple.FSEvents`
-  (macOS dosya izleme). Kazayı önler, güvenlik sınırı değildir: oturum ortak `.git`'te yeni branch açabilir.
+  (macOS dosya izleme). Ana klasördeki mesaj eklerini sormadan okur (`permissions.allow`: `Read`), yazamaz (AD-023).
+  Kazayı önler, güvenlik sınırı değildir: oturum ortak `.git`'te yeni branch açabilir.
 - Ana klasörde `git clean -ffdx` worktree'lere dokunmaz ama commit'lenmemiş yeni kartları siler.
 
 ```mermaid
