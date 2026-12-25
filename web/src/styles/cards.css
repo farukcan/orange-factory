@@ -65,7 +65,7 @@ select.flow-missing { box-shadow: inset 0 0 0 2px var(--accent); }
 .dialog:has(> .new-card) > * { flex: none; }
 .dialog > .new-card { flex: 0 1 auto; min-height: 0; overflow: auto; }
 /* Up to the form's edge, over its 16px padding: the text would show above the bar. */
-.new-card .body-bar:has(+ .editor-box.grow:not([hidden])) { top: -16px; background: var(--cell); }
+.new-card .body-bar:has(+ .editor-box.grow:not([hidden])) { top: -16px; }
 .new-card .field-grid > .field:first-child { grid-column: 1 / -1; }
 @media (max-width: 760px) {
   .dialog:has(> .new-card) { width: 100%; max-width: none; height: 100%; max-height: none; border: 0; }
