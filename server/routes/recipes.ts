@@ -5,9 +5,9 @@ import type {RecipeRequest, RecipeRunRequest} from "../../shared/recipes.js";
 import {ROOT} from "../config.js";
 import {parseBody} from "../http.js";
 import {readRecipes, runRecipe} from "../just.js";
-import {stopRun, streamRuns} from "../recipe-runs.js";
+import {clearRun, stopRun, streamRuns} from "../recipe-runs.js";
 
-/** The Commands page: the justfile's recipes, starting and stopping one, and the live output of all runs. */
+/** The Commands page: the justfile's recipes, starting, stopping and clearing one, and the live output of all runs. */
 
 const name = z.string().min(1).max(500);
 const recipeSchema: z.ZodType<RecipeRequest> = z.object({name});
@@ -34,5 +34,9 @@ export const recipeRoutes = new Hono()
   })
   .post("/api/recipes/stop", async (c) => {
     stopRun((await parseBody(c, recipeSchema)).name);
+    return c.json({ok: true});
+  })
+  .post("/api/recipes/clear", async (c) => {
+    clearRun((await parseBody(c, recipeSchema)).name);
     return c.json({ok: true});
   });

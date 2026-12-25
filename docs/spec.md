@@ -615,14 +615,15 @@ verilir; yoksa `just` üst klasörlere de bakardı. justfile yok (örnek + kopya
 justfile hatalı (`just`'ın kendi metni) ayrı gösterilir. Bir justfile ya da `*.just` dosyası değişince liste yenilenir
 (`files` olayı).
 
-Çalıştırma (`server/recipe-runs.ts`, `POST /api/recipes/run` ve `/stop`): sayfa tarif adını, parametre değerlerini ve
+Çalıştırma (`server/recipe-runs.ts`, `POST /api/recipes/run`, `/stop` ve `/clear`): sayfa tarif adını, parametre değerlerini ve
 onayları yollar, server tarifi o anki dump'ta arar (yoksa 404). `just` ana klasörde, shell'siz, girdisi kapalı ve ayrı süreç
 grubunda başlar; insanın kullanıcısıyla, sandbox olmadan (HD-018). Aynı tarif aynı anda bir kez çalışır (409), süre sınırı
 yoktur. Durdur gruba SIGTERM, 5 saniye sonra hâlâ yaşıyorsa SIGKILL yollar. Tarif, grubunda süreç kalmayınca biter: arkada
 bıraktığı süreç de "çalışıyor" görünür ve durdurulabilir; gruptan ayrılan daemon'u panel beklemez ve durduramaz. Panel
 kapanınca hepsi SIGKILL alır (`server/process-group.ts`, `worktree.setup` ile ortak). Her tarifin son çalışması ve
 çıktısının son 200.000 karakteri panel kapanana kadar bellektedir; bütün çalışmalar tek SSE akışından gelir (`GET
-/api/recipes/runs`), sayfa yenilenince geri gelir. justfile bu arada bozulursa ya da tarif silinirse çalışma listenin
+/api/recipes/runs`), sayfa yenilenince geri gelir. Biten çalışmanın çıkış kodunun yanındaki **Temizle** onay sormadan onu
+ve çıktısını bellekten siler; akış bunu bütün sekmelere bildirir. Bitmemiş çalışmada 409. justfile bu arada bozulursa ya da tarif silinirse çalışma listenin
 altında durdurulabilir kalır.
 
 Parametre ve onay (`web/src/commands/RunDialog.tsx`): parametre ya da `[confirm]` isteyen tarif modal açar. Alanları argüman

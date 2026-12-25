@@ -14,6 +14,11 @@ export const applyRun = (runs: RecipeRuns, message: RecipeRunMessage | null): Re
   if (message === null) {
     return NONE;
   }
+  if ("cleared" in message) {
+    const left = new Map(runs);
+    left.delete(message.name);
+    return left;
+  }
   const {offset, text, ...status} = message;
   const known = runs.get(status.name);
   // Text that does not follow on starts over: a new run, or output the server dropped before it could send it.

@@ -4,7 +4,7 @@ import {tmpdir} from "node:os";
 import path from "node:path";
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 import {runRecipe} from "../server/just";
-import {launch, stopRun, streamRuns} from "../server/recipe-runs";
+import {clearRun, launch, stopRun, streamRuns} from "../server/recipe-runs";
 import {OUTPUT_CHARS, type RecipeQuestion, type RecipeRunMessage} from "../shared/recipes";
 import {applyRun, type RecipeRun, type RecipeRuns} from "../web/src/commands/runs";
 
@@ -60,6 +60,25 @@ describe("recipe runs", () => {
     await prints("once", "again");
     await ended("once", 3000);
     expect(() => stopRun("once")).toThrow(/not running/);
+  });
+
+  it("forgets an ended run on every page, never a running one; a new run starts from empty", async () => {
+    sh("gone", "echo old; sleep 0.5");
+    await prints("gone", "old");
+    expect(() => clearRun("gone")).toThrow(/still running/);
+    await ended("gone", 3000);
+    expect(shown("gone")?.output).toBe("old\n");
+    clearRun("gone");
+    clearRun("gone");
+    await vi.waitFor(() => expect(shown("gone")).toBeUndefined());
+    const replayed: RecipeRunMessage[] = [];
+    const later = new AbortController();
+    setTimeout(() => later.abort(), 400);
+    await streamRuns(async (message) => { replayed.push(message); }, later.signal);
+    expect(replayed.map(({name}) => name)).not.toContain("gone");
+    sh("gone", "echo new");
+    await ended("gone", 3000);
+    expect(shown("gone")?.output).toBe("new\n");
   });
 
   it("stops what the run started too", async () => {

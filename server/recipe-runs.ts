@@ -6,7 +6,7 @@ import {groupAlive, killGroup, stopWithPanel} from "./process-group.js";
 
 /**
  * Recipes the panel runs: the last run of each, with the end of its output, in memory until the panel closes.
- * Over 100 lines: starting, stopping and streaming share the one `runs` map.
+ * Over 100 lines: starting, stopping, clearing and streaming share the one `runs` map.
  */
 
 const KILL_AFTER_MS = 5000;
@@ -86,6 +86,14 @@ export const stopRun = (name: string): void => {
   }, KILL_AFTER_MS);
 };
 
+/** Forgets the ended run of `name` and its output; nothing to do if another page was first. */
+export const clearRun = (name: string): void => {
+  if ((runs.get(name)?.state ?? "ended") !== "ended") {
+    fail(409, `"${name}" is still running`);
+  }
+  runs.delete(name);
+};
+
 type Sent = {startedAt: number; state: RecipeRunStatus["state"]; printed: number};
 
 /**
@@ -104,6 +112,10 @@ export const streamRuns = async (send: (message: RecipeRunMessage) => Promise<vo
         const offset = Math.max(known?.printed ?? 0, printed - output.length);
         await send({...statusOf(run), offset, text: output.slice(output.length - (printed - offset))});
       }
+    }
+    for (const name of [...sent.keys()].filter((key) => !runs.has(key))) {
+      sent.delete(name);
+      await send({name, cleared: true});
     }
     await sleep(POLL_MS);
   }

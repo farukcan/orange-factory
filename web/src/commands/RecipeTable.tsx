@@ -7,7 +7,7 @@ import type {RecipeRun, RecipeRuns} from "./runs";
 
 /** The recipes with Run / Stop, each with the output of its last run under it. */
 
-export type RunActions = {run: (name: string) => Promise<boolean>; stop: (name: string) => void};
+export type RunActions = {run: (name: string) => Promise<boolean>; stop: (name: string) => void; clear: (name: string) => void};
 
 // As `just --list` prints them.
 const PREFIX: Record<RecipeParameter["kind"], string> = {singular: "", plus: "+", star: "*"};
@@ -25,6 +25,10 @@ const RunButton = ({name, last, run}: {name: string; last: number | null; run: R
   const {t} = useI18n();
   // The run that was the last one at the click: until the stream shows a newer one, a second click would only get a 409.
   const [clicked, setClicked] = useState<{last: number | null} | null>(null);
+  // Forgotten once a newer run shows: clearing it brings back the `last` of the click, and the button has to work again.
+  if (clicked !== null && clicked.last !== last) {
+    setClicked(null);
+  }
   const start = async (): Promise<void> => {
     setClicked({last});
     if (!await run(name)) {
@@ -32,7 +36,7 @@ const RunButton = ({name, last, run}: {name: string; last: number | null; run: R
     }
   };
   return (
-    <button type="button" className="btn btn-primary" disabled={clicked !== null && clicked.last === last} aria-label={`${t.commandsRun}: ${name}`}
+    <button type="button" className="btn btn-primary" disabled={clicked !== null} aria-label={`${t.commandsRun}: ${name}`}
       onClick={() => void start()}>
       {t.commandsRun}
     </button>
@@ -77,7 +81,7 @@ export const RecipeTable = ({recipes, runs, actions}: {recipes: Recipe[]; runs: 
                   <td>{groups.join(", ")}</td>
                   <td><Action recipe={recipe} last={last} actions={actions} /></td>
                 </tr>
-                {last !== undefined && <tr><td colSpan={4}><RunOutput run={last} /></td></tr>}
+                {last !== undefined && <tr><td colSpan={4}><RunOutput run={last} clear={actions.clear} /></td></tr>}
               </Fragment>
             );
           })}

@@ -9,7 +9,7 @@ import {CopyButton} from "../components/CopyButton";
 import {Empty, ErrorLine, Loading, PageHead} from "../components/ui";
 import {useI18n} from "../i18n/context";
 
-/** The recipes of the project's justfile (SPEC-006), read again when the file changes, run and stopped from here. */
+/** The recipes of the project's justfile (SPEC-006), read again when the file changes, run, stopped and cleared from here. */
 
 const INSTALL_URL = "https://just.systems/man/en/packages.html";
 // shortcut: an imported file with another name does not refresh the list; have the server name the imports if that is missed.
@@ -44,12 +44,12 @@ const Listing = ({list, runs, actions}: {list: RecipeList; runs: RecipeRuns; act
 };
 
 /** Runs the list has no row for: the list could not be read, or lost the recipe while it ran, and it still has to be stoppable. */
-const OtherRuns = ({list, runs, stop}: {list: RecipeList | null; runs: RecipeRuns; stop: RunActions["stop"]}) => {
+const OtherRuns = ({list, runs, actions}: {list: RecipeList | null; runs: RecipeRuns; actions: RunActions}) => {
   const listed = new Set(list?.state === "listed" ? list.recipes.map(({name}) => name) : []);
   return [...runs.values()].filter(({name}) => !listed.has(name)).map((run) => (
     <section key={run.name} className="cell">
-      <div className="spread"><strong>{run.name}</strong>{run.state !== "ended" && <StopButton run={run} stop={stop} />}</div>
-      <RunOutput run={run} />
+      <div className="spread"><strong>{run.name}</strong>{run.state !== "ended" && <StopButton run={run} stop={actions.stop} />}</div>
+      <RunOutput run={run} clear={actions.clear} />
     </section>
   ));
 };
@@ -60,7 +60,7 @@ export const CommandsPage = () => {
   const {data, error, reload} = usePolled<RecipeList>("/api/recipes", 0);
   const runs = useRecipeRuns();
   const [actionError, setActionError] = useState<string | null>(null);
-  const post = (action: "run" | "stop", body: RecipeRequest | RecipeRunRequest): Promise<boolean> => {
+  const post = (action: "run" | "stop" | "clear", body: RecipeRequest | RecipeRunRequest): Promise<boolean> => {
     setActionError(null);
     return postJson(`/api/recipes/${action}`, body).then(() => true, (failure: unknown) => {
       setActionError(messageOf(failure));
@@ -70,6 +70,7 @@ export const CommandsPage = () => {
   const actions: RunActions = {
     run: (name) => post("run", {name, values: {}, confirmed: []} satisfies RecipeRunRequest),
     stop: (name) => void post("stop", {name}),
+    clear: (name) => void post("clear", {name}),
   };
   useEffect(() => watchFiles((paths) => {
     if (paths === null || paths.some((path) => JUST_FILES.test(path))) {
@@ -82,7 +83,7 @@ export const CommandsPage = () => {
       <ErrorLine error={error} />
       <ErrorLine error={actionError} />
       {data === null ? error === null && <Loading /> : <Listing list={data} runs={runs} actions={actions} />}
-      {(data !== null || error !== null) && <OtherRuns list={data} runs={runs} stop={actions.stop} />}
+      {(data !== null || error !== null) && <OtherRuns list={data} runs={runs} actions={actions} />}
     </>
   );
 };

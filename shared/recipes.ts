@@ -24,8 +24,11 @@ export const OUTPUT_CHARS = 200_000;
 /** `stopping`: told to end, not gone yet. `exit`: the exit code, or the signal that ended it; null until it ended. */
 export type RecipeRunStatus = {name: string; startedAt: number; state: "running" | "stopping" | "ended"; exit: number | string | null};
 
-/** A run's status and the output since the last message; `offset`: where `text` starts in all the run has printed. */
-export type RecipeRunMessage = RecipeRunStatus & {offset: number; text: string};
+/**
+ * A run's status and the output since the last message; `offset`: where `text` starts in all the run has printed.
+ * `cleared`: the run is forgotten, take it off the page.
+ */
+export type RecipeRunMessage = (RecipeRunStatus & {offset: number; text: string}) | {name: string; cleared: true};
 
 export type RecipeRequest = {name: string};
 

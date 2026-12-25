@@ -15,6 +15,7 @@ export const commandsTr = {
   commandsBroken: "just bu justfile'ı okuyamadı:",
   commandsAction: "İşlem",
   commandsRun: "Çalıştır",
+  commandsClear: "Temizle",
   commandsRunning: "çalışıyor",
   commandsStopping: "durduruluyor",
   commandsExit: (code: number): string => `çıkış kodu ${code}`,

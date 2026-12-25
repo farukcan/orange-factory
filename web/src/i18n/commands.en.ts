@@ -17,6 +17,7 @@ export const commandsEn: typeof commandsTr = {
   commandsBroken: "just could not read this justfile:",
   commandsAction: "Action",
   commandsRun: "Run",
+  commandsClear: "Clear",
   commandsRunning: "running",
   commandsStopping: "stopping",
   commandsExit: (code: number): string => `exit code ${code}`,
