@@ -1,6 +1,7 @@
 import type {Ctx} from "@milkdown/kit/ctx";
 import {imageBlockConfig} from "@milkdown/kit/component/image-block";
 import {inlineImageConfig} from "@milkdown/kit/component/image-inline";
+import {Selection} from "@milkdown/kit/prose/state";
 import type {NodeView, NodeViewConstructor} from "@milkdown/kit/prose/view";
 
 /**
@@ -36,7 +37,16 @@ export const addressInput = (ctx: Ctx, inline: boolean): NodeViewConstructor => 
   const setAddress = (): void => {
     const pos = getPos();
     if (pos !== undefined && input.value !== "") {
-      view.dispatch(view.state.tr.setNodeAttribute(pos, "src", input.value));
+      const focused = dom.contains(document.activeElement);
+      const tr = view.state.tr.setNodeAttribute(pos, "src", input.value);
+      if (focused) {
+        // In text, never on a next image: a key typed there would replace it.
+        tr.setSelection(Selection.findFrom(tr.doc.resolve(pos + node.nodeSize), 1, true) ?? tr.selection);
+      }
+      view.dispatch(tr);
+      if (focused) {
+        view.focus(); // the box is gone and the focus with it: ⌘S would no longer reach the editor
+      }
     }
   };
   input.addEventListener("input", () => {
