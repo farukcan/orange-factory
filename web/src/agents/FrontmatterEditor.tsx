@@ -2,8 +2,8 @@ import {useEffect, useState} from "react";
 import type {CardSchema} from "../../../shared/cards";
 import {CardForm} from "../cards/CardForm";
 import {ErrorLine, Loading} from "../components/ui";
-import {ConflictNotice} from "../files/ConflictNotice";
 import {FileBody} from "../files/FileBody";
+import {FileHead} from "../files/FileHead";
 import {FormRawControls, type EditTab} from "../files/FormRawControls";
 import {useFileEditor} from "../files/useFileEditor";
 import {dateTime} from "../format";
@@ -28,15 +28,12 @@ export const FrontmatterEditor = ({path, schema, onDirtyChange}: Props) => {
   }
   return (
     <div className="file-viewer">
-      <div className="file-bar">
-        <div>
+      <FileHead editor={editor} name={
+        <>
           <p className="file-path">{path}</p>
           <p className="mono-id">{dateTime(editor.view.modifiedAt, t.locale)}</p>
-        </div>
-        <FormRawControls editor={editor} path={path} tab={tab} formDisabled={false} onTab={setTab} />
-      </div>
-      <ConflictNotice editor={editor} />
-      <ErrorLine error={editor.actionError} />
+        </>
+      } buttons={<FormRawControls editor={editor} path={path} tab={tab} formDisabled={false} onTab={setTab} />} />
       {editor.notice !== null && <p className="notice">{editor.notice}</p>}
       {tab === "form" ? <CardForm editor={editor} schema={schema} choicesFor={() => null} />
         : <FileBody editor={editor} mode="source" reveal={null} onOpen={() => undefined /* the raw tab is always the source */} />}

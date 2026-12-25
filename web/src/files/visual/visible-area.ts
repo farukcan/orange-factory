@@ -1,5 +1,5 @@
 /**
- * Where the text of the visual editor can be seen: in what scrolls it (the new card form, else the page),
+ * Where the text of an editor can be seen: in what scrolls it (the new card form, else the page),
  * below the bars that stay over it (styles/files.css). Measured on every use: a save's refusal makes them taller.
  */
 
@@ -7,11 +7,13 @@ type Area = {top: number; bottom: number};
 
 const scrollerOf = (dom: Element): Area => dom.closest(".new-card")?.getBoundingClientRect() ?? {top: 0, bottom: window.innerHeight};
 
+/** A body has its own under the file's. */
+export const lowestBar = (dom: Element): HTMLElement | null =>
+  dom.closest(".card-form, .new-card")?.querySelector<HTMLElement>(".body-bar") ?? dom.closest(".file-viewer")?.querySelector<HTMLElement>(".file-head") ?? null;
+
 export const visibleArea = (dom: Element): Area => {
   const {top, bottom} = scrollerOf(dom);
-  // The lowest bar: a body has its own under the file's.
-  const bar = dom.closest(".card-form, .new-card")?.querySelector(".body-bar") ?? dom.closest(".file-viewer")?.querySelector(".file-head");
-  return {top: Math.max(top, bar?.getBoundingClientRect().bottom ?? top), bottom};
+  return {top: Math.max(top, lowestBar(dom)?.getBoundingClientRect().bottom ?? top), bottom};
 };
 
 /** ProseMirror's `scrollThreshold` or `scrollMargin`: `gap` on each side, and the bars. */

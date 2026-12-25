@@ -53,7 +53,7 @@ export const HistoryList = ({path, historyKey, onRestore}: Props) => {
             <button type="button" className="btn" onClick={() => setPreview(null)}>{t.close}</button>
           </div>
           <div className="editor-box short">
-            <LazyEditor key={preview.id} path={path} initial={preview.text} eol={eolOf(preview.text)} readOnly reveal={null} onChange={ignore} onSave={ignore} />
+            <LazyEditor key={preview.id} path={path} initial={preview.text} eol={eolOf(preview.text)} readOnly grows={false} reveal={null} onChange={ignore} onSave={ignore} />
           </div>
         </div>
       )}

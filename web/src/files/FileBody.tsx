@@ -4,7 +4,7 @@ import {useI18n} from "../i18n/context";
 import {ZoomButton} from "../lightbox/ZoomButton";
 import type {EditorReveal} from "./CodeEditor";
 import {LazyEditor} from "./LazyEditor";
-import type {MarkdownMode} from "./markdown-mode";
+import {isMarkdown, type MarkdownMode} from "./markdown-mode";
 import {LazyPreview} from "./preview/LazyPreview";
 import type {FileEditor} from "./useFileEditor";
 import {VisualFile} from "./VisualFile";
@@ -43,8 +43,8 @@ export const FileBody = ({editor, mode, reveal, onOpen}: Props) => {
         <>
           {mode === "visual" ? <VisualFile key={docKey} editor={editor} path={view.path} onSave={save} /> : (
             // Kept mounted while the preview shows: its undo history survives a look at the result.
-            <div className="editor-box" hidden={mode === "preview"}>
-              <LazyEditor key={docKey} path={view.path} initial={editor.text} eol={eolOf(editor.text)} readOnly={false} reveal={reveal} onChange={editor.setText} onSave={save} />
+            <div className={isMarkdown(view.path) ? "editor-box grow" : "editor-box"} hidden={mode === "preview"}>
+              <LazyEditor key={docKey} path={view.path} initial={editor.text} eol={eolOf(editor.text)} readOnly={false} grows={isMarkdown(view.path)} reveal={reveal} onChange={editor.setText} onSave={save} />
             </div>
           )}
           {mode === "preview" && <LazyPreview path={view.path} text={editor.text} onOpen={onOpen} />}

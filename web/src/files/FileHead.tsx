@@ -5,7 +5,7 @@ import type {FileEditor} from "./useFileEditor";
 
 /**
  * The bar of an open file (its name, then its buttons) and why the last save was refused. Over the visual
- * editor it stays at the top of the screen (styles/files.css), so a refusal shows wherever Save was pressed.
+ * editor and a markdown source it stays at the top of the screen (styles/files.css), so a refusal shows wherever Save was pressed.
  */
 
 /** Tells the styles how much of the screen it covers. On a narrow screen the name above the buttons scrolls away. */

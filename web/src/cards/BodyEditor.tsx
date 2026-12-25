@@ -37,8 +37,8 @@ export const BodyEditor = ({path, docKey, text, eol, place, held, merge, onChang
         <div className="editor-box grow"><VisualBody key={docKey} path={path} body={text} eol={eol} hold={held.hold} merge={merge} onSave={onSave} /></div>
       ) : (
         // Kept mounted while the preview shows: its undo history survives a look at the result.
-        <div className="editor-box short" hidden={mode === "preview"}>
-          <LazyEditor key={docKey} path="body.md" initial={text} eol={eol} readOnly={false} reveal={null} onChange={onChange} onSave={onSave} />
+        <div className="editor-box grow" hidden={mode === "preview"}>
+          <LazyEditor key={docKey} path="body.md" initial={text} eol={eol} readOnly={false} grows reveal={null} onChange={onChange} onSave={onSave} />
         </div>
       )}
       {mode === "preview" && <LazyPreview path={path} text={text} onOpen={null} />}
