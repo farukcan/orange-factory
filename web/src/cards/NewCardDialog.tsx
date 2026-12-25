@@ -5,6 +5,7 @@ import {messageOf, postJson} from "../api";
 import {Dialog} from "../components/Dialog";
 import {ModalFrame} from "../components/ModalFrame";
 import {ErrorLine} from "../components/ui";
+import {onSaveKey} from "../files/save-key";
 import {useHeldEdits} from "../files/useHeldEdits";
 import {useI18n} from "../i18n/context";
 import {cardHref, navigate, useLeaveGuard} from "../router";
@@ -17,6 +18,7 @@ import {choicesFor, hasBadNumber, missingFields, newCardFields, sentFields, star
 /**
  * A new card: its class's fields and the body, written in one request; the server picks the id and
  * file name, then the card opens. Once something was typed, closing asks first.
+ * Over 100 lines: the form is one state, and splitting it would only pass that state around.
  */
 
 type Props = {cls: CardClass; settings: ClassSettings; schema: CardSchema; onClose: () => void};
@@ -45,7 +47,7 @@ export const NewCardDialog = ({cls, settings, schema, onClose}: Props) => {
   const close = (): void => (touched ? setAsking(true) : onClose());
   const create = async (): Promise<void> => {
     if (busy) {
-      return; // ⌘S in the body while the request runs
+      return; // ⌘S while the request runs
     }
     if (missing.length > 0 || hasBadNumber(fields, values)) {
       return setRefusals(refusals + 1);
@@ -62,6 +64,10 @@ export const NewCardDialog = ({cls, settings, schema, onClose}: Props) => {
       setBusy(false);
     }
   };
+  const latest = useRef(create); // ⌘S in a field applies what was typed first, which draws the form anew
+  useEffect(() => {
+    latest.current = create;
+  });
   const heading = t.newCardIn(settings.title);
   return (
     <>
@@ -69,7 +75,7 @@ export const NewCardDialog = ({cls, settings, schema, onClose}: Props) => {
         <p className="dialog-head">{heading}</p>
         {/* onInput: a list or number box reports its value only when left, but it counts as typed at once. */}
         <div ref={form} className="dialog-body new-card" onInput={() => setTouched(true)}>
-          <div className="field-grid">
+          <div className="field-grid" onKeyDown={(event) => onSaveKey(event, () => void latest.current())}>
             {fields.map(({name, property, required}) => {
               const notes = [...(required ? [t.fieldRequired] : []), ...(isReadOnly(property, values[name]) ? [t.editInRawLater] : [])];
               return (

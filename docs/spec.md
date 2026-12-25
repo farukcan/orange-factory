@@ -203,6 +203,7 @@ yenisini ekle, kartları taşı, eskisini sil.
   Rollü sınıflarda yalnız zorunlu alanlar sorulur (`status` hariç); `created` hiç sorulmaz. Zorunlu alan boşsa ya da
   sayı alanında ya da sayı listesinde metin varsa kart oluşmaz, hata alanın altında çıkar; nesne listesi (HD `options`) salt okunurdur ve
   engellemez. Bir şey yazıldıysa Esc, Vazgeç, arka plan tıklaması ve sayfadan ayrılma önce sorar.
+  ⌘S / Ctrl+S alanlarda da gövdede de kartı oluşturur, kutuda yazılanla birlikte.
 - **Agent'a yazdır** (panel, [[MD-030]]): sınıf sayfasında "Yeni kart"ın yanında, rolsüz sınıflarda. Başlat dialog'unu sınıfın yolu,
   `index.md`'si ve `/of-card` yazılı, düzenlenebilir bir prompt'la açar; insan isteğini sonuna ekler. Oturum ana klasörde başlar ve
   sayfası açılır; kart agent'ın `card new` komutuyla, commit'siz oluşur. Rollü sınıflarda düğme yoktur.
