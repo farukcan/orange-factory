@@ -1,5 +1,8 @@
 # Orange Factory
 
+<img width="1752" height="2336" alt="Concept" src="https://github.com/user-attachments/assets/4fd86b25-6cf2-46c7-b003-dc34b4735d41" />
+
+
 Bir proje klasörüne `npx` ile eklenen, Claude Code ile çalışan **agentic proje paneli**. İşleri, kararları ve
 ürün bilgisini projenin içinde, şemalı markdown kartlar olarak tutar. Claude Code oturumlarını izler ve yönetir;
 agent'ların ve insanın birlikte çalışacağı yapıyı (agent rolleri, skill'ler, karar akışı) projeye kurar.
