@@ -131,6 +131,10 @@ describe("the CLI in a worktree", () => {
     const {stdout, stderr} = await run(path.join(root, "tree"), process.execPath, cli, "validate");
     expect(stdout).toContain("2 cards in 1 classes: 0 invalid");
     expect(stderr).toContain(repo);
+    const env = Object.fromEntries(Object.entries({...process.env, HOME: root}).filter(([key]) => key !== "CLAUDECODE"));
+    const workStart = (...args: string[]) => spawnSync(process.execPath, [cli, "work", "start", ...args], {cwd: path.join(root, "tree"), env, encoding: "utf8"});
+    expect(workStart("JOB-001")).toMatchObject({status: 1, stderr: expect.stringContaining(`no panel is open for ${repo};`)});
+    expect([workStart(), workStart("JOB-001", "--account"), workStart("--account", "x")].map(({status}) => status)).toEqual([2, 2, 2]);
     await writeFile("repo/job/JOB-009-bad.md", "---\nstatus: todo\n---\n");
     expect(spawnSync(process.execPath, [cli, "validate"], {cwd: path.join(root, "tree"), encoding: "utf8"}))
       .toMatchObject({status: 1, stdout: expect.stringContaining(`${path.join(repo, "job/JOB-009-bad.md")}: `)});

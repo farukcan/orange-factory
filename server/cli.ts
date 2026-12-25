@@ -6,13 +6,14 @@ import {createCard} from "./cards/write.js";
 import {pathArg} from "./commands/pathArg.js";
 import {serveCommand} from "./commands/serve.js";
 import {validateCommand} from "./commands/validate.js";
+import {workStartCommand} from "./commands/work-start.js";
 import {ensureCacheDir, ROOT, VERSION} from "./config.js";
 import {installDecisions} from "./decisions/install.js";
 import {hooksStatus, installHooks} from "./hooks/install.js";
 
 /** The `orange-factory` command, run in the project folder (docs/spec.md §8). */
 
-const USAGE = 'usage: orange-factory [serve] | validate [path] | card new <class-path> "<title>" | decisions install [folder] [tr|en] | hooks install | --version';
+const USAGE = 'usage: orange-factory [serve] | validate [path] | card new <class-path> "<title>" | work start <CARD> [--account <dir>] | decisions install [folder] [tr|en] | hooks install | --version';
 
 const usage = (): number => {
   console.error(USAGE);
@@ -37,6 +38,14 @@ const run = async ([command, ...rest]: string[]): Promise<number> => {
       // From a worktree the relative path would name a file that is not there.
       console.log(REDIRECTED_FROM === null ? card.path : path.join(ROOT, card.path));
       return 0;
+    }
+    case "work": {
+      const [action, cardId, flag, account] = rest;
+      const withAccount = rest.length === 4 && flag === "--account" && account !== "";
+      if (action !== "start" || (rest.length !== 2 && !withAccount) || cardId.startsWith("-")) {
+        return usage();
+      }
+      return workStartCommand(cardId, withAccount ? account : null);
     }
     case "decisions": {
       const language = rest[2] ?? "tr";

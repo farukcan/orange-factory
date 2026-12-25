@@ -99,10 +99,14 @@ canlı izlenir. Ayrıntı: [spec §5](docs/spec.md#5-kararlar-ve-toplantılar).
 npx orange-factory                                # paneli başlat (serve)
 npx orange-factory validate [yol]                 # kartları şemaya ve ilişkilere göre doğrula; hata varsa exit 1
 npx orange-factory card new docs/ideas "Başlık"   # sıradaki id ile kart aç, yolunu yaz
+npx orange-factory work start JOB-012             # açık panelde kart işini worktree'de başlat, session id'yi yaz
 npx orange-factory hooks install                  # terminal oturumlarına panelden mesaj için hook'lar
 npx orange-factory decisions install [klasör] [tr|en]  # karar + toplantı sınıfları, of-decide / of-meeting
 npx orange-factory --version
 ```
+
+`work start` projenin paneli açıkken çalışır ve "Başlat" dialog'unun varsayılanlarını kullanır. Birden çok Claude hesabı
+varsa `--account ~/.claude-<ad>` zorunludur. Agent'lar henüz kullanamaz.
 
 Agent'ların kart komutu paketin sürümüne sabitlenir (`npx -y orange-factory@<sürüm>`). Yeni sürümle açılan
 panel, bu pin'i içeren dosyaları (`CLAUDE.md` bloğu, skill'ler, allow kuralı) güncelleme listesinde gösterir.
@@ -148,7 +152,7 @@ push'tan önce `git pull` gerekir. Ayrıntı: [spec §8](docs/spec.md#8-cli).
 
 ```mermaid
 flowchart LR
-  cli["bin/orange-factory.js<br/>serve · validate · card new · hooks install · decisions install"] --> server["server/ (Hono, dist/server)"]
+  cli["bin/orange-factory.js<br/>serve · validate · card new · work start · hooks install · decisions install"] --> server["server/ (Hono, dist/server)"]
   cli -->|"decisions install"| catalog
   server -->|"/api/files · /api/cards · /api/git"| files["proje dosyaları + kart sınıfları"]
   server -->|"/api/decisions · /api/meetings"| files

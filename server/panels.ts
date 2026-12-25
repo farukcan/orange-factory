@@ -48,22 +48,44 @@ const readEntries = async (dir: string): Promise<PanelEntry[]> => {
   return entries.filter((entry) => entry !== null);
 };
 
-// Any failure (refused, timed out, not JSON) means no panel of ours is there: an expected state, so not logged.
-const answers = async (entry: PanelEntry, fetcher: typeof fetch): Promise<boolean> => {
+/** What a port said: our panel; nothing of ours (refused, not JSON, another project); or why that could not be found out. */
+type Probe = "panel" | "none" | {blocked: string};
+
+/** A sandbox forbids the connection, or something listens but does not answer: a panel may be there. */
+const blockedBy = (error: unknown): string | null => {
+  const {name, cause} = error as {name?: string; cause?: {code?: string}};
+  return name === "TimeoutError" ? `no answer in ${PROBE_TIMEOUT_MS} ms` : ["EPERM", "EACCES"].find((code) => code === cause?.code) ?? null;
+};
+
+// A failure is an expected state here, so it is returned, not logged.
+const probe = async (entry: PanelEntry, fetcher: typeof fetch): Promise<Probe> => {
   try {
     const response = await fetcher(`http://${HOST}:${entry.port}/api/project`, {redirect: "error", signal: AbortSignal.timeout(PROBE_TIMEOUT_MS)});
     const body = (await response.json()) as {root?: unknown} | null;
-    return response.ok && body?.root === entry.root;
-  } catch {
-    return false;
+    return response.ok && body?.root === entry.root ? "panel" : "none";
+  } catch (error) {
+    const blocked = blockedBy(error);
+    return blocked === null ? "none" : {blocked};
   }
 };
 
 /** The other projects' panels that answer right now, by name; a project with several is listed once, at its lowest port. */
 export const runningPanels = async (dir: string, ownRoot: string, fetcher: typeof fetch): Promise<RunningPanel[]> => {
   const others = (await readEntries(dir)).filter((entry) => entry.root !== ownRoot);
-  const alive = await Promise.all(others.map((entry) => answers(entry, fetcher)));
+  const alive = await Promise.all(others.map(async (entry) => await probe(entry, fetcher) === "panel"));
   return others.filter((_, index) => alive[index])
     .sort((a, b) => a.name.localeCompare(b.name) || a.root.localeCompare(b.root) || a.port - b.port)
     .filter((panel, index, sorted) => panel.root !== sorted[index - 1]?.root);
+};
+
+/** This project's own panels: those that answer, and for each that could not be asked, why. */
+export const ownPanels = async (dir: string, ownRoot: string, fetcher: typeof fetch): Promise<{open: PanelEntry[]; unreachable: string[]}> => {
+  // One per port: files written before their names had the port in them are still there.
+  const own = (await readEntries(dir)).filter((entry) => entry.root === ownRoot).sort((a, b) => a.port - b.port)
+    .filter((entry, index, sorted) => entry.port !== sorted[index - 1]?.port);
+  const probes = await Promise.all(own.map((entry) => probe(entry, fetcher)));
+  return {
+    open: own.filter((_, index) => probes[index] === "panel"),
+    unreachable: probes.flatMap((found, index) => (typeof found === "object" ? [`port ${own[index].port}: ${found.blocked}`] : [])),
+  };
 };

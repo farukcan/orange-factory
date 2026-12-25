@@ -22,7 +22,8 @@ type Chain = {stages: string[]; model: StartSessionRequest["model"]};
 /** Session id → its chain, with the stages it has worked in. */
 const chains = new Map<string, Chain>();
 
-const stageOf = (card: Card, cls: CardClass): string | null => {
+/** The stage the card is in; null without a flow. */
+export const stageOf = (card: Card, cls: CardClass): string | null => {
   const field = cls.settings?.work?.field;
   const stage = field === undefined ? undefined : card.data[field];
   return typeof stage === "string" ? stage : null;
@@ -57,9 +58,10 @@ export const beginChain = async (sessionId: string, cardId: string): Promise<voi
   }
 };
 
-const promptFor = (card: Card, cls: CardClass, stage: string): string => {
+/** The first message of a session the server starts on a card, working in `stage`. */
+export const promptFor = (card: Card, cls: CardClass, stage: string | null): string => {
   const work = cls.settings?.work ?? null;
-  const done = work?.by_agent?.[stage];
+  const done = stage === null ? undefined : work?.by_agent?.[stage];
   return [`Do the work on card ${card.id}: ${ROOT}/${card.path}`,
     ...(work === null || done === undefined ? [] : [`When your work is done, set the card's \`${work.field}\` field to \`${done}\`.`])].join("\n");
 };

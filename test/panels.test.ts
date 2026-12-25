@@ -2,7 +2,7 @@ import {mkdir, mkdtemp, rm, writeFile} from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
-import {registerPanel, runningPanels} from "../server/panels";
+import {ownPanels, registerPanel, runningPanels} from "../server/panels";
 
 // A folder of its own: nothing here touches ~/.orange-factory, and no port is opened.
 let dir = "";
@@ -71,5 +71,20 @@ describe("panel registry", () => {
     expect(await ports({4400: "/p/a", 4401: "/p/a"})).toEqual([4400]);
     expect(await ports({4400: "/p/a"})).toEqual([4400]);
     expect(await ports({4401: "/p/a"})).toEqual([4401]);
+  });
+
+  it("finds the project's own panels, and tells one it may not ask from one that is closed", async () => {
+    for (const port of [4401, 4400, 4402]) {
+      await registerPanel(dir, {name: "self", root: "/p/self", port});
+    }
+    await registerPanel(dir, {name: "other", root: "/p/other", port: 4500});
+    const open = await ownPanels(dir, "/p/self", fetcher({4400: "/p/self", 4401: "/p/self", 4402: "/p/other", 4500: "/p/other"}));
+    expect(open).toEqual({open: [4400, 4401].map((port) => ({name: "self", root: "/p/self", port})), unreachable: []});
+    const failing = (error: Error): typeof fetch => async () => { throw error; };
+    const refused = Object.assign(new TypeError("fetch failed"), {cause: {code: "ECONNREFUSED"}});
+    expect(await ownPanels(dir, "/p/self", failing(refused))).toEqual({open: [], unreachable: []});
+    const forbidden = Object.assign(new TypeError("fetch failed"), {cause: {code: "EPERM"}});
+    expect((await ownPanels(dir, "/p/self", failing(forbidden))).unreachable).toEqual(["port 4400: EPERM", "port 4401: EPERM", "port 4402: EPERM"]);
+    expect((await ownPanels(dir, "/p/self", failing(new DOMException("late", "TimeoutError")))).unreachable[0]).toBe("port 4400: no answer in 1000 ms");
   });
 });

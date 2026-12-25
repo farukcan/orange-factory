@@ -11,6 +11,7 @@ import {mergeWork} from "../work/merge.js";
 import {CARD_ID} from "../work/paths.js";
 import {workPatch, workReview, type PatchQuery} from "../work/review.js";
 import {sendBack} from "../work/send-back.js";
+import {startDefault} from "../work/start-default.js";
 import {reviewWork, startWork} from "../work/start.js";
 
 /** Work on a card (SPEC-003): its worktree, starting a session from it, handing it to review, its diff, sending it back, merging and discarding it. */
@@ -18,6 +19,8 @@ import {reviewWork, startWork} from "../work/start.js";
 const startSchema: z.ZodType<StartWorkRequest> = z.object({
   place: z.enum(PLACES), move: z.union([z.literal("start"), z.object({to: z.string()})]).nullable(), prompt: z.string().trim().min(1), session: settingsSchema,
 });
+
+const startDefaultSchema = z.object({account: z.string().min(1).nullable()});
 
 const sendBackSchema: z.ZodType<SendBackRequest> = z.object({
   target: z.string().transform(requireSessionId).nullable(), message: z.string().trim().min(1), session: settingsSchema,
@@ -42,6 +45,8 @@ const cardIdOf = (c: Context): string => {
 export const workRoutes = (panelUrl: string): Hono => new Hono()
   .get("/api/work/:cardId", async (c) => c.json(await workInfo(cardIdOf(c))))
   .post("/api/work/:cardId/start", async (c) => c.json(await startWork(cardIdOf(c), await parseBody(c, startSchema), panelUrl)))
+  // `orange-factory work start`: the panel picks what the dialog would.
+  .post("/api/work/:cardId/start-default", async (c) => c.json(await startDefault(cardIdOf(c), (await parseBody(c, startDefaultSchema)).account, panelUrl)))
   .post("/api/work/:cardId/review", async (c) => c.json(await reviewWork(cardIdOf(c))))
   .get("/api/work/:cardId/changes", async (c) => c.json(await workReview(cardIdOf(c))))
   .get("/api/work/:cardId/patch", async (c) => c.json(await workPatch(cardIdOf(c), patchQuery(c))))

@@ -2,12 +2,12 @@ import {execFileSync} from "node:child_process";
 import path from "node:path";
 
 /**
- * `card new` and `validate` run inside a git worktree work on the main folder: cards are shared by
- * every worktree, and the copies a branch carries are stale (SPEC-003 "Kartlar"). config.ts takes the
+ * `card new`, `validate` and `work start` run inside a git worktree work on the main folder: cards are shared by
+ * every worktree, the copies a branch carries are stale (SPEC-003 "Kartlar"), and the panel is the main folder's. config.ts takes the
  * project from the current folder, so this changes it, and must be imported before anything else.
  */
 
-const SHARED_COMMANDS = ["card", "validate"];
+const SHARED_COMMANDS = ["card", "validate", "work"];
 
 const git = (args: string[]): string => execFileSync("git", args, {encoding: "utf8", stdio: ["ignore", "pipe", "ignore"]});
 
@@ -39,7 +39,7 @@ const redirect = (): string | null => {
   }
   const from = process.cwd();
   process.chdir(main);
-  console.error(`orange-factory: this is a git worktree; using the cards of the main folder ${main}`);
+  console.error(`orange-factory: this is a git worktree; using the main folder ${main}`);
   return from;
 };
 

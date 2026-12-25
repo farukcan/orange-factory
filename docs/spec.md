@@ -24,7 +24,7 @@ RemotionLab admin panelinden (industrial-mono) gelir; generic modülleri oradan 
 ```mermaid
 flowchart LR
   subgraph pkg["orange-factory paketi"]
-    cli["bin: orange-factory<br/>serve · validate · card new · hooks install"]
+    cli["bin: orange-factory<br/>serve · validate · card new · work start · hooks install"]
     server["server (Hono)<br/>cards · sessions · files · git · usage"]
     web["web (Vite + React)<br/>Monaco · Milkdown · MD preview · views"]
     tpl["templates/<br/>skills · agents · cards"]
@@ -667,6 +667,7 @@ flowchart LR
 | `orange-factory validate [yol]` | Kartları şemaya ve ilişkilere göre doğrula (yol verilirse sadece altındakiler); her hata bir satır, hata ya da bozuk sınıf varsa exit 1 |
 | `orange-factory card new <sınıf-yolu> "<başlık>"` | Sıradaki id ile kart dosyası oluştur, yolu yaz (`of-card` bunu kullanır). Örn. `card new docs/ideas "Fikir"` |
 | `orange-factory decisions install [klasör] [tr\|en]` | Karar + toplantı sınıflarını `<klasör>/`'e (varsayılan `docs`, dil `tr`), `of-decide` / `of-meeting` skill'lerini `.claude/skills/`'e kopyala, `.claude/settings.json`'a `card new` allow kuralını ekle; var olanı ezmez, şablonla aynıysa takibe alır |
+| `orange-factory work start <KART> [--account <klasör>]` | Açık panele kart işini worktree'de başlattır (MD-032); stdout'a yalnız session id yazar |
 | `orange-factory --version` | Paketin sürümü (kart komutunun pin'i) |
 | `orange-factory hooks install` | Terminal inbox hook'larını `.orange-factory/hooks/`'a kopyala, `.claude/settings.local.json`'a kaydet (panelin "Kur" butonuyla aynı iş) |
 
@@ -680,6 +681,16 @@ yapmalı) → push. Sıra bozulursa CI sürüm commit'ini ve tag'i iter ama yay�
 Bu repo'nun kendi içinde `npx -y orange-factory@<package.json'daki sürüm>` `command not found` verir: npm kök
 paketi o sürümün kurulu hâli sayar, bin'i `node_modules/.bin`'de arar. Repo içinde `node bin/orange-factory.js`
 kullanılır; buradaki pin güncellemeleri ancak bir sonraki release commit'i çekildikten sonra çalışır.
+
+**`work start`** (`server/commands/work-start.ts` → `POST /api/work/<KART>/start-default`, `server/work/start-default.ts`):
+
+- Varsayılanları panel doldurur, "Başlat" dialog'una hiç dokunmamakla aynıdır: aşamanın agent'ı (yoksa kartın son oturumununki),
+  agent'ın modeli (MD-031; yoksa `opus`), izin modu `auto`, kartın `work.start` geçişi. İlk mesaj otomatik akışınkidir (İngilizce).
+- Birden çok Claude hesabı varsa `--account` zorunludur; yoksa hesaplar sayılır, oturum açılmaz.
+- Exit 1, nedeni stderr'de: panel kapalı; aynı projede birden çok panel açık (portlarıyla); panele ulaşılamıyor (sandbox izin
+  vermiyor ya da port yanıtsız); panelin kendi reddi; çağıran bir agent (`CLAUDECODE`; HD-017, JOB-117'ye kadar).
+- Oturum açıldı ama kart taşınamadıysa session id stdout'a, hata stderr'e yazılır ve exit 0'dır: script yeniden denemesin.
+- Yanıtı süre sınırı olmadan bekler (yeni worktree'nin `worktree.setup`'ı 10 dakika sürebilir). İkinci istek 409 alır.
 
 Bir kartın worktree'sinde çalıştırılan komut ana klasörü kullanır (git common dir'den bulur) ve `card new` o zaman tam
 yol basar. Aynı anda iki `card new` aynı id'yi alamaz (sınıf başına `.card-new.lock`).
