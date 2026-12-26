@@ -106,6 +106,7 @@ npx orange-factory work start JOB-012             # açık panelde kart işini w
 npx orange-factory hooks install                  # terminal oturumlarına panelden mesaj için hook'lar
 npx orange-factory decisions install [klasör] [tr|en]  # karar + toplantı sınıfları, of-decide / of-meeting
 npx orange-factory --version
+npx orange-factory --help                         # kullanım satırı (-h de olur)
 ```
 
 `work start` projenin paneli açıkken çalışır ve "Başlat" dialog'unun varsayılanlarını kullanır. Birden çok Claude hesabı

@@ -1,4 +1,4 @@
-import {REDIRECTED_FROM} from "./main-folder.js"; // First: it picks the folder config.ts reads as the project.
+import {ASKS_HELP, REDIRECTED_FROM} from "./main-folder.js"; // First: it picks the folder config.ts reads as the project.
 import {HTTPException} from "hono/http-exception";
 import path from "node:path";
 import {isLanguage} from "../shared/catalog.js";
@@ -13,7 +13,7 @@ import {hooksStatus, installHooks} from "./hooks/install.js";
 
 /** The `orange-factory` command, run in the project folder (docs/spec.md §8). */
 
-const USAGE = 'usage: orange-factory [serve] | validate [path] | card new <class-path> "<title>" | work start <CARD> [--account <dir>] | decisions install [folder] [tr|en] | hooks install | --version';
+const USAGE = 'usage: orange-factory [serve] | validate [path] | card new <class-path> "<title>" | work start <CARD> [--account <dir>] | decisions install [folder] [tr|en] | hooks install | --version | --help';
 
 const usage = (): number => {
   console.error(USAGE);
@@ -21,6 +21,11 @@ const usage = (): number => {
 };
 
 const run = async ([command, ...rest]: string[]): Promise<number> => {
+  // Before the switch, so no command acts on it: `serve --help` must not start the panel, nor `card new` open a card.
+  if (ASKS_HELP) {
+    console.log(USAGE);
+    return 0;
+  }
   switch (command ?? "serve") {
     case "serve":
       await serveCommand();

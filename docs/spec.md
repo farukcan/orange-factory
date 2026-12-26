@@ -696,6 +696,7 @@ flowchart LR
 | `orange-factory decisions install [klasör] [tr\|en]` | Karar + toplantı sınıflarını `<klasör>/`'e (varsayılan `docs`, dil `tr`), `of-decide` / `of-meeting` skill'lerini `.claude/skills/`'e kopyala, `.claude/settings.json`'a `card new` allow kuralını ekle; var olanı ezmez, şablonla aynıysa takibe alır |
 | `orange-factory work start <KART> [--account <klasör>]` | Açık panele kart işini worktree'de başlattır (MD-032); stdout'a yalnız session id yazar |
 | `orange-factory --version` | Paketin sürümü (kart komutunun pin'i) |
+| `orange-factory --help` \| `-h` | Kullanım satırı, stdout'a, exit 0. Herhangi bir argüman `--help` / `-h` ise komut çalışmaz (başlığı tam olarak bu olan kart CLI'dan açılamaz). Yanlış kullanım stderr'e yazar, exit 2 |
 | `orange-factory hooks install` | Terminal inbox hook'larını `.orange-factory/hooks/`'a kopyala, `.claude/settings.local.json`'a kaydet (panelin "Kur" butonuyla aynı iş) |
 
 **Yayın** (`.github/workflows/ci.yml`): her push ve PR'da typecheck + test + build. main'e her push yeni patch

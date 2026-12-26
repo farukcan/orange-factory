@@ -32,8 +32,11 @@ const mainCounterpart = (): string | null => {
   return second === "bare" ? null : path.join(first.slice("worktree ".length), prefix);
 };
 
+/** `--help` / `-h` anywhere: the command only prints its usage, so it stays where it is. */
+export const ASKS_HELP = process.argv.slice(2).some((arg) => arg === "--help" || arg === "-h");
+
 const redirect = (): string | null => {
-  const main = SHARED_COMMANDS.includes(process.argv[2] ?? "") ? mainCounterpart() : null;
+  const main = !ASKS_HELP && SHARED_COMMANDS.includes(process.argv[2] ?? "") ? mainCounterpart() : null;
   if (main === null) {
     return null;
   }
