@@ -2,7 +2,11 @@ import {editorViewCtx} from "@milkdown/kit/core";
 import type {Node} from "@milkdown/kit/prose/model";
 import {useEffect, useId, useImperativeHandle, useRef, useState, type CSSProperties, type KeyboardEvent, type Ref} from "react";
 import {useI18n, type Lang} from "../../i18n/context";
+import {ErrorLine} from "../../components/ui";
+import {bytes} from "../../format";
 import {cardHref} from "../../router";
+import {useNoStrayDrops} from "../../session/useAttachments";
+import {MAX_ATTACHMENT_BYTES} from "../../../../shared/attachments";
 import {hasTypedAddress, keepTypedAddresses, setTypedAddresses} from "./address-input";
 import {visualBuilder} from "./builder";
 import {cardLinksKey} from "./card-links";
@@ -55,6 +59,9 @@ export const VisualEditor = ({path, initial, eol, onDirty, ref}: VisualEditorPro
   const shown = useRef<{builder: ReturnType<typeof visualBuilder>; clean: Node} | null>(null);
   const latest = useRef({onDirty, t, lang});
   const [failure, setFailure] = useState<Error | null>(null);
+  // `count` tells one report from the next, so that the same words are announced again.
+  const [report, setReport] = useState<{count: number; added: number; refused: string[]}>({count: 0, added: 0, refused: []});
+  useNoStrayDrops(); // a file dropped beside the editor would open in the tab and take the draft with it
   // The first document only: later ones arrive through a remount.
   const [doc] = useState(initial);
   const [parts] = useState(() => bodyParts(initial, eol));
@@ -77,6 +84,11 @@ export const VisualEditor = ({path, initial, eol, onDirty, ref}: VisualEditorPro
         onOpen: (id) => {
           window.location.hash = cardHref(id);
         },
+      },
+      images: {
+        unnamed: () => latest.current.t.screenshot,
+        refused: (name, why) => (why === "size" ? latest.current.t.imageTooBig(name, bytes(MAX_ATTACHMENT_BYTES)) : latest.current.t.imageWrongType(name)),
+        report: (added, refused) => setReport(({count}) => ({count: count + 1, added, refused})),
       },
     });
     let live = true;
@@ -151,6 +163,12 @@ export const VisualEditor = ({path, initial, eol, onDirty, ref}: VisualEditorPro
       }
     }}>
       <span id={labelId} hidden>{LABELS[lang].editor}</span>
+      <p className="sr-only" aria-live="polite"><span key={report.count}>{report.added > 0 ? t.imagesAdded(report.added) : ""}</span></p>
+      {report.refused.length > 0 && (
+        <div className="image-refused" key={report.count}>
+          {report.refused.map((reason, index) => <ErrorLine key={index} error={reason} />)}
+        </div>
+      )}
     </div>
   );
 };

@@ -186,8 +186,14 @@ yenisini ekle, kartları taşı, eskisini sil.
 - **Wiki-link**: önizlemede `[[SPEC-012]]` kart detayına link olur (kod bloklarında değil).
 - **Medya**: önizlemede `![](…)` uzantıya göre görsel, video (mp4 / mov / webm / m4v) ya da ses (mp3 / wav / m4a /
   ogg / flac / aac) oynatıcısı olur. Yol dosyaya göre, baştaki `/` proje köküne göre; http(s) URL olduğu gibi,
-  başka şema (javascript:, data:) gösterilmez. HTML `<img>` etiketi de böyle gösterilir
+  başka şema (javascript:, data:) gösterilmez; yalnız görsel olarak `data:image/{png,jpeg,webp,gif};base64` gösterilir. HTML `<img>` etiketi de böyle gösterilir
   (yalnız `src` ve `alt`); başka ham HTML metin kalır. Görsele tıklamak onu görüntüleyicide açar.
+- **Editöre görsel ekleme** ([[MD-036]], `web/src/files/visual/images.ts`): Editör modunda yapıştırılan ya da sürüklenen
+  PNG, JPEG, WebP, GIF (en çok 10 MB; tür ilk baytlardan) imlece ya da bırakılan yere girer, alt metni dosya adı, panodan
+  gelen adsız görselde "Ekran görüntüsü"; tablo hücresinde satır içi. Kaydet'e dek belgede base64 kalır. Panoda dosyanın
+  yanında metin varsa (Word, Excel) metin yapışır; yalnız dosya adıysa ya da metin yoksa görsel. Editör içi sürükleme
+  taşımadır. Reddedilen dosya editörün altında nedeniyle yazılır. Editör açıkken dışına bırakılan dosya sekmede açılmaz.
+  Kayıttan sonra editöre dokunulmaz (imleç, undo kalır); metin server'ın döndürdüğü olur.
 - **Base64 görseller** ([[MD-035]], `server/files/images.ts`): panelden `.md` kaydı (`PUT /api/files/file`) ve yeni kart,
   gövdedeki `data:image/{png,jpeg,webp,gif};base64` görsellerini ve `[x]: data:…` tanımlarını markdown'ın yanındaki
   `assets/<sha256'nın ilk 16 hanesi>.<uzantı>` dosyasına yazar, adresi bu göreli yolla değiştirir. Uzantı ilk baytlardan

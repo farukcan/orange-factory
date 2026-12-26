@@ -49,7 +49,8 @@ afterEach(async () => {
 /** The editor without a view: node has no DOM, so its root is never touched. */
 const opened = async (core: string): Promise<CrepeBuilder> => {
   open = visualBuilder({root: {} as BuilderOptions["root"], path: "docs/a.md", markdown: core, labelledBy: "x", locale: {}, mediaOff: String, mermaidFailed: String, menuLabel: () => "x",
-    cardLinks: {hint: () => "hint", onOpen: () => undefined}});
+    cardLinks: {hint: () => "hint", onOpen: () => undefined},
+    images: {unnamed: () => "x", refused: String, report: () => undefined}});
   open.editor.enableView(false);
   await open.create();
   return open;

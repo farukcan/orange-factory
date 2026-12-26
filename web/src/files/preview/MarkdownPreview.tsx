@@ -1,5 +1,5 @@
 import {useEffect, useMemo, useRef, type ReactNode, type RefObject} from "react";
-import Markdown, {type Components, type ExtraProps} from "react-markdown";
+import Markdown, {defaultUrlTransform, type Components, type ExtraProps, type UrlTransform} from "react-markdown";
 import rehypeSlug from "rehype-slug";
 import remarkGfm from "remark-gfm";
 import {useI18n} from "../../i18n/context";
@@ -7,7 +7,7 @@ import {CodeBlock} from "./CodeBlock";
 import {splitMarkdown} from "../../../../shared/markdown";
 import {FrontmatterCard} from "./FrontmatterCard";
 import {remarkHtmlImages} from "./htmlImages";
-import {linkTarget} from "./links";
+import {DATA_IMAGE, linkTarget} from "./links";
 import {MediaView} from "./MediaView";
 import {MermaidBlock} from "./MermaidBlock";
 import {remarkWikiLinks} from "./wikiLinks";
@@ -26,6 +26,8 @@ import "../../styles/preview-code.css";
 export type MarkdownPreviewProps = {path: string; text: string; onOpen: ((path: string) => void) | null};
 // Heading ids are prefixed so a heading such as "Root" cannot collide with the panel's own ids.
 const SLUG_PREFIX = "md-";
+// react-markdown drops every data: address; an image not saved yet is one.
+const urlTransform: UrlTransform = (url, key, node) => (key === "src" && node.tagName === "img" && DATA_IMAGE.test(url) ? url : defaultUrlTransform(url));
 type Opener = RefObject<((path: string) => void) | null>;
 type HastElement = NonNullable<ExtraProps["node"]>;
 
@@ -86,7 +88,7 @@ export const MarkdownPreview = ({path, text, onOpen}: MarkdownPreviewProps) => {
   // Parsing a long doc is the expensive part: kept while the text is unchanged, so re-renders
   // redraw neither the markdown nor the mermaid diagrams in it.
   const rendered = useMemo(() => (
-    <Markdown remarkPlugins={[remarkGfm, remarkWikiLinks, remarkHtmlImages]} rehypePlugins={[[rehypeSlug, {prefix: SLUG_PREFIX}]]} components={components}>{body}</Markdown>
+    <Markdown remarkPlugins={[remarkGfm, remarkWikiLinks, remarkHtmlImages]} rehypePlugins={[[rehypeSlug, {prefix: SLUG_PREFIX}]]} components={components} urlTransform={urlTransform}>{body}</Markdown>
   ), [body, components]);
   return (
     <div className="md-preview" ref={root}>

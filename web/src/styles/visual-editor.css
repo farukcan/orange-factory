@@ -107,3 +107,5 @@
 .visual-editor .milkdown .milkdown-code-block .tools .tools-button-group .preview-toggle-button { opacity: 1; }
 .visual-editor .milkdown .milkdown-code-block:has(.md-mermaid-failed) .codemirror-host { display: block !important; }
 .visual-editor .milkdown .milkdown-code-block:has(.md-mermaid-failed) .tools .tools-button-group .preview-toggle-button { visibility: hidden; }
+/* Why a pasted or dropped file was not added: in view wherever a long text is scrolled to. */
+.image-refused { position: sticky; bottom: 0; z-index: 1; background: var(--cell); }

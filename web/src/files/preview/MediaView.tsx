@@ -1,7 +1,7 @@
 import {kindByName} from "../../../../shared/files";
 import {useI18n} from "../../i18n/context";
 import type {Picture} from "../../lightbox/ImageViewer";
-import {imageSrc} from "./links";
+import {DATA_IMAGE, imageSrc} from "./links";
 import {ZoomImage} from "./ZoomImage";
 import "../../styles/preview.css"; // a decision form shows a gallery where no preview has loaded it
 
@@ -29,7 +29,7 @@ export const MediaView = ({fromPath, src, alt}: Props) => {
     case "audio":
       return <audio className="media-audio" src={url} controls preload="metadata" aria-label={alt === "" ? src : alt} />;
     default:
-      return <ZoomImage pictures={[{url, alt, name: nameOf(src)}]} index={0} />;
+      return <ZoomImage pictures={[{url, alt, name: DATA_IMAGE.test(src) ? alt : nameOf(src)}]} index={0} />;
   }
 };
 

@@ -4,6 +4,7 @@ import path from "node:path";
 import type {Nodes} from "mdast";
 import {fromMarkdown} from "mdast-util-from-markdown";
 import {MAX_ATTACHMENT_BYTES} from "../../shared/attachments.js";
+import {imageTypeOf, type ImageType} from "../../shared/images.js";
 import {splitMarkdown} from "../../shared/markdown.js";
 import {resolveNew} from "./paths.js";
 
@@ -18,17 +19,7 @@ type Extracted = ImageFile & {start: number; end: number};
 const DATA_URL = /^data:image\/(png|jpeg|webp|gif);base64,([A-Za-z0-9+/]+={0,2})$/;
 const MAX_PAYLOAD_LENGTH = Math.ceil(MAX_ATTACHMENT_BYTES / 3) * 4;
 
-type ImageType = {extension: string; matches: (bytes: Buffer) => boolean};
-
-const at = (bytes: Buffer, start: number, signature: string): boolean =>
-  bytes.subarray(start, start + signature.length).equals(Buffer.from(signature, "latin1"));
-
-const TYPES: Record<string, ImageType> = {
-  png: {extension: "png", matches: (bytes) => at(bytes, 0, "\x89PNG\r\n\x1a\n")},
-  jpeg: {extension: "jpg", matches: (bytes) => at(bytes, 0, "\xff\xd8\xff")},
-  gif: {extension: "gif", matches: (bytes) => at(bytes, 0, "GIF87a") || at(bytes, 0, "GIF89a")},
-  webp: {extension: "webp", matches: (bytes) => at(bytes, 0, "RIFF") && at(bytes, 8, "WEBP")},
-};
+const EXTENSIONS: Record<ImageType, string> = {png: "png", jpeg: "jpg", gif: "gif", webp: "webp"};
 
 /** The file a data: address holds, or null: another type, broken, over the limit, or not what it says it is. */
 const imageFile = (url: string): ImageFile | null => {
@@ -38,12 +29,11 @@ const imageFile = (url: string): ImageFile | null => {
   }
   const [, type, data] = match;
   const bytes = Buffer.from(data, "base64");
-  const {extension, matches} = TYPES[type];
   // Buffer skips what is not base64 instead of refusing it.
-  if (bytes.length > MAX_ATTACHMENT_BYTES || bytes.toString("base64") !== data || !matches(bytes)) {
+  if (bytes.length > MAX_ATTACHMENT_BYTES || bytes.toString("base64") !== data || imageTypeOf(bytes) !== type) {
     return null;
   }
-  return {name: `${createHash("sha256").update(bytes).digest("hex").slice(0, 16)}.${extension}`, bytes};
+  return {name: `${createHash("sha256").update(bytes).digest("hex").slice(0, 16)}.${EXTENSIONS[type as ImageType]}`, bytes};
 };
 
 /** Where each image to extract has its address in `body`, in document order. */

@@ -41,7 +41,7 @@ const upload = async (file: File): Promise<string> => {
 };
 
 /** A file dropped beside the box would open in the tab and take the draft with it. */
-const useNoStrayDrops = (): void => useEffect(() => {
+export const useNoStrayDrops = (): void => useEffect(() => {
   const refuse = (event: globalThis.DragEvent): void => {
     if (!event.defaultPrevented && hasFiles(event.dataTransfer)) {
       event.preventDefault();

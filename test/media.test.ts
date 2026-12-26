@@ -20,6 +20,8 @@ describe("imageSrc", () => {
     expect(imageSrc("docs/hd/HD-001.md", "../../../x.png")).toBeNull();
     expect(imageSrc("", "https://cdn.example.com/a.png")).toBe("https://cdn.example.com/a.png");
     expect(imageSrc("", "javascript:alert(1)")).toBeNull();
-    expect(imageSrc("", "data:image/png;base64,AAAA")).toBeNull();
+    expect(imageSrc("", "data:image/png;base64,AAAA")).toBe("data:image/png;base64,AAAA");
+    expect(imageSrc("", "data:image/svg+xml;base64,AAAA")).toBeNull();
+    expect(imageSrc("", "data:text/html;base64,AAAA")).toBeNull();
   });
 });

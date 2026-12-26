@@ -10,12 +10,13 @@ import {placeholder} from "@milkdown/crepe/feature/placeholder";
 import {table} from "@milkdown/crepe/feature/table";
 import {toolbar} from "@milkdown/crepe/feature/toolbar";
 import {editorViewOptionsCtx} from "@milkdown/kit/core";
-import {uploadConfig} from "@milkdown/kit/plugin/upload";
+import {uploadPlugin} from "@milkdown/kit/plugin/upload";
 import {imageSrc} from "../preview/links";
 import {cardLinksPlugin, type CardLinkOptions} from "./card-links";
 import {CODE_LANGUAGES, CODE_THEME} from "./code-highlight";
 import {codeWithoutEscapes, escapedDollarMark} from "./escaped-dollar";
 import {codeBlockWithMeta, keepReferences} from "./markdown-syntax";
+import {imageHandlers, type ImageMessages} from "./images";
 import {mathEscapes} from "./math-escapes";
 import {mediaViews, type MediaOff} from "./media-view";
 import {mermaidView, type MermaidFailed} from "./mermaid-view";
@@ -34,6 +35,7 @@ export type BuilderOptions = {
   mermaidFailed: MermaidFailed;
   menuLabel: () => string;
   cardLinks: CardLinkOptions;
+  images: ImageMessages;
 };
 
 /** How far down the block handle moves from where Crepe puts it, to be on the block's first line. */
@@ -46,7 +48,7 @@ const handleShift = (type: string, el: HTMLElement): number => {
   return ["table", "code_block"].includes(type) ? 6 : 0;
 };
 
-export const visualBuilder = ({root, path, markdown, labelledBy, locale, mediaOff, mermaidFailed, menuLabel, cardLinks}: BuilderOptions): CrepeBuilder => {
+export const visualBuilder = ({root, path, markdown, labelledBy, locale, mediaOff, mermaidFailed, menuLabel, cardLinks, images}: BuilderOptions): CrepeBuilder => {
   const builder = new CrepeBuilder({root, defaultValue: markdown, preserveSource: true, tabIndent: false, ariaLabelledBy: labelledBy, locale})
     .addFeature(codeMirror, {
       languages: CODE_LANGUAGES, theme: CODE_THEME,
@@ -69,8 +71,8 @@ export const visualBuilder = ({root, path, markdown, labelledBy, locale, mediaOf
     .config(keepReferences)
     // The caret stays clear of the bars over the text (5: ProseMirror's own margin).
     .config((ctx) => ctx.update(editorViewOptionsCtx, (options) => ({...options, scrollThreshold: scrollSides(root, 0), scrollMargin: scrollSides(root, 5)})))
-    // No media upload: Crepe would write a blob: address into the file, dead once the page closes.
-    .config((ctx) => ctx.update(uploadConfig.key, (config) => ({...config, uploader: async () => []})))
+    // As editor props they come before the plugins: the clipboard's would paste a copied file's name, or the HTML beside it.
+    .config((ctx) => ctx.update(editorViewOptionsCtx, (options) => ({...options, ...imageHandlers(images)})))
     .use(mathEscapes)
     .use(escapedDollarMark)
     .use(codeWithoutEscapes)
@@ -78,5 +80,7 @@ export const visualBuilder = ({root, path, markdown, labelledBy, locale, mediaOf
     .use(mermaidView(mermaidFailed))
     .use(mediaViews(path, mediaOff))
     .use(cardLinksPlugin(cardLinks));
+  // It takes every drop that carries a file, so also a drag of an image within the editor, which is a move.
+  void builder.editor.remove(uploadPlugin);
   return builder;
 };

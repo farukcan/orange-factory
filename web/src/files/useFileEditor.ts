@@ -34,6 +34,9 @@ export type FileEditor = HeldEdits & {
   dismissConflict: () => void;
 };
 
+/** The buffer after a save of `sent` wrote `written`: the server's text, unless it was edited during the save. */
+export const textAfterSave = (current: string, sent: string, written: string): string => (current === sent ? written : current);
+
 const isConflict = (failure: unknown): failure is ApiError =>
   failure instanceof ApiError && failure.status === 409 && typeof failure.body === "object" && failure.body !== null && "reason" in failure.body;
 
@@ -125,8 +128,10 @@ export const useFileEditor = (path: string): FileEditor => {
           return; // the visual editor's edits came to nothing (an empty paragraph)
         }
         const result = await putJson<SaveFileResult>("/api/files/file", {path, text: full, baseVersion: view.version});
-        setView({...view, version: result.version, modifiedAt: result.modifiedAt, text: full});
-        setSaved(full);
+        // The server's text: it wrote base64 images as files. The visual editor is left as it is (cursor, undo).
+        setView({...view, version: result.version, modifiedAt: result.modifiedAt, text: result.text});
+        setSaved(result.text);
+        setText((current) => textAfterSave(current, full, result.text));
         setNotice(t.saved(result.backupId));
       } else {
         const result = await postJson<SaveFileResult>("/api/files/restore", {path, backupId: action.backupId, baseVersion: view.version});

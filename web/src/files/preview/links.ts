@@ -10,6 +10,8 @@ export type LinkTarget =
   | {kind: "file"; path: string}
   | {kind: "external"; href: string};
 
+/** An image inside the text itself: what the editor holds until a save writes it as a file (MD-035). */
+export const DATA_IMAGE = /^data:image\/(png|jpeg|webp|gif);base64,/i;
 const SCHEME = /^[a-z][a-z0-9+.-]*:/i;
 
 // A "%" that starts no valid escape is a literal "%", as the browser itself reads it.
@@ -45,10 +47,13 @@ export const linkTarget = (fromPath: string, href: string): LinkTarget => {
 };
 
 /**
- * A media URL: http(s) as written, a project file through the panel's /files route; null above the project or for
- * another scheme (card fields skip react-markdown's URL filter, and agents write them).
+ * A media URL: http(s) or a `DATA_IMAGE` as written, a project file through the panel's /files route; null above the
+ * project or for another scheme (card fields skip react-markdown's URL filter, and agents write them).
  */
 export const imageSrc = (fromPath: string, src: string): string | null => {
+  if (DATA_IMAGE.test(src)) {
+    return src;
+  }
   const target = linkTarget(fromPath, src);
   if (target.kind === "external") {
     return /^(https?:)?\/\//i.test(target.href) ? target.href : null;
