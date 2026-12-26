@@ -3,14 +3,17 @@ import {imageBlockConfig} from "@milkdown/kit/component/image-block";
 import {inlineImageConfig} from "@milkdown/kit/component/image-inline";
 import {Selection} from "@milkdown/kit/prose/state";
 import type {NodeView, NodeViewConstructor} from "@milkdown/kit/prose/view";
+import {fileButton} from "./file-button";
+import {addImages, type ImageMessages} from "./images";
 
 /**
  * The box that asks a new image for its address, in place of Crepe's: that one previews the address on every
  * key, and so sends a request for each half of it. Nothing is fetched here; Enter or the button sets the
- * address, and the image is then drawn; so does taking the editor's text (`setTypedAddresses`). Crepe's class
- * names, icons and texts.
+ * address, and the image is then drawn; so does taking the editor's text (`setTypedAddresses`). A file picked
+ * with the box's other button goes in as a pasted one does. Crepe's class names, icons and texts.
+ * Past 100 lines on purpose: the box and what reads the boxes' typed addresses share its markup.
  */
-export const addressInput = (ctx: Ctx, inline: boolean): NodeViewConstructor => (node, view, getPos): NodeView => {
+export const addressInput = (ctx: Ctx, inline: boolean, images: ImageMessages): NodeViewConstructor => (node, view, getPos): NodeView => {
   const block = ctx.get(imageBlockConfig.key);
   const {imageIcon, confirmButton, uploadPlaceholderText} = inline ? ctx.get(inlineImageConfig.key) : block;
   const dom = document.createElement(inline ? "span" : "div");
@@ -34,21 +37,33 @@ export const addressInput = (ctx: Ctx, inline: boolean): NodeViewConstructor => 
   confirm.setAttribute("aria-label", block.confirmButton ?? ""); // the inline button is only an icon
   confirm.style.display = "none";
 
-  const setAddress = (): void => {
+  /** Gives the box's node these attributes, which draws the image in its place; false when the box is gone. */
+  const fill = (attrs: {src: string; alt?: string}): boolean => {
     const pos = getPos();
-    if (pos !== undefined && input.value !== "") {
-      const focused = dom.contains(document.activeElement);
-      const tr = view.state.tr.setNodeAttribute(pos, "src", input.value);
-      if (focused) {
-        // In text, never on a next image: a key typed there would replace it.
-        tr.setSelection(Selection.findFrom(tr.doc.resolve(pos + node.nodeSize), 1, true) ?? tr.selection);
-      }
-      view.dispatch(tr);
-      if (focused) {
-        view.focus(); // the box is gone and the focus with it: ⌘S would no longer reach the editor
-      }
+    if (pos === undefined) {
+      return false;
+    }
+    const focused = dom.contains(document.activeElement);
+    const tr = view.state.tr;
+    Object.entries(attrs).forEach(([name, value]) => tr.setNodeAttribute(pos, name, value));
+    if (focused) {
+      // In text, never on a next image: a key typed there would replace it.
+      tr.setSelection(Selection.findFrom(tr.doc.resolve(pos + node.nodeSize), 1, true) ?? tr.selection);
+    }
+    view.dispatch(tr);
+    if (focused) {
+      view.focus(); // the box is gone and the focus with it: ⌘S would no longer reach the editor
+    }
+    return true;
+  };
+  const setAddress = (): void => {
+    if (input.value !== "") {
+      fill({src: input.value});
     }
   };
+  const file = fileButton(images.choose(), (picked) => {
+    addImages(view, {files: [picked], folders: []}, false, images, ([image]) => (fill(image) ? 1 : 0));
+  });
   input.addEventListener("input", () => {
     confirm.style.display = input.value === "" ? "none" : "";
   });
@@ -66,7 +81,7 @@ export const addressInput = (ctx: Ctx, inline: boolean): NodeViewConstructor => 
   });
   confirm.addEventListener("click", setAddress);
   field.append(input);
-  box.append(icon, field, confirm);
+  box.append(icon, field, confirm, ...file);
   dom.append(box);
   return {
     dom,

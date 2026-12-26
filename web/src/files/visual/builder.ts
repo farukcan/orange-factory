@@ -78,7 +78,7 @@ export const visualBuilder = ({root, path, markdown, labelledBy, locale, mediaOf
     .use(codeWithoutEscapes)
     .use(codeBlockWithMeta)
     .use(mermaidView(mermaidFailed))
-    .use(mediaViews(path, mediaOff))
+    .use(mediaViews(path, mediaOff, images))
     .use(cardLinksPlugin(cardLinks));
   // It takes every drop that carries a file, so also a drag of an image within the editor, which is a move.
   void builder.editor.remove(uploadPlugin);

@@ -92,6 +92,7 @@ export const en: Dict = {
   mermaidDrawing: "drawing diagram…",
   mermaidSource: "source",
   mediaOff: (what) => `[media: ${what} · outside the project or not http(s)]`,
+  chooseImage: "Choose file",
   screenshot: "Screenshot",
   imagesAdded: (count) => `${count === 1 ? "Image" : `${count} images`} added. Saving writes ${count === 1 ? "it" : "them"} to a file.`,
   imageTooBig: (name, limit) => `${name} not added: larger than ${limit}.`,

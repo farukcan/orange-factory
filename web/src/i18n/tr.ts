@@ -160,6 +160,7 @@ export const tr = {
   mermaidDrawing: "diyagram çiziliyor…",
   mermaidSource: "kaynak",
   mediaOff: (what: string): string => `[medya: ${what} · proje dışında ya da http(s) değil]`,
+  chooseImage: "Dosya seç",
   screenshot: "Ekran görüntüsü",
   imagesAdded: (count: number): string => `${count === 1 ? "Görsel" : `${count} görsel`} eklendi. Kaydedince dosyaya yazılır.`,
   imageTooBig: (name: string, limit: string): string => `${name} eklenmedi: ${limit}'tan büyük.`,

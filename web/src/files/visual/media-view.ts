@@ -6,6 +6,7 @@ import {$view} from "@milkdown/kit/utils";
 import {kindByName} from "../../../../shared/files";
 import {imageSrc} from "../preview/links";
 import {addressInput} from "./address-input";
+import type {ImageMessages} from "./images";
 
 /**
  * What Crepe's image view cannot show, by the preview's rules (MediaView): video and sound get a
@@ -35,12 +36,12 @@ const mediaElement = (path: string, src: string, alt: string, mediaOff: MediaOff
   return player;
 };
 
-const viewFor = (schema: typeof imageBlockSchema | typeof imageSchema, path: string, mediaOff: MediaOff) =>
+const viewFor = (schema: typeof imageBlockSchema | typeof imageSchema, path: string, mediaOff: MediaOff, images: ImageMessages) =>
   $view(schema.node, (ctx): NodeViewConstructor => {
     const view: NodeViewConstructor = (node, ...rest): NodeView => {
       const {src, alt} = node.attrs as {src: string; alt: string | null};
       if (src === "") {
-        return addressInput(ctx, schema === imageSchema)(node, ...rest);
+        return addressInput(ctx, schema === imageSchema, images)(node, ...rest);
       }
       const dom = mediaElement(path, src, alt ?? "", mediaOff);
       if (dom === null) {
@@ -63,4 +64,5 @@ const viewFor = (schema: typeof imageBlockSchema | typeof imageSchema, path: str
   });
 
 /** Used after Crepe's image feature: of two views for a node the later one counts. */
-export const mediaViews = (path: string, mediaOff: MediaOff) => [viewFor(imageBlockSchema, path, mediaOff), viewFor(imageSchema, path, mediaOff)];
+export const mediaViews = (path: string, mediaOff: MediaOff, images: ImageMessages) =>
+  [viewFor(imageBlockSchema, path, mediaOff, images), viewFor(imageSchema, path, mediaOff, images)];

@@ -9,13 +9,14 @@ import {messageOf} from "../../api";
 import {isOnlyNames, pickedFrom, type Picked} from "../../session/picked-files";
 
 /**
- * Images pasted or dropped into the visual editor (MD-036): held in the document as base64, written as
+ * Images pasted, dropped or picked into the visual editor (MD-036): held in the document as base64, written as
  * files by the save. Past 100 lines on purpose: one path from the event to the document.
  */
 
 export type Refusal = "type" | "size";
 
 export type ImageMessages = {
+  choose: () => string; // the label of an empty box's file button
   unnamed: () => string; // the alt text of a pasted picture that has no name of its own
   refused: (name: string, why: Refusal) => string;
   report: (added: number, refused: string[]) => void;
@@ -75,7 +76,7 @@ export const dropSelection = (doc: Node, pos: number): Selection => {
   return $pos.parent.canReplaceWith($pos.index(), $pos.index(), block) ? new GapCursor($pos) : Selection.near($pos);
 };
 
-const addImages = async (view: EditorView, {files, folders}: Picked, pasted: boolean, messages: ImageMessages): Promise<void> => {
+const readAndInsert = async (view: EditorView, {files, folders}: Picked, pasted: boolean, messages: ImageMessages, insert: (images: NewImage[]) => number): Promise<void> => {
   const read = await Promise.all(files.map(async (file) => ({file, result: await readImage(file)})));
   if (view.isDestroyed) {
     return;
@@ -83,20 +84,23 @@ const addImages = async (view: EditorView, {files, folders}: Picked, pasted: boo
   // A clipboard picture without a name comes as "image.png".
   const images = read.flatMap(({file, result}) => ("src" in result
     ? [{src: result.src, alt: pasted && /^image\.[a-z]+$/i.test(file.name) ? messages.unnamed() : file.name}] : []));
-  if (images.length > 0) {
-    view.dispatch(withImages(view.state, images));
-  }
-  messages.report(images.length, [
+  messages.report(images.length > 0 ? insert(images) : 0, [
     ...folders.map((name) => messages.refused(name, "type")),
     ...read.flatMap(({file, result}) => ("refused" in result ? [messages.refused(file.name, result.refused)] : [])),
   ]);
 };
 
+/** The one way an image file gets into the document. `insert` puts the accepted ones in and says how many it did. */
+export const addImages = (view: EditorView, picked: Picked, pasted: boolean, messages: ImageMessages, insert: (images: NewImage[]) => number): void => {
+  readAndInsert(view, picked, pasted, messages, insert).catch((error: unknown) => messages.report(0, [messageOf(error)]));
+};
+
 /** ProseMirror's paste and drop props. What brings no file is left to the editor. */
 export const imageHandlers = (messages: ImageMessages) => {
-  const add = (view: EditorView, picked: Picked, pasted: boolean): void => {
-    addImages(view, picked, pasted, messages).catch((error: unknown) => messages.report(0, [messageOf(error)]));
-  };
+  const add = (view: EditorView, picked: Picked, pasted: boolean): void => addImages(view, picked, pasted, messages, (images) => {
+    view.dispatch(withImages(view.state, images));
+    return images.length;
+  });
   return {
     handlePaste: (view: EditorView, event: ClipboardEvent): boolean => {
       const data = event.clipboardData;

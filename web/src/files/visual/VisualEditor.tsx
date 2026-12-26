@@ -86,6 +86,7 @@ export const VisualEditor = ({path, initial, eol, onDirty, ref}: VisualEditorPro
         },
       },
       images: {
+        choose: () => latest.current.t.chooseImage,
         unnamed: () => latest.current.t.screenshot,
         refused: (name, why) => (why === "size" ? latest.current.t.imageTooBig(name, bytes(MAX_ATTACHMENT_BYTES)) : latest.current.t.imageWrongType(name)),
         report: (added, refused) => setReport(({count}) => ({count: count + 1, added, refused})),

@@ -44,7 +44,7 @@ afterEach(async () => {
 
 const opened = async (markdown: string): Promise<CrepeBuilder> => {
   open = visualBuilder({root: {} as BuilderOptions["root"], path: "a.md", markdown, labelledBy: "x", locale: {}, mediaOff: String, mermaidFailed: String, menuLabel: () => "x",
-    cardLinks: {hint: () => "hint", onOpen: () => undefined}, images: {unnamed: () => "x", refused: String, report: () => undefined}});
+    cardLinks: {hint: () => "hint", onOpen: () => undefined}, images: {choose: () => "Choose", unnamed: () => "x", refused: String, report: () => undefined}});
   open.editor.enableView(false);
   await open.create();
   return open;
@@ -157,7 +157,7 @@ const transfer = (files: File[], text: string): DataTransfer => ({
 }) as unknown as DataTransfer;
 
 describe("imageHandlers", () => {
-  const handlers = imageHandlers({unnamed: () => "Screenshot", refused: (name, why) => `${name}:${why}`, report: () => undefined});
+  const handlers = imageHandlers({choose: () => "Choose", unnamed: () => "Screenshot", refused: (name, why) => `${name}:${why}`, report: () => undefined});
   const viewOf = async (dragging: boolean): Promise<EditorView> => ({
     state: (await opened("Text\n")).editor.ctx.get(editorStateCtx), dragging: dragging ? {} : null, isDestroyed: false, dispatch: () => undefined,
   }) as unknown as EditorView;

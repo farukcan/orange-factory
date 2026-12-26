@@ -50,7 +50,7 @@ afterEach(async () => {
 const opened = async (core: string): Promise<CrepeBuilder> => {
   open = visualBuilder({root: {} as BuilderOptions["root"], path: "docs/a.md", markdown: core, labelledBy: "x", locale: {}, mediaOff: String, mermaidFailed: String, menuLabel: () => "x",
     cardLinks: {hint: () => "hint", onOpen: () => undefined},
-    images: {unnamed: () => "x", refused: String, report: () => undefined}});
+    images: {choose: () => "Choose", unnamed: () => "x", refused: String, report: () => undefined}});
   open.editor.enableView(false);
   await open.create();
   return open;

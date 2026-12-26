@@ -188,11 +188,12 @@ yenisini ekle, kartları taşı, eskisini sil.
   ogg / flac / aac) oynatıcısı olur. Yol dosyaya göre, baştaki `/` proje köküne göre; http(s) URL olduğu gibi,
   başka şema (javascript:, data:) gösterilmez; yalnız görsel olarak `data:image/{png,jpeg,webp,gif};base64` gösterilir. HTML `<img>` etiketi de böyle gösterilir
   (yalnız `src` ve `alt`); başka ham HTML metin kalır. Görsele tıklamak onu görüntüleyicide açar.
-- **Editöre görsel ekleme** ([[MD-036]], `web/src/files/visual/images.ts`): Editör modunda yapıştırılan ya da sürüklenen
+- **Editöre görsel ekleme** ([[MD-036]], `web/src/files/visual/images.ts`): Editör modunda yapıştırılan, sürüklenen ya da seçilen
   PNG, JPEG, WebP, GIF (en çok 10 MB; tür ilk baytlardan) imlece ya da bırakılan yere girer, alt metni dosya adı, panodan
   gelen adsız görselde "Ekran görüntüsü"; tablo hücresinde satır içi. Kaydet'e dek belgede base64 kalır. Panoda dosyanın
   yanında metin varsa (Word, Excel) metin yapışır; yalnız dosya adıysa ya da metin yoksa görsel. Editör içi sürükleme
-  taşımadır. Reddedilen dosya editörün altında nedeniyle yazılır. Editör açıkken dışına bırakılan dosya sekmede açılmaz.
+  taşımadır. `/` → Görsel kutusundaki "Dosya seç" tek dosyayı aynı yoldan kutunun yerine koyar (alt metni dosya adı);
+  vazgeçince kutu ve yazılmış adres kalır. Reddedilen dosya editörün altında nedeniyle yazılır. Editör açıkken dışına bırakılan dosya sekmede açılmaz.
   Kayıttan sonra editöre dokunulmaz (imleç, undo kalır); metin server'ın döndürdüğü olur.
 - **Base64 görseller** ([[MD-035]], `server/files/images.ts`): panelden `.md` / `.markdown` kaydı (`PUT /api/files/file`) ve yeni kart,
   gövdedeki `data:image/{png,jpeg,webp,gif};base64` görsellerini (GFM dipnot metnindekiler dahil) ve `[x]: data:…` tanımlarını markdown'ın yanındaki
