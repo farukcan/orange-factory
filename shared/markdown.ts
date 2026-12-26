@@ -29,6 +29,8 @@ export const splitMarkdown = (text: string): SplitMarkdown => {
   }
 };
 
+export const isMarkdown = (path: string): boolean => /\.(md|markdown)$/i.test(path);
+
 /** The line ending `text` uses, read from its first line; LF when it has no line break. */
 export const eolOf = (text: string): string => /\r?\n/.exec(text)?.[0] ?? "\n";
 

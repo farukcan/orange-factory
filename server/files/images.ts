@@ -3,9 +3,11 @@ import {link, mkdir, unlink, writeFile} from "node:fs/promises";
 import path from "node:path";
 import type {Nodes} from "mdast";
 import {fromMarkdown} from "mdast-util-from-markdown";
+import {gfmFootnoteFromMarkdown} from "mdast-util-gfm-footnote";
+import {gfmFootnote} from "micromark-extension-gfm-footnote";
 import {MAX_ATTACHMENT_BYTES} from "../../shared/attachments.js";
 import {imageTypeOf, type ImageType} from "../../shared/images.js";
-import {splitMarkdown} from "../../shared/markdown.js";
+import {isMarkdown, splitMarkdown} from "../../shared/markdown.js";
 import {resolveNew} from "./paths.js";
 
 /**
@@ -67,14 +69,14 @@ const writeImage = async (folder: string, {name, bytes}: ImageFile): Promise<voi
 
 /** `text` of the markdown file `rel` with its images written out; throws, before the text is used, if one cannot be. */
 export const extractImages = async (rel: string, text: string): Promise<string> => {
-  if (!rel.toLowerCase().endsWith(".md") || !text.includes("data:image")) {
+  if (!isMarkdown(rel) || !text.includes("data:image")) {
     return text;
   }
   // The parser drops a byte order mark, and with it its offsets would be off by one.
   const unmarked = text.startsWith("\uFEFF") ? text.slice(1) : text;
   const {body} = splitMarkdown(unmarked);
-  // shortcut: CommonMark only, so an image inside a GFM footnote stays base64; add the GFM extension if that shows up.
-  const images = imagesIn(fromMarkdown(body), body);
+  // GFM footnotes: CommonMark alone does not see an image in a footnote's text.
+  const images = imagesIn(fromMarkdown(body, {extensions: [gfmFootnote()], mdastExtensions: [gfmFootnoteFromMarkdown()]}), body);
   if (images.length === 0) {
     return text;
   }

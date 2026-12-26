@@ -194,8 +194,8 @@ yenisini ekle, kartları taşı, eskisini sil.
   yanında metin varsa (Word, Excel) metin yapışır; yalnız dosya adıysa ya da metin yoksa görsel. Editör içi sürükleme
   taşımadır. Reddedilen dosya editörün altında nedeniyle yazılır. Editör açıkken dışına bırakılan dosya sekmede açılmaz.
   Kayıttan sonra editöre dokunulmaz (imleç, undo kalır); metin server'ın döndürdüğü olur.
-- **Base64 görseller** ([[MD-035]], `server/files/images.ts`): panelden `.md` kaydı (`PUT /api/files/file`) ve yeni kart,
-  gövdedeki `data:image/{png,jpeg,webp,gif};base64` görsellerini ve `[x]: data:…` tanımlarını markdown'ın yanındaki
+- **Base64 görseller** ([[MD-035]], `server/files/images.ts`): panelden `.md` / `.markdown` kaydı (`PUT /api/files/file`) ve yeni kart,
+  gövdedeki `data:image/{png,jpeg,webp,gif};base64` görsellerini (GFM dipnot metnindekiler dahil) ve `[x]: data:…` tanımlarını markdown'ın yanındaki
   `assets/<sha256'nın ilk 16 hanesi>.<uzantı>` dosyasına yazar, adresi bu göreli yolla değiştirir. Uzantı ilk baytlardan
   gelir. Frontmatter, kod, HTML `<img>`, SVG, bozuk, türü yanlış ya da 10 MB'tan büyük veri bayt bayt kalır. Sıra: sürüm
   kontrolü → görseller (var olan dosyanın üstüne yazılmaz) → yedek → markdown; görsel yazılamazsa kayıt hata verir,

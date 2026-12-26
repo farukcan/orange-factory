@@ -3,8 +3,6 @@
 export type MarkdownMode = "visual" | "preview" | "source";
 export type ModePlace = "document" | "new-card";
 
-export const isMarkdown = (path: string): boolean => /\.(md|markdown)$/i.test(path);
-
 // Agents and skills are prompts: no visual editor (STORY-008). "~/" names only user-level ones.
 const AGENT_OR_SKILL = /^~\/|(^|\/)\.claude\/(agents|skills)\//;
 

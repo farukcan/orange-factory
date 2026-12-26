@@ -64,13 +64,26 @@ describe("base64 images on save", () => {
     expect(await assetsOf(rel)).toHaveLength(4);
   });
 
+  it("writes images of a .markdown file and of footnote definitions", async () => {
+    const png = url("png", PNG);
+    const text = `a[^1] b[^2]\n\n[^1]: ![a](${png})\n\n[^2]: text\n\n    ![b](${png})\n`;
+    for (const name of ["a.markdown", "a.md"]) {
+      const rel = `${DIR}/${name.replace(".", "-")}/${name}`;
+      await mkdir(path.dirname(rel), {recursive: true});
+      await writeFile(rel, "");
+      expect((await save(rel, text)).status).toBe(200);
+      expect(await readFile(rel, "utf8")).toBe(text.replaceAll(png, nameOf(PNG, "png")));
+      expect(await assetsOf(rel)).toHaveLength(1);
+    }
+  });
+
   // Megabytes of base64 go through the parser: past vitest's 5 s when the whole suite runs.
   it("leaves everything else byte for byte", {timeout: 30_000}, async () => {
     const png = url("png", PNG);
     const big = url("png", Buffer.concat([PNG, Buffer.alloc(10 * 1024 * 1024)]));
     const text = `---\nimage: "![a](${png})"\n---\n\`![b](${png})\`\n\n\`\`\`md\n![c](${png})\n\`\`\`\n\n    ![d](${png})\n\n`
       + `<img src="${png}">\n\n![svg](data:image/svg+xml;base64,PHN2Zy8+) ![lie](${url("jpeg", PNG)}) ![broken](data:image/png;base64,iVBO=Rw) `
-      + `![big](${big}) [link](${png}) data:image\n`;
+      + `![big](${big}) [link](${png}) data:image\n\nx[^1]\n\n[^1]: \`![e](${png})\`\n\n        ![f](${png})\n`;
     const rel = await fresh("others", "");
     expect((await save(rel, text)).status).toBe(200);
     expect(await readFile(rel, "utf8")).toBe(text);

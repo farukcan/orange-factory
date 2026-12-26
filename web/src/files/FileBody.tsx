@@ -1,11 +1,11 @@
 import {useRef} from "react";
-import {eolOf} from "../../../shared/markdown";
+import {eolOf, isMarkdown} from "../../../shared/markdown";
 import {Empty, Loading} from "../components/ui";
 import {useI18n} from "../i18n/context";
 import {ZoomButton} from "../lightbox/ZoomButton";
 import type {EditorReveal} from "./CodeEditor";
 import {LazyEditor} from "./LazyEditor";
-import {isMarkdown, type MarkdownMode} from "./markdown-mode";
+import type {MarkdownMode} from "./markdown-mode";
 import {LazyPreview} from "./preview/LazyPreview";
 import type {FileEditor} from "./useFileEditor";
 import {useSaveKey} from "./useSaveKey";

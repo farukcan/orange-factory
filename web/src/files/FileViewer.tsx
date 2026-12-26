@@ -1,5 +1,6 @@
 import {useEffect, useState} from "react";
 import type {FileKind} from "../../../shared/files";
+import {isMarkdown} from "../../../shared/markdown";
 import {useCards} from "../cards/CardsContext";
 import {Dialog} from "../components/Dialog";
 import {ErrorLine, Loading} from "../components/ui";
@@ -11,7 +12,7 @@ import type {EditorReveal} from "./CodeEditor";
 import {FileBody} from "./FileBody";
 import {FileHead} from "./FileHead";
 import {HistoryList} from "./HistoryList";
-import {isMarkdown, openingMode, rememberMode, type MarkdownMode} from "./markdown-mode";
+import {openingMode, rememberMode, type MarkdownMode} from "./markdown-mode";
 import {ModeToggle} from "./preview/ModeToggle";
 import {useFileEditor} from "./useFileEditor";
 
