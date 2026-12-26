@@ -34,8 +34,8 @@ const lastAgent = async (cardId: string): Promise<string | null> =>
     .sort((a, b) => a.firstSeenAt.localeCompare(b.firstSeenAt)).at(-1)?.agent ?? null;
 
 /**
- * `caller`: the agent's session the command was run in, null for the human. One an agent started is refused, so agents
- * cannot start each other without end (HD-017): a brake against accidents, not a security boundary.
+ * `caller`: the agent's session the command was run in, null for the human. One an agent started is refused, its chain's
+ * sessions too, so agents cannot start each other without end (HD-017, HD-021): a brake against accidents, not a security boundary.
  */
 export const startDefault = async (cardId: string, account: string | null, caller: string | null, panelUrl: string): Promise<StartedWork> => {
   if (caller !== null && isAgentStarted(caller)) {

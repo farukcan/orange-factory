@@ -54,6 +54,7 @@ const {createApp} = await import("../server/app");
 const {accountName, workStartCommand} = await import("../server/commands/work-start");
 const {PANELS_DIR, registerPanel} = await import("../server/panels");
 const {livePanelSessions, stopSession} = await import("../server/sessions/manager");
+const {isAgentStarted} = await import("../server/sessions/source");
 
 const freePort = async (): Promise<number> => {
   const probe = createServer().listen(0, "127.0.0.1");
@@ -254,27 +255,38 @@ it("refuses an agent whose session it cannot tell", async () => {
   expect(logged()).toEqual([]);
 });
 
-it("goes on to the next stage by itself after the human's start, not after an agent's", {timeout: 20_000}, async () => {
+it("goes on to the next stage by itself, and after an agent's start no session of the chain may start work", {timeout: 30_000}, async () => {
   const index = path.join(root, "job/index.yaml");
   const flow = readFileSync(index, "utf8");
-  writeFileSync(index, flow.replace("agents: {doing: dev}", "agents: {doing: dev, review: dev}, auto: [review]"));
-  const toReview = (): void => writeFileSync(card, todo.replace("todo", "review"));
+  writeFileSync(index, flow.replace("agents: {doing: dev}", "agents: {doing: dev, review: dev}, auto: [doing, review]"));
+  const inStage = (stage: string): void => writeFileSync(card, todo.replace("todo", stage));
+  const nextStarts = async (count: number): Promise<void> => vi.waitFor(() => expect(logged()).toHaveLength(count), {timeout: 10_000});
+  const ids = (): string[] => logged().map(({id}) => String(id));
   await tellLanguage(await openPanel(), "tr");
   asAgent(CALLER);
   expect(await workStartCommand("JOB-001", null)).toBe(0);
-  toReview();
-  // Past the 2 s the panel waits after a turn before it looks at the card.
+  inStage("review");
+  await nextStarts(2);
+  const text = readFileSync(card, "utf8");
+  asAgent(ids()[1]);
+  expect(await workStartCommand("JOB-001", null)).toBe(1);
+  expect(err.at(-1)).toContain(`an agent started this session (${ids()[1]}), so it may not start other work`);
+  expect(readFileSync(card, "utf8")).toBe(text);
+  // Sent back by the reviewing agent: the chain has had `doing`. Past the 2 s the panel waits after a turn before it looks at the card.
+  inStage("doing");
   await sleep(3000);
-  expect(logged()).toHaveLength(1);
+  expect(logged()).toHaveLength(2);
   livePanelSessions().forEach((state) => stopSession(state.sessionId));
   await vi.waitFor(() => expect(livePanelSessions()).toEqual([]));
   delete process.env.CLAUDECODE;
   writeFileSync(card, todo);
   expect(await workStartCommand("JOB-001", null)).toBe(0);
   expect(readFileSync(card, "utf8")).not.toContain("started by an agent");
-  toReview();
-  await vi.waitFor(() => expect(logged()).toHaveLength(3), {timeout: 10_000});
+  inStage("review");
+  await nextStarts(4);
+  expect(ids().map(isAgentStarted)).toEqual([true, true, false, false]);
   // The panel is Turkish; the automatic flow still writes English.
-  expect(logged().map(({text}) => String(text).split(":")[0])).toEqual([...Array(2).fill("JOB-001 kartındaki işi yap"), "Do the work on card JOB-001"]);
+  expect(logged().map(({text: message}) => String(message).split(":")[0]))
+    .toEqual(["JOB-001 kartındaki işi yap", "Do the work on card JOB-001", "JOB-001 kartındaki işi yap", "Do the work on card JOB-001"]);
   writeFileSync(index, flow);
 });

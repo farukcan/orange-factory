@@ -386,7 +386,8 @@ flowchart LR
   Model agent'ın worktree'deki dosyasından, orada yoksa zinciri başlatan oturumdan gelir, bir önceki aşamadan değil (MD-031).
   Agent'ı worktree'de de `~/.claude/agents`'ta da bulunamayan aşama başlamaz (Claude Code onu sessizce varsayılan agent'la çalıştırırdı).
   Zincir insanın son "Başlat" / "Geri gönder"inden başlar ve her aşama zincirde en çok bir kez başlar
-  (`doing → review → doing`'de ikinci `doing` insanı bekler). Elle düzenleme, ana klasör, agent'ın `work start`'ı (HD-017), hatalı ya da
+  (`doing → review → doing`'de ikinci `doing` insanı bekler). Agent'ın `work start`'ı da zincir açar; o zincirdeki
+  oturumların hiçbiri başka iş başlatamaz (HD-021). Elle düzenleme, ana klasör, hatalı ya da
   durdurulan tur ve panelin yeniden açılması hiçbir şey başlatmaz (zincirler bellektedir). Merge hiç otomatik değildir.
 - **Kanban'da `auto` aşamaya taşıma** (HD-014; sürükleme ve Alt+←/→; `MoveStartDialog`): modal Başlat'ın alanlarını hedef
   aşamanın agent'ı ve `by_agent` cümlesiyle gösterir. "Taşı ve çalıştır" oturum açıldıktan sonra kartı o aşamaya yazar
@@ -711,8 +712,9 @@ kullanılır; buradaki pin güncellemeleri ancak bir sonraki release commit'i ç
 - Exit 1, nedeni stderr'de: panel kapalı; aynı projede birden çok panel açık (portlarıyla); panele ulaşılamıyor (sandbox izin
   vermiyor ya da port yanıtsız); panelin kendi reddi.
 - Agent çağırınca (`CLAUDECODE`) istek onun session id'sini taşır (`CLAUDE_CODE_SESSION_ID`). Panel yeni oturumu
-  `cache/agent-started/`'a yazar, karta `started by an agent (session …)` notu düşer ve otomatik zincir açmaz; o oturumdan
-  gelen `work start`'ı 403 ile reddeder (HD-017). Kazaya karşı frendir, güvenlik sınırı değildir.
+  `cache/agent-started/`'a yazar ve karta `started by an agent (session …)` notu düşer; o oturumdan gelen `work start`'ı 403
+  ile reddeder (HD-017). Otomatik zincir insanınki gibi açılır ve işaret zincirin açtığı her oturuma geçer (HD-021).
+  Kazaya karşı frendir, güvenlik sınırı değildir.
 - Oturum açıldı ama kart yazılamadıysa (taşıma ya da not) session id stdout'a, hata stderr'e yazılır ve exit 0'dır: script yeniden denemesin.
 - Yanıtı süre sınırı olmadan bekler (yeni worktree'nin `worktree.setup`'ı 10 dakika sürebilir). İkinci istek 409 alır.
 

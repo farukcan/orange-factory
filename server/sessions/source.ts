@@ -21,7 +21,7 @@ export const notePanelSession = (sessionId: string): void => note(NOTES_DIR, ses
 
 export const noteAgentStarted = (sessionId: string): void => note(BY_AGENT_DIR, sessionId);
 
-/** Whether an agent's `work start` opened the session: such a one may not start work itself (HD-017). */
+/** Whether an agent's `work start`, or a chain going on from it, opened the session: such a one may not start work itself (HD-017, HD-021). */
 export const isAgentStarted = (sessionId: string): boolean => existsSync(path.join(BY_AGENT_DIR, sessionId));
 
 export const sessionSource = (sessionId: string): SessionSource =>

@@ -46,8 +46,8 @@ export const startWork = async (cardId: string, {place, move, prompt, session}: 
   const moveError = move === null ? null : await moveCard(card, move);
   const noteError = caller === null ? null : await noteCaller(card, caller);
   const cardError = moveError ?? noteError;
-  // Only work in a worktree goes on by itself (SPEC-004): the main folder is the human's. Nor does what an agent started (HD-017).
-  if (worktree !== null && caller === null) {
+  // Only work in a worktree goes on by itself (SPEC-004): the main folder is the human's.
+  if (worktree !== null) {
     await beginChain(sessionId, cardId);
   }
   return {sessionId, cardError};

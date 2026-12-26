@@ -20,7 +20,7 @@ A card is `<PREFIX>-<NNN>-<slug>.md` in that folder or a subfolder of it.
 
 `{{cli}} work start <CARD>` starts it in a new session in the card's own worktree and prints the session id; the panel
 must be open. Use it only when asked to start a card. It can take minutes: do not run it again meanwhile. A session
-started this way cannot start other work, and the card's next stage waits for the human.
+started this way cannot start other work, nor can the sessions of the next stages that start by themselves after it.
 
 ## Editing
 

@@ -110,7 +110,7 @@ npx orange-factory --version
 
 `work start` projenin paneli açıkken çalışır ve "Başlat" dialog'unun varsayılanlarını kullanır. Birden çok Claude hesabı
 varsa `--account ~/.claude-<ad>` zorunludur. Agent'lar da kullanabilir; onların başlattığı
-oturum başka iş başlatamaz ve sonraki aşama kendiliğinden başlamaz.
+oturum ve onun zincirinde kendiliğinden başlayan oturumlar başka iş başlatamaz. Sonraki aşama insanınki gibi kendiliğinden başlar.
 
 Agent'ların kart komutu paketin sürümüne sabitlenir (`npx -y orange-factory@<sürüm>`). Yeni sürümle açılan
 panel, bu pin'i içeren dosyaları (`CLAUDE.md` bloğu, skill'ler, allow kuralı) güncelleme listesinde gösterir.

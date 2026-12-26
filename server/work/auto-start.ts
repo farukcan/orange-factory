@@ -5,6 +5,7 @@ import {agentModel, type StartSessionRequest} from "../../shared/sessions.js";
 import {WORK_PROMPTS} from "../../shared/work-prompt.js";
 import {ROOT} from "../config.js";
 import {listAgents} from "../claude/agents.js";
+import {isAgentStarted, noteAgentStarted} from "../sessions/source.js";
 import {panelSettings, panelState, panelTurn} from "../sessions/manager.js";
 import {requireCard, requireWorktree} from "./card.js";
 import {claimWork} from "./claim.js";
@@ -15,6 +16,7 @@ import {startInWorktree} from "./send-back.js";
  * of a worktree session the panel started for the card ("Başlat", "Geri gönder" or this), on that session's account,
  * permission mode and effort, and on the agent's own model, else the one the chain began with (MD-031).
  * A chain runs from where the human last acted; each stage starts at most once in it, so `doing → review → doing` waits for the human at the second `doing`.
+ * A chain of an agent's `work start` runs too, and hands its mark on: none of its sessions may start other work (HD-021).
  * shortcut: chains live in memory, so a restarted panel starts nothing by itself (as HD-007 wants).
  * Past 100 lines on purpose: the rules of a chain read together.
  */
@@ -95,6 +97,9 @@ export const startNext = async (sessionId: string, cardId: string, panelUrl: str
       const request: StartSessionRequest = {...settings, agent: agent.name, model: agentModel(agent) ?? chain.model, prompt: promptFor(card, cls, stage, "en"), resumeId: null};
       return startInWorktree(request, worktree, panelUrl);
     });
+    if (isAgentStarted(sessionId)) {
+      noteAgentStarted(next);
+    }
     chains.delete(sessionId);
     chains.set(next, {...chain, stages: [...chain.stages, stage]});
   } catch (error) {
