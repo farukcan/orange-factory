@@ -56,33 +56,35 @@ export const SessionsPage = ({creating}: {creating: boolean}) => {
       <ErrorLine error={search.error} />
       <SessionsError />
       {sessions.data === null ? <Loading /> : shown.length === 0 ? <Empty text={t.noSessions} /> : (
-        <table className="table">
-          <thead><tr><th>{t.sessionName}</th><th>{t.state}</th><th>{t.sourceColumn}</th><th>{t.account}</th>
-            <th className="num">{t.lastActivity}</th><th className="num">{t.cost}</th><th /></tr></thead>
-          <tbody>
-            {shown.map((session) => (
-              <tr key={session.sessionId} className="link-row" onClick={() => navigate(sessionHref(session.sessionId))}>
-                <td>
-                  {session.title ?? <span className="muted">{shortId(session.sessionId)}</span>}
-                  <SessionOrigin session={session} />
-                  <SearchHits sessionId={session.sessionId} result={search.results?.get(session.sessionId) ?? null} words={words} />
-                </td>
-                <td>
-                  <span className="row">
-                    {waiting.has(session.sessionId) ? <Chip tone="waiting">{t.permissionRequest}</Chip>
-                      : <Chip tone={session.liveness === "inactive" ? "neutral" : "live"}>{t.liveness[session.liveness]}</Chip>}
-                    <TurnBadge turn={session.turn} short={false} />
-                  </span>
-                </td>
-                <td>{t.source[session.source]}</td>
-                <td className="mono-id">{session.configDir}</td>
-                <td className="num">{dateTime(session.lastActivityAt, t.locale)}</td>
-                <td className="num">{usd(session.costUSD)}</td>
-                <td><button type="button" className="btn" onClick={(event) => { event.stopPropagation(); setRenaming(session); }}>{t.rename}</button></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <div className="table-scroll">
+          <table className="table">
+            <thead><tr><th>{t.sessionName}</th><th>{t.state}</th><th>{t.sourceColumn}</th><th>{t.account}</th>
+              <th className="num">{t.lastActivity}</th><th className="num">{t.cost}</th><th /></tr></thead>
+            <tbody>
+              {shown.map((session) => (
+                <tr key={session.sessionId} className="link-row" onClick={() => navigate(sessionHref(session.sessionId))}>
+                  <td>
+                    {session.title ?? <span className="muted">{shortId(session.sessionId)}</span>}
+                    <SessionOrigin session={session} />
+                    <SearchHits sessionId={session.sessionId} result={search.results?.get(session.sessionId) ?? null} words={words} />
+                  </td>
+                  <td>
+                    <span className="row">
+                      {waiting.has(session.sessionId) ? <Chip tone="waiting">{t.permissionRequest}</Chip>
+                        : <Chip tone={session.liveness === "inactive" ? "neutral" : "live"}>{t.liveness[session.liveness]}</Chip>}
+                      <TurnBadge turn={session.turn} short={false} />
+                    </span>
+                  </td>
+                  <td>{t.source[session.source]}</td>
+                  <td className="mono-id">{session.configDir}</td>
+                  <td className="num">{dateTime(session.lastActivityAt, t.locale)}</td>
+                  <td className="num">{usd(session.costUSD)}</td>
+                  <td><button type="button" className="btn" onClick={(event) => { event.stopPropagation(); setRenaming(session); }}>{t.rename}</button></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
       {starting.open && (
         <StartDialog title={t.newSession} resumeId={null} account={{kind: "pick", exclude: null}} initialPrompt="" initialFiles={[]}
