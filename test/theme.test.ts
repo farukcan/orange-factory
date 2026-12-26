@@ -32,3 +32,23 @@ describe("theme", () => {
     }
   });
 });
+
+/** WCAG contrast of the run output (Commands page) in both themes. */
+const css = (path: string): string => readFileSync(new URL(`../web/src/styles/${path}`, import.meta.url), "utf8");
+const luminance = (hex: string): number => [1, 3, 5]
+  .map((at) => parseInt(hex.slice(at, at + 2), 16) / 255)
+  .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+  .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
+
+describe("run output colours", () => {
+  it("is readable on its own ground in both themes", () => {
+    const rule = /\.run-text \{([^}]*)\}/.exec(css("commands.css"))?.[1] ?? "";
+    const token = (property: string): string => new RegExp(`(?<![-\\w])${property}: var\\((--[\\w-]+)\\)`).exec(rule)?.[1] ?? "missing";
+    const [light = "", dark = ""] = css("theme.css").split(`:root[data-theme="dark"] {`);
+    for (const theme of [light, light + dark]) {
+      const value = (name: string): string => [...theme.matchAll(new RegExp(`${name}: (#[0-9a-f]{6});`, "g"))].at(-1)?.[1] ?? "";
+      const [low, high] = [luminance(value(token("color"))), luminance(value(token("background")))].sort((a, b) => a - b);
+      expect((high + 0.05) / (low + 0.05)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+});

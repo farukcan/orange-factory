@@ -1,6 +1,6 @@
 /* Commands page: the output of a run, under its recipe. */
 .run-output { display: flex; flex-direction: column; gap: 8px; }
 .run-head { display: flex; align-items: center; gap: 8px; }
-.run-text { max-height: 40vh; overflow: auto; background: var(--code-bg); border: 1px solid var(--line); padding: 8px 12px; }
+.run-text { max-height: 40vh; overflow: auto; background: var(--code-bg); color: var(--code-ink); border: 1px solid var(--line); padding: 8px 12px; }
 .run-questions { margin: 6px 0 0; padding-left: 18px; }
 .run-questions li { white-space: pre-wrap; overflow-wrap: anywhere; }
