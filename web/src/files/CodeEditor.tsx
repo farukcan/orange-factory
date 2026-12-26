@@ -52,7 +52,10 @@ export const CodeEditor = ({path, initial, eol, readOnly, grows, reveal, onChang
       // Turkish letters (ı, ş, ğ) are text here, not suspicious; look-alikes from other scripts still show.
       unicodeHighlight: {nonBasicASCII: false, allowedLocales: {tr: true, en: true}},
     });
-    editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, () => callbacks.current.onSave());
+    // Not addCommand: its binding holds in every Monaco on the page, the last one winning, even after disposal.
+    const saveKey = editor.addAction({
+      id: "of.save", label: "Save", keybindings: [monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS], run: () => callbacks.current.onSave(),
+    });
     const changes = model.onDidChangeContent(() => callbacks.current.onChange(model.getValue()));
     const stopGrowing = grows ? growWithText(editor, host.current, box.current) : null;
     shown.current = editor;
@@ -60,6 +63,7 @@ export const CodeEditor = ({path, initial, eol, readOnly, grows, reveal, onChang
       shown.current = null;
       stopGrowing?.();
       changes.dispose();
+      saveKey.dispose();
       editor.dispose();
       model.dispose();
     };
