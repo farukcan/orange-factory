@@ -17,3 +17,5 @@ meeting: MTG-008
 **İtirazlar:** architect önce bütün ayarların seçenek olmasını istedi, sonra vazgeçti; sonuç 5-0.
 
 **Etkilediği işler:** [[JOB-116]], [[JOB-117]]. Fikir: [[IDEA-014]].
+
+**Güncelleme:** "otomatik zincir açmaz" kısmının yerine [[HD-021]] geçti: zincir açılır, zincirdeki hiçbir oturum başka iş başlatamaz.

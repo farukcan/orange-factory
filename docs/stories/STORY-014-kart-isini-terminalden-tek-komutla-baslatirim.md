@@ -21,3 +21,5 @@ Kurallar: [[MD-032]]. İşler: [[JOB-116]], [[JOB-117]], [[JOB-124]]. Fikir: [[I
 ## Kapsam dışı
 
 Ana klasörde başlatma, toplu başlatma, agent / model / effort / izin modu seçenekleri, panel kapalıyken başlatma.
+
+**Güncelleme:** son ölçütteki "otomatik zincir açmaz" kısmının yerine [[HD-021]] geçti ([[JOB-141]]).

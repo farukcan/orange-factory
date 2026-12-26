@@ -13,3 +13,5 @@ agent: developer
 - **Kimliği bilinmeyen agent reddedilir:** `CLAUDECODE` var ama `CLAUDE_CODE_SESSION_ID` yoksa komut hata verir; panel tanımadığı oturumu sınırlayamaz.
 
 **Geri alma:** `server/sessions/source.ts`, `server/work/send-back.ts`'teki `beginChain` çağrıları ve `server/commands/work-start.ts`'teki `callerSession`.
+
+**Güncelleme ([[HD-021]], [[JOB-141]]):** agent'ın başlattığı işte de zincir açılır; işaret zincirin açtığı oturumlara geçer. İnsan işaretli oturuma "Geri gönder" derse o oturumdan süren zincir de işareti taşır.

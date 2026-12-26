@@ -769,3 +769,7 @@ Her milestone'dan önce soru turu yapılır.
 Hosted/çok kullanıcılı kullanım, şifre/auth (loopback-only), tek panel sürecinde birden çok proje.
 
 Dark mode, projeler arası geçiş ve oturum-kart bağı burada sayılıyordu; çekirdek (M0–M10) bittiği için M11'e alındı (HD-009).
+
+
+
+![Ekran görüntüsü](assets/78ab687a8613a1a5.png)

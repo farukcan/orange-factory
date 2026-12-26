@@ -1,6 +1,6 @@
 ---
 title: Önizlemede HTML img etiketini görsel olarak göster
-status: review
+status: done
 created: 2026-12-26
 ---
 

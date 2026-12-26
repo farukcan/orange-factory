@@ -41,6 +41,7 @@ flowchart LR
 - **Durdur:** bütün süreç grubuna SIGTERM, 5 saniye sonra hâlâ yaşıyorsa SIGKILL. Panel kapanınca çalışanlar da durur (örnek: `server/work/setup.ts`).
 - Çıktının son 200 KB'ı bellekte tutulur; sayfa yenilenince çıktı ve durum geri gelir, panel kapanınca gider. Çıkış kodu gösterilir.
 - Girdi kapalıdır: soru soran komut panelde cevaplanamaz.
+- **Temizle** ([[JOB-133]]): biten çalıştırmanın çıkış kodunun yanındaki düğme, onay sormadan çıkış kodunu ve çıktıyı server belleğinden siler; satır hiç çalışmamış gibi görünür, açık olan bütün sekmelerde de kalkar. Çalışan ya da durdurulan tarifte düğme yoktur, istek 409 alır.
 
 ## Parametre modalı
 
