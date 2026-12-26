@@ -8,7 +8,7 @@
 .sl-pct-ok { background: var(--green); color: var(--on-bright); }
 .sl-pct-warn { background: var(--yellow); color: var(--on-bright); }
 .sl-pct-high { background: var(--accent); color: var(--on-accent); }
-.sl-mode { display: flex; gap: 10px; align-items: center; margin: 0; padding: 6px 12px; }
+.sl-mode { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0; padding: 6px 12px; }
 
 /* Subagents: the session itself first, then each one; the open one is inked like the active nav item. */
 .sl-agents { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); background: var(--cell); max-height: 190px; overflow-y: auto; }

@@ -30,21 +30,23 @@ export const HistoryList = ({path, historyKey, onRestore}: Props) => {
     <div className="file-history">
       <ErrorLine error={history.error ?? error} />
       {history.data === null ? <Loading /> : list.length === 0 ? <p className="muted">{t.noBackups}</p> : (
-        <table className="table">
-          <thead><tr><th>{t.backupCol}</th><th className="num">{t.sizeCol}</th><th /></tr></thead>
-          <tbody>
-            {list.map((entry) => (
-              <tr key={entry.id} className={preview?.id === entry.id ? "chosen-row" : ""}>
-                <td>{dateTime(entry.savedAt, t.locale)}<p className="mono-id">{entry.id}</p></td>
-                <td className="num">{bytes(entry.bytes)}</td>
-                <td className="num">
-                  <button type="button" className="btn" onClick={() => show(entry.id)}>{t.show}</button>
-                  <button type="button" className="btn" onClick={() => setRestoring(entry)}>{t.restoreThis}</button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <div className="table-scroll">
+          <table className="table">
+            <thead><tr><th>{t.backupCol}</th><th className="num">{t.sizeCol}</th><th /></tr></thead>
+            <tbody>
+              {list.map((entry) => (
+                <tr key={entry.id} className={preview?.id === entry.id ? "chosen-row" : ""}>
+                  <td>{dateTime(entry.savedAt, t.locale)}<p className="mono-id">{entry.id}</p></td>
+                  <td className="num">{bytes(entry.bytes)}</td>
+                  <td className="num">
+                    <button type="button" className="btn" onClick={() => show(entry.id)}>{t.show}</button>
+                    <button type="button" className="btn" onClick={() => setRestoring(entry)}>{t.restoreThis}</button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
       {preview !== null && (
         <div className="history-preview">

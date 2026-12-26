@@ -29,19 +29,21 @@ export const WindowSection = ({usage}: {usage: ContextUsage}) => {
       {usage.lastCompactedAt !== undefined && <span className="muted">{t.ctxLastCompact(dateTime(usage.lastCompactedAt, t.locale))}</span>}
     </div>
     <div className="ctx-window"><StackedBar parts={windowParts(usage.categories)} /></div>
-    <table className="table ctx-table">
-      <thead><tr><th>{t.ctxColumns.category}</th><th>{t.ctxColumns.state}</th><th className="num">{t.ctxColumns.tokens}</th><th className="num">{t.ctxColumns.window}</th></tr></thead>
-      <tbody>
-        {usage.categories.map((category) => (
-          <tr key={category.id ?? category.name}>
-            <td><span className="swatch" style={{background: categoryColor(category)}} />{category.name}</td>
-            <td className="muted">{t.ctxKind[category.kind]}</td>
-            <td className="num">{tokens(category.tokens)}</td>
-            <td className="num">{category.kind === "deferred" ? "—" : windowShare(category.tokens, usage.maxTokens)}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <div className="table-scroll">
+      <table className="table ctx-table">
+        <thead><tr><th>{t.ctxColumns.category}</th><th>{t.ctxColumns.state}</th><th className="num">{t.ctxColumns.tokens}</th><th className="num">{t.ctxColumns.window}</th></tr></thead>
+        <tbody>
+          {usage.categories.map((category) => (
+            <tr key={category.id ?? category.name}>
+              <td><span className="swatch" style={{background: categoryColor(category)}} />{category.name}</td>
+              <td className="muted">{t.ctxKind[category.kind]}</td>
+              <td className="num">{tokens(category.tokens)}</td>
+              <td className="num">{category.kind === "deferred" ? "—" : windowShare(category.tokens, usage.maxTokens)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   </>
   );
 };
