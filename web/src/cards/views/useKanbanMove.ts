@@ -11,8 +11,8 @@ import {NONE, valueOf} from "./kanbanColumns";
 import {useRefocus} from "./useRefocus";
 
 /**
- * Moving a kanban card to a column writes only `field` into its file, through the same version-checked save as
- * the editor (YAML comments and field order kept). One move at a time: a repeated key would write from the column
+ * Moving a kanban card to a column writes only `field` into its file, through the editor's version-checked save
+ * without its image extraction (YAML comments and field order kept). One move at a time: a repeated key would write from the column
  * the card is leaving. The card renders again in its new column: the focus follows it there and the move is
  * announced (`announce`, for an aria-live line). A move to a stage marked `auto` waits in `asked` for the human's
  * answer (MoveStartDialog): `moveOnly`, `started` once the server started its agent and moved it, or `cancel`.
@@ -49,7 +49,7 @@ export const useKanbanMove = (cls: CardClass, cards: Card[], schema: CardSchema,
       throw new Error(`${path} is not an editable text file`);
     }
     const text = withFields(view.text, {[field]: column === NONE ? undefined : valueOf(schema, field, column)});
-    await putJson<SaveFileResult>("/api/files/file", {path, text, baseVersion: view.version});
+    await putJson<SaveFileResult>("/api/files/field", {path, text, baseVersion: view.version});
     await refresh();
   };
   const arrived = ({card, column}: Asked): void => {

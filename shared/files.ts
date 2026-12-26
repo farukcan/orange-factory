@@ -52,7 +52,8 @@ export type SaveFileRequest = {path: string; text: string; baseVersion: string};
 
 export type RestoreFileRequest = {path: string; backupId: string; baseVersion: string};
 
-export type SaveFileResult = {version: string; modifiedAt: string; backupId: string};
+// `text` is what was written: the server moves base64 images of a markdown file to files; `version` is its version.
+export type SaveFileResult = {text: string; version: string; modifiedAt: string; backupId: string};
 
 /** Why a save was refused (HTTP 409): the file changed on disk after the editor loaded it. */
 export type SaveConflict = {reason: "changed_on_disk"; currentVersion: string};

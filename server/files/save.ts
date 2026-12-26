@@ -2,6 +2,7 @@ import {stat, writeFile} from "node:fs/promises";
 import type {CreateFileRequest, RestoreFileRequest, SaveConflict, SaveFileRequest, SaveFileResult} from "../../shared/files.js";
 import {fail} from "../http.js";
 import {backupFile, readBackup} from "./history.js";
+import {extractImages} from "./images.js";
 import {versionOf} from "./kind.js";
 import {resolveAllowed, resolveNew} from "./paths.js";
 import {writeExclusive} from "./remove.js";
@@ -15,7 +16,8 @@ import {readFileView} from "./view.js";
 
 export type SaveOutcome = {saved: SaveFileResult} | {conflict: SaveConflict};
 
-export const saveFile = async (request: SaveFileRequest): Promise<SaveOutcome> => {
+/** `prepare` turns the sent text into the one to write, once the version is checked and before the file is touched. */
+const guardedSave = async (request: SaveFileRequest, prepare: (rel: string, text: string) => Promise<string>): Promise<SaveOutcome> => {
   const target = await resolveAllowed(request.path);
   const current = await readFileView(target.rel);
   if (current.kind !== "text" || current.version === null) {
@@ -25,11 +27,18 @@ export const saveFile = async (request: SaveFileRequest): Promise<SaveOutcome> =
     return {conflict: {reason: "changed_on_disk", currentVersion: current.version}};
   }
   // shortcut: check and write are not atomic, two saves racing from one base can both land; add a per-path lock if agents save through this API.
+  const text = await prepare(target.rel, request.text);
   const backupId = await backupFile(target.real, target.rel);
-  await writeFile(target.real, request.text, "utf8");
+  await writeFile(target.real, text, "utf8");
   const info = await stat(target.real);
-  return {saved: {version: versionOf(Buffer.from(request.text, "utf8")), modifiedAt: info.mtime.toISOString(), backupId}};
+  return {saved: {text, version: versionOf(Buffer.from(text, "utf8")), modifiedAt: info.mtime.toISOString(), backupId}};
 };
+
+/** Writes the text as it is. */
+export const saveFile = (request: SaveFileRequest): Promise<SaveOutcome> => guardedSave(request, async (_rel, text) => text);
+
+/** The editor's save: a markdown file's base64 images go to files (MD-035). */
+export const saveEdited = (request: SaveFileRequest): Promise<SaveOutcome> => guardedSave(request, extractImages);
 
 /** Puts a backup back through the same guarded save, so the content it replaces is backed up too. */
 export const restoreFile = async (request: RestoreFileRequest): Promise<SaveOutcome> => {

@@ -188,6 +188,13 @@ yenisini ekle, kartları taşı, eskisini sil.
   ogg / flac / aac) oynatıcısı olur. Yol dosyaya göre, baştaki `/` proje köküne göre; http(s) URL olduğu gibi,
   başka şema (javascript:, data:) gösterilmez. HTML `<img>` etiketi de böyle gösterilir
   (yalnız `src` ve `alt`); başka ham HTML metin kalır. Görsele tıklamak onu görüntüleyicide açar.
+- **Base64 görseller** ([[MD-035]], `server/files/images.ts`): panelden `.md` kaydı (`PUT /api/files/file`) ve yeni kart,
+  gövdedeki `data:image/{png,jpeg,webp,gif};base64` görsellerini ve `[x]: data:…` tanımlarını markdown'ın yanındaki
+  `assets/<sha256'nın ilk 16 hanesi>.<uzantı>` dosyasına yazar, adresi bu göreli yolla değiştirir. Uzantı ilk baytlardan
+  gelir. Frontmatter, kod, HTML `<img>`, SVG, bozuk, türü yanlış ya da 10 MB'tan büyük veri bayt bayt kalır. Sıra: sürüm
+  kontrolü → görseller (var olan dosyanın üstüne yazılmaz) → yedek → markdown; görsel yazılamazsa kayıt hata verir,
+  markdown değişmez. Kayıt yanıtı yazılan `text`'i döner, `version` onun sürümüdür. Yedekten dönme ve kanban taşıması
+  (yalnız alan yazan server yazımları) metni dönüştürmez. Görsel dosyası silinmez.
 - **Görsel görüntüleyici** (`web/src/lightbox/`, [[MD-029]]): önizlemedeki, oturum timeline'ındaki, Dosyalar'daki ve kart
   galerisindeki (karar formu dahil) görsel aynı modalda açılır. Tekerlek, trackpad, `+` `−` yakınlaştırır; `0` sığdırır, `1`
   gerçek boyut; düğmeleri de var. Sığdırılmış hâlden küçülmez. Yakınlaşmışken sürükleme ve oklar kaydırır; sığdırılmışken

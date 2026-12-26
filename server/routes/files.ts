@@ -6,7 +6,7 @@ import {listHistory, readBackup} from "../files/history.js";
 import {resolveAllowed} from "../files/paths.js";
 import {deleteFile, undeleteFile} from "../files/remove.js";
 import {searchContent} from "../files/search.js";
-import {createFile, restoreFile, saveFile, type SaveOutcome} from "../files/save.js";
+import {createFile, restoreFile, saveEdited, saveFile, type SaveOutcome} from "../files/save.js";
 import {listTree} from "../files/tree.js";
 import {readFileView} from "../files/view.js";
 import {fail, parseBody} from "../http.js";
@@ -53,7 +53,9 @@ export const fileRoutes = new Hono()
   .get("/api/files/tree", async (c) => c.json(await listTree()))
   .get("/api/files/search", async (c) => c.json(await searchContent(contentQuery(c))))
   .get("/api/files/file", async (c) => c.json(await readFileView(query(c, "path"))))
-  .put("/api/files/file", async (c) => respond(c, await saveFile(await parseBody(c, saveSchema))))
+  .put("/api/files/file", async (c) => respond(c, await saveEdited(await parseBody(c, saveSchema))))
+  // A card field written by the panel (kanban move): the rest of the text stays as it is, images too.
+  .put("/api/files/field", async (c) => respond(c, await saveFile(await parseBody(c, saveSchema))))
   .post("/api/files/new", async (c) => c.json(await createFile(await parseBody(c, createSchema))))
   .get("/api/files/history", async (c) => c.json(await listHistory((await resolveAllowed(query(c, "path"))).rel)))
   .get("/api/files/backup", async (c) => {

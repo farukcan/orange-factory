@@ -4,6 +4,7 @@ import {stringify} from "yaml";
 import {CARD_FILE, slugify, type Card, type CardClass, type CardIndex, type CardRef, type NewCardRequest, type RenameCardRequest} from "../../shared/cards.js";
 import type {SaveConflict} from "../../shared/files.js";
 import {splitMarkdown} from "../../shared/markdown.js";
+import {extractImages} from "../files/images.js";
 import {resolveAllowed, resolveNew} from "../files/paths.js";
 import {refuseLink, writeExclusive} from "../files/remove.js";
 import {readFileView} from "../files/view.js";
@@ -53,7 +54,7 @@ const createLocked = async (request: NewCardRequest): Promise<CardRef> => {
   const cls = classIn(index, request.classPath);
   const file = newCardFile(cls, index.cards, request, localDay(new Date()));
   const target = await resolveNew(file.path);
-  await writeExclusive(target.real, target.rel, file.text);
+  await writeExclusive(target.real, target.rel, await extractImages(target.rel, file.text));
   return {id: file.id, path: file.path};
 };
 
