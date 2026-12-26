@@ -2,6 +2,7 @@
 
 export const gitTr = {
   gitLabel: "Sürüm kontrol",
+  gitUncommitted: (count: string) => `${count} dosya commitlenmedi`,
   gitChanges: (count: number) => `Değişiklikler · ${count}`,
   gitHistory: "Geçmiş",
   gitLiveWarning: (count: number) => `${count} Claude oturumu çalışıyor: commit, pull, branch değişimi ve discard onun yazmakta olduğu dosyalara dokunabilir.`,

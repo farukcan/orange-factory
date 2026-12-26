@@ -600,7 +600,8 @@ Alt kısım: aktif oturumlar (izin bekleyen işaretli), "Bildirimleri aç" (tara
 (Sistem / Açık / Koyu; `web/src/theme.ts`, renkler `web/src/styles/theme.css`: çizgi `--line`, dolgu `--fill`, yazı `--ink` ayrı token'lardır, açıkta aynı renk; Sistem OS temasını canlı izler, Monaco ve
 Mermaid de uyar, proje dosyalarının görselleri boyanmaz).
 "Yeni oturum" Oturumlar sayfasının başlığında; 03 Oturumlar rozetlerinde çalışan (yeşil), seni bekleyen aktif
-(mavi) oturum ve bekleyen izin (turuncu) sayısı, 02 Kararlar rozetinde bekleyen HD sayısı.
+(mavi) oturum ve bekleyen izin (turuncu) sayısı, 02 Kararlar rozetinde bekleyen HD sayısı, 06 Git rozetinde (turuncu)
+commitlenmemiş dosya sayısı (Git sayfasındaki sayı; liste kesildiyse "3000+"; 0 ise ya da git hatasında rozet yok).
 Genel bakış (açılış sayfası): son değişen kartlar, geçersiz kartlar ve hatalı sınıflar (M1); aktif oturumlar,
 izin bekleyenler (yerinde onay / ret), harcama özeti, hesap limitleri (M2); bekleyen insan kararları (M3).
 

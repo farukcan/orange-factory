@@ -4,6 +4,7 @@ import type {gitTr} from "./git.tr";
 
 export const gitEn: typeof gitTr = {
   gitLabel: "Version control",
+  gitUncommitted: (count: string) => `${count} uncommitted file(s)`,
   gitChanges: (count: number) => `Changes · ${count}`,
   gitHistory: "History",
   gitLiveWarning: (count: number) => `${count} Claude session(s) running: commit, pull, branch switch and discard can touch files it is writing.`,

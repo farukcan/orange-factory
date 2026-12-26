@@ -8,6 +8,7 @@ import {LANGS, useI18n} from "../i18n/context";
 import type {Dict} from "../i18n/tr";
 import {sessionHref, type Route} from "../router";
 import {liveSessions, useSessions} from "../session/SessionsContext";
+import {GitCount} from "./GitCount";
 import {NewButton} from "./NewButton";
 import {ProjectSwitcher} from "./ProjectSwitcher";
 import {SessionCounts} from "./SessionCounts";
@@ -15,7 +16,7 @@ import {ThemeToggle} from "./ThemeToggle";
 
 /**
  * Fixed navigation column (above the page on a narrow screen): brand and project (with the other running panels), numbered pages (Decisions carries the count of pending
- * human decisions, Sessions those of running and idle live sessions and of open permission prompts),
+ * human decisions, Sessions those of running and idle live sessions and of open permission prompts, Git that of uncommitted files),
  * card classes (a page or class with a create dialog has a + for it), the sessions working now, language, theme and notification switches.
  */
 
@@ -77,6 +78,7 @@ export const Sidebar = ({route, project}: {route: Route; project: ProjectInfo | 
               <span lang={item.lang}>{String(index + 1).padStart(2, "0")} / {item.label(t)}</span>
               {item.href === "#/decisions" && pending > 0 && <span className="count" title={t.decisionsWaiting(pending)}>{pending}</span>}
               {item.href === "#/sessions" && <SessionCounts />}
+              {item.href === "#/git" && <GitCount />}
             </a>
             {item.create !== null && <NewButton href={item.href} label={item.create(t)} />}
           </div>
