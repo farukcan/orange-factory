@@ -95,6 +95,7 @@ main.main:focus { outline: none; }
 .chip { display: inline-block; padding: 2px 8px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; border: 1px solid var(--line); white-space: nowrap; }
 .chip-waiting { background: var(--accent); color: var(--on-accent); font-weight: 500; }
 .chip-live { background: var(--green); color: var(--on-bright); }
+.chip-idle { border-color: var(--blue); color: var(--body); background: var(--cell); }
 .chip-neutral { background: var(--alu); color: var(--ink); }
 
 textarea { resize: vertical; min-height: 72px; }

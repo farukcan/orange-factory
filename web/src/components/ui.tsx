@@ -49,7 +49,7 @@ export const Stat = ({index, label, value, note, dot}: {index: number; label: st
   </div>
 );
 
-export const Chip = ({tone, children}: {tone: "waiting" | "live" | "neutral"; children: ReactNode}) => (
+export const Chip = ({tone, children}: {tone: "waiting" | "live" | "idle" | "neutral"; children: ReactNode}) => (
   <span className={`chip chip-${tone}`}>{children}</span>
 );
 

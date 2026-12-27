@@ -7,6 +7,7 @@ import {Chip, Empty, ErrorLine, Loading, PageHead} from "../components/ui";
 import {dateTime, usd} from "../format";
 import {useI18n} from "../i18n/context";
 import {navigate, sessionHref, useCreateDialog} from "../router";
+import {LIVENESS_TONE} from "../session/liveness-tone";
 import {RenameDialog} from "../session/RenameDialog";
 import {SearchHits} from "../session/SearchHits";
 import {SessionsError, useSessions} from "../session/SessionsContext";
@@ -73,7 +74,7 @@ export const SessionsPage = ({creating}: {creating: boolean}) => {
                   <td>
                     <span className="row">
                       {waiting.has(session.sessionId) ? <Chip tone="waiting">{t.permissionRequest}</Chip>
-                        : <Chip tone={session.liveness === "inactive" ? "neutral" : "live"}>{t.liveness[session.liveness]}</Chip>}
+                        : <Chip tone={LIVENESS_TONE[session.liveness]}>{t.liveness[session.liveness]}</Chip>}
                       <TurnBadge turn={session.turn} short={false} />
                     </span>
                   </td>

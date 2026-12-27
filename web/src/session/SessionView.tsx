@@ -7,6 +7,7 @@ import {useI18n} from "../i18n/context";
 import {navigate, sessionHref, type EventFocus} from "../router";
 import {Composer} from "./Composer";
 import {FocusTimeline} from "./FocusTimeline";
+import {LIVENESS_TONE} from "./liveness-tone";
 import {PermissionCard} from "./PermissionCard";
 import {StatusLine} from "./StatusLine";
 import {SubagentLinksContext, type SubagentLinks} from "./subagent-links";
@@ -55,12 +56,11 @@ export const SessionView = ({sessionId, focus, onStarted}: Props) => {
   // A terminal session's state is read from its transcript: it is busy until its last word is Claude's.
   const last = view.events.at(-1);
   const working = liveness === "panel_running" || (liveness === "terminal_active" && last !== undefined && last.kind !== "assistant");
-  const tone = liveness === "panel_running" || liveness === "terminal_active" ? "live" : "neutral";
   return (
     <section className="session-view">
       <div className="session-bar">
         <div className="row">
-          <Chip tone={tone}>{t.liveness[liveness]}</Chip>
+          <Chip tone={LIVENESS_TONE[liveness]}>{t.liveness[liveness]}</Chip>
           <span className="mono-id">{t.sessionLabel(shortId(sessionId))}{view.state === null ? "" : ` · ${view.state.configDir}`}</span>
           {!view.connected && <span className="mono-id">{t.awaitingConnection}</span>}
         </div>
