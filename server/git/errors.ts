@@ -14,3 +14,7 @@ export class GitCommandError extends Error {
     this.detail = detail;
   }
 }
+
+/** A folder without git, or a machine without it: an expected state, not a failure. */
+export const withoutGit = (error: unknown): boolean => error instanceof GitCommandError
+  && (error.detail.includes("not a git repository") || (error.exitCode === null && error.message.includes("ENOENT")));

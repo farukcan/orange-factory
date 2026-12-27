@@ -4,7 +4,7 @@ import type {Worktree} from "../../shared/work.js";
 import {claudeConfigDirs, transcriptsDir} from "../claude/config.js";
 import {ROOT} from "../config.js";
 import {statOrNull} from "../fs-utils.js";
-import {GitCommandError} from "../git/errors.js";
+import {withoutGit} from "../git/errors.js";
 import {repo} from "../git/repo.js";
 import {readRun} from "../git/runs.js";
 import {branchOf, CARD_ID, cardOfWorktree, WORKTREES_DIR, worktreeDir} from "./paths.js";
@@ -28,10 +28,6 @@ export const parseWorktrees = (stdout: string): {path: string; branch: string | 
       path: lines[0].slice("worktree ".length),
       branch: lines.find((line) => line.startsWith("branch "))?.slice("branch refs/heads/".length) ?? null,
     }));
-
-/** A folder without git, or a machine without it: no worktrees, not an error. */
-const withoutGit = (error: unknown): boolean => error instanceof GitCommandError
-  && (error.detail.includes("not a git repository") || (error.exitCode === null && error.message.includes("ENOENT")));
 
 /** Every folder of the repository, the main one first; empty without git. */
 export const repoFolders = async (): Promise<{path: string; branch: string | null}[]> => {

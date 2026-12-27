@@ -2,7 +2,7 @@ import {useEffect, useState} from "react";
 import {createPortal} from "react-dom";
 import {ModalFrame} from "../components/ModalFrame";
 import {useI18n} from "../i18n/context";
-import {shortcutFor} from "./single-key";
+import {searchBox, shortcutFor} from "./single-key";
 
 /**
  * The single-key shortcuts and the list of all of them, with the switch that turns the single keys off
@@ -25,7 +25,7 @@ export const Shortcuts = () => {
         event.preventDefault();
         setListed(true);
       } else if (shortcut === "search") {
-        const box = document.querySelector<HTMLInputElement>('main input[type="search"]');
+        const box = searchBox(document);
         if (box !== null) {
           event.preventDefault();
           box.focus();

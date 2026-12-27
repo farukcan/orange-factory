@@ -1,6 +1,6 @@
 import type {EditorView} from "@milkdown/kit/prose/view";
 import {expect, it} from "vitest";
-import {closeLeftLanguageList, handleFloatingKey} from "../web/src/files/visual/toolbar-keys";
+import {closeLeftLanguageList, handleFloatingKey, keepsListFocus} from "../web/src/files/visual/toolbar-keys";
 
 /** Stand-ins for the DOM (node has none): a toolbar with three buttons, and what was focused last. */
 const setUp = (shown: boolean, openList: object | null) => {
@@ -67,4 +67,11 @@ it("closes the language list when the focus leaves it and its button, but not on
   expect(closedBy(false, "inside")).toBe(false);
   expect(closedBy(false, "nowhere")).toBe(false);
   expect(closedBy(true, "outside")).toBe(false);
+});
+
+it("keeps the focus on a press in the language list, but lets its search box take it", () => {
+  const at = (...inside: string[]): Element => ({closest: (selector: string) => (inside.includes(selector) ? {} : null)}) as unknown as Element;
+  expect(keepsListFocus(at(".language-picker"))).toBe(true);
+  expect(keepsListFocus(at(".language-picker", "input"))).toBe(false);
+  expect(keepsListFocus(at())).toBe(false);
 });

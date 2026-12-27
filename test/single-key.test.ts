@@ -1,5 +1,5 @@
 import {describe, expect, it} from "vitest";
-import {shortcutFor} from "../web/src/shortcuts/single-key.js";
+import {searchBox, shortcutFor} from "../web/src/shortcuts/single-key.js";
 
 /** Which key presses are the `/` and `?` shortcuts (JOB-155). */
 
@@ -20,5 +20,18 @@ describe("a single-key shortcut", () => {
   it("stays text while typing or under a dialog", () => {
     expect(shortcutFor({...plain, target: inside(true)}, false)).toBeNull();
     expect(shortcutFor(plain, true)).toBeNull();
+  });
+
+  it("does nothing on the visual editor's toolbar", () => {
+    const toolbar = {closest: (selector: string) => (selector.includes(".visual-editor") ? {} : null)} as unknown as EventTarget;
+    expect(shortcutFor({...plain, key: "?", target: toolbar}, false)).toBeNull();
+  });
+
+  it("goes to the search box on show, not a hidden one before it", () => {
+    const box = (visible: boolean) => ({checkVisibility: () => visible});
+    const [hidden, shown] = [box(false), box(true)];
+    const page = (boxes: object[]): ParentNode => ({querySelectorAll: () => boxes}) as unknown as ParentNode;
+    expect(searchBox(page([hidden, shown]))).toBe(shown);
+    expect(searchBox(page([hidden]))).toBeNull();
   });
 });

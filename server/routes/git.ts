@@ -4,6 +4,7 @@ import type {BranchRequest, CommitRequest, DiffSide, DiscardRequest, PathsReques
 import {commit, discard, fetchRemote, pull, push, stage, stageAll, unstage, unstageAll} from "../git/actions.js";
 import {createBranch, readBranches, switchBranch} from "../git/branches.js";
 import {fileDiff} from "../git/diff.js";
+import {withoutGit} from "../git/errors.js";
 import {readHead} from "../git/head.js";
 import {readCommit, readLog} from "../git/log.js";
 import {readStatus} from "../git/status.js";
@@ -36,7 +37,9 @@ const side = (c: Context): DiffSide => {
 };
 
 export const gitRoutes = new Hono()
-  .get("/api/git/status", async (c) => c.json(await readStatus()))
+  // Polled on every page (the sidebar badge): without git it must not fill the terminal with stack traces.
+  .get("/api/git/status", async (c) => c.json(await readStatus().catch((error: unknown) =>
+    (withoutGit(error) ? fail(409, (error as Error).message) : Promise.reject(error)))))
   .get("/api/git/head", async (c) => c.json(await readHead()))
   .get("/api/git/diff", async (c) => c.json(await fileDiff(query(c, "path"), side(c))))
   .get("/api/git/log", async (c) => c.json(await readLog(count(c, "skip", 1_000_000), count(c, "count", MAX_LOG_PAGE))))

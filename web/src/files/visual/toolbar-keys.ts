@@ -45,6 +45,10 @@ export const handleFloatingKey = ({key, altKey}: Key, target: Element, host: Ele
   return false;
 };
 
+/** A press in the language list, outside its search box, must not take the focus: nothing would close the list then. */
+export const keepsListFocus = (target: Element): boolean =>
+  target.closest(".language-picker") !== null && target.closest("input") === null;
+
 /** Closes the language list that the focus leaves; Crepe closes it only on a click outside. */
 export const closeLeftLanguageList = (from: Element, to: Element | null): void => {
   const tools = from.closest(LANGUAGE_PARTS)?.parentElement;
@@ -52,7 +56,7 @@ export const closeLeftLanguageList = (from: Element, to: Element | null): void =
   if (!tools || to === null || to.closest(LANGUAGE_PARTS)?.parentElement === tools) {
     return;
   }
-  // A press on the list's "no result" row, or on the button in Safari, also moves the focus away.
+  // In Safari a press on the button also moves the focus away.
   if (tools.querySelector(":is(.language-button, .language-picker):active") === null) {
     openLanguageButton(tools)?.click();
   }

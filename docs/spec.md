@@ -287,7 +287,7 @@ RemotionLab'dan tamamı port edilir, job bağlamı (job ↔ session, `link-sessi
   - Dosya başı 10 MB (sunucu da denetler), mesaj başı 5 dosya; klasör eklenmez. Yüklenemeyen ek listede kalır (tekrar dene / kaldır),
     o sürede Gönder kapalıdır.
   - Başlat dialog'ları (yeni oturum, sürdürme, "Agent'a yazdır", karttan ve kanban'dan başlatma) aynı alanı kullanır (`MessageField`);
-    composer'daki ekler sürdürme dialog'una taşınır. Başlatma başarısızsa metin ve ekler dialog'da kalır.
+    composer'daki ekler sürdürme dialog'una taşınır. İmleç hazır metnin sonunda açılır. Başlatma başarısızsa metin ve ekler dialog'da kalır.
   - 30 günden eski ek panel açılınca ve günde bir silinir; inbox'ta bekleyen mesajın eki kalır. Listeden kaldırılan ek de o zaman silinir.
   - Agent'ın `Read`'i HEIC ve BMP açmaz; ek yine gönderilir, agent açamadığını söyler.
 - Çoklu hesap (`~/.claude`, `~/.claude-*`), başka hesapta devam, 5 saat / 7 gün limitleri (Hesaplar sayfası).
@@ -626,7 +626,7 @@ flowchart LR
 Alt kısım: aktif oturumlar (izin bekleyen işaretli), "Bildirimleri aç" (tarayıcı izni henüz sorulmadıysa), dil seçici, tema seçici
 (Sistem / Açık / Koyu; `web/src/theme.ts`, renkler `web/src/styles/theme.css`: çizgi `--line`, dolgu `--fill`, yazı `--ink` ayrı token'lardır, açıkta aynı renk; Sistem OS temasını canlı izler, Monaco ve
 Mermaid de uyar, proje dosyalarının görselleri boyanmaz).
-**Kısayollar** (MD-037; `web/src/shortcuts/`): `/` sayfadaki arama kutusuna odaklanır (kutu yoksa bir şey yapmaz), `?`
+**Kısayollar** (MD-037; `web/src/shortcuts/`): `/` sayfadaki görünen arama kutusuna odaklanır (kutu yoksa bir şey yapmaz), `?`
 kısayol listesini açar (`/`, `?`, ⌘/Ctrl+S, ⌘/Ctrl+Enter, kanban'da Alt+←/→; görsel büyütücünün ve görsel
 editörün kendi tuşları listede yoktur). Liste sidebar'ın altındaki
 düğmeden fareyle de açılır. Listedeki anahtar iki tek tuşlu kısayolu kapatır (tarayıcıda saklanır). Yazı alanında,
