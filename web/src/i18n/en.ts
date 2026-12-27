@@ -30,6 +30,7 @@ export const en: Dict = {
   locale: "en-GB",
   brandLabel: "Agentic panel",
   navFiles: "Files",
+  menu: "Menu",
   language: "Language",
   theme: "Theme",
   themes: {system: "System", light: "Light", dark: "Dark"},

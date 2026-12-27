@@ -1,4 +1,5 @@
 import {useEffect, useState} from "react";
+import {createPortal} from "react-dom";
 import {ModalFrame} from "../components/ModalFrame";
 import {useI18n} from "../i18n/context";
 import {shortcutFor} from "./single-key";
@@ -48,7 +49,8 @@ export const Shortcuts = () => {
   return (
     <>
       <button type="button" className="btn" aria-haspopup="dialog" onClick={() => setListed(true)}>{t.shortcuts}</button>
-      {listed && (
+      {/* In the body: the closed narrow-screen menu hides the sidebar, and a hidden modal would freeze the page. */}
+      {listed && createPortal(
         <ModalFrame label={t.shortcuts} locked={false} onClose={() => setListed(false)}>
           <p className="dialog-head">{t.shortcuts}</p>
           <div className="dialog-body">
@@ -66,7 +68,8 @@ export const Shortcuts = () => {
           <div className="dialog-actions">
             <button type="button" className="btn" onClick={() => setListed(false)}>{t.close}</button>
           </div>
-        </ModalFrame>
+        </ModalFrame>,
+        document.body,
       )}
     </>
   );

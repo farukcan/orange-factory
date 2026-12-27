@@ -586,6 +586,10 @@ flowchart LR
 
 ## 7. Panel yapısı
 
+760px altında sidebar sayfanın üstünde durur ve yalnız marka, proje ve **Menü** düğmesi görünür (MD-040). Düğme kapalıyken
+bekleyen karar ve oturum / izin sayaçlarını taşır. Menüdeki bir bağlantı ya da `+` menüyü kapatıp odağı düğmeye verir; Esc de
+kapatır. Dokunmatikte ve dar ekranda menü satırları en az 40px yüksekliğindedir.
+
 Sidebar iki bölüm:
 
 1. **Sabit**: 01 Genel bakış · 02 Kararlar · 03 Oturumlar · 04 Agent & Skill · 05 Dosyalar · 06 Git · 07 Harcama ·

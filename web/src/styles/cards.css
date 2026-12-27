@@ -1,6 +1,6 @@
 /* Card classes and cards: sidebar section, views, the card page. Same 1px ink line language. */
 
-.nav-section { padding: 14px 20px 6px; text-transform: uppercase; letter-spacing: 0.1em; font-size: 11px; color: var(--muted); border-bottom: 1px solid var(--line); }
+.nav-section { padding: 10px 20px 4px; text-transform: uppercase; letter-spacing: 0.1em; font-size: 11px; color: var(--muted); border-bottom: 1px solid var(--line); }
 .nav-note { padding: 10px 20px; font-size: 11px; color: var(--muted); }
 .nav-class { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
 .nav-class > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

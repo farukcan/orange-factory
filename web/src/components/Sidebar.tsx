@@ -1,4 +1,4 @@
-import {useState} from "react";
+import {useRef, useState} from "react";
 import type {ProjectInfo} from "../../../shared/api";
 import {useCards} from "../cards/CardsContext";
 import {ClassNav} from "../cards/ClassNav";
@@ -19,6 +19,7 @@ import {ThemeToggle} from "./ThemeToggle";
  * Fixed navigation column (above the page on a narrow screen): brand and project (with the other running panels), numbered pages (Decisions carries the count of pending
  * human decisions, Sessions those of running and idle live sessions and of open permission prompts, Git that of uncommitted files),
  * card classes (a page or class with a create dialog has a + for it), the sessions working now, language, theme and notification switches, keyboard shortcuts.
+ * On a narrow screen only the brand shows, with a "Menu" button that opens the rest; a link, a + or Esc closes it.
  */
 
 // `lang`: a name that stays English in every language, so a Turkish uppercase does not print "GİT".
@@ -65,12 +66,32 @@ export const Sidebar = ({route, project}: {route: Route; project: ProjectInfo | 
   const {index} = useCards();
   const pending = index === null ? 0 : pendingHumanDecisions(index).length;
   const [notifications, setNotifications] = useState(typeof Notification === "undefined" ? "denied" : Notification.permission);
+  const [open, setOpen] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
+  // The focused link gets hidden with the menu, so the focus goes to the button.
+  const close = (): void => {
+    setOpen(false);
+    toggle.current?.focus();
+  };
   return (
-    <aside className="sidebar">
+    <aside className={open ? "sidebar open" : "sidebar"}
+      onClick={(event) => { if (open && (event.target as Element).closest('a[href^="#"], .nav-new')) { close(); } }}
+      onKeyDown={(event) => { if (open && event.key === "Escape" && !(event.target as Element).closest("dialog")) { close(); } }}>
       <div className="brand">
         <p className="brand-mark"><span>OF</span><span>Orange Factory</span></p>
         <p className="label" lang="en">{t.brandLabel}</p>
         {project !== null && <ProjectSwitcher project={project} />}
+        <button ref={toggle} type="button" className="btn menu-toggle" aria-expanded={open}
+          // Safari does not focus a clicked button, and Esc is heard only from inside the sidebar.
+          onClick={() => { setOpen(!open); toggle.current?.focus(); }}>
+          {t.menu}
+          {!open && (
+            <span className="nav menu-counts">
+              {pending > 0 && <span className="count" title={t.decisionsWaiting(pending)}>{pending}</span>}
+              <SessionCounts />
+            </span>
+          )}
+        </button>
       </div>
       <nav className="nav">
         {ITEMS.map((item, index) => (

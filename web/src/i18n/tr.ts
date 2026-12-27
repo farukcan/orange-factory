@@ -32,6 +32,7 @@ export const tr = {
   locale: "tr-TR",
   brandLabel: "Agentic panel",
   navFiles: "Dosyalar",
+  menu: "Menü",
   language: "Dil",
   theme: "Tema",
   themes: {system: "Sistem", light: "Açık", dark: "Koyu"},

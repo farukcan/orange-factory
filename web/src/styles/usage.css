@@ -1,7 +1,7 @@
 /* Spend and account-limit pages. */
 .usage-cell { display: flex; flex-direction: column; gap: 12px; }
 .limit-cell { display: flex; flex-direction: column; gap: 14px; }
-.limit-title { display: flex; align-items: center; gap: 10px; }
+.limit-title { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; overflow-wrap: anywhere; }
 .limit-title .muted { margin-left: auto; }
 .limit { display: flex; flex-direction: column; gap: 6px; }
 .limit-head { display: flex; justify-content: space-between; align-items: baseline; }
