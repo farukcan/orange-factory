@@ -52,7 +52,6 @@ main.main { padding: 28px 32px 48px; display: flex; flex-direction: column; gap:
 @media (hover: none) { .nav-new { opacity: 1; } }
 .nav a.active + .nav-new { color: var(--on-fill); }
 .nav-new:hover, .nav a.active + .nav-new:hover { background: var(--accent); color: var(--on-accent); }
-.nav-new:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .nav a:hover { background: var(--cell); }
 .nav a.active { background: var(--fill); color: var(--on-fill); box-shadow: var(--active-mark); }
 .sidebar-foot { padding: 10px 20px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
@@ -66,16 +65,18 @@ main.main { padding: 28px 32px 48px; display: flex; flex-direction: column; gap:
 .error-line { background: var(--warn-bg); color: var(--ink); padding: 8px 12px; border: 1px solid var(--warn-line); white-space: pre-wrap; overflow-wrap: anywhere; }
 .nav .count { background: var(--accent); color: var(--on-accent); padding: 0 6px; font-weight: 500; letter-spacing: 0; }
 .nav .counts { display: flex; gap: 4px; }
-.nav .count-running { background: var(--green); color: var(--on-bright); }
-.nav .count-idle { background: var(--blue); color: var(--cell); }
+.nav .count-running { background: var(--green); color: var(--on-bright); border-radius: 8px; }
+.nav .count-idle { border: 1px solid var(--blue); color: var(--body); background: var(--cell); }
 .live-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
 .live-list a { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--ink); text-decoration: none; padding: 2px 4px; overflow: hidden; }
 .live-list a span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .live-list a:hover, .live-list a.active { background: var(--alu); }
-.live-dot { width: 7px; height: 7px; flex: none; background: var(--blue); }
-.live-panel_running, .live-terminal_active { background: var(--green); animation: live-pulse 1s ease-in-out infinite alternate; }
-.live-waiting { background: var(--accent); }
+/* The shape says the state too: hollow square idle, disc running, triangle waiting. */
+.live-dot { width: 8px; height: 8px; flex: none; border: 2px solid var(--blue); }
+.live-panel_running, .live-terminal_active { border: 0; border-radius: 50%; background: var(--green); animation: live-pulse 1s ease-in-out infinite alternate; }
+.live-waiting { width: 10px; height: 9px; border: 0; background: var(--accent); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
 @keyframes live-pulse { from { opacity: 1; } to { opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) { .live-panel_running, .live-terminal_active { animation: none; } }
 .sidebar-foot:last-child { margin-top: auto; }
 .sidebar { overflow-y: auto; }
 

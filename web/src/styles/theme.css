@@ -14,7 +14,8 @@
   --alu: #e5e5e5;
   --alu-dark: #bdbdbd;
   --accent: #f05a24;
-  --on-accent: #ffffff; /* text on an orange or red fill: white in light; ink in dark, where white would not read */
+  --on-accent: #0f0e12; /* text on an orange fill: ink in both themes, white reads at only 3.4:1 */
+  --on-red: #ffffff; /* text on a red fill, dark in light and pale in dark */
   --blue: #0071bb;
   --on-blue: #fff;
   --yellow: #fab413;
@@ -66,10 +67,10 @@
   --cell: #1c1c1f;
   --alu: #28282c;
   --alu-dark: #3d3d45;
-  --on-accent: #0f0e12;
   --blue: #62b4ee;
   --on-blue: #0f0e12;
   --red: #ff8a80;
+  --on-red: #0f0e12;
   --warn-bg: #241f16;
   --warn-soft: #30291a;
   --warn-line: #8a6a24;

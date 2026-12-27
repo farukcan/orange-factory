@@ -1,8 +1,9 @@
 import {useI18n} from "../i18n/context";
 import {liveSessions, useSessions} from "../session/SessionsContext";
+import {Count} from "./ui";
 
 /**
- * Badges of the Sessions nav item, matching the live list's dots: running (green) and idle (blue) live
+ * Badges of the Sessions nav item, matching the live list's dots: running (green, round) and idle (blue outline) live
  * sessions, and open permission prompts (orange); a session waiting on a prompt counts only there.
  */
 export const SessionCounts = () => {
@@ -15,9 +16,9 @@ export const SessionCounts = () => {
   const waiting = permissions.data?.length ?? 0;
   return (
     <span className="counts">
-      {running > 0 && <span className="count count-running" title={t.sessionsRunning(running)}>{running}</span>}
-      {idle > 0 && <span className="count count-idle" title={t.sessionsIdle(idle)}>{idle}</span>}
-      {waiting > 0 && <span className="count" title={t.permissionsWaiting(waiting)}>{waiting}</span>}
+      {running > 0 && <Count className="count count-running" value={running} label={t.sessionsRunning(running)} />}
+      {idle > 0 && <Count className="count count-idle" value={idle} label={t.sessionsIdle(idle)} />}
+      {waiting > 0 && <Count className="count" value={waiting} label={t.permissionsWaiting(waiting)} />}
     </span>
   );
 };

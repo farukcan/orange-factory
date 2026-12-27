@@ -26,6 +26,8 @@ test("the closed narrow-screen menu button says it is closed and carries the wai
   const html = renderToStaticMarkup(createElement(Sidebar, {route: {page: "overview"}, project: null}));
   const button = /<button[^>]*menu-toggle[\s\S]*?<\/button>/.exec(html)?.[0] ?? "";
   expect(button).toContain('aria-expanded="false"');
-  expect(button).toContain(`title="${en.decisionsWaiting(3)}">3<`);
-  expect(button).toContain(`title="${en.permissionsWaiting(1)}">1<`);
+  // The number is what is seen, the sentence what is read out.
+  const badge = (value: number, label: string): string => `title="${label}"><span aria-hidden="true">${value}</span><span class="sr-only">${label}</span>`;
+  expect(button).toContain(badge(3, en.decisionsWaiting(3)));
+  expect(button).toContain(badge(1, en.permissionsWaiting(1)));
 });

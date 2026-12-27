@@ -32,6 +32,8 @@ export const tr = {
   locale: "tr-TR",
   brandLabel: "Agentic panel",
   navFiles: "Dosyalar",
+  skipToContent: "İçeriğe geç",
+  cardCount: (count: number): string => `${count} kart`,
   menu: "Menü",
   language: "Dil",
   theme: "Tema",

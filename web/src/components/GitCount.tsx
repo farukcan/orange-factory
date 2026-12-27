@@ -1,6 +1,7 @@
 import type {GitStatus} from "../../../shared/git";
 import {usePolled} from "../api";
 import {useI18n} from "../i18n/context";
+import {Count} from "./ui";
 
 /**
  * Badge of the Git nav item: the number of uncommitted files, as the Git page counts them. It polls here
@@ -13,5 +14,5 @@ export const GitCount = () => {
     return null;
   }
   const count = `${data.changes.length}${data.truncated ? "+" : ""}`;
-  return <span className="count" title={t.gitUncommitted(count)}>{count}</span>;
+  return <Count className="count" value={count} label={t.gitUncommitted(count)} />;
 };

@@ -14,6 +14,7 @@ import {NewButton} from "./NewButton";
 import {ProjectSwitcher} from "./ProjectSwitcher";
 import {SessionCounts} from "./SessionCounts";
 import {ThemeToggle} from "./ThemeToggle";
+import {Count} from "./ui";
 
 /**
  * Fixed navigation column (above the page on a narrow screen): brand and project (with the other running panels), numbered pages (Decisions carries the count of pending
@@ -50,8 +51,10 @@ const LiveList = ({route}: {route: Route}) => {
         {live.map((session) => (
           <li key={session.sessionId}>
             <a href={sessionHref(session.sessionId)} title={session.title ?? session.sessionId}
-              className={route.page === "session" && route.id === session.sessionId ? "active" : ""}>
+              className={route.page === "session" && route.id === session.sessionId ? "active" : ""}
+              aria-current={route.page === "session" && route.id === session.sessionId ? "page" : undefined}>
               <span className={`live-dot ${waiting.has(session.sessionId) ? "live-waiting" : `live-${session.liveness}`}`} aria-hidden="true" />
+              <span className="sr-only">{waiting.has(session.sessionId) ? t.permissionRequest : t.liveness[session.liveness]}: </span>
               <span>{session.title ?? shortId(session.sessionId)}</span>
             </a>
           </li>
@@ -87,7 +90,7 @@ export const Sidebar = ({route, project}: {route: Route; project: ProjectInfo | 
           {t.menu}
           {!open && (
             <span className="nav menu-counts">
-              {pending > 0 && <span className="count" title={t.decisionsWaiting(pending)}>{pending}</span>}
+              {pending > 0 && <Count className="count" value={pending} label={t.decisionsWaiting(pending)} />}
               <SessionCounts />
             </span>
           )}
@@ -96,9 +99,10 @@ export const Sidebar = ({route, project}: {route: Route; project: ProjectInfo | 
       <nav className="nav">
         {ITEMS.map((item, index) => (
           <div key={item.href} className="nav-row">
-            <a href={item.href} className={item.pages.includes(route.page) ? "active" : ""}>
+            <a href={item.href} className={item.pages.includes(route.page) ? "active" : ""}
+              aria-current={!item.pages.includes(route.page) ? undefined : route.page === item.pages[0] ? "page" : "true"}>
               <span lang={item.lang}>{String(index + 1).padStart(2, "0")} / {item.label(t)}</span>
-              {item.href === "#/decisions" && pending > 0 && <span className="count" title={t.decisionsWaiting(pending)}>{pending}</span>}
+              {item.href === "#/decisions" && pending > 0 && <Count className="count" value={pending} label={t.decisionsWaiting(pending)} />}
               {item.href === "#/sessions" && <SessionCounts />}
               {item.href === "#/git" && <GitCount />}
             </a>

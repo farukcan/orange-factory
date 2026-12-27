@@ -34,6 +34,7 @@
 .tl-error { border-color: var(--warn-line); }
 .tl-error .tl-dot { background: var(--yellow); outline: 1px solid var(--line); }
 @keyframes tl-pulse { from { opacity: 1; } to { opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) { .tl-running .tl-dot, .tl-working .tl-dot { animation: none; } }
 .tl-tag { font-size: 10.5px; border: 1px solid var(--line); padding: 0 5px; flex: none; background: var(--cell); }
 .tl-server { color: var(--muted); }
 .tl-title { color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }

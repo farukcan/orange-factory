@@ -14,6 +14,14 @@ export const PageHead = ({index, label, title, actions}: {index: string; label: 
   </header>
 );
 
+/** A number badge that a screen reader hears as `label` ("3 decisions waiting"), also its tooltip. */
+export const Count = ({className, value, label}: {className: string; value: number | string; label: string}) => (
+  <span className={className} title={label}>
+    <span aria-hidden="true">{value}</span>
+    <span className="sr-only">{label}</span>
+  </span>
+);
+
 export const Empty = ({text}: {text: string}) => (
   <div className="empty"><span>{text}</span></div>
 );

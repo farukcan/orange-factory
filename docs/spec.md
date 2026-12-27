@@ -629,6 +629,11 @@ Monaco'da, görsel editörde, açık dialog'da, IME yazımında, tuş tekrarınd
 "Yeni oturum" Oturumlar sayfasının başlığında; 03 Oturumlar rozetlerinde çalışan (yeşil), seni bekleyen aktif
 (mavi) oturum ve bekleyen izin (turuncu) sayısı, 02 Kararlar rozetinde bekleyen HD sayısı, 06 Git rozetinde (turuncu)
 commitlenmemiş dosya sayısı (Git sayfasındaki sayı; liste kesildiyse "3000+"; 0 ise ya da git hatasında rozet yok).
+**Erişilebilirlik** (MD-038): menüdeki geçerli bağlantıda `aria-current` (alt sayfada `true`, sayfanın kendisinde `page`);
+düğme, link ve odaklanabilir bölgelerde 2px turuncu `:focus-visible` halkası (input'lar iç çizgi, editörler kendi halkası);
+ilk Tab'da "İçeriğe geç" düğmesi (hash route yüzünden link değil). Canlı noktalar şekille de ayrılır: içi boş kare bekliyor,
+daire çalışıyor, üçgen izin bekliyor; `prefers-reduced-motion`'da yanıp sönmez. Menü sayaçları ekran okuyucuya cümle olarak
+okunur. Turuncu üstündeki yazı iki temada koyu (`--on-accent`), kırmızı üstü `--on-red`.
 Genel bakış (açılış sayfası): son değişen kartlar, geçersiz kartlar ve hatalı sınıflar (M1); aktif oturumlar,
 izin bekleyenler (yerinde onay / ret), harcama özeti, hesap limitleri (M2); bekleyen insan kararları (M3).
 

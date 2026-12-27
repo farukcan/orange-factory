@@ -1,4 +1,5 @@
 import {NewButton} from "../components/NewButton";
+import {Count} from "../components/ui";
 import {useI18n} from "../i18n/context";
 import {cardsHref, type Route} from "../router";
 import {ClassIcon} from "./ClassIcon";
@@ -27,13 +28,14 @@ export const ClassNav = ({route}: {route: Route}) => {
         const flagged = badge === null ? 0 : cards.filter((card) => badge.values.some((value) => value === card.data[badge.field])).length;
         return (
           <div key={cls.path} className="nav-row">
-            <a href={cardsHref(cls.path, null)} className={cls.path === active ? "active" : ""} title={cls.path}>
+            <a href={cardsHref(cls.path, null)} className={cls.path === active ? "active" : ""} title={cls.path}
+              aria-current={cls.path !== active ? undefined : route.page === "cards" ? "page" : "true"}>
               <span className="nav-class"><ClassIcon cls={cls} /><span>{cls.settings?.title ?? cls.path}</span></span>
               <span className="row">
-                {cls.error !== null && <span className="badge bad" title={cls.error}>!</span>}
-                {invalid > 0 && <span className="badge bad" title={t.invalidCount(invalid)}>{invalid}</span>}
-                {badge !== null && flagged > 0 && <span className="count" title={t.badgeCount(flagged, badge.field, badge.values)}>{flagged}</span>}
-                <span className="mono-id">{cards.length}</span>
+                {cls.error !== null && <Count className="badge bad" value="!" label={cls.error} />}
+                {invalid > 0 && <Count className="badge bad" value={invalid} label={t.invalidCount(invalid)} />}
+                {badge !== null && flagged > 0 && <Count className="count" value={flagged} label={t.badgeCount(flagged, badge.field, badge.values)} />}
+                <Count className="mono-id" value={cards.length} label={t.cardCount(cards.length)} />
               </span>
             </a>
             {cls.settings !== null && cls.schema !== null && (

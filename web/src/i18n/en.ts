@@ -30,6 +30,8 @@ export const en: Dict = {
   locale: "en-GB",
   brandLabel: "Agentic panel",
   navFiles: "Files",
+  skipToContent: "Skip to content",
+  cardCount: (count: number): string => `${count} card${count === 1 ? "" : "s"}`,
   menu: "Menu",
   language: "Language",
   theme: "Theme",

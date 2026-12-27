@@ -1,4 +1,4 @@
-import {useMemo} from "react";
+import {useMemo, useRef} from "react";
 import type {ProjectInfo} from "../../shared/api";
 import {usePolled} from "./api";
 import {AgentSkillPage} from "./agents/AgentSkillPage";
@@ -97,14 +97,18 @@ const Attention = ({route, project}: {route: Route; project: string | null}) => 
 export const App = () => {
   const route = useRoute();
   const project = usePolled<ProjectInfo>("/api/project", 0);
+  const main = useRef<HTMLElement>(null);
+  const {t} = useI18n();
   return (
     <CardsProvider>
       <SessionsProvider>
         <NoticesProvider>
           <Attention route={route} project={project.data?.name ?? null} />
           <div className="app">
+            {/* A button, not href="#main": the hash is the route. */}
+            <button type="button" className="btn skip-link" onClick={() => main.current?.focus()}>{t.skipToContent}</button>
             <Sidebar route={route} project={project.data} />
-            <main className="main">
+            <main className="main" ref={main} tabIndex={-1}>
               <ErrorLine error={project.error} />
               <LiveErrors />
               <PageFor route={route} />

@@ -9,7 +9,7 @@
 .btn:disabled { opacity: 0.45; cursor: default; }
 .btn-primary { background: var(--accent); color: var(--on-accent); font-weight: 500; }
 .btn-primary:hover { background: #ff6a33; }
-:root[data-theme="dark"] .btn-primary:disabled { background: var(--alu); color: var(--muted); opacity: 1; } /* faded orange turns brown there */
+.btn-primary:disabled { background: var(--alu); color: var(--muted); opacity: 1; } /* faded orange reads as brown or unreadable */
 .btn-ink { background: var(--fill); color: var(--on-fill); }
 .btn-ink:hover { background: var(--fill-hover); }
 .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
@@ -32,6 +32,17 @@ input:focus, textarea:focus, select:focus { box-shadow: inset 0 0 0 1px var(--in
 /* `div.empty`, not `.empty`: Monaco marks its empty find / rename inputs `input.empty`. */
 div.empty { background: var(--hatch), var(--alu); padding: 18px; display: flex; justify-content: center; border: 1px solid var(--line); }
 div.empty span { background: var(--alu); padding: 4px 12px; }
+
+/* One focus ring for buttons, links and our own tab stops; inputs keep their inset ring, the editors their own
+   (:where keeps this weak; Monaco's edit context is a tab stop too). Rows that fill a scrolling or framed box draw it inside. */
+:where(a, button, summary, input:is([type="checkbox"], [type="radio"], [type="range"], [type="file"]), [tabindex="0"]:not(.native-edit-context, [contenteditable])):focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+:is(.nav a, .nav-new, .brand-project a, .tabs button, .tree-row, .git-row-main, .git-commit-row, button.review-head):focus-visible { outline-offset: -2px; }
+/* The skip target: a ring would frame the whole page, also after a click in it and then a key press. */
+main.main:focus { outline: none; }
+.skip-link { position: fixed; top: 8px; left: 8px; z-index: 10; }
+.skip-link:not(:focus) { opacity: 0; pointer-events: none; }
 
 /* Read by screen readers only (footnote labels, kanban move announcements). */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
