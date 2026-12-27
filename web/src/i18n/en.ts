@@ -153,6 +153,7 @@ export const en: Dict = {
   filterCards: (count) => `Filter ${count} cards`,
   updated: "Changed",
   kanbanHint: (field) => `Drag a card to a column, or Alt+←/→ on its link: only the "${field}" field is written`,
+  showAllCards: (count) => `Show all · ${count}`,
   movedTo: (title, column) => `${title} → ${column}`,
   moveFailed: (path, message) => `Could not move ${path}: ${message}`,
   groupRoot: "(class root)",

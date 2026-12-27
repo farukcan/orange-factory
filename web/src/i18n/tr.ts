@@ -127,6 +127,7 @@ export const tr = {
   filterCards: (count: number): string => `${count} kartta süz`,
   updated: "Değişti",
   kanbanHint: (field: string): string => `Kartı sütuna sürükle ya da linkindeyken Alt+←/→: sadece "${field}" alanı yazılır`,
+  showAllCards: (count: number): string => `Tümünü göster · ${count}`,
   movedTo: (title: string, column: string): string => `${title} → ${column}`,
   moveFailed: (path: string, message: string): string => `${path} taşınamadı: ${message}`,
   groupRoot: "(sınıf kökü)",

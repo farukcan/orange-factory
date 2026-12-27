@@ -17,7 +17,7 @@ Ayrıntılı tasarım ve kararlar: [docs/spec.md](docs/spec.md).
 
 | Bölüm | İş |
 |---|---|
-| **Kartlar** | `schema.yaml` içeren her klasör bir kart sınıfıdır ve panele kendiliğinden sekme olarak eklenir. Tablo, kanban (sürükle-bırak, Alt+←/→), ağaç ve timeline görünümleri. Kart detayında şemadan form ya da ham markdown, ilişkiler ve backlink'ler, `[[ID]]` wiki-link'leri, doğrulama hataları, yedekler. |
+| **Kartlar** | `schema.yaml` içeren her klasör bir kart sınıfıdır ve panele kendiliğinden sekme olarak eklenir. Tablo, kanban (sürükle-bırak, Alt+←/→; sütunda ilk 20 kart, "Tümünü göster"), ağaç ve timeline görünümleri. Kart detayında şemadan form ya da ham markdown, ilişkiler ve backlink'ler, `[[ID]]` wiki-link'leri, doğrulama hataları, yedekler. |
 | **Genel bakış** | Son değişen ve geçersiz kartlar, aktif oturumlar, bekleyen izinler ve insan kararları, harcama ve limit özeti. Init yapılmamışsa "Projeyi kur". |
 | **Kararlar** | Bekleyen insan kararları formla yerinde verilir; karar, kartı açan oturuma mesaj olarak gider. Toplantı ve agent kararları. |
 | **Oturumlar** | Projenin tüm Claude hesaplarındaki oturumları: timeline (mesajlar, tool kartları, diff'ler, görseller), subagent'lar, context analizi. Panelden oturum başlatma (hesap, model, agent, izin modu), izin ve soru onayları, terminaldeki oturuma mesaj. Ad ve mesajlarda arama; bir sonuç o mesaja atlar. |

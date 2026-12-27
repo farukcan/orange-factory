@@ -26,12 +26,13 @@
 .th-sort { border: 0; background: none; padding: 0; cursor: pointer; text-transform: inherit; letter-spacing: inherit; color: inherit; }
 .invalid-row td:first-child { box-shadow: inset 3px 0 0 var(--yellow); }
 
-.kanban { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(220px, 1fr); gap: 10px; overflow-x: auto; align-items: start; }
+.kanban { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(210px, 1fr); gap: 10px; overflow-x: auto; align-items: start; }
 .kanban-col { background: var(--alu); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; padding: 0 0 8px; min-height: 120px; }
 .kanban-col.over { background: var(--hatch), var(--alu); }
 /* Column names are field values (data): shown as written, never case-mapped by the UI language. */
 .kanban-head { display: flex; justify-content: space-between; background: var(--fill); color: var(--on-fill); padding: 6px 10px; font-size: 12px; }
 .kanban-card { margin: 0 8px; background: var(--cell); border: 1px solid var(--line); padding: 8px; display: flex; flex-direction: column; gap: 4px; cursor: grab; }
+.kanban-more { margin: 0 8px; }
 
 .tree-list section { display: flex; flex-direction: column; gap: 4px; }
 .tree-group { font-weight: 500; border-bottom: 1px solid var(--line); padding: 4px 0; }
