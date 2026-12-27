@@ -30,7 +30,8 @@
 .tl-tool details[open] > summary { border-bottom: 1px solid var(--rule-soft); background: var(--alu); }
 .tl-tool summary:hover { background: var(--alu); }
 .tl-dot { width: 7px; height: 7px; flex: none; background: var(--ink); }
-.tl-running .tl-dot, .tl-working .tl-dot { background: var(--green); animation: tl-pulse 1s ease-in-out infinite alternate; }
+/* The shape says it too: a disc is running, as in the sidebar's live dots. */
+.tl-running .tl-dot, .tl-working .tl-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); animation: tl-pulse 1s ease-in-out infinite alternate; }
 .tl-error { border-color: var(--warn-line); }
 .tl-error .tl-dot { background: var(--yellow); outline: 1px solid var(--line); }
 @keyframes tl-pulse { from { opacity: 1; } to { opacity: 0.25; } }
