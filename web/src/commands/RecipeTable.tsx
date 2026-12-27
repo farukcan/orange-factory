@@ -67,7 +67,7 @@ export const RecipeTable = ({recipes, runs, actions}: {recipes: Recipe[]; runs: 
   const {t} = useI18n();
   return (
     <div className="table-scroll">
-      <table className="table">
+      <table className="table commands-table">
         <thead><tr><th>{t.commandsName}</th><th>{t.commandsDoc}</th><th>{t.commandsGroup}</th><th>{t.commandsAction}</th></tr></thead>
         <tbody>
           {recipes.map((recipe) => {
