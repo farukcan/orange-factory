@@ -614,6 +614,12 @@ flowchart LR
 Alt kısım: aktif oturumlar (izin bekleyen işaretli), "Bildirimleri aç" (tarayıcı izni henüz sorulmadıysa), dil seçici, tema seçici
 (Sistem / Açık / Koyu; `web/src/theme.ts`, renkler `web/src/styles/theme.css`: çizgi `--line`, dolgu `--fill`, yazı `--ink` ayrı token'lardır, açıkta aynı renk; Sistem OS temasını canlı izler, Monaco ve
 Mermaid de uyar, proje dosyalarının görselleri boyanmaz).
+**Kısayollar** (MD-037; `web/src/shortcuts/`): `/` sayfadaki arama kutusuna odaklanır (kutu yoksa bir şey yapmaz), `?`
+kısayol listesini açar (`/`, `?`, ⌘/Ctrl+S, ⌘/Ctrl+Enter, kanban'da Alt+←/→; görsel büyütücünün ve görsel
+editörün kendi tuşları listede yoktur). Liste sidebar'ın altındaki
+düğmeden fareyle de açılır. Listedeki anahtar iki tek tuşlu kısayolu kapatır (tarayıcıda saklanır). Yazı alanında,
+Monaco'da, görsel editörde, açık dialog'da, IME yazımında, tuş tekrarında ve ⌘/Ctrl/Alt ile çalışmazlar.
+
 "Yeni oturum" Oturumlar sayfasının başlığında; 03 Oturumlar rozetlerinde çalışan (yeşil), seni bekleyen aktif
 (mavi) oturum ve bekleyen izin (turuncu) sayısı, 02 Kararlar rozetinde bekleyen HD sayısı, 06 Git rozetinde (turuncu)
 commitlenmemiş dosya sayısı (Git sayfasındaki sayı; liste kesildiyse "3000+"; 0 ise ya da git hatasında rozet yok).

@@ -7,6 +7,7 @@ import {shortId} from "../format";
 import {LANGS, useI18n} from "../i18n/context";
 import type {Dict} from "../i18n/tr";
 import {sessionHref, type Route} from "../router";
+import {Shortcuts} from "../shortcuts/Shortcuts";
 import {liveSessions, useSessions} from "../session/SessionsContext";
 import {GitCount} from "./GitCount";
 import {NewButton} from "./NewButton";
@@ -17,7 +18,7 @@ import {ThemeToggle} from "./ThemeToggle";
 /**
  * Fixed navigation column (above the page on a narrow screen): brand and project (with the other running panels), numbered pages (Decisions carries the count of pending
  * human decisions, Sessions those of running and idle live sessions and of open permission prompts, Git that of uncommitted files),
- * card classes (a page or class with a create dialog has a + for it), the sessions working now, language, theme and notification switches.
+ * card classes (a page or class with a create dialog has a + for it), the sessions working now, language, theme and notification switches, keyboard shortcuts.
  */
 
 // `lang`: a name that stays English in every language, so a Turkish uppercase does not print "GİT".
@@ -97,6 +98,7 @@ export const Sidebar = ({route, project}: {route: Route; project: ProjectInfo | 
           ))}
         </span>
         <ThemeToggle />
+        <Shortcuts />
       </div>
     </aside>
   );

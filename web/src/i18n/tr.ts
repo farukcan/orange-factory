@@ -40,6 +40,13 @@ export const tr = {
   cancel: "Vazgeç",
   working: "Çalışıyor…",
   close: "Kapat",
+  shortcuts: "Kısayollar",
+  shortcutSearch: "Sayfadaki arama kutusuna git",
+  shortcutList: "Bu listeyi aç",
+  shortcutSave: "Kaydet ya da kartı oluştur",
+  shortcutSend: "Mesajı gönder / commit et",
+  shortcutMoveCard: "Kanban: odaktaki kartı taşı",
+  singleKeys: "Tek tuşlu kısayollar (/ ve ?) açık",
   // Files page
   filesTitle: "proje dosyaları",
   searchFiles: (count: number): string => `${count} dosyada ara`,
