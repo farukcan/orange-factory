@@ -20,10 +20,13 @@ const ESCAPED_ALERT = /\\\[(![A-Za-z]+)\](?!:)/g;
 export const unescaped = (written: string): string => written.replace(ESCAPED_CARD, "[[$1]]").replace(ESCAPED_ALERT, "[$1]");
 
 // Milkdown writes an empty paragraph as "<br />", which the preview shows as text. Only one between top-level
-// blocks can go: an empty task ("- [ ]") would read back as text, and two lists without it as one list
-// (`bulletLastUsed` is set right after a list).
-const isBlankLine = (value: string, parent: Parents | undefined, {stack, bulletLastUsed}: State): boolean =>
-  value === "<br />" && parent?.type === "paragraph" && parent.children.length === 1 && stack[0] === "paragraph" && bulletLastUsed === undefined;
+// blocks, or after other content of a footnote, can go: an empty task ("- [ ]") would read back as text, two
+// lists without it as one list (`bulletLastUsed` is set right after a list), and a footnote that starts with
+// a blank line loses the rest. `indexStack[1]` is the paragraph's place in the footnote.
+const isBlankLine = (value: string, parent: Parents | undefined, {stack, indexStack, bulletLastUsed}: State): boolean => {
+  const isDroppable = stack[0] === "paragraph" || (stack[0] === "footnoteDefinition" && stack[1] === "paragraph" && indexStack[1]! > 0);
+  return value === "<br />" && parent?.type === "paragraph" && parent.children.length === 1 && isDroppable && bulletLastUsed === undefined;
+};
 
 export const keepReferences = (ctx: Ctx): void => ctx.update(remarkStringifyOptionsCtx, (options) => {
   const text = options.handlers?.text;

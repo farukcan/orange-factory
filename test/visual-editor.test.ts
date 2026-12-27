@@ -279,6 +279,18 @@ describe("visual editor empty paragraphs", () => {
     expect(await without("a\n\nGONE\n\nb", "GONE")).toMatch(/^a\n+b$/);
   });
 
+  it("are not written as <br /> after other content of a footnote", async () => {
+    expect(await without("T[^1]\n\n[^1]: note\n\n    GONE", "GONE")).toBe("T[^1]\n\n[^1]: note");
+  });
+
+  it("are not written as <br /> after an image in a footnote", async () => {
+    expect(await without("T[^1]\n\n[^1]: note\n\n    ![](a.png)\n\n    GONE", "GONE")).toBe("T[^1]\n\n[^1]: note\n\n    ![](a.png)");
+  });
+
+  it("keep the placeholder that starts a footnote, which would lose the rest without it", async () => {
+    expect(await without("T[^1]\n\n[^1]: GONE\n\n    more", "GONE")).toBe("T[^1]\n\n[^1]: <br />\n\n    more");
+  });
+
   it.each([["- a", "- b"], ["1. a", "1. b"], ["- [ ] a", "- [x] b"]])("keep the lists around them apart: %s, %s", async (first, second) => {
     const written = await without(`${first}\n\nGONE\n\n${second}`, "GONE");
     const lists = (await opened(written)).editor.action((ctx) => ctx.get(editorStateCtx).doc.children.filter(({type}) => type.name.endsWith("_list")));
