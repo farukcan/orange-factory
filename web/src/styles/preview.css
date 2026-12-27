@@ -92,7 +92,7 @@
 .md-table th { background: var(--alu); color: var(--ink); font-weight: 500; }
 .md-table tbody tr:nth-child(even) td { background: var(--tint); }
 
-/* A card shown over its link (CardRefLink): the popover's own centring is undone, the place comes inline. */
+/* A card or file shown over its link (PeekLink): the popover's own centring is undone, the place comes inline. */
 .card-peek { position: fixed; inset: auto; margin: 0; padding: 0; overflow: auto; overscroll-behavior: contain; border: 1px solid var(--line); background: var(--cell); color: var(--body); font-size: 12px; }
 .card-peek-head { display: flex; flex-direction: column; gap: 4px; padding: 10px 14px; background: var(--alu); color: var(--ink); overflow-wrap: anywhere; }
 .card-peek-head strong { font-weight: 500; }

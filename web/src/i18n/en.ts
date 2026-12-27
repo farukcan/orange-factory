@@ -165,6 +165,7 @@ export const en: Dict = {
   linksOut: (count) => `Links · ${count}`,
   linkMissing: (id) => `${id} · missing`,
   cardNotFound: (id) => `Card not found: ${id}`,
+  fileNotFound: (path) => `File not found: ${path}`,
   backlinks: (count) => `Backlinks · ${count}`,
   editInRaw: "Edit in the Raw tab",
   frontmatterNotMap: "The frontmatter is not a set of fields (a list or a single value)",

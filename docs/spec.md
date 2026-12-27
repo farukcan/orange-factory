@@ -185,8 +185,10 @@ yenisini ekle, kartları taşı, eskisini sil.
   - Editör yüklenemezse yerinde hata kutusu çıkar, metin Kaynak'ta durur.
 - **Wiki-link**: önizlemede `[[SPEC-012]]` kart detayına link olur (kod bloklarında değil).
   Fare 400 ms üstünde durunca ya da klavye odağı gelince kartın id'si, statüsü, başlığı ve gövdesi küçük bir kutuda görünür
-  (`web/src/files/preview/CardRefLink.tsx`, [[MD-044]]). Esc, uzaklaşmak, sayfayı kaydırmak ve tıklamak kapatır; dokunmatikte açılmaz.
+  (`web/src/files/preview/PeekLink.tsx`, [[MD-044]]). Esc, uzaklaşmak, sayfayı kaydırmak ve tıklamak kapatır; dokunmatikte açılmaz.
   Gövde gelene kadar "Yükleniyor…", olmayan kartta "Kart bulunamadı" yazar.
+  Dosya linkleri açıkken (Dosyalar) proje içi `.md` linki de aynı kutuda yolu, başlığı (frontmatter `title`, yoksa baştaki
+  `#` başlığı, yoksa dosya adı) ve gövdenin ilk 30 satırını (en çok 4000 karakter) gösterir; olmayan dosyada "Dosya bulunamadı" yazar. Sır ve boyut kuralları aynıdır.
 - **Medya**: önizlemede `![](…)` uzantıya göre görsel, video (mp4 / mov / webm / m4v) ya da ses (mp3 / wav / m4a /
   ogg / flac / aac) oynatıcısı olur. Yol dosyaya göre, baştaki `/` proje köküne göre; http(s) URL olduğu gibi,
   başka şema (javascript:, data:) gösterilmez; yalnız görsel olarak `data:image/{png,jpeg,webp,gif};base64` gösterilir. HTML `<img>` etiketi de böyle gösterilir

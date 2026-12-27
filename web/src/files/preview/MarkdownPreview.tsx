@@ -6,7 +6,8 @@ import {useI18n} from "../../i18n/context";
 import {parseRoute} from "../../router";
 import {CardRefLink} from "./CardRefLink";
 import {CodeBlock} from "./CodeBlock";
-import {splitMarkdown} from "../../../../shared/markdown";
+import {FileRefLink} from "./FileRefLink";
+import {isMarkdown, splitMarkdown} from "../../../../shared/markdown";
 import {FrontmatterCard} from "./FrontmatterCard";
 import {remarkHtmlImages} from "./htmlImages";
 import {DATA_IMAGE, linkTarget} from "./links";
@@ -22,7 +23,7 @@ import "../../styles/preview-code.css";
  * lists, strikethrough, footnotes, autolinks) with highlighted code and mermaid diagrams. Raw HTML
  * is not rendered (shown as text) except `<img>`, so a file cannot run script in the panel. Links to other files
  * open them in the panel's file browser; "#section" links scroll within the preview; [[CARD-ID]]
- * links open the card, and show it on hover (CardRefLink).
+ * links open the card. Card links, and links to markdown files that open, show a preview on hover (PeekLink).
  */
 
 export type MarkdownPreviewProps = {path: string; text: string; onOpen: ((path: string) => void) | null};
@@ -70,8 +71,12 @@ const Link = ({path, href, id, root, opener, canOpen, children}: LinkProps) => {
       ?? root.current?.querySelector(`#${CSS.escape(target.id)}`))?.scrollIntoView({behavior: "smooth", block: "start"});
     return <button type="button" id={id} className="md-link" onClick={scroll}>{children}</button>;
   }
-  return canOpen ? <button type="button" id={id} className="md-link" title={target.path} onClick={() => opener.current?.(target.path)}>{children}</button>
-    : <span id={id} className="md-link-off" title={t.linkOnlyInBrowser(target.path)}>{children}</span>;
+  if (!canOpen) {
+    return <span id={id} className="md-link-off" title={t.linkOnlyInBrowser(target.path)}>{children}</span>;
+  }
+  const open = (): void => opener.current?.(target.path);
+  return isMarkdown(target.path) ? <FileRefLink id={id} path={target.path} root={root} onOpen={open}>{children}</FileRefLink>
+    : <button type="button" id={id} className="md-link" title={target.path} onClick={open}>{children}</button>;
 };
 
 export const MarkdownPreview = ({path, text, onOpen}: MarkdownPreviewProps) => {
