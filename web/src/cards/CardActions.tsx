@@ -1,3 +1,4 @@
+import {Trash2} from "lucide-react";
 import {useState} from "react";
 import {slugify, type Card, type CardRef} from "../../../shared/cards";
 import type {DeleteFileResult} from "../../../shared/files";
@@ -44,7 +45,7 @@ export const CardActions = ({card, editor, onDeleted}: Props) => {
         </button>
       )}
       <button type="button" className="btn" disabled={!ready} title={editor.dirty ? t.saveFirst : undefined} onClick={() => setDeleting(true)}>
-        {t.deleteCard}
+        <Trash2 size={14} aria-hidden="true" />{t.deleteCard}
       </button>
       {deleting && (
         <Dialog title={t.deleteCard} confirmLabel={t.deleteConfirm} destructive onConfirm={remove} onClose={() => setDeleting(false)}>

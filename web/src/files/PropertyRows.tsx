@@ -1,4 +1,4 @@
-import {X} from "lucide-react";
+import {Trash2} from "lucide-react";
 import {useRef, useState} from "react";
 import {flushSync} from "react-dom";
 import type {SchemaProperty} from "../../../shared/cards";
@@ -51,7 +51,7 @@ export const PropertyRows = ({path, values, onChange, onTyping}: Props) => {
               <button type="button" className="property-remove" aria-label={t.propertyRemove(name)} title={t.propertyRemove(name)} onClick={() => {
                 onChange(name, undefined);
                 section.current?.querySelector<HTMLElement>(".property-add")?.focus(); // this button goes
-              }}><X size={14} aria-hidden="true" /></button>
+              }}><Trash2 size={14} aria-hidden="true" /></button>
             )}
           </div>
         );

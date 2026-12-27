@@ -18,6 +18,9 @@
 input[type="text"], input[type="search"], textarea, select {
   border: 1px solid var(--control-line); background: var(--cell); padding: 7px 10px; border-radius: 0; outline: none; width: 100%;
 }
+.search-field { position: relative; display: flex; width: 100%; }
+.search-field svg { position: absolute; left: 10px; top: calc(50% - 7px); color: var(--muted); pointer-events: none; }
+.search-field input[type="search"] { padding-left: 32px; }
 input:focus, textarea:focus, select:focus { box-shadow: inset 0 0 0 1px var(--ink); }
 :root[data-theme="dark"] ::placeholder { color: var(--muted); opacity: 1; } /* the browser's own grey is too dim there */
 

@@ -1,5 +1,6 @@
 import {useState} from "react";
 import type {Card, CardSchema} from "../../../../shared/cards";
+import {SearchInput} from "../../components/SearchInput";
 import {useI18n} from "../../i18n/context";
 import {CardLink, Updated, valueText} from "../cells";
 
@@ -32,7 +33,7 @@ export const CardTable = ({cards, schema}: {cards: Card[]; schema: CardSchema}) 
   );
   return (
     <div className="card-view">
-      <input type="search" placeholder={t.filterCards(cards.length)} value={filter} onChange={(event) => setFilter(event.target.value)} />
+      <SearchInput placeholder={t.filterCards(cards.length)} value={filter} onChange={setFilter} />
       <div className="table-scroll">
         <table className="table">
           <thead><tr>{header(ID, "id", "en")}{fields.map((key) => header(key, key, "en"))}{header(UPDATED, t.updated, t.locale)}</tr></thead>

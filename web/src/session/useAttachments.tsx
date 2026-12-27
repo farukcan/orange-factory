@@ -1,3 +1,4 @@
+import {Paperclip} from "lucide-react";
 import {useEffect, useRef, useState, type ClipboardEvent, type DragEvent, type ReactNode} from "react";
 import {MAX_ATTACHMENTS, type AttachmentUpload, type SavedAttachment} from "../../../shared/attachments";
 import {messageOf, postJson} from "../api";
@@ -115,7 +116,7 @@ export const useAttachments = (initial: Attachment[]): Attachments => {
     },
     button: (
       <>
-        <button type="button" className="btn" ref={add} onClick={() => picker.current?.click()}>{t.attachFile}</button>
+        <button type="button" className="btn" ref={add} onClick={() => picker.current?.click()}><Paperclip size={14} aria-hidden="true" />{t.attachFile}</button>
         <input type="file" multiple hidden ref={picker} onChange={(event) => {
           attach({files: [...event.target.files ?? []], folders: []});
           // The same file can be picked again after it was removed.

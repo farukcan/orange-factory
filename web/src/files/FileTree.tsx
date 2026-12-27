@@ -1,5 +1,6 @@
 import {useState} from "react";
 import type {FileEntry, FileKind} from "../../../shared/files";
+import {SearchInput} from "../components/SearchInput";
 import {bytes} from "../format";
 import {useI18n} from "../i18n/context";
 
@@ -79,7 +80,7 @@ export const FileTree = ({entries, selected, onSelect}: Props) => {
   const matches = entries.filter((entry) => entry.path.toLocaleLowerCase(lang).includes(needle));
   return (
     <div className="file-tree">
-      <input type="search" placeholder={t.searchFiles(entries.length)} value={query} onChange={(event) => setQuery(event.target.value)} />
+      <SearchInput placeholder={t.searchFiles(entries.length)} value={query} onChange={setQuery} />
       <div className="tree-scroll">
         {needle !== "" ? matches.slice(0, SEARCH_LIMIT).map((entry) => (
           <FileRow key={entry.path} entry={entry} depth={0} label={entry.path} selected={entry.path === selected} onSelect={onSelect} />

@@ -1,3 +1,4 @@
+import {Trash2} from "lucide-react";
 import {FLOW_MOVES} from "../../../shared/cards";
 import {moveStage, removeStage, setAgent, setAuto, setInitial, setMove, type Flow} from "../../../shared/flow";
 import {useI18n} from "../i18n/context";
@@ -55,7 +56,7 @@ export const StageRow = ({flow, stage, cards, agents, onChange}: Props) => {
       ))}
       <td>
         <button type="button" className="btn btn-small" disabled={cards > 0 || flow.initial === stage || flow.stages.length === 1}
-          title={cards > 0 ? t.flowHasCards(cards) : flow.initial === stage ? t.flowIsInitial : undefined} onClick={() => onChange(removeStage(flow, stage))}>{t.flowRemove}</button>
+          title={cards > 0 ? t.flowHasCards(cards) : flow.initial === stage ? t.flowIsInitial : undefined} onClick={() => onChange(removeStage(flow, stage))}><Trash2 size={14} aria-hidden="true" />{t.flowRemove}</button>
       </td>
     </tr>
   );

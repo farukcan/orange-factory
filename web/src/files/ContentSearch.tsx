@@ -1,5 +1,6 @@
 import {useState} from "react";
 import type {ContentQuery} from "../../../shared/files";
+import {SearchInput} from "../components/SearchInput";
 import {ErrorLine} from "../components/ui";
 import {useI18n} from "../i18n/context";
 import type {EditorReveal} from "./CodeEditor";
@@ -23,7 +24,7 @@ export const ContentSearch = ({selected, reveal, onOpenAt}: Props) => {
   const lines = search.result?.files.reduce((sum, file) => sum + file.matches.length, 0) ?? 0;
   return (
     <div className="file-tree">
-      <input type="search" placeholder={t.searchContent} value={query.text} onChange={(event) => setQuery({...query, text: event.target.value})} />
+      <SearchInput placeholder={t.searchContent} value={query.text} onChange={(text) => setQuery({...query, text})} />
       <div className="row">
         <span className="mode-toggle search-options" role="group" aria-label={t.searchOptions}>
           {option("caseSensitive", "Aa", t.matchCase)}{option("wholeWord", "ab", t.wholeWord)}{option("regex", ".*", t.useRegex)}

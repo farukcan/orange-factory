@@ -1,6 +1,7 @@
 import {useState} from "react";
 import type {SessionLiveness, SessionSummary} from "../../../shared/sessions";
 import {foldText, matchesAll, queryWords} from "../../../shared/search";
+import {SearchInput} from "../components/SearchInput";
 import {Chip, Empty, ErrorLine, Loading, PageHead} from "../components/ui";
 import {dateTime, shortId, usd} from "../format";
 import {useI18n} from "../i18n/context";
@@ -45,7 +46,7 @@ export const SessionsPage = ({creating}: {creating: boolean}) => {
       <PageHead index="03" label={t.navSessions} title={t.sessionsTitle}
         actions={<button type="button" className="btn btn-primary" onClick={starting.show}>{t.newSession}</button>} />
       <div className="row">
-        <input type="search" placeholder={t.searchSessions} value={query} onChange={(event) => setQuery(event.target.value)} />
+        <SearchInput placeholder={t.searchSessions} value={query} onChange={setQuery} />
         <select value={filter} onChange={(event) => setFilter(event.target.value as Filter)}>
           <option value="all">{t.filterAll}</option>
           <option value="live">{t.filterLive}</option>
