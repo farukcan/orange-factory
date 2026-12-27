@@ -138,6 +138,7 @@ export const tr = {
   validation: "Doğrulama (diskteki hali)",
   linksOut: (count: number): string => `Bağlantılar · ${count}`,
   linkMissing: (id: string): string => `${id} · yok`,
+  cardNotFound: (id: string): string => `Kart bulunamadı: ${id}`,
   backlinks: (count: number): string => `Geri bağlantılar · ${count}`,
   editInRaw: "Ham sekmesinde düzenle",
   frontmatterNotMap: "Frontmatter alan: değer listesi değil (liste ya da tek değer)",

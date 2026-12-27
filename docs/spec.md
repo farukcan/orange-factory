@@ -184,6 +184,9 @@ yenisini ekle, kartları taşı, eskisini sil.
     gösterir; belge boyunda 300 satırda bile yavaşlar (`web/src/files/grow-editor.ts`). Kod dosyaları ve yedekler sabit kutudadır.
   - Editör yüklenemezse yerinde hata kutusu çıkar, metin Kaynak'ta durur.
 - **Wiki-link**: önizlemede `[[SPEC-012]]` kart detayına link olur (kod bloklarında değil).
+  Fare 400 ms üstünde durunca ya da klavye odağı gelince kartın id'si, statüsü, başlığı ve gövdesi küçük bir kutuda görünür
+  (`web/src/files/preview/CardRefLink.tsx`, [[MD-044]]). Esc, uzaklaşmak, sayfayı kaydırmak ve tıklamak kapatır; dokunmatikte açılmaz.
+  Gövde gelene kadar "Yükleniyor…", olmayan kartta "Kart bulunamadı" yazar.
 - **Medya**: önizlemede `![](…)` uzantıya göre görsel, video (mp4 / mov / webm / m4v) ya da ses (mp3 / wav / m4a /
   ogg / flac / aac) oynatıcısı olur. Yol dosyaya göre, baştaki `/` proje köküne göre; http(s) URL olduğu gibi,
   başka şema (javascript:, data:) gösterilmez; yalnız görsel olarak `data:image/{png,jpeg,webp,gif};base64` gösterilir. HTML `<img>` etiketi de böyle gösterilir

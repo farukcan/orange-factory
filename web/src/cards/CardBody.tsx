@@ -2,7 +2,7 @@ import type {Card} from "../../../shared/cards";
 import type {FileView} from "../../../shared/files";
 import {splitMarkdown} from "../../../shared/markdown";
 import {usePolled} from "../api";
-import {ErrorLine} from "../components/ui";
+import {ErrorLine, Loading} from "../components/ui";
 import {LazyPreview} from "../files/preview/LazyPreview";
 import {useI18n} from "../i18n/context";
 
@@ -14,7 +14,7 @@ export const CardBody = ({card: {path, modifiedAt}}: {card: Card}) => {
     return <ErrorLine error={error} />;
   }
   if (data === null) {
-    return null;
+    return <Loading />;
   }
   if (data.text === null) {
     return <ErrorLine error={data.tooLarge ? t.tooLarge : t.binaryFile} />;

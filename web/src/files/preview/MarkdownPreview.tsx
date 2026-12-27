@@ -3,6 +3,8 @@ import Markdown, {defaultUrlTransform, type Components, type ExtraProps, type Ur
 import rehypeSlug from "rehype-slug";
 import remarkGfm from "remark-gfm";
 import {useI18n} from "../../i18n/context";
+import {parseRoute} from "../../router";
+import {CardRefLink} from "./CardRefLink";
 import {CodeBlock} from "./CodeBlock";
 import {splitMarkdown} from "../../../../shared/markdown";
 import {FrontmatterCard} from "./FrontmatterCard";
@@ -20,7 +22,7 @@ import "../../styles/preview-code.css";
  * lists, strikethrough, footnotes, autolinks) with highlighted code and mermaid diagrams. Raw HTML
  * is not rendered (shown as text) except `<img>`, so a file cannot run script in the panel. Links to other files
  * open them in the panel's file browser; "#section" links scroll within the preview; [[CARD-ID]]
- * links open the card.
+ * links open the card, and show it on hover (CardRefLink).
  */
 
 export type MarkdownPreviewProps = {path: string; text: string; onOpen: ((path: string) => void) | null};
@@ -55,7 +57,9 @@ const Link = ({path, href, id, root, opener, canOpen, children}: LinkProps) => {
   }
   const target = linkTarget(path, href);
   if (target.kind === "route") {
-    return <a id={id} className="md-link" href={target.href}>{children}</a>;
+    const route = parseRoute(target.href);
+    return route.page === "card" ? <CardRefLink id={id} href={target.href} cardId={route.id} root={root}>{children}</CardRefLink>
+      : <a id={id} className="md-link" href={target.href}>{children}</a>;
   }
   if (target.kind === "external") {
     return <a id={id} href={target.href} target="_blank" rel="noreferrer">{children}</a>;
