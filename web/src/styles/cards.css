@@ -52,6 +52,10 @@
 .field input[type="date"], .field input[type="number"] { border: 1px solid var(--control-line); background: var(--cell); padding: 6px 10px; border-radius: 0; }
 .field-text { field-sizing: content; resize: none; min-height: 0; }
 .field-readonly { padding: 6px 10px; overflow-wrap: anywhere; }
+.field-grid > .field-wide { grid-column: 1 / -1; }
+.object-list { margin: 0; padding-left: 32px; display: flex; flex-direction: column; gap: 10px; }
+.object-entry { display: flex; flex-direction: column; gap: 2px; }
+.object-entry .object-entry { display: inline-flex; vertical-align: top; }
 
 /* The flow page: a table of stages, a select per move. */
 .flow-editor { display: flex; flex-direction: column; gap: 12px; }

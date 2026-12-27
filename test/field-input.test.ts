@@ -90,6 +90,14 @@ describe("list field in the card form", () => {
     expect(html).not.toContain("<input");
   });
 
+  it("shows objects as a numbered list with every key, not as JSON (JOB-149)", () => {
+    const html = render({type: "array", items: {type: "object"}}, [{title: "A", pros: ["fast"], cons: ["dear"], media: ["a.png"]}, {name: "B", meta: {size: 2}, toString: "x", extra: []}, {title: 7}]);
+    expect(html).toContain("<ol");
+    expect(html).not.toContain("<label");
+    expect(html.replace(/<[^>]*>/g, " ")).not.toMatch(/[{}[\]]|&quot;/);
+    ["<strong>A</strong>", "fast", "dear", "a.png", 'lang="en">name<', ">extra<", ">toString<", "B", ">size<", "2", ">pro<", ">con<", ">title<", "7"].forEach((part) => expect(html).toContain(part));
+  });
+
   it.each([[["developer", "qa"], "developer, qa"], [undefined, ""]])("stays a comma box for plain texts: %j", (value, shown) => {
     expect(render({type: "array", items: {type: "string"}}, value)).toContain(`<input type="text" value="${shown}"`);
   });

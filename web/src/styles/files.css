@@ -27,10 +27,11 @@
 /* A file's frontmatter above the visual editor: the name beside its value, the remove button at the end. */
 .property-rows { display: flex; flex-direction: column; background: var(--cell); border: 1px solid var(--line); }
 .property-row { display: grid; grid-template-columns: minmax(0, 1fr) 32px; align-items: start; border-bottom: 1px solid var(--alu-dark); padding: 3px 6px 3px 12px; }
-.property-row label.field { display: grid; grid-template-columns: minmax(96px, 180px) minmax(0, 1fr); align-items: center; gap: 12px; }
-.property-row label.field > span { overflow-wrap: anywhere; }
+.property-row .field > .field { display: grid; grid-template-columns: minmax(96px, 180px) minmax(0, 1fr); align-items: center; gap: 12px; }
+.property-row .field > .field > span { overflow-wrap: anywhere; }
+.property-row .field > div.field { align-items: start; }
 /* On a phone the name goes above, so the value gets the whole row. */
-@media (max-width: 760px) { .property-row label.field { grid-template-columns: minmax(0, 1fr); gap: 0; } }
+@media (max-width: 760px) { .property-row .field > .field { grid-template-columns: minmax(0, 1fr); gap: 0; } }
 .property-row .field :is(input:not([type="checkbox"]), select, textarea):not(:hover, :focus, [aria-invalid]) { border-color: transparent; }
 .property-row .bad-text { padding-left: 10px; }
 .property-remove { border: 0; background: none; height: 32px; color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }

@@ -163,7 +163,7 @@ yenisini ekle, kartları taşı, eskisini sil.
 - **Kart detayı**: "Form" sekmesi (şemadan: enum → select, boolean → checkbox, `format: date` → tarih,
   relation → id seçici; sayı ya da sayı listesi kutusuna yazılan metin atılmaz, değer olur ve altında hata çıkar; sayı ve liste
   kutusunun değeri kutudan çıkınca uygulanır ama yazılır yazılmaz "kaydedilmemiş" sayılır, Dosyalar'da da; nesne ve
-  nesne listesi salt okunur, Ham'da düzenlenir; gövde Editör / Önizleme / Kaynak) ve "Ham" sekmesi (tüm md Monaco'da). Kart
+  nesne listesi salt okunur (JSON değil, numaralı liste: başlık, altında her alan), Ham'da düzenlenir; gövde Editör / Önizleme / Kaynak) ve "Ham" sekmesi (tüm md Monaco'da). Kart
   Form sekmesiyle açılır (şeması bozuk sınıfta Ham). ⌘S / Ctrl+S odak neredeyse orada kaydeder, kutuda yazılanla birlikte. Yanda ilişkiler +
   backlink'ler. Kaydetme Dosyalar'daki version-checked save'i kullanır, yedek `cache/`'e; "Yedekler" düğmesi
   Dosyalar'daki yedek listesini (göster, geri yükle) editörün altında açar.
@@ -175,7 +175,7 @@ yenisini ekle, kartları taşı, eskisini sil.
   - ⌘S / Ctrl+S Dosyalar'da ve Ham sekmesinde de odak neredeyse orada kaydeder (`web/src/files/useSaveKey.ts`).
   - Dosyalar'da Editör'ün üstünde frontmatter özellik satırları olur (`web/src/files/PropertyRows.tsx`): kartta alanlar ve ilişkiler
     şemadan, boş olanlar da; başka dosyada tür değerden çıkar (metin, sayı, evet / hayır, liste). Özellik eklenir ve silinir.
-    Nesneler, nesne listeleri ve virgül kutusunun bozacağı listeler (öğesinde virgül olan, karışık türlü) salt okunur, Kaynak'ta düzenlenir.
+    Nesneler, nesne listeleri ve virgül kutusunun bozacağı listeler (öğesinde virgül olan, karışık türlü) salt okunur, Kaynak'ta düzenlenir (nesneli liste numaralı liste olarak görünür, tüm satır genişliğinde).
     Dokunulmayan frontmatter bayt bayt kalır, değişende yorumlar ve alan sırası korunur; son özellik silinince blok kalkar.
     Geçersiz YAML'da ya da alan listesi olmayan frontmatter'da satır yerine hata çıkar, gövde düzenlenir.
   - Editör metin kadar uzar (en az `36vh`), sayfa kayar; yeni kartta form kayar ([[MD-034]]). Dosya adı ve Kaydet çubuğu,

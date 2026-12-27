@@ -2,7 +2,8 @@ import {useId} from "react";
 import type {Card, SchemaProperty} from "../../../shared/cards";
 import {useI18n} from "../i18n/context";
 import {valueText} from "./cells";
-import {isReadOnly, numberError, parseList, parseNumber, typeOf} from "./field-value";
+import {isReadOnly, isRecord, numberError, parseList, parseNumber, typeOf} from "./field-value";
+import {ObjectList} from "./ObjectList";
 import {OnBlur, type Invalid} from "./OnBlur";
 import {dropOneLine, pasteOneLine} from "./one-line";
 
@@ -12,7 +13,7 @@ import {dropOneLine, pasteOneLine} from "./one-line";
  * `note` stands beside the name, `error` under the control (a number field or list shows its own);
  * `errorRoom` keeps that line's place while there is no error, so nothing moves when one goes (a button
  * that moves while pressed loses its click). `undefined` from `onChange` removes the field. Objects and
- * lists of objects stay read-only here; `readOnlyHint` says where to edit them. `onTyping` (stable) says whether
+ * lists of objects stay read-only here (a list with objects as a numbered list, across the form); `readOnlyHint` says where to edit them. `onTyping` (stable) says whether
  * a number or list box holds text it has not given to `onChange` yet.
  */
 
@@ -69,13 +70,17 @@ export const FieldInput = ({name, property, value, choices, note, error, errorRo
   const errorId = useId();
   const badNumber = numberError(property, value);
   const shownError = error ?? (badNumber === null ? null : t[badNumber]);
+  const objects = isReadOnly(property, value) && Array.isArray(value) && value.some(isRecord) ? value : null;
+  // A <label> may not hold a list, and there is no control to name.
+  const Row = objects === null ? "label" : "div";
   return (
-    <div className="field">
-      <label className="field" title={property.description}>
-        <span><span className="label" lang="en">{name}</span>{note !== null && <span className="mono-id"> · {note}</span>}</span>
-        <Control property={property} value={value} choices={choices} readOnlyHint={readOnlyHint} onChange={onChange} onTyping={onTyping}
-          invalid={shownError === null ? null : {"aria-invalid": true, "aria-describedby": errorId}} />
-      </label>
+    <div className={objects === null ? "field" : "field field-wide"}>
+      <Row className="field" title={property.description}>
+        <span id={`${errorId}-name`}><span className="label" lang="en">{name}</span>{note !== null && <span className="mono-id"> · {note}</span>}</span>
+        {objects !== null ? <ObjectList items={objects} labelledBy={`${errorId}-name`} hint={readOnlyHint} />
+          : <Control property={property} value={value} choices={choices} readOnlyHint={readOnlyHint} onChange={onChange} onTyping={onTyping}
+            invalid={shownError === null ? null : {"aria-invalid": true, "aria-describedby": errorId}} />}
+      </Row>
       {(shownError !== null || errorRoom) && <p id={errorId} className="bad-text">{shownError ?? "\u00a0"}</p>}
     </div>
   );

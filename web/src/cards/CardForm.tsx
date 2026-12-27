@@ -7,6 +7,7 @@ import {useSaveKey} from "../files/useSaveKey";
 import {useI18n} from "../i18n/context";
 import {BodyEditor} from "./BodyEditor";
 import {FieldInput} from "./FieldInput";
+import {isRecord} from "./field-value";
 
 /**
  * The schema's fields as controls over the frontmatter, then the body; both edit the one file buffer.
@@ -14,8 +15,6 @@ import {FieldInput} from "./FieldInput";
  */
 
 type Props = {editor: FileEditor; schema: CardSchema; choicesFor: (field: string) => Card[] | null};
-
-const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
 
 export const CardForm = ({editor, schema, choicesFor}: Props) => {
   const {t} = useI18n();

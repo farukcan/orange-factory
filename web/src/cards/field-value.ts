@@ -2,6 +2,8 @@ import type {SchemaProperty} from "../../../shared/cards";
 
 /** What a field's schema and value say about its form control. Pure. */
 
+export const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
+
 export const typeOf = (property: SchemaProperty): string | undefined =>
   (Array.isArray(property.type) ? property.type.find((type) => type !== "null") : property.type);
 
