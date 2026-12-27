@@ -1,7 +1,7 @@
 import type {ReactNode} from "react";
 import type {SessionSummary} from "../../../shared/sessions";
+import {SessionName} from "../components/SessionName";
 import {Chip} from "../components/ui";
-import {shortId} from "../format";
 import {useI18n} from "../i18n/context";
 import {sessionHref} from "../router";
 import {TurnBadge} from "./TurnBadge";
@@ -11,7 +11,7 @@ export const SessionLine = ({session, children}: {session: SessionSummary; child
   const {t} = useI18n();
   return (
     <div className="work-session">
-      <a href={sessionHref(session.sessionId)}>{session.title ?? shortId(session.sessionId)}</a>
+      <a href={sessionHref(session.sessionId)}><SessionName session={session} /></a>
       <span className="row">
         {session.agent !== null && <span className="badge">{session.agent}</span>}
         {session.turn === null ? <Chip tone={session.liveness === "panel_running" ? "live" : "neutral"}>{t.liveness[session.liveness]}</Chip>

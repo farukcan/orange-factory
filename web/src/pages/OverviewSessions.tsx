@@ -1,5 +1,6 @@
+import {SessionName, type SessionNamed} from "../components/SessionName";
 import {SectionTitle, Stat} from "../components/ui";
-import {shortId, usd} from "../format";
+import {usd} from "../format";
 import {useI18n} from "../i18n/context";
 import {sessionHref} from "../router";
 import {PermissionCard} from "../session/PermissionCard";
@@ -15,7 +16,7 @@ export const OverviewSessions = () => {
   const all = sessions.data ?? [];
   const live = liveSessions(all);
   const {total, thisMonth} = spendTotals(all);
-  const titleOf = (sessionId: string): string => all.find((session) => session.sessionId === sessionId)?.title ?? shortId(sessionId);
+  const nameOf = (sessionId: string): SessionNamed => all.find((session) => session.sessionId === sessionId) ?? {sessionId, title: null};
   return (
     <>
       <SessionsError />
@@ -24,7 +25,7 @@ export const OverviewSessions = () => {
           <p className="label">{t.permissionsWaiting((permissions.data ?? []).length)}</p>
           {(permissions.data ?? []).map((request) => (
             <div key={request.id}>
-              <a className="card-link" href={sessionHref(request.sessionId)}>{titleOf(request.sessionId)}</a>
+              <a className="card-link" href={sessionHref(request.sessionId)}><SessionName session={nameOf(request.sessionId)} /></a>
               <PermissionCard request={request} />
             </div>
           ))}
@@ -34,7 +35,7 @@ export const OverviewSessions = () => {
         <p className="label">{t.liveSessions(live.length)}</p>
         {live.map((session) => (
           <div key={session.sessionId} className="spread">
-            <a className="card-link" href={sessionHref(session.sessionId)}>{session.title ?? shortId(session.sessionId)}</a>
+            <a className="card-link" href={sessionHref(session.sessionId)}><SessionName session={session} /></a>
             <span className="mono-id">{t.liveness[session.liveness]} · {usd(session.costUSD)}</span>
           </div>
         ))}

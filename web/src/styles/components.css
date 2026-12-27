@@ -27,6 +27,11 @@ input:focus, textarea:focus, select:focus { box-shadow: inset 0 0 0 1px var(--in
 .table { width: 100%; border-collapse: collapse; background: var(--cell); border: 1px solid var(--line); }
 .table th { text-align: left; font-weight: 400; text-transform: uppercase; letter-spacing: 0.1em; font-size: 11px; color: var(--muted); }
 .table th, .table td { padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+/* A long session name (mostly a first message) stops at two lines; all of it is in the title. */
+.session-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.table .session-name { min-width: 240px; }
+.session-filter { display: flex; gap: 8px; }
+.session-filter select { width: auto; flex: none; max-width: 45%; }
 .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 /* `div.empty`, not `.empty`: Monaco marks its empty find / rename inputs `input.empty`. */

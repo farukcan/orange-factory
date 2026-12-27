@@ -38,6 +38,8 @@ export type SessionSummary = {
   configDir: string;
   // Custom title (/rename or the panel), else Claude Code's own title, else the first prompt; null before any.
   title: string | null;
+  // The title is that first prompt: the web UI may name such a session after its card.
+  titleIsPrompt: boolean;
   // The agent it last ran as (`--agent`); null for none.
   agent: string | null;
   // The worktree it runs in; null in the project's main folder.

@@ -259,6 +259,9 @@ RemotionLab'dan tamamı port edilir, job bağlamı (job ↔ session, `link-sessi
 - Oturum adı: son `custom-title` (`/rename`), yoksa Claude Code'un kendi başlığı (`ai-title`), yoksa ilk
   kullanıcı mesajının başı. Panelden yeniden adlandırma transcript'e `custom-title` satırı ekler (dosyanın
   mtime'ı korunur: rename etkinlik sayılmaz).
+  Ad bu ilk mesajsa, oturum bir kartın worktree'sindeyse ve mesaj
+  kartın id'sini içeriyorsa arayüz "JOB-137 · kart başlığı" gösterir (MD-039; transcript'e yazılmaz, ana klasördeki oturumun
+  kartı bilinmez). Listelerde uzun ad iki satıra kısalır, tamamı `title`'dadır.
 - Timeline (chat + tool kartları, diff, görseller), panelden başlat / mesaj / durdur / resume.
 - Panel oturumları `claude -p` stream-json, panelin child process'i: panel kapanınca durur, sonra
   panelden ya da `claude --resume <id>` ile devam edilir.

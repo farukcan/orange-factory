@@ -40,9 +40,10 @@ const step = (names: Names, line: string): Names => {
 
 const readNames = transcriptFold<Names>({custom: null, ai: null, prompt: null, agent: null}, step);
 
-export const sessionNames = async (file: string): Promise<{title: string | null; agent: string | null}> => {
+/** `titleIsPrompt`: nobody named the session, so the list may call it after its card (web/src/session/card-name.ts). */
+export const sessionNames = async (file: string): Promise<{title: string | null; agent: string | null; titleIsPrompt: boolean}> => {
   const {custom, ai, prompt, agent} = await readNames(file);
-  return {title: custom ?? ai ?? prompt, agent};
+  return {title: custom ?? ai ?? prompt, agent, titleIsPrompt: custom === null && ai === null && prompt !== null};
 };
 
 /** Names a session the way `/rename` does: a custom-title line appended to its transcript. */

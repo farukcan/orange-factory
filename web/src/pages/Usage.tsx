@@ -1,6 +1,7 @@
 import type {ModelUsage, SessionSummary} from "../../../shared/sessions";
+import {SessionName} from "../components/SessionName";
 import {Empty, Loading, PageHead, SectionTitle, Stat, StackedBar} from "../components/ui";
-import {dateTime, shortId, tokens, usd} from "../format";
+import {dateTime, tokens, usd} from "../format";
 import {useI18n} from "../i18n/context";
 import {navigate, sessionHref} from "../router";
 import {SessionsError, useSessions} from "../session/SessionsContext";
@@ -80,7 +81,7 @@ export const Usage = () => {
             <tbody>
               {ranked.map((session) => (
                 <tr key={session.sessionId} className="link-row" onClick={() => navigate(sessionHref(session.sessionId))}>
-                  <td>{session.title ?? shortId(session.sessionId)}</td>
+                  <td><SessionName session={session} /></td>
                   <td>{t.source[session.source]}</td>
                   <td className="mono-id">{session.configDir}</td>
                   <td className="num">{dateTime(session.lastActivityAt, t.locale)}</td>

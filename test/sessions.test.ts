@@ -18,9 +18,9 @@ describe("session title", () => {
     const file = path.join(dir, `${ID}.jsonl`);
     await writeFile(file, line({type: "user", isMeta: true, message: {content: "<local-command-caveat>x"}})
       + line({type: "user", message: {content: "<system-reminder>r</system-reminder>Kartları   düzelt\nlütfen"}}));
-    expect((await sessionNames(file)).title).toBe("Kartları düzelt lütfen");
+    expect(await sessionNames(file)).toMatchObject({title: "Kartları düzelt lütfen", titleIsPrompt: true});
     await appendFile(file, line({type: "ai-title", aiTitle: "Kart düzeltme", sessionId: ID}));
-    expect((await sessionNames(file)).title).toBe("Kart düzeltme");
+    expect(await sessionNames(file)).toMatchObject({title: "Kart düzeltme", titleIsPrompt: false});
     const {mtimeMs} = await stat(file);
     await renameSession(file, ID, "Benim adım");
     await renameSession(file, ID, "Son ad");

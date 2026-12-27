@@ -2,8 +2,9 @@ import {useState} from "react";
 import type {SessionLiveness, SessionSummary} from "../../../shared/sessions";
 import {foldText, matchesAll, queryWords} from "../../../shared/search";
 import {SearchInput} from "../components/SearchInput";
+import {SessionName} from "../components/SessionName";
 import {Chip, Empty, ErrorLine, Loading, PageHead} from "../components/ui";
-import {dateTime, shortId, usd} from "../format";
+import {dateTime, usd} from "../format";
 import {useI18n} from "../i18n/context";
 import {navigate, sessionHref, useCreateDialog} from "../router";
 import {RenameDialog} from "../session/RenameDialog";
@@ -45,15 +46,15 @@ export const SessionsPage = ({creating}: {creating: boolean}) => {
     <>
       <PageHead label={t.navSessions} title={t.sessionsTitle}
         actions={<button type="button" className="btn btn-primary" onClick={starting.show}>{t.newSession}</button>} />
-      <div className="row">
+      <div className="session-filter">
         <SearchInput placeholder={t.searchSessions} value={query} onChange={setQuery} />
         <select value={filter} onChange={(event) => setFilter(event.target.value as Filter)}>
           <option value="all">{t.filterAll}</option>
           <option value="live">{t.filterLive}</option>
           {(Object.keys(t.liveness) as SessionLiveness[]).map((state) => <option key={state} value={state}>{t.liveness[state]}</option>)}
         </select>
-        {search.searching && <span className="label">{t.searchingMessages}</span>}
       </div>
+      {search.searching && <span className="label">{t.searchingMessages}</span>}
       <ErrorLine error={search.error} />
       <SessionsError />
       {sessions.data === null ? <Loading /> : shown.length === 0 ? <Empty text={t.noSessions} /> : (
@@ -65,7 +66,7 @@ export const SessionsPage = ({creating}: {creating: boolean}) => {
               {shown.map((session) => (
                 <tr key={session.sessionId} className="link-row" onClick={() => navigate(sessionHref(session.sessionId))}>
                   <td>
-                    {session.title ?? <span className="muted">{shortId(session.sessionId)}</span>}
+                    <SessionName session={session} />
                     <SessionOrigin session={session} />
                     <SearchHits sessionId={session.sessionId} result={search.results?.get(session.sessionId) ?? null} words={words} />
                   </td>
