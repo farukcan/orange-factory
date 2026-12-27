@@ -18,7 +18,7 @@ export const SessionPage = ({sessionId, focus}: {sessionId: string; focus: Event
   const summary = sessions.data?.find((session) => session.sessionId === sessionId) ?? null;
   return (
     <>
-      <PageHead index="03" label={`${t.navSessions} / ${summary === null ? shortId(sessionId) : t.source[summary.source]}`}
+      <PageHead label={`${t.navSessions} / ${summary === null ? shortId(sessionId) : t.source[summary.source]}`}
         title={summary?.title ?? t.sessionLabel(shortId(sessionId))}
         actions={summary !== null && <button type="button" className="btn" onClick={() => setRenaming(true)}>{t.rename}</button>} />
       {summary !== null && (

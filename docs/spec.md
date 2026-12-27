@@ -131,7 +131,7 @@ yoksa panel karta dokunmaz. Bilinmeyen anahtar ya da şema enum'unda olmayan de�
 **Proje akışı** (SPEC-004): aşamalar alanın enum'u (sırasıyla; `default` yeni kartın aşaması), geçişler, aşamanın agent'ı
 ve `auto` `work:`'te; ayrı dosya yok. `by_agent`, `agents` ve `auto`'daki aşamalar da enum'da olmalı, `auto` aşamanın
 agent'ı `agents`'ta; yoksa sınıf hatalı. Agent'ın var olduğu denetlenmez (kullanıcı seviyesinde olabilir); akış sayfası
-bulunmayanı işaretler. **Akış sayfası** (`#/flow`, sidebar 09; `web/src/flow/`): rolü olmayan ve `work.field`'ı (yoksa
+bulunmayanı işaretler. **Akış sayfası** (`#/flow`, `web/src/flow/`): rolü olmayan ve `work.field`'ı (yoksa
 `kanban.field`'ı) string enum olan her sınıf bir sekme; satır = aşama (sıra, kart sayısı, başlangıç, agent, otomatik,
 altı geçiş, sil; başlangıç aşaması silinmez, önce başka aşama başlangıç seçilir). Kaydet (`POST /api/cards/flow`, `server/cards/flow.ts`) sayfanın başladığı akışı gönderir: diskte
 değiştiyse ya da kartı olan aşama siliniyorsa 409, yeni çift `loadClass`'tan geçmezse 400. Yalnız değişen anahtarlar
@@ -500,8 +500,8 @@ sequenceDiagram
   P->>A: mesaj (panel oturumu: stdin · terminal: inbox · kapalı: inbox'ta bekler + "Panelde devam ettir")
 ```
 
-- Bekleyen HD'ler: Kararlar sayfası (02) ve Genel bakış kuyruğu (yerinde karar), HD kart sayfasında karar formu,
-  02 Kararlar rozeti, sekme başlığında sayı ve tarayıcı bildirimi. Kuyruk önceliğe, sonra yaşa göre sıralı.
+- Bekleyen HD'ler: Kararlar sayfası ve Genel bakış kuyruğu (yerinde karar), HD kart sayfasında karar formu,
+  Kararlar rozeti, sekme başlığında sayı ve tarayıcı bildirimi. Kuyruk önceliğe, sonra yaşa göre sıralı.
 - Medya (oyun projelerinde stil, karakter, animasyon, ses kararları): seçeneğin `media`'sı (proje köküne göre yol ya
   da URL; görsel, video, ses; birden çok) seçeneğin altında adlarıyla galeri olur; görsel görüntüleyicide (§3.4), video ve ses adındaki linkten yeni sekmede açılır. Kararlar ve
   Genel bakış'taki formda kartın gövdesi "Bağlam" altında açılır; gövdedeki medya da görünür. Ayrı medya klasörü
@@ -549,7 +549,7 @@ Kopyalama işini kod yapar (deterministik), içerik işini Claude yapar. Şablon
 - `config.yaml`: proje adı, dil, kart klasörü ve kurulan her şablon dosyasının (`{{dir}}` yazılmış hali) sha256'sı.
 - Init yalnız panelde; CLI'da `decisions install` kalır (aynı kurulum kodu, takip dahil).
 
-**Agent & Skill sayfası** (04):
+**Agent & Skill sayfası**:
 
 - Agent'lar ve skill'ler: proje (`.claude/agents`, `.claude/skills`) ve kullanıcı (`<hesap>/agents`, `<hesap>/skills`,
   her hesap için; symlink'le aynı klasörü gösterenler bir kez). İkisi de düzenlenir. Kullanıcı dosyaları panelde
@@ -592,8 +592,8 @@ kapatır. Dokunmatikte ve dar ekranda menü satırları en az 40px yüksekliğin
 
 Sidebar iki bölüm:
 
-1. **Sabit**: 01 Genel bakış · 02 Kararlar · 03 Oturumlar · 04 Agent & Skill · 05 Dosyalar · 06 Git · 07 Harcama ·
-   08 Hesaplar · 09 Akış (§3.2) · 10 Komutlar. Init sayfası banner'dan ve Agent & Skill'den açılır. 02 Kararlar: bekleyen HD'ler, verilmiş HD'ler, MD'ler (itiraz), AD'ler; filtreli.
+1. **Sabit**: Genel bakış · Kararlar · Oturumlar · Agent & Skill · Dosyalar · Git · Harcama ·
+   Hesaplar · Akış (§3.2) · Komutlar. Init sayfası banner'dan ve Agent & Skill'den açılır. Kararlar: bekleyen HD'ler, verilmiş HD'ler, MD'ler (itiraz), AD'ler; filtreli.
 2. **Kartlar**: keşfedilen sınıflar (`index.yaml` `order`'a göre). Sağda: kırmızı `!` (sınıf hatalı), kırmızı geçersiz
    kart sayısı, turuncu `badge` sayacı (§3.2), toplam kart sayısı.
 
@@ -626,8 +626,8 @@ editörün kendi tuşları listede yoktur). Liste sidebar'ın altındaki
 düğmeden fareyle de açılır. Listedeki anahtar iki tek tuşlu kısayolu kapatır (tarayıcıda saklanır). Yazı alanında,
 Monaco'da, görsel editörde, açık dialog'da, IME yazımında, tuş tekrarında ve ⌘/Ctrl/Alt ile çalışmazlar.
 
-"Yeni oturum" Oturumlar sayfasının başlığında; 03 Oturumlar rozetlerinde çalışan (yeşil), seni bekleyen aktif
-(mavi) oturum ve bekleyen izin (turuncu) sayısı, 02 Kararlar rozetinde bekleyen HD sayısı, 06 Git rozetinde (turuncu)
+"Yeni oturum" Oturumlar sayfasının başlığında; Oturumlar rozetlerinde çalışan (yeşil), seni bekleyen aktif
+(mavi) oturum ve bekleyen izin (turuncu) sayısı, Kararlar rozetinde bekleyen HD sayısı, Git rozetinde (turuncu)
 commitlenmemiş dosya sayısı (Git sayfasındaki sayı; liste kesildiyse "3000+"; 0 ise ya da git hatasında rozet yok).
 **Erişilebilirlik** (MD-038): menüdeki geçerli bağlantıda `aria-current` (alt sayfada `true`, sayfanın kendisinde `page`);
 düğme, link ve odaklanabilir bölgelerde 2px turuncu `:focus-visible` halkası (input'lar iç çizgi, editörler kendi halkası);

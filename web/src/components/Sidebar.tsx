@@ -1,3 +1,4 @@
+import {CircleUser, Coins, Folder, GitBranch, LayoutDashboard, Play, Scale, Sparkles, SquareTerminal, Workflow, type LucideIcon} from "lucide-react";
 import {useRef, useState} from "react";
 import type {ProjectInfo} from "../../../shared/api";
 import {useCards} from "../cards/CardsContext";
@@ -17,26 +18,26 @@ import {ThemeToggle} from "./ThemeToggle";
 import {Count} from "./ui";
 
 /**
- * Fixed navigation column (above the page on a narrow screen): brand and project (with the other running panels), numbered pages (Decisions carries the count of pending
+ * Fixed navigation column (above the page on a narrow screen): brand and project (with the other running panels), pages (each with an icon; Decisions carries the count of pending
  * human decisions, Sessions those of running and idle live sessions and of open permission prompts, Git that of uncommitted files),
  * card classes (a page or class with a create dialog has a + for it), the sessions working now, language, theme and notification switches, keyboard shortcuts.
  * On a narrow screen only the brand shows, with a "Menu" button that opens the rest; a link, a + or Esc closes it.
  */
 
 // `lang`: a name that stays English in every language, so a Turkish uppercase does not print "GİT".
-type Item = {href: string; label: (t: Dict) => string; pages: Route["page"][]; lang: "en" | undefined; create: ((t: Dict) => string) | null};
+type Item = {href: string; icon: LucideIcon; label: (t: Dict) => string; pages: Route["page"][]; lang: "en" | undefined; create: ((t: Dict) => string) | null};
 
 const ITEMS: Item[] = [
-  {href: "#/", label: (t) => t.navOverview, pages: ["overview"], lang: undefined, create: null},
-  {href: "#/decisions", label: (t) => t.navDecisions, pages: ["decisions"], lang: undefined, create: null},
-  {href: "#/sessions", label: (t) => t.navSessions, pages: ["sessions", "session"], lang: undefined, create: (t) => t.newSession},
-  {href: "#/agents", label: (t) => t.navAgentSkills, pages: ["agents", "agent", "init"], lang: "en", create: (t) => t.newAgentSkill},
-  {href: "#/files", label: (t) => t.navFiles, pages: ["files"], lang: undefined, create: null},
-  {href: "#/git", label: (t) => t.navGit, pages: ["git"], lang: "en", create: null},
-  {href: "#/usage", label: (t) => t.navUsage, pages: ["usage"], lang: undefined, create: null},
-  {href: "#/accounts", label: (t) => t.navAccounts, pages: ["accounts"], lang: undefined, create: null},
-  {href: "#/flow", label: (t) => t.navFlow, pages: ["flow"], lang: undefined, create: null},
-  {href: "#/commands", label: (t) => t.navCommands, pages: ["commands"], lang: undefined, create: null},
+  {href: "#/", icon: LayoutDashboard, label: (t) => t.navOverview, pages: ["overview"], lang: undefined, create: null},
+  {href: "#/decisions", icon: Scale, label: (t) => t.navDecisions, pages: ["decisions"], lang: undefined, create: null},
+  {href: "#/sessions", icon: SquareTerminal, label: (t) => t.navSessions, pages: ["sessions", "session"], lang: undefined, create: (t) => t.newSession},
+  {href: "#/agents", icon: Sparkles, label: (t) => t.navAgentSkills, pages: ["agents", "agent", "init"], lang: "en", create: (t) => t.newAgentSkill},
+  {href: "#/files", icon: Folder, label: (t) => t.navFiles, pages: ["files"], lang: undefined, create: null},
+  {href: "#/git", icon: GitBranch, label: (t) => t.navGit, pages: ["git"], lang: "en", create: null},
+  {href: "#/usage", icon: Coins, label: (t) => t.navUsage, pages: ["usage"], lang: undefined, create: null},
+  {href: "#/accounts", icon: CircleUser, label: (t) => t.navAccounts, pages: ["accounts"], lang: undefined, create: null},
+  {href: "#/flow", icon: Workflow, label: (t) => t.navFlow, pages: ["flow"], lang: undefined, create: null},
+  {href: "#/commands", icon: Play, label: (t) => t.navCommands, pages: ["commands"], lang: undefined, create: null},
 ];
 
 const LiveList = ({route}: {route: Route}) => {
@@ -97,11 +98,11 @@ export const Sidebar = ({route, project}: {route: Route; project: ProjectInfo | 
         </button>
       </div>
       <nav className="nav">
-        {ITEMS.map((item, index) => (
+        {ITEMS.map((item) => (
           <div key={item.href} className="nav-row">
             <a href={item.href} className={item.pages.includes(route.page) ? "active" : ""}
               aria-current={!item.pages.includes(route.page) ? undefined : route.page === item.pages[0] ? "page" : "true"}>
-              <span lang={item.lang}>{String(index + 1).padStart(2, "0")} / {item.label(t)}</span>
+              <span className="nav-class" lang={item.lang}><item.icon size={14} className="class-icon" aria-hidden="true" /><span>{item.label(t)}</span></span>
               {item.href === "#/decisions" && pending > 0 && <Count className="count" value={pending} label={t.decisionsWaiting(pending)} />}
               {item.href === "#/sessions" && <SessionCounts />}
               {item.href === "#/git" && <GitCount />}

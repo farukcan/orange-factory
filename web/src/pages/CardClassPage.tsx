@@ -36,7 +36,7 @@ export const CardClassPage = ({classPath, view, creating}: {classPath: string; v
   if (settings === null || schema === null) {
     return (
       <>
-        <PageHead index={cls.path} label={t.navCards} title={cls.path} actions={null} />
+        <PageHead label={`${cls.path} / ${t.navCards}`} title={cls.path} actions={null} />
         <ErrorLine error={t.classBroken(cls.error ?? "")} />
         <TreeList cards={cards} />
       </>
@@ -52,7 +52,7 @@ export const CardClassPage = ({classPath, view, creating}: {classPath: string; v
   );
   return (
     <>
-      <PageHead index={settings.prefix} label={cls.path} title={settings.title}
+      <PageHead label={`${settings.prefix} / ${cls.path}`} title={settings.title}
         actions={<>{toggle}{isMeeting && <StartMeetingButton classPath={cls.path} creating={creating} />}
           {settings.role === null && <button type="button" className="btn" onClick={() => setWriting(true)}>{t.writeCard}</button>}
           <button type="button" className="btn btn-primary" onClick={newCard.show}>{t.newCard}</button></>} />

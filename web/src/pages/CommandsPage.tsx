@@ -79,7 +79,7 @@ export const CommandsPage = () => {
   }), [watchFiles, reload]);
   return (
     <>
-      <PageHead index="10" label={t.navCommands} title={t.commandsTitle} actions={null} />
+      <PageHead label={t.navCommands} title={t.commandsTitle} actions={null} />
       <ErrorLine error={error} />
       <ErrorLine error={actionError} />
       {data === null ? error === null && <Loading /> : <Listing list={data} runs={runs} actions={actions} />}

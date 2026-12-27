@@ -7,7 +7,7 @@ import {NewAgentSkillButton} from "./NewAgentSkill";
 import {TemplateUpdates} from "./TemplateUpdates";
 
 /**
- * 04 Agent & Skill (docs/spec.md §6): the project's agents and skills, then each account's user-level ones
+ * Agent & Skill (docs/spec.md §6): the project's agents and skills, then each account's user-level ones
  * (a folder linked between accounts once, with every account that sees it). A row opens its editor.
  */
 
@@ -40,7 +40,7 @@ export const AgentSkillsPage = ({creating}: {creating: boolean}) => {
   const of = (kind: AgentSkill["kind"]): AgentSkill[] => (list.data ?? []).filter((item) => item.kind === kind);
   return (
     <>
-      <PageHead index="04" label={<span lang="en">{t.navAgentSkills}</span>} title={t.agentSkillsTitle}
+      <PageHead label={<span lang="en">{t.navAgentSkills}</span>} title={t.agentSkillsTitle}
         actions={<><a className="btn" href="#/init">{t.initTitle}</a><NewAgentSkillButton creating={creating} /></>} />
       <TemplateUpdates />
       <ErrorLine error={list.error} />

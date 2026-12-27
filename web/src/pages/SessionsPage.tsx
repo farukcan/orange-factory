@@ -43,7 +43,7 @@ export const SessionsPage = ({creating}: {creating: boolean}) => {
     .sort((a, b) => b.lastActivityAt.localeCompare(a.lastActivityAt));
   return (
     <>
-      <PageHead index="03" label={t.navSessions} title={t.sessionsTitle}
+      <PageHead label={t.navSessions} title={t.sessionsTitle}
         actions={<button type="button" className="btn btn-primary" onClick={starting.show}>{t.newSession}</button>} />
       <div className="row">
         <SearchInput placeholder={t.searchSessions} value={query} onChange={setQuery} />

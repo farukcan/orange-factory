@@ -77,7 +77,7 @@ export const AccountsPage = () => {
   const {t} = useI18n();
   return (
     <>
-      <PageHead index="08" label={t.navAccounts} title={t.accountsTitle} actions={null} />
+      <PageHead label={t.navAccounts} title={t.accountsTitle} actions={null} />
       <p className="muted">{t.accountsNote}</p>
       <AccountLimits />
     </>

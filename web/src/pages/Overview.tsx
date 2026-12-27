@@ -21,7 +21,7 @@ export const Overview = () => {
   const recent = [...index?.cards ?? []].sort(byRecent).slice(0, RECENT);
   return (
     <>
-      <PageHead index="01" label={t.navOverview} title={t.overviewTitle} actions={<StartMeetingButton classPath={null} creating={false} />} />
+      <PageHead label={t.navOverview} title={t.overviewTitle} actions={<StartMeetingButton classPath={null} creating={false} />} />
       <InitBanner />
       <OverviewDecisions />
       <OverviewSessions />

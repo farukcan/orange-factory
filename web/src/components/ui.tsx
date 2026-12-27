@@ -4,10 +4,10 @@ import {useI18n} from "../i18n/context";
 /** The small building blocks of the industrial-mono look. */
 
 // `label` may carry its own lang: an English name ("Agent & Skill") must not uppercase the Turkish way.
-export const PageHead = ({index, label, title, actions}: {index: string; label: ReactNode; title: string; actions: ReactNode}) => (
+export const PageHead = ({label, title, actions}: {label: ReactNode; title: string; actions: ReactNode}) => (
   <header className="page-head">
     <div>
-      <p className="label">{index} / {label}</p>
+      <p className="label">{label}</p>
       <h1>{title}</h1>
     </div>
     <div className="row">{actions}</div>

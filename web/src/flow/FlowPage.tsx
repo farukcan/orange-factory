@@ -26,7 +26,7 @@ export const FlowPage = ({classPath}: {classPath: string | null}) => {
   const active = flows.find((item) => item.cls.path === (classPath ?? flows[0]?.cls.path));
   return (
     <>
-      <PageHead index="09" label={t.navFlow} title={t.flowTitle} actions={null} />
+      <PageHead label={t.navFlow} title={t.flowTitle} actions={null} />
       <p className="muted">{t.flowIntro}</p>
       {flows.length === 0 ? <Empty text={t.flowNone} /> : (
         <>

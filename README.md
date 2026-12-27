@@ -18,16 +18,16 @@ Ayrıntılı tasarım ve kararlar: [docs/spec.md](docs/spec.md).
 | Bölüm | İş |
 |---|---|
 | **Kartlar** | `schema.yaml` içeren her klasör bir kart sınıfıdır ve panele kendiliğinden sekme olarak eklenir. Tablo, kanban (sürükle-bırak, Alt+←/→), ağaç ve timeline görünümleri. Kart detayında şemadan form ya da ham markdown, ilişkiler ve backlink'ler, `[[ID]]` wiki-link'leri, doğrulama hataları, yedekler. |
-| **01 Genel bakış** | Son değişen ve geçersiz kartlar, aktif oturumlar, bekleyen izinler ve insan kararları, harcama ve limit özeti. Init yapılmamışsa "Projeyi kur". |
-| **02 Kararlar** | Bekleyen insan kararları formla yerinde verilir; karar, kartı açan oturuma mesaj olarak gider. Toplantı ve agent kararları. |
-| **03 Oturumlar** | Projenin tüm Claude hesaplarındaki oturumları: timeline (mesajlar, tool kartları, diff'ler, görseller), subagent'lar, context analizi. Panelden oturum başlatma (hesap, model, agent, izin modu), izin ve soru onayları, terminaldeki oturuma mesaj. Ad ve mesajlarda arama; bir sonuç o mesaja atlar. |
+| **Genel bakış** | Son değişen ve geçersiz kartlar, aktif oturumlar, bekleyen izinler ve insan kararları, harcama ve limit özeti. Init yapılmamışsa "Projeyi kur". |
+| **Kararlar** | Bekleyen insan kararları formla yerinde verilir; karar, kartı açan oturuma mesaj olarak gider. Toplantı ve agent kararları. |
+| **Oturumlar** | Projenin tüm Claude hesaplarındaki oturumları: timeline (mesajlar, tool kartları, diff'ler, görseller), subagent'lar, context analizi. Panelden oturum başlatma (hesap, model, agent, izin modu), izin ve soru onayları, terminaldeki oturuma mesaj. Ad ve mesajlarda arama; bir sonuç o mesaja atlar. |
 | **Karttan çalışma** | Kartta "Başlat": agent kendi git worktree'sinde (branch `of/<KART>`) çalışır, birden çok iş aynı anda yürür. Kartlar ortak kalır, ana klasördeki koda yazma engellenir, tur bitince kart `review`'a geçer. "İncele": kriterler ve diff yan yana, notla geri gönderilir. "Merge" işi tek commit yapar, conflict ana klasöre girmez; "Discard" siler ama kopyasını gizli bir git ref'inde saklar ([spec §4](docs/spec.md#karttan-çalışma-worktree)). |
-| **04 Agent & Skill** | Proje ve kullanıcı seviyesindeki agent ve skill'leri listeler, düzenler; boş, katalogdan ya da Claude ile yenisini açar. Paket güncellenince değişen şablonları diff'le gösterir, "Tümünü uygula" ile günceller. |
-| **05 Dosyalar** | Proje ağacı, ad ve içerik araması (Aa / tam kelime / regex; sonuç satırı seçili açılır), Monaco editör, markdown için görsel editör ve önizleme (frontmatter kartı, mermaid, kod renklendirme, görsel/video/ses, lightbox), kayıt öncesi yedek ve geri yükleme. |
-| **06 Git** | Değişiklikler ve diff, stage, commit, push, branch, geçmiş. |
-| **07 Harcama · 08 Hesaplar** | Oturum ve model bazında token/maliyet; hesapların 5 saatlik ve 7 günlük limitleri. |
-| **09 Akış** | Her kart sınıfının aşamaları, aşama başına agent ve geçişler tek tabloda; kaydedince `schema.yaml` ve `index.yaml` yazılır. İşaretli aşamada agent, önceki tur bitince kendiliğinden başlar ([spec §3.2](docs/spec.md#32-sınıf-klasörü)). |
-| **10 Komutlar** | Proje kökündeki `justfile`'ın tarifleri: ad, parametreler, açıklama, grup. [`just`](https://just.systems) kurulu olmalı. Çalıştır, Durdur, canlı çıktı; parametre ya da onay isteyen tarif modal açar ([spec §7](docs/spec.md#7-panel-yapısı)). |
+| **Agent & Skill** | Proje ve kullanıcı seviyesindeki agent ve skill'leri listeler, düzenler; boş, katalogdan ya da Claude ile yenisini açar. Paket güncellenince değişen şablonları diff'le gösterir, "Tümünü uygula" ile günceller. |
+| **Dosyalar** | Proje ağacı, ad ve içerik araması (Aa / tam kelime / regex; sonuç satırı seçili açılır), Monaco editör, markdown için görsel editör ve önizleme (frontmatter kartı, mermaid, kod renklendirme, görsel/video/ses, lightbox), kayıt öncesi yedek ve geri yükleme. |
+| **Git** | Değişiklikler ve diff, stage, commit, push, branch, geçmiş. |
+| **Harcama · Hesaplar** | Oturum ve model bazında token/maliyet; hesapların 5 saatlik ve 7 günlük limitleri. |
+| **Akış** | Her kart sınıfının aşamaları, aşama başına agent ve geçişler tek tabloda; kaydedince `schema.yaml` ve `index.yaml` yazılır. İşaretli aşamada agent, önceki tur bitince kendiliğinden başlar ([spec §3.2](docs/spec.md#32-sınıf-klasörü)). |
+| **Komutlar** | Proje kökündeki `justfile`'ın tarifleri: ad, parametreler, açıklama, grup. [`just`](https://just.systems) kurulu olmalı. Çalıştır, Durdur, canlı çıktı; parametre ya da onay isteyen tarif modal açar ([spec §7](docs/spec.md#7-panel-yapısı)). |
 | **Kartı anan oturumlar** | Kart sayfası, mesajlarında kart id'si geçen oturumları kendiliğinden listeler; bir sonuç o mesaja atlar ([spec §4](docs/spec.md#4-claude-oturumları)). |
 | **Tema** | Sistem / Açık / Koyu, sidebar'ın altında; Sistem işletim sisteminin temasını izler. |
 | **Proje değiştirici** | Başka projelerin panelleri de açıksa sidebar'daki proje adı listeye dönüşür, seçilen panele geçilir ([spec §7](docs/spec.md#7-panel-yapısı)). |

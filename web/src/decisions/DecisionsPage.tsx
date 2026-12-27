@@ -10,7 +10,7 @@ import {HumanDecisionForm} from "./HumanDecisionForm";
 import {InstallDecisions} from "./InstallDecisions";
 import {NoticeList} from "./NoticesContext";
 
-/** 02 Decisions: human decisions waiting (answered in place), then those made, the meetings' and the agents'. */
+/** Decisions: human decisions waiting (answered in place), then those made, the meetings' and the agents'. */
 
 type Tab = "pending" | "decided" | "meeting" | "agent";
 
@@ -26,7 +26,7 @@ export const DecisionsPage = () => {
     .sort((a, b) => fieldText(b.data.decided_at).localeCompare(fieldText(a.data.decided_at)));
   return (
     <>
-      <PageHead index="02" label={t.navDecisions} title={t.decisionsTitle} actions={null} />
+      <PageHead label={t.navDecisions} title={t.decisionsTitle} actions={null} />
       {!index.classes.some((cls) => cls.settings?.role === "human-decision") && <InstallDecisions />}
       <NoticeList />
       <Tabs active={tab} onChange={setTab} tabs={[
