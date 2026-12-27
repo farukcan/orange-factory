@@ -12,6 +12,7 @@ import {DecisionsPage} from "./decisions/DecisionsPage";
 import {FlowPage} from "./flow/FlowPage";
 import {NoticesProvider} from "./decisions/NoticesContext";
 import {useI18n} from "./i18n/context";
+import {pageTitle} from "./page-title";
 import {CardClassPage} from "./pages/CardClassPage";
 import {CardPage} from "./pages/CardPage";
 import {AccountsPage} from "./pages/AccountLimits";
@@ -83,12 +84,13 @@ const LiveErrors = () => {
   );
 };
 
-/** Tab title count and browser notifications for what waits on the person (session/useAttention.ts). */
-const Attention = () => {
+/** Tab title, and browser notifications for what waits on the person (session/useAttention.ts). */
+const Attention = ({route, project}: {route: Route; project: string | null}) => {
+  const {t} = useI18n();
   const {sessions, permissions} = useSessions();
   const {index} = useCards();
   const decisions = useMemo(() => (index === null ? null : pendingHumanDecisions(index)), [index]);
-  useAttention(sessions.data, permissions.data, decisions);
+  useAttention(sessions.data, permissions.data, decisions, pageTitle(route, t, index?.classes ?? [], sessions.data ?? [], project));
   return null;
 };
 
@@ -99,7 +101,7 @@ export const App = () => {
     <CardsProvider>
       <SessionsProvider>
         <NoticesProvider>
-          <Attention />
+          <Attention route={route} project={project.data?.name ?? null} />
           <div className="app">
             <Sidebar route={route} project={project.data} />
             <main className="main">

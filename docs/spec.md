@@ -299,6 +299,8 @@ RemotionLab'dan tamamı port edilir, job bağlamı (job ↔ session, `link-sessi
   iş bitti değil. Hiçbir yere yazılmaz; çalışan ya da sessiz subagent, bekleyen izin / soru ya da boş diff varsa çıkmaz.
 - Bildirim: izin bekleyen / turu biten panel oturumu sidebar canlı listesinde rozetle, sekme başlığında
   işaretle ve tarayıcı bildirimiyle (Notification API, izin istenir) haber verilir.
+- Sekme: favicon sidebar'daki "OF" işareti; başlık "sayfa · proje adı" (kart sayfasında id, oturum sayfasında oturum
+  adı), bekleyen izin ve karar varsa önünde "(3)" (`web/src/page-title.ts`).
 - Arama (M6): Oturumlar sayfasının arama kutusu oturum adının yanında mesajlarda da arar. Aranan: kullanıcının
   yazdıkları (panel mesajları dahil) ve Claude'un metin cevapları; ana oturumlar ve subagent transcript'leri.
   Thinking, tool çağrıları ve tool sonuçları aranmaz.

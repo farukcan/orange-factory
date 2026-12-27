@@ -5,9 +5,10 @@ import {useI18n} from "../i18n/context";
 
 /**
  * What needs the person: a new permission prompt, a new pending human decision, or a panel session
- * that finished its turn. The tab title carries the count of open prompts and decisions; each new
- * event raises a browser notification when the tab is hidden and notifications are allowed (the
- * sidebar asks for that permission). Null is a list not loaded yet: nothing to compare.
+ * that finished its turn. The tab title (page-title.ts) is written here, behind the count of open
+ * prompts and decisions; each new event raises a browser notification when the tab is hidden and
+ * notifications are allowed (the sidebar asks for that permission). Null is a list not loaded yet:
+ * nothing to compare.
  */
 
 const notify = (title: string, body: string): void => {
@@ -19,18 +20,19 @@ const notify = (title: string, body: string): void => {
 /** Ids in `now` that `seen` lacks; the first list (seen still null) only records what is already open. */
 const fresh = (seen: Set<string> | null, now: string[]): string[] => (seen === null ? [] : now.filter((id) => !seen.has(id)));
 
-export const useAttention = (sessions: SessionSummary[] | null, permissions: PermissionRequest[] | null, decisions: Card[] | null): void => {
+export const useAttention = (sessions: SessionSummary[] | null, permissions: PermissionRequest[] | null, decisions: Card[] | null, title: string): void => {
   const {t} = useI18n();
   const seenPrompts = useRef<Set<string> | null>(null);
   const seenDecisions = useRef<Set<string> | null>(null);
   const running = useRef<Set<string> | null>(null);
-  const base = useRef(document.title.replace(/^\(\d+\) /, ""));
+  const count = (permissions?.length ?? 0) + (decisions?.length ?? 0);
+  useEffect(() => {
+    document.title = count === 0 ? title : `(${count}) ${title}`;
+  }, [count, title]);
   useEffect(() => {
     if (permissions === null || decisions === null) {
       return;
     }
-    const count = permissions.length + decisions.length;
-    document.title = count === 0 ? base.current : `(${count}) ${base.current}`;
     const newPrompts = fresh(seenPrompts.current, permissions.map((request) => request.id));
     permissions.filter((request) => newPrompts.includes(request.id))
       .forEach((request) => notify(t.notifyPermission, `${request.toolName} · ${request.sessionId.slice(0, 8)}`));
