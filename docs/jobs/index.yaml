@@ -15,4 +15,4 @@ work:
   merge: {review: done}
   discard: {doing: todo, review: todo}
   agents: {review: qa, doing: developer}
-  auto: [review]
+  auto: [review, doing]

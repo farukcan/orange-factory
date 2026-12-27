@@ -1,6 +1,6 @@
 ---
 title: "Akışta QA'dan sonrası: otomatik merge ve otomatik geri gönderme"
-status: new
+status: accepted
 created: 2026-12-23
 ---
 
@@ -45,3 +45,7 @@ oysa aynı worktree'de düzeltilmesi daha doğru.
 ## Toplantı sonucu ([[MTG-007]])
 
 `qa.md`'nin üç kuralı şimdi yapılıyor: [[JOB-097]]. Otomatik merge ve otomatik geri gönderme ertelendi ([[MD-030]]); fikir bu kısım için `new` kalıyor.
+
+## Toplantı sonucu ([[MTG-011]])
+
+QA sonucu alana yazılır ve merge'den önce uyarır ([[MD-042]], [[JOB-164]]). Otomatik geri gönderme en çok 1 kez ([[HD-022]], [[JOB-165]]). Otomatik merge yapılmaz.
