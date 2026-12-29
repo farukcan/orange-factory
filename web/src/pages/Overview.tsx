@@ -1,7 +1,7 @@
 import {byRecent, CardLink, Updated} from "../cards/cells";
 import {useCards} from "../cards/CardsContext";
 import {InitBanner} from "../catalog/InitBanner";
-import {Empty, Loading, PageHead} from "../components/ui";
+import {Loading, PageHead} from "../components/ui";
 import {OverviewDecisions} from "../decisions/OverviewDecisions";
 import {StartMeetingButton} from "../decisions/StartMeeting";
 import {useI18n} from "../i18n/context";
@@ -26,7 +26,7 @@ export const Overview = () => {
       <OverviewDecisions />
       <OverviewSessions />
       {index === null && <Loading />}
-      {index?.classes.length === 0 && <Empty text={t.noClassesHint} />}
+      {index?.classes.length === 0 && <div className="empty"><span><a href="#/init">{t.noClassesHint}</a></span></div>}
       {broken.length > 0 && (
         <section className="panel-section">
           <p className="label">{t.brokenClasses(broken.length)}</p>

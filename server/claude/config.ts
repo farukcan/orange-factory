@@ -36,6 +36,13 @@ export const transcriptsDir = (configDir: string, projectRoot: string): string =
 export const configDirOf = (transcriptPath: string): string =>
   `~/${path.basename(path.dirname(path.dirname(path.dirname(transcriptPath))))}`;
 
+const CLAUDE_MISSING = "`claude` was not found on the panel's PATH. Install Claude Code (https://docs.claude.com/en/docs/claude-code), "
+  + "check that `claude --version` works in a terminal, then restart the panel from that terminal.";
+
+/** Why a `claude` spawn in `cwd` failed. A missing `cwd` is ENOENT too, and keeps Node's own message. */
+export const claudeSpawnError = (error: NodeJS.ErrnoException, cwd: string): string =>
+  (error.code === "ENOENT" && existsSync(cwd) ? CLAUDE_MISSING : error.message);
+
 /**
  * Environment for a `claude` process on an account. The default account must not be named:
  * CLAUDE_CONFIG_DIR=~/.claude would look for its login state inside ~/.claude, not in ~/.claude.json.

@@ -97,7 +97,7 @@ export const tr = {
   // Cards
   cardsUnavailable: "Kartlar yüklenemedi",
   noClasses: "Henüz sınıf yok",
-  noClassesHint: "Bu projede kart sınıfı yok: schema.yaml içeren bir klasör ekle (docs/spec.md §3).",
+  noClassesHint: "Bu projede kart sınıfı yok: \"Projeyi kur\" ile ekle.",
   unknownIcon: (name: string): string => `"${name}" bir Lucide ikonu değil; index.yaml'daki icon'u düzelt`,
   invalidCount: (count: number): string => `${count} hata`,
   badgeCount: (count: number, field: string, values: string[]): string => `${count} kart: ${field} = ${values.join(" | ")}`,

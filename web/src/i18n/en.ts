@@ -123,7 +123,7 @@ export const en: Dict = {
   watchStopped: (message) => `Live updates stopped (${message}); reload the page to see changes.`,
   cardsUnavailable: "Cards could not be loaded",
   noClasses: "No classes yet",
-  noClassesHint: "This project has no card classes: add a folder with a schema.yaml (docs/spec.md §3).",
+  noClassesHint: "This project has no card classes: add them with \"Set up the project\".",
   unknownIcon: (name) => `"${name}" is not a Lucide icon; fix icon in index.yaml`,
   invalidCount: (count) => `${count} ${count === 1 ? "error" : "errors"}`,
   badgeCount: (count, field, values) => `${count} ${count === 1 ? "card" : "cards"}: ${field} = ${values.join(" | ")}`,

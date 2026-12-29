@@ -47,6 +47,10 @@ npx orange-factory
 Panel terminalden açıldıysa tarayıcıyı da açar. Port proje yolundan türetilir (4300–4999), yani aynı proje hep
 aynı adreste açılır.
 
+Karttan çalışma (worktree) git reposu ve en az bir commit ister: klasör repo değilse `git init` çalıştır, Init'ten
+sonra da yazdığı dosyaları (kart klasörü, `.claude/agents/`, `.claude/skills/`, `.claude/settings.json`, `CLAUDE.md`, `.orange-factory/`) commit'le; commit'lenmeyen
+agent'lar worktree'ye gelmez.
+
 İlk açılışta Genel bakış **Projeyi kur** der. Init formu seçtiğin kart sınıflarını, agent rollerini ve
 `of-*` skill'lerini projeye kopyalar, `CLAUDE.md`'ye işaretli bir blok ekler ve `/of-init` röportaj oturumunu
 başlatır. Bu oturumda Claude eksik ürün bilgisini sorar, kartlara yazar ve projenin ilk insan kararlarını açar.

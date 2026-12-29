@@ -39,3 +39,7 @@ expert), each in one line. Create those the human accepts as `.claude/agents/<na
 
 Sum up in a few lines: the cards written, the decisions waiting, the agents added, and what the human should
 do next (decide the pending human decisions in the panel's Decisions page).
+
+Work started from a card runs in a git worktree, which holds only what is committed. Also tell the human: if the
+folder is not a git repository, run `git init`; then commit what Init and this interview wrote (`{{dir}}/`,
+`.claude/agents/`, `.claude/skills/`, `.claude/settings.json`, `CLAUDE.md`, `.orange-factory/`), or no worktree can be opened and the agents do not reach it.

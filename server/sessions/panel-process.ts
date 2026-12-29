@@ -1,5 +1,6 @@
 import type {ChildProcessWithoutNullStreams} from "node:child_process";
 import {createInterface} from "node:readline";
+import {claudeSpawnError} from "../claude/config.js";
 import type {SessionLiveness, SessionSettings, SessionState, TurnResult} from "../../shared/sessions.js";
 import type {SessionFolder} from "../work/worktrees.js";
 import {monitorIn} from "../transcripts/background.js";
@@ -128,7 +129,7 @@ export const watchProcess = (proc: PanelProcess): void => {
   createInterface({input: proc.child.stderr}).on("line", (line) => remember(proc, line));
   // `close` waits for stdout to drain, so the last `result` line is never read after the end.
   proc.child.on("close", (code, signal) => end(proc, `exit ${code ?? signal}`));
-  proc.child.on("error", (error) => end(proc, `process error: ${error.message}`));
+  proc.child.on("error", (error) => end(proc, `process error: ${claudeSpawnError(error, proc.folder.path)}`));
   // A write to a process that just died (EPIPE); `close` follows and records the exit.
   proc.child.stdin.on("error", (error) => remember(proc, `stdin: ${error.message}`));
 };

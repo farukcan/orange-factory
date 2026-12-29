@@ -1,7 +1,7 @@
 import {spawn} from "node:child_process";
 import {randomUUID} from "node:crypto";
 import {createInterface} from "node:readline";
-import {claudeEnv} from "../claude/config.js";
+import {claudeEnv, claudeSpawnError} from "../claude/config.js";
 import {controlLine, parseAnswer, payloadOf, type ControlRequest} from "./control-answer.js";
 
 /**
@@ -41,7 +41,7 @@ export const probeControl = (configDir: string, cwd: string, extraArgs: string[]
     const failWith = (reason: string): void => settle(() => reject(new Error(
       `${request.subtype} on ${configDir} failed: ${reason}; last output:\n${output.slice(-OUTPUT_LINES).join("\n")}`)));
     const timer = setTimeout(() => failWith(`no answer in ${TIMEOUT_MS} ms`), TIMEOUT_MS);
-    child.on("error", (error) => failWith(`spawn error: ${error.message}`));
+    child.on("error", (error) => failWith(`spawn error: ${claudeSpawnError(error, cwd)}`));
     child.on("close", (code, signal) => failWith(`claude exited (code ${code}, signal ${signal}) before answering`));
     child.stdin.on("error", (error) => failWith(`stdin error: ${error.message}`));
     child.stderr.on("data", (chunk: Buffer) => output.push(`stderr: ${chunk.toString().trim()}`));
