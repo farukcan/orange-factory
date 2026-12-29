@@ -16,7 +16,7 @@ const sortValue = (card: Card, key: string): string =>
 export const CardTable = ({cards, schema}: {cards: Card[]; schema: CardSchema}) => {
   const {t} = useI18n();
   const [filter, setFilter] = useState("");
-  const [sort, setSort] = useState<Sort>({key: ID, descending: false});
+  const [sort, setSort] = useState<Sort>({key: UPDATED, descending: true});
   const fields = Object.keys(schema.properties).filter((key) => key !== "title");
   const needle = filter.trim().toLocaleLowerCase(t.locale);
   const rows = cards
@@ -41,8 +41,12 @@ export const CardTable = ({cards, schema}: {cards: Card[]; schema: CardSchema}) 
             {rows.map((card) => (
               <tr key={card.path} className={card.errors.length > 0 ? "invalid-row" : ""}>
                 <td><CardLink card={card} /></td>
-                {fields.map((key) => <td key={key}>{valueText(card.data[key], t.yes, t.no)}</td>)}
-                <td><Updated card={card} /></td>
+                {fields.map((key) => {
+                  const text = valueText(card.data[key], t.yes, t.no);
+                  // A value with no space (date, card id) would wrap at its hyphens; free text wraps as before.
+                  return <td key={key} className={/\s/.test(text) ? undefined : "nowrap"}>{text}</td>;
+                })}
+                <td className="nowrap"><Updated card={card} /></td>
               </tr>
             ))}
           </tbody>
