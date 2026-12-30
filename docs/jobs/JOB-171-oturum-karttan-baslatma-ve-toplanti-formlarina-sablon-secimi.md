@@ -1,6 +1,6 @@
 ---
 title: Oturum, karttan başlatma ve toplantı formlarına şablon seçimi ekle
-status: todo
+status: blocked
 created: 2026-12-27
 plan: PLAN-021
 story: STORY-021
@@ -18,3 +18,5 @@ Karar: [[MD-045]]. Önce [[JOB-170]].
 **Kabul:** [[STORY-021]] ölçütleri.
 
 **Doğrulama:** süzme ve ekleme için birim testi; typecheck, testler ve headless deneme (açık ve koyu tema, 1440 ve 390px, TR ve EN).
+
+**Bekliyor:** [[HD-026]], uçtan uca deneme ([[JOB-179]]) geçene dek başlamaz. İptal değil; deneme geçince `todo` olur.

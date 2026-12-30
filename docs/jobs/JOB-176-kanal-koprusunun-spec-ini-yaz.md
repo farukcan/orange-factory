@@ -1,6 +1,6 @@
 ---
 title: Kanal köprüsünün spec'ini yaz
-status: todo
+status: blocked
 created: 2026-12-27
 ---
 
@@ -23,3 +23,5 @@ created: 2026-12-27
 - OpenClaw ya da Hermes'ten kod alınırsa lisans metninin yeri.
 
 **Bitti:** spec `review`'da, insan onayını bekliyor; `validate docs` temiz.
+
+**Bekliyor:** [[HD-026]], uçtan uca deneme ([[JOB-179]]) geçene dek başlamaz. İptal değil; deneme geçince `todo` olur.

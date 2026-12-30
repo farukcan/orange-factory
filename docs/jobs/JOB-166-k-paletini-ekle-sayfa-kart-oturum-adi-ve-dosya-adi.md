@@ -1,6 +1,6 @@
 ---
 title: "⌘K paletini ekle: sayfa, kart, oturum adı ve dosya adı"
-status: todo
+status: blocked
 created: 2026-12-27
 plan: PLAN-021
 story: STORY-019
@@ -20,3 +20,5 @@ Karar: [[MD-043]]. Önce [[JOB-163]] (aynı klasör).
 **Kabul:** [[STORY-019]] ölçütleri (dosya içeriği hariç).
 
 **Doğrulama:** süzme ve sıralama için birim testi; Monaco'da ve görsel editörün kod bloğunda ⌘K denenir; typecheck, testler ve headless deneme (açık ve koyu tema, 1440 ve 390px, TR ve EN).
+
+**Bekliyor:** [[HD-026]], uçtan uca deneme ([[JOB-179]]) geçene dek başlamaz. İptal değil; deneme geçince `todo` olur.

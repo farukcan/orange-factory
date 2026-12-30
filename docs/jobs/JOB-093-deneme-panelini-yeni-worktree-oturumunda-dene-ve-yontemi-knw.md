@@ -1,6 +1,6 @@
 ---
 title: Deneme panelini yeni worktree oturumunda dene ve yöntemi KNW kartına yaz
-status: todo
+status: blocked
 created: 2026-12-23
 ---
 
@@ -21,3 +21,5 @@ created: 2026-12-23
 3. Çalışan yöntemi KNW kartına yaz: başlatma, `HOME`, build, kapatma, gerçek panele dokunmama kuralı.
 
 **Doğrulama:** iki test dosyası geçiyor; iki deneme paneli arasında geçiş görüldü; KNW kartı yazıldı.
+
+**Bekliyor:** insan ön koşulu: `.claude/settings.json`'da `allowMachLookup` henüz yok (adım 2), sonra panel yeniden başlatılacak (adım 3). [[JOB-067]] bitti. Ayar yapılınca `todo` olur.

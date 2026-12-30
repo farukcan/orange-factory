@@ -1,6 +1,6 @@
 ---
 title: QA sonucunu qa alanına yaz, incelemede göster ve merge'den önce uyar
-status: todo
+status: doing
 created: 2026-12-27
 plan: PLAN-021
 story: STORY-018
@@ -20,3 +20,5 @@ Karar: [[MD-042]].
 **Kabul:** [[STORY-018]] ölçütleri.
 
 **Doğrulama:** alan silme ve uyarı kuralı için birim testi; typecheck, testler ve headless deneme (açık ve koyu tema, 1440 ve 390px, TR ve EN).
+
+- panel: todo → doing · work.start · 2026-12-30 23:38

@@ -21,3 +21,5 @@ created: 2026-12-27
 - [ ] İki dosyadaki göreli linkler ve `#` çapaları çalışır.
 
 **Doğrulama:** `git diff --no-index` ile eski README ve `BENIOKU.md` karşılaştırması; linklerin tek tek denetimi; typecheck ve testler; `node bin/orange-factory.js validate docs`.
+
+**Öncelik:** MVP şartı ([[HD-025]]); [[JOB-181]]'den önce yayınlanmalı.

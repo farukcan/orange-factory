@@ -1,6 +1,6 @@
 ---
 title: Akış tablosunu 1440px'e sığdır, aşama adlarının büyük harfini düzelt
-status: todo
+status: doing
 created: 2026-12-27
 plan: PLAN-020
 ---
@@ -16,3 +16,5 @@ Karar: [[MD-040]]. Toplantı: [[MTG-010]].
 - [ ] Türkçe panelde "ACTİVE" ve "DİSCARD" görünmez.
 
 **Doğrulama:** açık ve koyu temada 1440×900 ve 390×844 önce/sonra görüntüsü (headless), TR ve EN; typecheck ve testler.
+
+- panel: todo → doing · work.start · 2026-12-30 23:37

@@ -1,6 +1,6 @@
 ---
 title: Chat SDK ile Telegram'ı panel oturumuna bağlamayı dene
-status: todo
+status: blocked
 created: 2026-12-27
 ---
 
@@ -18,3 +18,5 @@ created: 2026-12-27
 - Eklenen paketlerin kurulu boyutu.
 
 **Bitti:** her madde için sonuç yazılı; Chat SDK mı grammY mi önerisi var.
+
+**Bekliyor:** [[HD-026]], uçtan uca deneme ([[JOB-179]]) geçene dek başlamaz. İptal değil; deneme geçince `todo` olur.

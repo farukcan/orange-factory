@@ -11,10 +11,16 @@ A card is `<PREFIX>-<NNN>-<slug>.md` in that folder or a subfolder of it.
 
 ## New card
 
-1. Run `npx -y orange-factory@0.1.4 card new docs/<class> "<title>"`. It picks the next id,
+1. Run `npx -y orange-factory@0.1.7 card new docs/<class> "<title>"`. It picks the next id,
    writes the file with the schema's defaults and prints its path. Never pick an id or a file name yourself.
 2. Fill the frontmatter fields the schema requires; leave the ones you do not know out rather than guessing.
 3. Write the body by the class's `index.md` rules.
+
+## Starting a card's work
+
+`npx -y orange-factory@0.1.7 work start <CARD>` starts it in a new session in the card's own worktree and prints the session id; the panel
+must be open. Use it only when asked to start a card. It can take minutes: do not run it again meanwhile. A session
+started this way cannot start other work, nor can the sessions of the next stages that start by themselves after it.
 
 ## Editing
 
@@ -22,5 +28,5 @@ A card is `<PREFIX>-<NNN>-<slug>.md` in that folder or a subfolder of it.
   the id of a card in the target class, e.g. `plan: PLAN-004`.
 - Link any card in the body with `[[ID]]`.
 - Do not delete cards to undo them: use the class's status (`rejected`, `superseded`, `outdated`, …).
-- When done, check them: `npx -y orange-factory@0.1.4 validate docs` (one line per error).
+- When done, check them: `npx -y orange-factory@0.1.7 validate docs` (one line per error).
 - Write in the project's language (`CLAUDE.md` names it).

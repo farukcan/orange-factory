@@ -3,7 +3,7 @@ title: QA kalınca işi bir kez kendiliğinden geri gönder
 created: 2026-12-27
 plan: PLAN-021
 story: STORY-018
-status: todo
+status: blocked
 ---
 
 Toplantı: [[MTG-011]].
@@ -26,3 +26,5 @@ Karar: [[HD-022]]: evet, en çok **1** dönüş. Developer düzeltir, QA bir kez
 - Merge hiçbir durumda kendiliğinden olmaz.
 
 **Doğrulama:** `test/auto-start.test.ts`'te sınır, hata, durdurma ve sonuçsuz tur; typecheck ve testler.
+
+**Bekliyor:** [[HD-026]], uçtan uca deneme ([[JOB-179]]) geçene dek başlamaz. İptal değil; deneme geçince `todo` olur.

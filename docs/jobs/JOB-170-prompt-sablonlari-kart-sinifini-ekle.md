@@ -1,6 +1,6 @@
 ---
 title: Prompt şablonları kart sınıfını ekle
-status: todo
+status: blocked
 created: 2026-12-27
 plan: PLAN-021
 story: STORY-021
@@ -16,3 +16,5 @@ Karar: [[MD-045]].
 - Bu projeye bir örnek şablon kartı; `docs/spec.md` güncellemesi.
 
 **Doğrulama:** `validate docs` temiz; şablon kartı panelden oluşturulur; Init ile yeni projede sınıf gelir; testler.
+
+**Bekliyor:** [[HD-026]], uçtan uca deneme ([[JOB-179]]) geçene dek başlamaz. İptal değil; deneme geçince `todo` olur.

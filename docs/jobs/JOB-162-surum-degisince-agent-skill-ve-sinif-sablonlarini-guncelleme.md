@@ -31,3 +31,5 @@ Seçilmeyenler: pin farklarını listede tek satırda toplamak (her sürümde yi
 - [ ] Eski pin'li proje geçişten sonra bir sonraki sürümde temiz liste görür.
 
 **Doğrulama:** `test/catalog.test.ts`'e iki test: yalnız sürüm farkı ve gerçek içerik farkı. Typecheck ve testler; deneme klonunda eski pin'li kurulumdan yükseltme; `node bin/orange-factory.js validate docs`.
+
+**Öncelik:** MVP şartı ([[HD-025]]); [[JOB-181]]'den önce yayınlanmalı.
