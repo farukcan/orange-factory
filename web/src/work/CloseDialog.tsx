@@ -20,6 +20,12 @@ type Props = CloseTarget & {first: CloseInfo; onDone: (conflicts: string[]) => v
 const firstMessage = (card: Card, commits: string[]): string =>
   [`${card.title ?? card.slug} (${card.id})`, ...(commits.length === 0 ? [] : ["", ...commits.map((subject) => `- ${subject}`)])].join("\n");
 
+/** "Discard" is English in every language: a Turkish uppercase would print "DİSCARD". */
+export const CloseLabel = ({action, finish}: {action: Closing; finish: boolean}) => {
+  const {t} = useI18n();
+  return <span lang={action === "discard" ? "en" : undefined}>{finish ? t.closeFinish(action) : t.closing[action]}</span>;
+};
+
 const DiscardText = ({card, info}: {card: Card; info: CloseInfo}) => {
   const {t} = useI18n();
   const command = `git branch restored/${card.id} ${info.discardRef}`;
@@ -64,7 +70,7 @@ export const CloseDialog = ({card, cls, sessions, action, first, onDone, onClose
   };
   return (
     <Dialog title={action === "merge" ? t.mergeTitle(`of/${card.id}`, info.base) : t.discardTitle(`of/${card.id}`)}
-      confirmLabel={info.unfinished === action ? t.closeFinish(action) : t.closing[action]} destructive={action === "discard"} onConfirm={run} onClose={onClose}>
+      titleAsWritten confirmLabel={<CloseLabel action={action} finish={info.unfinished === action} />} destructive={action === "discard"} onConfirm={run} onClose={onClose}>
       {action === "merge" ? <MergeText info={info} message={message} onMessage={setMessage} /> : <DiscardText card={card} info={info} />}
       {!info.secured && <FileList title={t.closeUncommitted(info.uncommitted.length)} files={info.uncommitted} warning={false} />}
       <FileList title={t.closeIgnored(info.ignored.length)} files={info.ignored} warning />

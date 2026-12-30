@@ -3,7 +3,7 @@ import type {CloseInfo} from "../../../shared/closing";
 import {getJson, messageOf} from "../api";
 import {ErrorLine} from "../components/ui";
 import {useI18n} from "../i18n/context";
-import {CloseDialog, type CloseTarget} from "./CloseDialog";
+import {CloseDialog, CloseLabel, type CloseTarget} from "./CloseDialog";
 
 /** Opens the merge or discard dialog on what git says at that moment. `onToggle(false)`: the dialog is gone, whatever it did; read git again. */
 
@@ -20,7 +20,7 @@ export const CloseButton = ({finish, disabled, onDone, onToggle, ...target}: Pro
   return (
     <>
       <button type="button" className={action === "merge" || finish ? "btn btn-primary" : "btn"} disabled={disabled} onClick={open}>
-        {finish ? t.closeFinish(action) : t.closing[action]}
+        <CloseLabel action={action} finish={finish} />
       </button>
       <ErrorLine error={error} />
       {info !== null && <CloseDialog {...target} first={info} onDone={onDone} onClose={() => { setInfo(null); onToggle(false); }} />}

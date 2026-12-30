@@ -47,7 +47,7 @@ export const ContextModal = ({url, title, onClose}: {url: string; title: string;
   const report = usePolled<ContextReport>(url, 0);
   return (
     <ModalFrame label={t.ctxTitle} locked={false} onClose={onClose}>
-      <p className="dialog-head">{t.ctxTitle} · {title}</p>
+      <p className="dialog-head">{t.ctxTitle} · <span className="as-written">{title}</span></p>
       <div className="dialog-body ctx-modal">
         <ErrorLine error={report.error} />
         {report.data === null ? report.error === null && <Loading /> : <ContextBody report={report.data} />}

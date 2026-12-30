@@ -68,7 +68,8 @@ export const FlowEditor = ({classPath, latest, cards}: Props) => {
               <th>{t.flowInitial}</th>
               <th>{t.agent}</th>
               <th>{t.flowAuto}</th>
-              {FLOW_MOVES.map((move) => <th key={move}>{t.flowMoves[move]}</th>)}
+              {/* "Discard" is English in every language: a Turkish uppercase would print "DİSCARD". */}
+              {FLOW_MOVES.map((move) => <th key={move} lang={move === "discard" ? "en" : undefined}>{t.flowMoves[move]}</th>)}
               <th />
             </tr>
           </thead>

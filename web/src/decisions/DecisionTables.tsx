@@ -21,7 +21,7 @@ export const DecidedTable = ({cards}: {cards: Card[]}) => {
           {cards.map((card) => (
             <tr key={card.path}>
               <td><CardLink card={card} /></td>
-              <td>{fieldText(card.data.decision) || <Chip tone="neutral">{fieldText(card.data.status)}</Chip>}</td>
+              <td>{fieldText(card.data.decision) || <Chip tone="neutral"><span className="as-written">{fieldText(card.data.status)}</span></Chip>}</td>
               <td className="mono-id">{fieldText(card.data.decided_at) === "" ? "" : dateTime(fieldText(card.data.decided_at), t.locale)}</td>
             </tr>
           ))}
@@ -41,7 +41,7 @@ export const MeetingDecisionTable = ({cards}: {cards: Card[]}) => {
           {cards.map((card) => (
             <tr key={card.path}>
               <td><CardLink card={card} /></td>
-              <td><Chip tone={card.data.status === "contested" ? "waiting" : "neutral"}>{fieldText(card.data.status)}</Chip></td>
+              <td><Chip tone={card.data.status === "contested" ? "waiting" : "neutral"}><span className="as-written">{fieldText(card.data.status)}</span></Chip></td>
               <td><MeetingLink id={fieldText(card.data.meeting)} /></td>
               <td>{card.data.status === "active" ? <ContestButton card={card} /> : <span className="muted">{fieldText(card.data.contest_note)}</span>}</td>
             </tr>
@@ -62,7 +62,7 @@ export const AgentDecisionTable = ({cards}: {cards: Card[]}) => {
           {cards.map((card) => (
             <tr key={card.path}>
               <td><CardLink card={card} /></td>
-              <td><Chip tone="neutral">{fieldText(card.data.status)}</Chip></td>
+              <td><Chip tone="neutral"><span className="as-written">{fieldText(card.data.status)}</span></Chip></td>
               <td>{fieldText(card.data.agent)}</td>
               <td className="mono-id">{fieldText(card.data.created)}</td>
             </tr>

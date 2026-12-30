@@ -8,20 +8,22 @@ import {ErrorLine} from "./ui";
  * Modal with a title, body and a confirm action. `onConfirm` may fail: the error stays in the
  * dialog and the dialog stays open, so nothing destructive is reported as done when it was not.
  * `blocked` disables the confirm alone; `other` is a second action, which closes the dialog itself.
+ * `titleAsWritten`: the title holds a stage or branch name, which a Turkish uppercase would garble ("ACTİVE").
  */
 
 type Props = {
   title: string;
-  confirmLabel: string;
+  confirmLabel: ReactNode;
   destructive: boolean;
   blocked?: boolean;
+  titleAsWritten?: boolean;
   other?: {label: string; onClick: () => void};
   children: ReactNode;
   onConfirm: () => Promise<void>;
   onClose: () => void;
 };
 
-export const Dialog = ({title, confirmLabel, destructive, blocked, other, children, onConfirm, onClose}: Props) => {
+export const Dialog = ({title, confirmLabel, destructive, blocked, titleAsWritten, other, children, onConfirm, onClose}: Props) => {
   const {t} = useI18n();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -35,7 +37,7 @@ export const Dialog = ({title, confirmLabel, destructive, blocked, other, childr
   };
   return (
     <ModalFrame label={title} locked={busy} onClose={onClose}>
-      <p className="dialog-head">{title}</p>
+      <p className={titleAsWritten === true ? "dialog-head as-written" : "dialog-head"}>{title}</p>
       <div className="dialog-body">
         {children}
         <ErrorLine error={error} />

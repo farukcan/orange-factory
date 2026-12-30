@@ -15,7 +15,7 @@ export const PushDialog = ({branch, actions, onClose}: Props) => {
   const outgoing = log.data?.commits.filter((commit) => !commit.pushed) ?? [];
   const target = branch.upstream ?? `origin/${branch.name}`;
   return (
-    <Dialog title={`Push → ${target}`} confirmLabel="Push" destructive={false} onConfirm={() => actions.call({endpoint: "push", body: {}})} onClose={onClose}>
+    <Dialog title={`Push → ${target}`} titleAsWritten confirmLabel="Push" destructive={false} onConfirm={() => actions.call({endpoint: "push", body: {}})} onClose={onClose}>
       {branch.upstream === null && <p>{t.gitNoUpstreamPush(branch.name)}</p>}
       {branch.ahead === null && branch.upstream !== null && <p>{t.gitUpstreamRecreate(branch.upstream)}</p>}
       {(branch.behind ?? 0) > 0 && <p className="notice">{t.gitRemoteAhead(branch.behind ?? 0)}</p>}
