@@ -34,7 +34,7 @@ process.env.HOME = path.join(base, "home");
 process.env.PATH = `${path.join(base, "bin")}${path.delimiter}${before.path}`;
 
 const git = (...args: string[]): void => void execFileSync("git", args, {cwd: root});
-writeFileSync(path.join(root, "job/schema.yaml"), "type: object\nproperties: {title: {type: string}, status: {enum: [doing, review]}}\n");
+writeFileSync(path.join(root, "job/schema.yaml"), "type: object\nproperties: {title: {type: string}, status: {enum: [doing, review]}, qa: {enum: [passed, failed]}}\n");
 writeFileSync(path.join(root, "job/index.yaml"), "title: Jobs\nprefix: JOB\nwork: {field: status, review: {doing: review}, send_back: {review: doing}}\n");
 const card = path.join(root, "job/JOB-001-x.md");
 const status = (): string => /status: (.*)/.exec(readFileSync(card, "utf8"))![1];
@@ -148,6 +148,17 @@ describe("sending work back", () => {
     expect(status()).toBe("doing");
     stopSession(other);
     await vi.waitFor(() => expect(panelState(other)?.liveness).toBe("inactive"));
+  });
+
+  it("empties the old QA result once the QA agent has the note", async () => {
+    mkdirSync(path.join(base, "home/.claude/agents"), {recursive: true});
+    writeFileSync(path.join(base, "home/.claude/agents/qa.md"), "---\nname: qa\ndescription: d\n---\n");
+    writeFileSync(card, "---\ntitle: X\nstatus: review\nqa: failed\n---\n");
+    const {sessionId, cardError} = await sendBack("JOB-001", {target: null, message: "work", session: {...session, agent: "qa"}}, "http://127.0.0.1:1");
+    expect([cardError, status()]).toEqual([null, "doing"]);
+    expect(readFileSync(card, "utf8")).not.toMatch(/^qa:/m);
+    stopSession(sessionId);
+    await vi.waitFor(() => expect(panelState(sessionId)?.liveness).toBe("inactive"));
   });
 
   it("says so when the session runs but the card could not be moved", async () => {

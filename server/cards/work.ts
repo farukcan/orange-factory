@@ -1,6 +1,6 @@
 import type {CardClass, WorkEvent} from "../../shared/cards.js";
 import {eolOf, splitMarkdown, withFields} from "../../shared/markdown.js";
-import type {CardMove} from "../../shared/work.js";
+import {QA_AGENT, QA_FIELD, type CardMove} from "../../shared/work.js";
 import {fail} from "../http.js";
 import {rewriteCard} from "./rewrite.js";
 
@@ -67,3 +67,18 @@ export const applyStage = (cls: CardClass, cardPath: string, from: unknown, to: 
     }
     return now === from ? {from: String(from ?? "—"), to} : fail(409, `${cardPath} was moved to ${String(now)} meanwhile, not to ${to}`);
   });
+
+/** Empties the card's QA result when the QA agent is about to judge it again, so an old one is never taken for the new (MD-042). */
+export const clearQa = async (cls: CardClass, cardPath: string, agent: string | null): Promise<void> => {
+  if (agent !== QA_AGENT || cls.schema?.properties[QA_FIELD] === undefined) {
+    return;
+  }
+  await rewriteCard(cardPath, (text) => {
+    const {frontmatter} = splitMarkdown(text);
+    if (frontmatter.kind !== "data") {
+      return fail(409, `${cardPath} has no valid frontmatter: its ${QA_FIELD} was not removed`);
+    }
+    const old = (frontmatter.data as Record<string, unknown> | null)?.[QA_FIELD];
+    return old === undefined ? text : noted(withFields(text, {[QA_FIELD]: undefined}), `${QA_FIELD}: ${String(old)} → — · QA started`, new Date());
+  });
+};

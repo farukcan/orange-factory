@@ -33,7 +33,7 @@ process.env.PATH = `${path.join(base, "bin")}${path.delimiter}${before.path}`;
 
 const git = (...args: string[]): void => void execFileSync("git", args, {cwd: root});
 const text = "---\ntitle: X\nstatus: doing\n---\n";
-writeFileSync(path.join(root, "job/schema.yaml"), "type: object\nproperties: {title: {type: string}, status: {enum: [todo, doing, review]}}\n");
+writeFileSync(path.join(root, "job/schema.yaml"), "type: object\nproperties: {title: {type: string}, status: {enum: [todo, doing, review]}, qa: {enum: [passed, failed]}}\n");
 writeFileSync(path.join(root, "job/index.yaml"), "title: Jobs\nprefix: JOB\nwork: {field: status, start: {todo: doing}, agents: {review: qa}, auto: [review]}\n");
 writeFileSync(card, text);
 git("init", "-q", "-b", "main");
@@ -106,4 +106,13 @@ it("does not overwrite a status that changed meanwhile, and says so", async () =
   const {cls} = await requireCard("JOB-001");
   await expect(applyStage(cls, "job/JOB-001-x.md", "todo", "review")).rejects.toMatchObject({status: 409});
   expect(readFileSync(card, "utf8")).toBe(text);
+});
+
+it("empties the old QA result when the human starts the QA agent on the card", async () => {
+  writeFileSync(card, text.replace("doing\n", "doing\nqa: failed\n"));
+  const {cardError} = await startWork("JOB-001",
+    {place: "main", move: null, prompt: "go", session: {configDir: "~/.claude", model: "haiku", agent: "qa", permissionMode: "auto", effort: null}}, null, "http://127.0.0.1:1");
+  expect(cardError).toBeNull();
+  expect(readFileSync(card, "utf8")).not.toMatch(/^qa:/m);
+  expect(readFileSync(card, "utf8")).toContain("qa: failed → — · QA started");
 });

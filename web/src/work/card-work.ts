@@ -1,7 +1,7 @@
 import type {Card, CardClass, WorkEvent} from "../../../shared/cards";
 import type {GitChange} from "../../../shared/git";
 import type {SessionSummary} from "../../../shared/sessions";
-import type {CardMove} from "../../../shared/work";
+import {QA_FIELD, type CardMove} from "../../../shared/work";
 
 /** What the card's class says the panel may do to it, the sessions of its worktree and what a new one would miss. Pure. */
 
@@ -65,6 +65,12 @@ export const isFinished = (cls: CardClass, card: Card): boolean => {
 
 /** Whether the card is finished while its worktree is still on disk (`present`): merge or discard was forgotten (MD-027). */
 export const leftOpen = (cls: CardClass, card: Card, present: boolean): boolean => present && isFinished(cls, card);
+
+/** What QA last said of the card (MD-042); null when its class has no such field or it is empty. */
+export const qaResult = (cls: CardClass, card: Card): "passed" | "failed" | null => {
+  const value = cls.schema?.properties[QA_FIELD] === undefined ? null : card.data[QA_FIELD];
+  return value === "passed" || value === "failed" ? value : null;
+};
 
 /** Whether one of them works now: nothing else may start there. */
 export const isWorking = (sessions: SessionSummary[]): boolean =>

@@ -7,7 +7,7 @@ import {panelRunsIn, sessionStarted} from "../sessions/manager.js";
 import {planStart, startPlanned} from "../sessions/start-request.js";
 import {noteAgentStarted} from "../sessions/source.js";
 import {beginChain} from "./auto-start.js";
-import {moveCard, noteCaller, requireCard} from "./card.js";
+import {dropQaResult, moveCard, noteCaller, requireCard} from "./card.js";
 import {claimWork} from "./claim.js";
 import {openWorktree} from "./open.js";
 import {worktreeDir} from "./paths.js";
@@ -44,8 +44,9 @@ export const startWork = async (cardId: string, {place, move, prompt, session}: 
   }
   await sessionStarted(sessionId);
   const moveError = move === null ? null : await moveCard(card, move);
+  const qaError = await dropQaResult(card, session.agent);
   const noteError = caller === null ? null : await noteCaller(card, caller);
-  const cardError = moveError ?? noteError;
+  const cardError = moveError ?? qaError ?? noteError;
   // Only work in a worktree goes on by itself (SPEC-004): the main folder is the human's.
   if (worktree !== null) {
     await beginChain(sessionId, cardId);

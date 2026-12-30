@@ -47,7 +47,7 @@ export const workEn: typeof workTr = {
   moveAndStart: "Move and run",
   moveOnly: "Only move",
   moveStartWorking: "A session is working in this card's worktree: a new one can start once its turn ends or it is stopped.",
-  cardNotMoved: (error) => `The session started, but the card's status could not be written: ${error}`,
+  cardNotMoved: (error) => `The session started, but the card could not be updated: ${error}`,
   openSession: "Open the session",
   openFolder: "Open folder",
   toReview: "Send to review",

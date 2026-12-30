@@ -44,7 +44,7 @@ process.env.HOME = path.join(base, "home");
 process.env.PATH = `${path.join(base, "bin")}${path.delimiter}${before.path}`;
 
 const git = (...args: string[]): void => void execFileSync("git", args, {cwd: root});
-writeFileSync(path.join(root, "job/schema.yaml"), "type: object\nproperties: {title: {type: string}, status: {enum: [doing, review]}}\n");
+writeFileSync(path.join(root, "job/schema.yaml"), "type: object\nproperties: {title: {type: string}, status: {enum: [doing, review]}, qa: {enum: [passed, failed]}}\n");
 writeFileSync(path.join(root, "job/index.yaml"), "title: Jobs\nprefix: JOB\nwork: {field: status, send_back: {review: doing}, "
   + "by_agent: {doing: review, review: doing}, agents: {doing: dev, review: qa}, auto: [review, doing]}\n");
 const status = (): string => /status: (.*)/.exec(readFileSync(card, "utf8"))![1];
@@ -78,6 +78,7 @@ afterAll(() => {
 
 describe("a stage's agent starting by itself", () => {
   it("starts the next stage's agent once, on the same settings, and waits for the human at a stage the chain had", {timeout: 20_000}, async () => {
+    writeFileSync(card, "---\ntitle: X\nstatus: review\nqa: failed\n---\n");
     const {sessionId: first} = await back("fix\nWhen your work is done, set the card's `status` field to `review`.");
     await vi.waitFor(() => expect(starts()).toHaveLength(2), {timeout: 10_000});
     expect(starts()).toEqual([{agent: null, model: "haiku"}, {agent: "qa", model: "haiku"}]);
@@ -85,6 +86,9 @@ describe("a stage's agent starting by itself", () => {
     await vi.waitFor(() => expect(status()).toBe("doing"), {timeout: 10_000});
     await settled();
     expect(starts()).toHaveLength(2);
+    // The QA agent's start emptied the old result.
+    expect(readFileSync(card, "utf8")).toContain("qa: failed → — · QA started");
+    expect(readFileSync(card, "utf8")).not.toMatch(/^qa:/m);
     expect(panelState(first)?.liveness).toBe("inactive");
   });
 

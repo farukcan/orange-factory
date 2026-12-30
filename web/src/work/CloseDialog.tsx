@@ -6,7 +6,7 @@ import {getJson, postJson} from "../api";
 import {CopyButton} from "../components/CopyButton";
 import {Dialog} from "../components/Dialog";
 import {useI18n} from "../i18n/context";
-import {cardMove} from "./card-work";
+import {cardMove, qaResult} from "./card-work";
 import {FileList} from "./FileList";
 
 /** Asks before a merge or a discard, with what it commits, what it loses for good and what becomes of the card. */
@@ -58,6 +58,8 @@ export const CloseDialog = ({card, cls, sessions, action, first, onDone, onClose
   const [message, setMessage] = useState(firstMessage(card, first.commits));
   const url = `/api/work/${card.id}`;
   const move = cardMove(cls, card, action);
+  // A merge cut off half way was confirmed when it began.
+  const failedQa = action === "merge" && info.unfinished !== "merge" && qaResult(cls, card) === "failed";
   const run = async (): Promise<void> => {
     try {
       onDone(action === "merge" ? (await postJson<MergeResult>(`${url}/merge`, {message: message.trim()})).conflicts
@@ -70,7 +72,9 @@ export const CloseDialog = ({card, cls, sessions, action, first, onDone, onClose
   };
   return (
     <Dialog title={action === "merge" ? t.mergeTitle(`of/${card.id}`, info.base) : t.discardTitle(`of/${card.id}`)}
-      titleAsWritten confirmLabel={<CloseLabel action={action} finish={info.unfinished === action} />} destructive={action === "discard"} onConfirm={run} onClose={onClose}>
+      titleAsWritten confirmLabel={failedQa ? t.mergeAnyway : <CloseLabel action={action} finish={info.unfinished === action} />}
+      destructive={action === "discard"} onConfirm={run} onClose={onClose}>
+      {failedQa && <p className="conflict" role="alert">{t.qaMergeWarning}</p>}
       {action === "merge" ? <MergeText info={info} message={message} onMessage={setMessage} /> : <DiscardText card={card} info={info} />}
       {!info.secured && <FileList title={t.closeUncommitted(info.uncommitted.length)} files={info.uncommitted} warning={false} />}
       <FileList title={t.closeIgnored(info.ignored.length)} files={info.ignored} warning />

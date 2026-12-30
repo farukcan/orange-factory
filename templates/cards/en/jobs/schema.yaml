@@ -7,3 +7,4 @@ properties:
   created: {type: string, format: date}
   plan: {type: string, description: "The plan it belongs to (PLAN-NNN)"}
   story: {type: string, description: "The story it delivers (STORY-NNN)"}
+  qa: {enum: [passed, failed], description: "The QA result: QA writes it, the panel removes it when QA starts"}

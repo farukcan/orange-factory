@@ -7,7 +7,7 @@ import {ROOT} from "../config.js";
 import {listAgents} from "../claude/agents.js";
 import {isAgentStarted, noteAgentStarted} from "../sessions/source.js";
 import {panelSettings, panelState, panelTurn} from "../sessions/manager.js";
-import {requireCard, requireWorktree} from "./card.js";
+import {dropQaResult, requireCard, requireWorktree} from "./card.js";
 import {claimWork} from "./claim.js";
 import {startInWorktree} from "./send-back.js";
 
@@ -97,6 +97,10 @@ export const startNext = async (sessionId: string, cardId: string, panelUrl: str
       const request: StartSessionRequest = {...settings, agent: agent.name, model: agentModel(agent) ?? chain.model, prompt: promptFor(card, cls, stage, "en"), resumeId: null};
       return startInWorktree(request, worktree, panelUrl);
     });
+    const qaError = await dropQaResult({card, cls}, agents[stage]);
+    if (qaError !== null) {
+      await tellCard(next, cardId, new Error(qaError));
+    }
     if (isAgentStarted(sessionId)) {
       noteAgentStarted(next);
     }

@@ -45,7 +45,7 @@ export const workTr = {
   moveAndStart: "Taşı ve çalıştır",
   moveOnly: "Sadece taşı",
   moveStartWorking: "Bu kartın worktree'sinde bir oturum çalışıyor: yenisi onun turu bitince ya da durdurulunca başlayabilir.",
-  cardNotMoved: (error: string) => `Oturum başladı ama kartın statüsü yazılamadı: ${error}`,
+  cardNotMoved: (error: string) => `Oturum başladı ama kart güncellenemedi: ${error}`,
   openSession: "Oturumu aç",
   openFolder: "Klasörü aç",
   toReview: "İncelemeye al",

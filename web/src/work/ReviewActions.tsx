@@ -6,7 +6,7 @@ import {ErrorLine} from "../components/ui";
 import {useI18n} from "../i18n/context";
 import type {Dict} from "../i18n/tr";
 import {cardHref, navigate} from "../router";
-import {isWorking} from "./card-work";
+import {isWorking, qaResult} from "./card-work";
 import {CloseButton} from "./CloseButton";
 import {FileList} from "./FileList";
 import {SendBack} from "./SendBack";
@@ -40,7 +40,8 @@ export const ReviewActions = ({card, cls, sessions, root, stamp, onClose}: Props
   const {t} = useI18n();
   const {data: info, error} = usePolled<CloseInfo>(`/api/work/${card.id}/close?after=${encodeURIComponent(stamp)}`, POLL_MS);
   const conflicts = info?.conflicts ?? [];
-  const note = info === null || conflicts.length === 0 ? "" : t.conflictNote(info.base, conflicts);
+  const qa = qaResult(cls, card);
+  const note = [...(qa === "failed" ? [t.qaNote] : []), ...(info === null || conflicts.length === 0 ? [] : [t.conflictNote(info.base, conflicts)])].join("\n\n");
   const reasons = info === null ? [] : ACTIONS.map((action) => whyBlocked(action, info, isWorking(sessions), `of/${card.id}`, t));
   const done = (files: string[]): void => {
     if (files.length === 0) {
@@ -55,6 +56,7 @@ export const ReviewActions = ({card, cls, sessions, root, stamp, onClose}: Props
           <p>{t.conflictHint(info.base)}</p>
         </section>
       )}
+      {qa !== null && <p className={qa === "failed" ? "conflict" : "panel-section"} role="status">{t.qaResult[qa]}</p>}
       <SendBack card={card} cls={cls} sessions={sessions} root={root} firstNote={note} />
       <section className="panel-section">
         <p className="label">{t.closeWork}</p>

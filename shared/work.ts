@@ -45,13 +45,17 @@ export type WorkInfo = {
 
 export const PLACES = ["worktree", "main"] as const;
 
+/** The card field a QA result stands in (`passed` or `failed`, MD-042), and the agent that writes it: the panel empties the field when it starts that agent. */
+export const QA_FIELD = "qa";
+export const QA_AGENT = "qa";
+
 /** `move`: what the card does once the session runs: the class's `work.start`, the stage it was dropped on, or nothing. */
 export type StartWorkRequest = {place: (typeof PLACES)[number]; move: "start" | {to: string} | null; prompt: string; session: SessionSettings};
 
 /** `target`: a session of the card's worktree, or null for a new one there. `session`: its settings when it has to be started or resumed. */
 export type SendBackRequest = {target: string | null; message: string; session: SessionSettings};
 
-/** `cardError`: the session runs, but the card could not be moved, or an agent's start not noted on it. */
+/** `cardError`: the session runs, but the card could not be moved, its old QA result not removed, or an agent's start not noted on it. */
 export type StartedWork = {sessionId: string; cardError: string | null};
 
 /** A status the panel wrote on a card, or null when the class's `work` map has no move for it. */

@@ -16,7 +16,8 @@ const before = process.cwd();
 const root = realpathSync(mkdtempSync(path.join(tmpdir(), "of-cards-")));
 process.chdir(root);
 const {loadCardIndex} = await import("../server/cards/load");
-const {applyWork, noted} = await import("../server/cards/work");
+const {applyWork, clearQa, noted} = await import("../server/cards/work");
+const {qaResult} = await import("../web/src/work/card-work");
 const {createCard} = await import("../server/cards/write");
 const {reviewWhenOver} = await import("../server/work/auto-review");
 
@@ -34,6 +35,27 @@ const cardClass = async (dir: string, statuses: string[], work: Record<string, u
 
 const classOf = async (dir: string) => (await loadCardIndex()).classes.find((cls) => cls.path === dir)!;
 const move = async (dir: string, card: string, event: WorkEvent) => applyWork(await classOf(dir), card, event);
+
+describe("QA result", () => {
+  it("is emptied only when QA starts, and read only where the class has the field", async () => {
+    await cardClass("qafield", ["a"], null);
+    await writeFile("qafield/schema.yaml", stringify({type: "object", properties: {title: {type: "string"}, qa: {enum: ["passed", "failed"]}}}));
+    await cardClass("noqa", ["a"], null);
+    const text = "---\ntitle: X\nqa: failed\n---\nbody\n";
+    for (const dir of ["qafield", "noqa"]) {
+      await writeFile(`${dir}/X-001-x.md`, text);
+    }
+    const [withField, without] = [await classOf("qafield"), await classOf("noqa")];
+    const card = async (dir: string) => (await loadCardIndex()).cards.find((candidate) => candidate.classPath === dir)!;
+    expect([qaResult(withField, await card("qafield")), qaResult(without, await card("noqa"))]).toEqual(["failed", null]);
+    await clearQa(withField, "qafield/X-001-x.md", "developer");
+    await clearQa(without, "noqa/X-001-x.md", "qa");
+    expect([readFileSync("qafield/X-001-x.md", "utf8"), readFileSync("noqa/X-001-x.md", "utf8")]).toEqual([text, text]);
+    await clearQa(withField, "qafield/X-001-x.md", "qa");
+    expect(readFileSync("qafield/X-001-x.md", "utf8")).toMatch(/^---\ntitle: X\n---\nbody\n\n- panel: qa: failed → — · QA started/);
+    expect(qaResult(withField, await card("qafield"))).toBeNull();
+  });
+});
 
 describe("work map", () => {
   it("moves a card through a flow of the project's own statuses and leaves a trace", async () => {

@@ -400,6 +400,10 @@ flowchart LR
   dosya yoksa; subagent, izin sorusu ya da arka planda Bash sürüyorsa (açık kalan bir dev server dahil); tur kesildiyse;
   panel sonradan açıldıysa. O zaman "İncelemeye al" aynı işi yapar. Arka plan bilgisi Claude Code'un belgelenmemiş
   `background_tasks_changed` satırından gelir.
+- **QA sonucu** (MD-042): sınıfın şemasında `qa: passed | failed` alanı varsa QA agent'ı sonucu oraya da yazar. Panel
+  `qa` adlı agent'ı kart için başlattığında ("Başlat", "Geri gönder", kendiliğinden) alanı siler ve kartta iz bırakır.
+  İnceleme ekranı sonucu yazıyla gösterir; `failed` ise "Geri gönder" notu hazır gelir ve Merge dialogu uyarıp "Yine de
+  merge et" ister (engellemez). Alanı olmayan sınıfta hiçbir şey değişmez.
 - Ana klasörde karttan başlatılan oturum devam ettirilince kartını unutur (hiçbir yerde yazılı değil); "İncelemeye al" kalır.
 - **Aşamanın agent'ı** (SPEC-004): "Başlat" ve yeni oturuma "Geri gönder", kartın oturum çalışırken duracağı aşamanın
   (geçişin hedefi, yoksa şu anki; "Kartı taşı" kapalıysa şu anki) `work.agents` agent'ını seçili getirir; yoksa son oturumunkini. O aşamanın `by_agent`
