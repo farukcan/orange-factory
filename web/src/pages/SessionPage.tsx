@@ -1,4 +1,5 @@
 import {useState} from "react";
+import {CopyButton} from "../components/CopyButton";
 import {PageHead} from "../components/ui";
 import {dateTime, resumeCommand, shortId, usd} from "../format";
 import {useI18n} from "../i18n/context";
@@ -17,7 +18,7 @@ export const SessionPage = ({sessionId, focus}: {sessionId: string; focus: Event
   const [renaming, setRenaming] = useState(false);
   const summary = sessions.data?.find((session) => session.sessionId === sessionId) ?? null;
   return (
-    <>
+    <div className="session-page">
       <PageHead label={`${t.navSessions} / ${summary === null ? shortId(sessionId) : t.source[summary.source]}`}
         title={summary?.title ?? t.sessionLabel(shortId(sessionId))}
         actions={summary !== null && <button type="button" className="btn" onClick={() => setRenaming(true)}>{t.rename}</button>} />
@@ -31,7 +32,8 @@ export const SessionPage = ({sessionId, focus}: {sessionId: string; focus: Event
       {summary !== null && (
         <p className="muted">
           {t.sessionMeta(dateTime(summary.firstSeenAt, t.locale), dateTime(summary.lastActivityAt, t.locale), usd(summary.costUSD), summary.configDir)}
-          {summary.worktree?.present !== false && <>{" · "}<code>{resumeCommand(sessionId, summary.configDir, summary.worktree?.path ?? null)}</code></>}
+          {summary.worktree?.present !== false && <>{" · "}<code>claude --resume</code>{" "}
+            <CopyButton className="btn btn-small" text={resumeCommand(sessionId, summary.configDir, summary.worktree?.path ?? null)} /></>}
         </p>
       )}
       {/* A new session (resumed from this one) starts with its own timeline and no subagent open. */}
@@ -39,6 +41,6 @@ export const SessionPage = ({sessionId, focus}: {sessionId: string; focus: Event
       {renaming && summary !== null && (
         <RenameDialog sessionId={sessionId} title={summary.title ?? ""} onDone={sessions.reload} onClose={() => setRenaming(false)} />
       )}
-    </>
+    </div>
   );
 };

@@ -1,4 +1,4 @@
-import {useEffect, useMemo, useState} from "react";
+import {useEffect, useLayoutEffect, useMemo, useState} from "react";
 import type {SessionStatus} from "../../../shared/sessions";
 import {usePolled} from "../api";
 import {Chip, ErrorLine} from "../components/ui";
@@ -36,8 +36,10 @@ export const SessionView = ({sessionId, focus, onStarted}: Props) => {
   const shown = agentId === null ? view : agentView;
   const focused = focus !== null && focus.agent === agentId ? focus.event : null;
   // Opened on a search hit, the view never follows new events; going to the end leaves the hit.
-  const {scroller, following, onScroll, jump} = useFollowBottom(focused !== null ? `focus:${focused}`
+  const {scroller, following, onScroll, onClick, jump, hold} = useFollowBottom(focused !== null ? `focus:${focused}`
     : `${agentId}:${shown.events.length}:${view.permissions.length}:${view.queue.length}`);
+  // The message box, the status line and markdown come after the hit is scrolled to: it keeps its place through them.
+  useLayoutEffect(() => (focused === null ? undefined : hold(".tl-row-focus")), [focused]);
   const latest = (): void => { navigate(sessionHref(sessionId)); jump(); };
   const subagents = status.data?.subagents ?? [];
   const agent = subagents.find((item) => item.agentId === agentId) ?? null;
@@ -76,14 +78,17 @@ export const SessionView = ({sessionId, focus, onStarted}: Props) => {
       )}
       <ErrorLine error={view.streamError} />
       {agentId !== null && <ErrorLine error={agentView.streamError} />}
-      <div className="session-scroll" ref={scroller} onScroll={onScroll}>
-        <SubagentLinksContext.Provider value={links}>
-          <FocusTimeline key={agentId ?? "session"} stream={shown} focus={focused}
-            windowUrl={`/api/sessions/${sessionId}${agentId === null ? "" : `/subagents/${agentId}`}/window`}
-            working={agentId === null ? working : agent?.status === "running"} userLabel={agentId === null ? t.you : t.task}
-            onLatest={latest} />
-        </SubagentLinksContext.Provider>
-        {view.permissions.map((request) => <PermissionCard key={request.id} request={request} />)}
+      <div className="session-scroll" ref={scroller} onScroll={onScroll} onClick={onClick}>
+        {/* One child that stays, whatever it shows: the scroller watches its size. */}
+        <div className="session-content">
+          <SubagentLinksContext.Provider value={links}>
+            <FocusTimeline key={agentId ?? "session"} stream={shown} focus={focused}
+              windowUrl={`/api/sessions/${sessionId}${agentId === null ? "" : `/subagents/${agentId}`}/window`}
+              working={agentId === null ? working : agent?.status === "running"} userLabel={agentId === null ? t.you : t.task}
+              onLatest={latest} />
+          </SubagentLinksContext.Provider>
+          {view.permissions.map((request) => <PermissionCard key={request.id} request={request} />)}
+        </div>
       </div>
       <Composer sessionId={sessionId} state={view.state} queue={view.queue} onStarted={onStarted} />
       <ErrorLine error={status.error} />
