@@ -344,7 +344,7 @@ sequenceDiagram
 
 ### Karttan çalışma (worktree)
 
-Her kartta "Başlat" (SPEC-003 A1). Yer seçilir: **worktree** (varsayılan) ya da ana klasör (o zaman branch ve klasör
+Her kartta "Başlat" (SPEC-003 A1); bitmiş kartta (akışın `merge` hedefinde) ikincil düğmedir. Yer seçilir: **worktree** (varsayılan) ya da ana klasör (o zaman branch ve klasör
 açılmaz).
 
 - Worktree: branch `of/<KART>`, klasör `~/.orange-factory/worktrees/<proje>-<hash>/<KART>` (proje dışında). Ana
@@ -579,6 +579,7 @@ Kopyalama işini kod yapar (deterministik), içerik işini Claude yapar. Şablon
 - Listede iki yönetilen satır daha: `CLAUDE.md`'nin işaretli bloğu (dosyada blok varsa) ve `.claude/settings.json`'daki
   kart komutu allow kuralı (takipli dosya varsa). Hash ile takip edilmez, uygulanır ama atlanmaz: blok panelin, kural
   olmadan şablonlardaki komut izin sorar.
+- Liste kapalı gelir: tek satırda sayı, yerelde değişenlerin sayısı ve "Tümünü uygula" ([[MD-041]]).
 - "Tümünü uygula": yerelde değişmemiş güncellemelerin hepsi (yönetilenler dahil) sırayla; yerelde değişenler diff
   için listede kalır. `work:` haritası yerelde değişmiş `schema.yaml`'da olmayan bir statü kullanan `index.yaml` da kalır.
 

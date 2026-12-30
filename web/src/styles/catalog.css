@@ -10,4 +10,5 @@
 .skill-files { display: flex; flex-direction: column; gap: 2px; border: 1px solid var(--line); background: var(--cell); padding: 6px 0; }
 .skill-files .row { padding: 6px 8px 0; }
 .skill-files input { min-width: 0; flex: 1; }
+.update-head { flex-wrap: wrap; }
 .update-row { display: flex; flex-direction: column; gap: 8px; padding: 8px 0; border-top: 1px solid var(--alu); }

@@ -36,7 +36,7 @@ const RunButton = ({name, last, run}: {name: string; last: number | null; run: R
     }
   };
   return (
-    <button type="button" className="btn btn-primary" disabled={clicked !== null} aria-label={`${t.commandsRun}: ${name}`}
+    <button type="button" className="btn" disabled={clicked !== null} aria-label={`${t.commandsRun}: ${name}`}
       onClick={() => void start()}>
       {t.commandsRun}
     </button>
@@ -56,7 +56,7 @@ const Action = ({recipe, last, actions}: {recipe: Recipe; last: RecipeRun | unde
       return <span className="muted">{t.commandsFlag(flag.name)}</span>;
     }
     return parameters.length > 0 || confirm.length > 0
-      ? <button type="button" className="btn btn-primary" aria-haspopup="dialog" aria-label={`${t.commandsRun}: ${name}`} onClick={() => setAsking(true)}>{t.commandsRun}</button>
+      ? <button type="button" className="btn" aria-haspopup="dialog" aria-label={`${t.commandsRun}: ${name}`} onClick={() => setAsking(true)}>{t.commandsRun}</button>
       : <RunButton name={name} last={last?.startedAt ?? null} run={actions.run} />;
   };
   // Beside the button, not in its place: a run started in another tab must not take the typed values away.

@@ -9,7 +9,7 @@ import {ErrorLine} from "../components/ui";
 import {useI18n} from "../i18n/context";
 import {navigate, reviewHref, sessionHref} from "../router";
 import {useSessions} from "../session/SessionsContext";
-import {cardMove, isWorking, leftOpen, outsideFlow, workSessions} from "./card-work";
+import {cardMove, isFinished, isWorking, leftOpen, outsideFlow, workSessions} from "./card-work";
 import {CloseButton} from "./CloseButton";
 import {FolderPath} from "./FolderPath";
 import {SessionLine} from "./SessionLine";
@@ -51,7 +51,7 @@ export const WorkPanel = ({card, cls}: {card: Card; cls: CardClass}) => {
     <section className="panel-section">
       <p className="label">{t.work}</p>
       <div className="row">
-        <button type="button" className="btn btn-primary" disabled={info.data === null} onClick={() => setOpen(true)}>{t.startWork}</button>
+        <button type="button" className={isFinished(cls, card) ? "btn" : "btn btn-primary"} disabled={info.data === null} onClick={() => setOpen(true)}>{t.startWork}</button>
         {info.data?.open === true && <a className="btn" href={reviewHref(card.id)} title={t.reviewTitle}>{t.review}</a>}
         {review !== null && !isWorking(sessions) && (
           <button type="button" className="btn" title={t.toReviewTitle(review.from, review.to)} onClick={toReview}>{t.toReview}</button>
