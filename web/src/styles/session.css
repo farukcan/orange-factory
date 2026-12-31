@@ -95,6 +95,7 @@
 .queue { display: flex; flex-direction: column; gap: 1px; background: var(--line); border: 1px solid var(--line); }
 .queue-item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 6px 8px; background: var(--hatch), var(--alu); }
 .queue-text { background: var(--cell); padding: 2px 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.queue-item > .chip { background: var(--cell); }
 @media (max-width: 760px) {
   .queue-item { grid-template-columns: auto minmax(0, 1fr); }
   .queue-item > .btn { justify-self: end; }
