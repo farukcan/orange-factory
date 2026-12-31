@@ -32,7 +32,7 @@ export const AgentSkillPage = ({path}: {path: string}) => {
   const skill = SKILL_FILE.exec(path);
   return (
     <>
-      <PageHead label={null} title={(skill?.[1] ?? path).split("/").pop()?.replace(/\.md$/, "") ?? path}
+      <PageHead label={null} title={<span className="as-written">{(skill?.[1] ?? path).split("/").pop()?.replace(/\.md$/, "") ?? path}</span>}
         actions={<a className="btn" href="#/agents">{t.allAgentSkills}</a>} />
       {skill === null ? <FrontmatterEditor path={path} schema={AGENT_SCHEMA} onDirtyChange={() => undefined /* the route's leave guard covers it */} />
         : <SkillEditor folder={skill[1]} />}

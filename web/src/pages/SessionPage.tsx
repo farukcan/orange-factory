@@ -20,7 +20,7 @@ export const SessionPage = ({sessionId, focus}: {sessionId: string; focus: Event
   return (
     <div className="session-page">
       <PageHead label={`${t.navSessions} / ${summary === null ? shortId(sessionId) : t.source[summary.source]}`}
-        title={summary?.title ?? t.sessionLabel(shortId(sessionId))}
+        title={summary?.title != null ? <span className="as-written">{summary.title}</span> : t.sessionLabel(shortId(sessionId))}
         actions={summary !== null && <button type="button" className="btn" onClick={() => setRenaming(true)}>{t.rename}</button>} />
       {summary !== null && (
         <div className="row"><SessionOrigin session={summary} /><TurnBadge turn={summary.turn} short={false} />
