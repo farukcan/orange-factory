@@ -94,7 +94,8 @@ export const StatusLine = ({sessionId, configDir, status, selected, onSelect}: P
       </p>
       <p className="sl-mode">
         <span className="sl-glyph">▸▸</span>
-        <span className="chip chip-neutral">{mode === null ? t.modeUnknown : MODE_LABEL[mode] ?? `${mode} mode`}</span>
+        {/* The mode is the terminal's English wording: lang keeps uppercase from writing "EDİTS" on the Turkish panel. */}
+        <span className="chip chip-neutral" lang={mode === null ? undefined : "en"}>{mode === null ? t.modeUnknown : MODE_LABEL[mode] ?? `${mode} mode`}</span>
         {running > 0 && <span className="label">{t.subagentsRunning(running)}</span>}
         {background.length > 0 && <span className="label">{t.backgroundCount(background.length - monitors, monitors)}</span>}
         <ContextButton sessionId={sessionId} agentId={selected} agentType={agent?.agentType ?? null} />
