@@ -5,6 +5,9 @@
 .checklist { border: 0; margin: 0; display: flex; flex-direction: column; gap: 4px; }
 /* A floated legend sits inside the cell instead of on its top line. */
 .checklist > legend { float: left; width: 100%; padding: 0; margin-bottom: 6px; }
+/* No frame of its own: the table and the empty state inside already have one. */
+.table-section { display: flex; flex-direction: column; gap: 6px; }
+/* The clamp sits on a box inside the cell: a <td> that is a -webkit-box stops being a table cell. */
 .agent-description { max-width: 640px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .skill-editor { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 16px; align-items: start; }
 .skill-files { display: flex; flex-direction: column; gap: 2px; border: 1px solid var(--line); background: var(--cell); padding: 6px 0; }

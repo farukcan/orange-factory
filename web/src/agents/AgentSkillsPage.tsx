@@ -21,9 +21,9 @@ const Table = ({items}: {items: AgentSkill[]}) => {
           {items.map((item) => (
             <tr key={item.path}>
               <td><a className="mono-id" href={agentSkillHref(item.path)}>{item.name}</a></td>
-              <td className="agent-description" title={item.description}>{item.description}</td>
+              <td title={item.description}><div className="agent-description">{item.description}</div></td>
               <td>
-                <Chip tone="neutral">{item.scope === "project" ? t.scopeProject : t.scopeUser}</Chip>
+                {item.scope === "user" && <Chip tone="neutral">{t.scopeUser}</Chip>}
                 {item.accounts.length > 0 && <span className="muted"> {item.accounts.join(", ")}</span>}
               </td>
             </tr>
@@ -46,8 +46,8 @@ export const AgentSkillsPage = ({creating}: {creating: boolean}) => {
       <ErrorLine error={list.error} />
       {list.data === null ? <Loading /> : (
         <>
-          <section className="panel-section"><p className="label">{t.agentsHeading}</p><Table items={of("agent")} /></section>
-          <section className="panel-section"><p className="label">{t.skillsHeading}</p><Table items={of("skill")} /></section>
+          <section className="table-section"><p className="label">{t.agentsHeading}</p><Table items={of("agent")} /></section>
+          <section className="table-section"><p className="label">{t.skillsHeading}</p><Table items={of("skill")} /></section>
         </>
       )}
     </>
