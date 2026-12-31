@@ -7,3 +7,4 @@ properties:
   created: {type: string, format: date}
   plan: {type: string, description: "Hangi planın işi (PLAN-NNN)"}
   story: {type: string, description: "Karşıladığı hikâye (STORY-NNN)"}
+  qa: {enum: [passed, failed], description: "QA sonucu; QA yazar, panel QA başlarken siler"}

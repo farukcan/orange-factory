@@ -1,6 +1,6 @@
 ---
 title: Biten plan, özellik ve hikâyelerin statüsünü kanıta bakarak güncelle
-status: todo
+status: doing
 created: 2026-12-27
 ---
 
@@ -17,3 +17,5 @@ Karar: [[MD-049]]. Toplantı: [[MTG-012]].
 - [ ] Açık kalan her kartta nedeni yazıyor.
 
 **Doğrulama:** `node bin/orange-factory.js validate docs`.
+
+- panel: todo → doing · kanban · 2026-12-31 13:29

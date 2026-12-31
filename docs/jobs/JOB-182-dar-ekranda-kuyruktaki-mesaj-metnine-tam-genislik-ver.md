@@ -1,6 +1,6 @@
 ---
 title: Dar ekranda kuyruktaki mesaj metnine tam genişlik ver
-status: todo
+status: doing
 created: 2026-12-28
 ---
 
@@ -13,3 +13,5 @@ created: 2026-12-28
 **Olmalı:** dar ekranda metin kendi satırında, tam genişlikte; zaman etiketi ve Geri al üstünde ya da altında.
 
 **Doğrulama:** 390×844 görüntüsü, TR ve EN, açık ve koyu tema.
+
+- panel: todo → doing · kanban · 2026-12-31 13:29

@@ -1,6 +1,6 @@
 ---
 title: Sürüm değişince agent, skill ve sınıf şablonlarını güncelleme listesine düşürme
-status: todo
+status: doing
 created: 2026-12-27
 ---
 
@@ -33,3 +33,5 @@ Seçilmeyenler: pin farklarını listede tek satırda toplamak (her sürümde yi
 **Doğrulama:** `test/catalog.test.ts`'e iki test: yalnız sürüm farkı ve gerçek içerik farkı. Typecheck ve testler; deneme klonunda eski pin'li kurulumdan yükseltme; `node bin/orange-factory.js validate docs`.
 
 **Öncelik:** MVP şartı ([[HD-025]]); [[JOB-181]]'den önce yayınlanmalı.
+
+- panel: todo → doing · kanban · 2026-12-31 13:29

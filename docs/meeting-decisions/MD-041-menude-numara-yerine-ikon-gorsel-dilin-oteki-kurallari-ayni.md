@@ -1,6 +1,6 @@
 ---
 title: Menüde numara yerine ikon; görsel dilin öteki kuralları aynı
-status: active
+status: superseded
 created: 2026-12-27
 meeting: MTG-010
 ---
@@ -21,3 +21,5 @@ meeting: MTG-010
 **İtirazlar:** toplantıda üç katılımcı da numarayı istemişti (3-0): numara sayfayı, ikon kart sınıfını ayırıyordu. Bu ayrımı artık "Kartlar" başlığı taşır. Yeni tur yapılmadı, karar insanın.
 
 **Etkilediği işler:** [[JOB-159]], [[JOB-150]], [[JOB-152]].
+
+**Yerine geçen:** [[MD-050]]. Kurallar sürüyor, [[KNW-004]] kartına taşındı.

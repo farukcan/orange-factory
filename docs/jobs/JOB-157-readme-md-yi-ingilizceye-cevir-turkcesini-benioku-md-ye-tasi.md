@@ -1,6 +1,6 @@
 ---
 title: README.md'yi İngilizceye çevir, Türkçesini BENIOKU.md'ye taşı
-status: todo
+status: doing
 created: 2026-12-27
 ---
 
@@ -23,3 +23,5 @@ created: 2026-12-27
 **Doğrulama:** `git diff --no-index` ile eski README ve `BENIOKU.md` karşılaştırması; linklerin tek tek denetimi; typecheck ve testler; `node bin/orange-factory.js validate docs`.
 
 **Öncelik:** MVP şartı ([[HD-025]]); [[JOB-181]]'den önce yayınlanmalı.
+
+- panel: todo → doing · kanban · 2026-12-31 13:29

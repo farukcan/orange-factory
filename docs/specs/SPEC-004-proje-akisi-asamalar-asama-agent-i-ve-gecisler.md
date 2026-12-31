@@ -80,6 +80,13 @@ başınadır (`work.auto`); işaretlenmeyen aşamada bugünkü gibi insan başla
   keser. İzin sorusu bugünkü gibi panelde insanı bekler.
 - **Merge hiçbir zaman otomatik değildir.**
 
+## QA sonucu
+
+Karar: [[MD-042]]. Sınıfın şemasında `qa: passed | failed` alanı varsa QA agent'ı sonucu oraya yazar. Panel `qa` adlı agent'ı
+kart için başlattığında ("Başlat", "Geri gönder", kendiliğinden) alanı siler ve kartta iz bırakır; QA aşaması statü adıyla
+tanınmaz. İnceleme ekranı sonucu gösterir; `failed` ise "Geri gönder" notu hazır gelir, Merge dialogu uyarır ama engellemez.
+Alanı olmayan sınıfta davranış değişmez.
+
 ## Akış sayfası
 
 Sidebar'da "Akış" (`#/flow`). Her sınıf bir tablo: satır = aşama; sütunlar = sıra, ad, kart sayısı, yeni kart burada başlar, agent,
