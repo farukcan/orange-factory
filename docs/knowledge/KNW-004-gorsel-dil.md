@@ -6,7 +6,7 @@ created: 2026-12-31
 
 Panelin arayüzüne dokunan her iş bu kurallara uyar. Gerekçe: [[MD-050]]. Kurallar yalnız burada durur.
 
-**Kimlik (kalır):** IBM Plex Mono, kare köşe, 1px çizgi, turuncu vurgu; menü, düğme, sekme ve etiketlerde büyük harf; açık temada gradient zemin; tarama deseni ([[HD-027]]). Bunlar süs sayılmaz, kaldırılmaz. Yeni UI kütüphanesi yok.
+**Kimlik (kalır):** IBM Plex Mono, kare köşe, 1px çizgi, turuncu vurgu; menü, düğme, sekme ve etiketlerde büyük harf (proje verisi, ör. sınıf adı, yazıldığı gibi: [[AD-050]]); açık temada gradient zemin; tarama deseni ([[HD-027]]). Bunlar süs sayılmaz, kaldırılmaz. Yeni UI kütüphanesi yok.
 
 **Kurallar**
 - **Başlık:** sayfanın menüdeki adı. Slogan ve üst etiket yok; üst satır yalnız gerçek bir yolsa (sınıf klasörü, oturum) kalır.

@@ -11,4 +11,4 @@ plan: PLAN-016
 
 **Kapsam dışı:** video ve ses yükleme, ortak düzenleme, `[[` otomatik tamamlama, mermaid'i görsel çizme, agent ve skill dosyaları (ilk sürüm).
 
-**Neden açık (2026-12-31):** [[STORY-008]] `done`; [[STORY-016]]'nın bir ölçütü sağlanmıyor ([[JOB-190]]).
+**Neden açık (2026-12-31):** [[STORY-008]] `done`; [[STORY-016]]'nın son düzeltmesi ([[JOB-190]]) QA ve merge bekliyor; girince kapanır.
