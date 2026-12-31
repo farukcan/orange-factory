@@ -2,10 +2,11 @@ import {createHash} from "node:crypto";
 import {access, mkdir, readdir, readFile, rm, symlink, writeFile} from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import {afterAll, beforeAll, describe, expect, it} from "vitest";
+import {afterAll, beforeAll, describe, expect, it, vi} from "vitest";
 import type {CardIndex, CardRef} from "../shared/cards";
 import type {FileView, SaveFileResult} from "../shared/files";
 import {createApp} from "../server/app";
+import {backupFile} from "../server/files/history";
 
 // Past 100 lines on purpose: every acceptance criterion of the one feature shares the fixture and helpers.
 // A throwaway class in the repo root (vitest's cwd, the app's project), removed afterwards.
@@ -133,6 +134,38 @@ describe("base64 images on save", () => {
     expect(response.status).toBe(409);
     expect(await response.json()).toEqual({reason: "changed_on_disk", currentVersion: (await view(rel)).version});
     expect(await readFile(rel, "utf8")).toBe("from outside\n");
+  });
+
+  it("gives one of two simultaneous saves from the same version a conflict", async () => {
+    const rel = await fresh("twice", "old\n");
+    const {version} = await view(rel);
+    const texts = ["first\n", "second\n"];
+    const responses = await Promise.all(texts.map((text) => send("PUT", "/api/files/file", {path: rel, text, baseVersion: version})));
+    expect(responses.map((response) => response.status).sort()).toEqual([200, 409]);
+    expect(await readFile(rel, "utf8")).toBe(texts[responses.findIndex((response) => response.status === 200)]);
+  });
+
+  // A save that leaves the content as it is keeps the version, so the next one in turn backs up too.
+  it("answers no 500 when one of two simultaneous saves leaves the content as it is", async () => {
+    const statuses: number[] = [];
+    for (let round = 0; round < 20; round += 1) {
+      const rel = await fresh(`same-${round}`, "old\n");
+      const {version} = await view(rel);
+      const responses = await Promise.all(["old\n", "new\n"].map((text) => send("PUT", "/api/files/file", {path: rel, text, baseVersion: version})));
+      statuses.push(...responses.map((response) => response.status));
+    }
+    expect(statuses.filter((status) => status >= 500)).toEqual([]);
+  });
+
+  // The clock stands still, so the collision happens on every run (the test above needs luck).
+  it("gives backups taken in the same millisecond their own ids", async () => {
+    const rel = await fresh("same-ms", "old\n");
+    vi.useFakeTimers({toFake: ["Date"], now: new Date("2026-01-02T03:04:05.999Z")});
+    try {
+      expect([await backupFile(rel, rel), await backupFile(rel, rel)]).toEqual(["2026-01-02T03-04-05-999Z", "2026-01-02T03-04-06-000Z"]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("converts a new card, but not a field write or a restore", async () => {

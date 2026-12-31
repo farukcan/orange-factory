@@ -20,13 +20,23 @@ const historyDirOf = (rel: string): string => path.join(HISTORY_DIR, ...rel.spli
 const savedAtOf = (id: string): string =>
   id.replace(/^(\d{4}-\d{2}-\d{2}T\d{2})-(\d{2})-(\d{2})-(\d{3})Z$/, "$1:$2:$3.$4Z");
 
-/** Copies the file as it is now; returns the backup id. Never overwrites an earlier backup. */
+// How many milliseconds after now a backup id may be, when the earlier ones are taken.
+const MAX_ID_SHIFT = 1000;
+
+/** Copies the file as it is now; returns the backup id. Never overwrites an earlier backup: a taken id moves on to the next millisecond. */
 export const backupFile = async (abs: string, rel: string): Promise<string> => {
-  const id = new Date().toISOString().replace(/[:.]/g, "-");
+  const now = Date.now();
   await ensureCacheDir();
   await mkdir(historyDirOf(rel), {recursive: true});
-  await copyFile(abs, path.join(historyDirOf(rel), id), constants.COPYFILE_EXCL);
-  return id;
+  for (let shift = 0; shift < MAX_ID_SHIFT; shift += 1) {
+    const id = new Date(now + shift).toISOString().replace(/[:.]/g, "-");
+    const copied = await copyFile(abs, path.join(historyDirOf(rel), id), constants.COPYFILE_EXCL).then(() => true, (error: NodeJS.ErrnoException) =>
+      (error.code === "EEXIST" ? false : Promise.reject(error)));
+    if (copied) {
+      return id;
+    }
+  }
+  throw new Error(`no free backup id for ${rel} within ${MAX_ID_SHIFT} ms of ${new Date(now).toISOString()}`);
 };
 
 /** Newest first; a file never saved from the panel has none. */

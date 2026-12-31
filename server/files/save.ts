@@ -25,6 +25,16 @@ const conflictOf = async (rel: string, baseVersion: string): Promise<SaveConflic
   return current.version === baseVersion ? null : {reason: "changed_on_disk", currentVersion: current.version};
 };
 
+// The last save queued on each file, by real path.
+const queued = new Map<string, Promise<unknown>>();
+
+/** Runs `task` once every earlier one for `key` has settled, failed or not. */
+const inTurn = <T>(key: string, task: () => Promise<T>): Promise<T> => {
+  const run = (queued.get(key) ?? Promise.resolve()).then(task, task);
+  queued.set(key, run);
+  return run;
+};
+
 /**
  * `prepare` turns the sent text into the one to write, once the version is checked and before the file is touched.
  * It can take seconds (large images), so the version is checked again right before the write.
@@ -36,15 +46,18 @@ const guardedSave = async (request: SaveFileRequest, prepare: (rel: string, text
     return {conflict: early};
   }
   const text = await prepare(target.rel, request.text);
-  const late = await conflictOf(target.rel, request.baseVersion);
-  if (late !== null) {
-    return {conflict: late};
-  }
-  // shortcut: check and write are not atomic, a write landing during the backup (another save or an outside process) is overwritten; add a per-path lock if agents save through this API.
-  const backupId = await backupFile(target.real, target.rel);
-  await writeFile(target.real, text, "utf8");
-  const info = await stat(target.real);
-  return {saved: {text, version: versionOf(Buffer.from(text, "utf8")), modifiedAt: info.mtime.toISOString(), backupId}};
+  // In turn per file: of two saves from one version the second meets a conflict.
+  return inTurn(target.real, async (): Promise<SaveOutcome> => {
+    const late = await conflictOf(target.rel, request.baseVersion);
+    if (late !== null) {
+      return {conflict: late};
+    }
+    // shortcut: the queue holds only panel saves, an outside process writing during the backup is overwritten; an OS file lock if that happens.
+    const backupId = await backupFile(target.real, target.rel);
+    await writeFile(target.real, text, "utf8");
+    const info = await stat(target.real);
+    return {saved: {text, version: versionOf(Buffer.from(text, "utf8")), modifiedAt: info.mtime.toISOString(), backupId}};
+  });
 };
 
 /** Writes the text as it is. */
