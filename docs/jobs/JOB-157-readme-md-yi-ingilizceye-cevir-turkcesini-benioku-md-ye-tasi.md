@@ -1,6 +1,6 @@
 ---
 title: README.md'yi İngilizceye çevir, Türkçesini BENIOKU.md'ye taşı
-status: doing
+status: done
 created: 2026-12-27
 qa: passed
 ---
@@ -44,3 +44,14 @@ qa: passed
 - Merge notu: `README.md` ve `test/readme.test.ts` henüz untracked; commit'e girmeli.
 
 - panel: review → doing · work.send_back · 2026-12-31 19:38
+- panel: doing → review · work.review · 2026-12-31 19:39
+
+**QA: geçti** (2026-12-31, `main` merge'i sonrası, `bf0f0fa`)
+- `main`'den gelen tek README değişikliği (JOB-162, `.orange-factory/cli.mjs` paragrafı) iki dosyada da var; İngilizcesi Türkçesiyle uyuşuyor. `BENIOKU.md` ile `main`'deki `README.md` arasında tek fark dil linki.
+- İki dosyada aynı yapı: 6 kod bloğu, 31 tablo satırı, 1 görsel, 10 liste maddesi, 14 link. `test/readme.test.ts` 3/3 geçti.
+- Typecheck temiz, `validate docs` 426 kart, 0 geçersiz.
+- Test: 1538/1539. Kalan hata `test/cards-api.test.ts` dosya izleme testi (sandbox'ta `EMFILE`).
+- Önceki merge notu kapandı: `README.md` ve `test/readme.test.ts` commit'li.
+- Denenmedi: GitHub ve npm sayfasında görünüm (push gerekir).
+
+- panel: review → done · work.merge · 2026-12-31 19:40

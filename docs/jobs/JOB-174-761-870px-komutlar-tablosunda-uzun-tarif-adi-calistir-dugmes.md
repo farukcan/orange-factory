@@ -1,8 +1,8 @@
 ---
 title: 761-870px Komutlar tablosunda uzun tarif adı Çalıştır düğmesini ekran dışına itmesin
-status: review
+status: done
 created: 2026-12-27
-qa: failed
+qa: passed
 ---
 
 [[JOB-161]] QA'sında bulundu.
@@ -54,3 +54,16 @@ Neden: `td:first-child::after { width: 17ch }` tabanı; Grup + İşlem + Açıkl
 **Düzeltme:** satırların alt alta dizildiği dar düzen 760px yerine 870px'e kadar geçerli; 17ch taban yalnız 871px ve üstünde. `12ch` seçilmedi: kısa adları böler.
 
 **Ölçüm** (headless; TR ve EN; uzun adlı ve uzun adsız; 390, 760, 761, 780, 800, 870, 871, 900, 1440px): yatay taşma 0, Tab'da kesilen halka 0, bölünen kısa ad 0. 761 ve 871px görüntüsüne Türkçe, açık temada bakıldı. `typecheck` ve `row-buttons`, `table-scroll`, `theme`, `just` testleri geçti; tüm test takımı yeniden koşulmadı. Commit edilmedi.
+
+QA: geçti (düzeltme sonrası tekrar)
+
+Önceki "QA: kaldı" maddesi giderildi.
+
+- **Ölçüm:** atılabilir klonda gerçek panel; repo'nun `justfile`'ı + boşluksuz ~90 karakterlik tarif, argümanlı tarif, ~600 karakterlik çıktı satırı veren tarif (çıktı açıkken). TR ve EN; 390, 760, 761, 780, 800, 870, 871, 880, 900, 1024, 1440px × 844.
+- **Sonuç:** 22 durumun hepsinde tablo ve sayfa yatay taşması 0; Tab ile gezilen 18 düğmenin 18'inde halka kesilmiyor; 20 karakterden kısa adların hiçbiri bölünmüyor.
+- **Görüntü:** 800px koyu (alt alta) ve 871px açık (tablo) temada bakıldı.
+- `typecheck` ve build geçti. `npm test`: 1498/1500; kalan 2 hata ve 1 yakalanmamış hata sandbox ortamında (görülen: dosya izlemede `EMFILE`), bu iş yalnız CSS değiştiriyor.
+- Otomatik test eklenmedi: projede yerleşim ölçen tarayıcı testi yok.
+- Değişiklik hâlâ commit edilmedi (`web/src/styles/commands.css`).
+
+- panel: review → done · work.merge · 2026-12-31 19:42
