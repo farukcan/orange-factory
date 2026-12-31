@@ -29,7 +29,7 @@ export const FlowPage = ({classPath}: {classPath: string | null}) => {
       <PageHead label={null} title={t.navFlow} actions={<Help label={t.flowHelp} text={t.flowIntro} />} />
       {flows.length === 0 ? <Empty text={t.flowNone} /> : (
         <>
-          <Tabs tabs={flows.map(({cls}) => ({id: cls.path, label: cls.settings?.title ?? cls.path}))} active={active?.cls.path ?? ""}
+          <Tabs tabs={flows.map(({cls}) => ({id: cls.path, label: <span className="as-written">{cls.settings?.title ?? cls.path}</span>}))} active={active?.cls.path ?? ""}
             onChange={(path) => navigate(flowHref(path))} />
           {active === undefined ? <Empty text={t.pageMissing(classPath ?? "")} />
             : <FlowEditor key={active.cls.path} classPath={active.cls.path} latest={active.flow} cards={index.cards} />}

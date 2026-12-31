@@ -8,7 +8,7 @@ import {ErrorLine} from "./ui";
  * Modal with a title, body and a confirm action. `onConfirm` may fail: the error stays in the
  * dialog and the dialog stays open, so nothing destructive is reported as done when it was not.
  * `blocked` disables the confirm alone; `other` is a second action, which closes the dialog itself.
- * `titleAsWritten`: the title holds a stage or branch name, which a Turkish uppercase would garble ("ACTİVE").
+ * `titleAsWritten`: the title holds a stage, branch or class name, which a Turkish uppercase would garble ("ACTİVE").
  */
 
 type Props = {

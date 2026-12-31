@@ -4,7 +4,7 @@ import {useI18n} from "../i18n/context";
 /** The small building blocks of the industrial-mono look. */
 
 /** The title is the page's name in the menu; `label` is a real path above it (class folder, session), or null. */
-export const PageHead = ({label, title, actions}: {label: string | null; title: string; actions: ReactNode}) => (
+export const PageHead = ({label, title, actions}: {label: ReactNode; title: ReactNode; actions: ReactNode}) => (
   <header className="page-head">
     <div>
       {label !== null && <p className="label">{label}</p>}
@@ -60,7 +60,7 @@ export const Chip = ({tone, children}: {tone: "waiting" | "live" | "idle" | "neu
   <span className={`chip chip-${tone}`}>{children}</span>
 );
 
-export const Tabs = <T extends string>({tabs, active, onChange}: {tabs: {id: T; label: string}[]; active: T; onChange: (id: T) => void}) => (
+export const Tabs = <T extends string>({tabs, active, onChange}: {tabs: {id: T; label: ReactNode}[]; active: T; onChange: (id: T) => void}) => (
   <div className="tabs" role="tablist">
     {tabs.map((tab) => (
       <button key={tab.id} type="button" role="tab" aria-selected={tab.id === active}

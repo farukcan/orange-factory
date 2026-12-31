@@ -30,7 +30,7 @@ export const ClassNav = ({route}: {route: Route}) => {
           <div key={cls.path} className="nav-row">
             <a href={cardsHref(cls.path, null)} className={cls.path === active ? "active" : ""} title={cls.path}
               aria-current={cls.path !== active ? undefined : route.page === "cards" ? "page" : "true"}>
-              <span className="nav-class"><ClassIcon cls={cls} /><span>{cls.settings?.title ?? cls.path}</span></span>
+              <span className="nav-class"><ClassIcon cls={cls} /><span className="as-written">{cls.settings?.title ?? cls.path}</span></span>
               <span className="row">
                 {cls.error !== null && <Count className="badge bad" value="!" label={cls.error} />}
                 {invalid > 0 && <Count className="badge bad" value={invalid} label={t.invalidCount(invalid)} />}

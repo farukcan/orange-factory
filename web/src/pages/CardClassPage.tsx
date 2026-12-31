@@ -36,7 +36,7 @@ export const CardClassPage = ({classPath, view, creating}: {classPath: string; v
   if (settings === null || schema === null) {
     return (
       <>
-        <PageHead label={null} title={cls.path} actions={null} />
+        <PageHead label={null} title={<span className="as-written">{cls.path}</span>} actions={null} />
         <ErrorLine error={t.classBroken(cls.error ?? "")} />
         <TreeList cards={cards} />
       </>
@@ -52,7 +52,7 @@ export const CardClassPage = ({classPath, view, creating}: {classPath: string; v
   );
   return (
     <>
-      <PageHead label={`${settings.prefix} / ${cls.path}`} title={settings.title}
+      <PageHead label={<span className="as-written">{settings.prefix} / {cls.path}</span>} title={<span className="as-written">{settings.title}</span>}
         actions={<>{toggle}{isMeeting && <StartMeetingButton classPath={cls.path} creating={creating} />}
           {settings.role === null && <button type="button" className="btn" onClick={() => setWriting(true)}>{t.writeCard}</button>}
           <button type="button" className={isMeeting ? "btn" : "btn btn-primary"} onClick={newCard.show}>{t.newCard}</button></>} />
@@ -63,7 +63,7 @@ export const CardClassPage = ({classPath, view, creating}: {classPath: string; v
               : <Timeline cards={cards} start={settings.timeline?.start ?? ""} end={settings.timeline?.end ?? null} />}
       {newCard.open && <NewCardDialog cls={cls} settings={settings} schema={schema} onClose={newCard.close} />}
       {writing && (
-        <StartDialog title={`${t.writeCard} · ${settings.title}`} resumeId={null} account={{kind: "pick", exclude: null}} initialPrompt={t.writeCardPrompt(cls.path)} initialFiles={[]}
+        <StartDialog title={`${t.writeCard} · ${settings.title}`} titleAsWritten resumeId={null} account={{kind: "pick", exclude: null}} initialPrompt={t.writeCardPrompt(cls.path)} initialFiles={[]}
           onStarted={(id) => navigate(sessionHref(id))} onClose={() => setWriting(false)} />
       )}
     </>

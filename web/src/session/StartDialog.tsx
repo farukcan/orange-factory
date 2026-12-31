@@ -18,6 +18,7 @@ import {useAttachments} from "./useAttachments";
 
 type Props = {
   title: string;
+  titleAsWritten?: boolean;
   resumeId: string | null;
   account: AccountMode;
   initialPrompt: string;
@@ -26,7 +27,7 @@ type Props = {
   onClose: () => void;
 };
 
-export const StartDialog = ({title, resumeId, account, initialPrompt, initialFiles, onStarted, onClose}: Props) => {
+export const StartDialog = ({title, titleAsWritten, resumeId, account, initialPrompt, initialFiles, onStarted, onClose}: Props) => {
   const {t} = useI18n();
   const [prompt, setPrompt] = useState(initialPrompt);
   const attachments = useAttachments(initialFiles);
@@ -36,7 +37,7 @@ export const StartDialog = ({title, resumeId, account, initialPrompt, initialFil
     onStarted((await postJson<{sessionId: string}>("/api/sessions", body)).sessionId);
   };
   return (
-    <Dialog title={title} confirmLabel={t.start} destructive={false} blocked={!attachments.ready} onConfirm={start} onClose={onClose}>
+    <Dialog title={title} titleAsWritten={titleAsWritten} confirmLabel={t.start} destructive={false} blocked={!attachments.ready} onConfirm={start} onClose={onClose}>
       {resumeId !== null && <p className="muted">{account.kind === "own"
         ? t.resumeOwn(shortId(resumeId)) : t.resumeMove(shortId(resumeId), account.exclude ?? "")}</p>}
       <MessageField id="start-prompt" rows={5} value={prompt} onChange={setPrompt} attachments={attachments} />

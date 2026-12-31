@@ -89,7 +89,7 @@ main.main:focus { outline: none; }
 .stat-value { font-size: 34px; font-weight: 300; line-height: 1; }
 
 .chip { display: inline-block; padding: 2px 8px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; border: 1px solid var(--line); white-space: nowrap; }
-/* A value (stage, status, branch, session name) inside an uppercased box: a Turkish uppercase would print "ACTİVE". */
+/* A value (stage, status, branch, session name, class title or folder) inside an uppercased box: a Turkish uppercase would print "ACTİVE". */
 .as-written { text-transform: none; }
 .chip-waiting { background: var(--accent); color: var(--on-accent); font-weight: 500; }
 .chip-live { background: var(--green); color: var(--on-bright); }

@@ -69,7 +69,7 @@ export const NewCardDialog = ({cls, settings, schema, onClose}: Props) => {
   return (
     <>
       <ModalFrame label={heading} locked={busy} onClose={close}>
-        <p className="dialog-head">{heading}</p>
+        <p className="dialog-head as-written">{heading}</p>
         {/* onInput: a list or number box reports its value only when left, but it counts as typed at once. */}
         <div ref={form} className="dialog-body new-card" onInput={() => setTouched(true)}>
           <div className="field-grid">
