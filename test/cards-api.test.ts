@@ -49,6 +49,21 @@ describe("card writes", () => {
     expect(await readFile(renamed.path, "utf8")).toContain("Sonra şu");
   });
 
+  it("answers one of two simultaneous deletes with 404 or 409 and keeps the winner's backup", async () => {
+    for (let round = 0; round < 20; round++) {
+      const file = `${DIR}/race-${round}.md`;
+      await writeFile(file, "race\n");
+      const body = {path: file, baseVersion: await versionOf(file)};
+      const answers = await Promise.all([post("/api/files/delete", body), post("/api/files/delete", body)]);
+      const statuses = answers.map((answer) => answer.status).sort();
+      expect(statuses[0]).toBe(200);
+      expect([404, 409]).toContain(statuses[1]);
+      const {backupId} = await answers.find((answer) => answer.ok)!.json() as {backupId: string};
+      expect((await post("/api/files/undelete", {path: file, backupId})).status).toBe(200);
+      expect(await readFile(file, "utf8")).toBe("race\n");
+    }
+  });
+
   it("does not delete or rename through a symbolic link", async () => {
     await writeFile(`${DIR}/TST-050-real.md`, "---\ntitle: Real\n---\n");
     await symlink("TST-050-real.md", `${DIR}/TST-051-link.md`);

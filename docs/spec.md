@@ -723,7 +723,8 @@ flowchart LR
 - Açık dosya diskte değişirse: kaydedilmemiş düzenleme yoksa yeni hali yüklenir (`/api/events`), varsa düzenleme kalır ve
   kayıt çakışma uyarısı verir.
 - Kayıt: diskteki versiyondan başlamalı (yoksa 409 `changed_on_disk`); eski içerik önce `cache/history`'ye yedeklenir.
-- Silme: aynı versiyon kontrolü, önce yedek; geri alma yedeği yazar, o yolda dosya varsa 409. Oluşturma
+- Silme: aynı versiyon kontrolü, önce yedek; geri alma yedeği yazar, o yolda dosya varsa 409. Aynı dosyanın silinmesi
+  sürerken gelen ikinci silme 409 (bittikten sonra 404). Oluşturma
   (yeni kart, geri alma, slug) var olan dosyanın üstüne asla yazmaz (`wx` / hard link) ve klasör zaten olmalı.
   Symlink silinmez / taşınmaz.
 - Kartlar dosya ağacının 5000 sınırına takılmaz: sadece `.md` ve `schema.yaml` dosyaları sayılır.

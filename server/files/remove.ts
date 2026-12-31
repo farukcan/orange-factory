@@ -16,9 +16,10 @@ export const refuseLink = async (target: AllowedPath): Promise<void> => {
   }
 };
 
-export const deleteFile = async (request: DeleteFileRequest): Promise<DeleteOutcome> => {
-  const target = await resolveAllowed(request.path);
-  await refuseLink(target);
+// Real paths being deleted: macOS lets two simultaneous unlinks of one file both succeed, so the second is refused here.
+const deleting = new Set<string>();
+
+const removeClaimed = async (request: DeleteFileRequest, target: AllowedPath): Promise<DeleteOutcome> => {
   const current = await readFileView(target.rel);
   if (current.version === null) {
     return fail(400, `${target.rel} is not an editable text file; delete it outside the panel`);
@@ -30,6 +31,21 @@ export const deleteFile = async (request: DeleteFileRequest): Promise<DeleteOutc
   await unlink(target.real);
   return {deleted: {backupId}};
 };
+
+const removeText = async (request: DeleteFileRequest): Promise<DeleteOutcome> => {
+  const target = await resolveAllowed(request.path);
+  await refuseLink(target);
+  if (deleting.has(target.real)) {
+    return fail(409, `${target.rel} is already being deleted`);
+  }
+  deleting.add(target.real);
+  return removeClaimed(request, target).finally(() => deleting.delete(target.real));
+};
+
+/** A file that goes away midway (another delete finished first) is a 404. */
+export const deleteFile = (request: DeleteFileRequest): Promise<DeleteOutcome> =>
+  removeText(request).catch((error: NodeJS.ErrnoException) =>
+    (error.code === "ENOENT" ? fail(404, `${request.path} does not exist`) : Promise.reject(error)));
 
 /** Writes a file that must not exist yet; a file already there is a 409, never overwritten. */
 export const writeExclusive = (abs: string, rel: string, text: string): Promise<void> =>
