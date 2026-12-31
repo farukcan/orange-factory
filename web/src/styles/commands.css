@@ -4,8 +4,14 @@
 .run-text { max-height: 40vh; overflow: auto; background: var(--code-bg); color: var(--code-ink); border: 1px solid var(--line); padding: 8px 12px; }
 .run-questions { margin: 6px 0 0; padding-left: 18px; }
 .run-questions li { white-space: pre-wrap; overflow-wrap: anywhere; }
-/* Narrow: a row stacks, or the sideways scroll leaves Run (and its focus ring) off screen. The header is only hidden from sight. */
-@media (max-width: 760px) {
+/* A long name without spaces wraps, or its column pushes Run off screen. */
+.commands-table td:first-child { overflow-wrap: anywhere; }
+/* The wrapping column's floor, or a long description squeezes it until short names break too. */
+@media (min-width: 871px) { .commands-table td:first-child::after { content: ""; display: block; width: 17ch; } }
+/* Keeps the focus ring in sight when Tab scrolls a button to the edge of the window. */
+.commands-table .btn { scroll-margin-block: 4px; }
+/* Narrow, or little room beside the sidebar: a row stacks, or the sideways scroll leaves Run (and its focus ring) off screen. The header is only hidden from sight. */
+@media (max-width: 870px) {
   .commands-table, .commands-table tbody, .commands-table tr, .commands-table td { display: block; }
   .commands-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .commands-table tr { border-bottom: 1px solid var(--line); padding: 5px 0; overflow-wrap: anywhere; }
