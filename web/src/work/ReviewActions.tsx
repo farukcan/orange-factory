@@ -66,7 +66,7 @@ export const ReviewActions = ({card, cls, sessions, root, stamp, onClose}: Props
             {info.unfinished !== null && <p className="conflict">{t.closeUnfinished(info.unfinished)}</p>}
             <div className="row">
               {ACTIONS.map((action, i) => (
-                <CloseButton key={action} card={card} cls={cls} sessions={sessions} action={action} finish={info.unfinished === action} disabled={reasons[i] !== null} onDone={done}
+                <CloseButton key={action} card={card} cls={cls} sessions={sessions} action={action} finish={info.unfinished === action} primary={action === (info.unfinished ?? "merge")} disabled={reasons[i] !== null} onDone={done}
                   onToggle={(open) => { if (!open) { onClose(); } }} />
               ))}
             </div>

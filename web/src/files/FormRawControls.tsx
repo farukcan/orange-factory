@@ -7,9 +7,9 @@ import type {FileEditor} from "./useFileEditor";
 
 export type EditTab = "form" | "raw";
 
-type Props = {editor: FileEditor; path: string; tab: EditTab; formDisabled: boolean; onTab: (tab: EditTab) => void};
+type Props = {editor: FileEditor; path: string; tab: EditTab; formDisabled: boolean; primarySave: boolean; onTab: (tab: EditTab) => void};
 
-export const FormRawControls = ({editor, path, tab, formDisabled, onTab}: Props) => {
+export const FormRawControls = ({editor, path, tab, formDisabled, primarySave, onTab}: Props) => {
   const {t} = useI18n();
   const show = (next: EditTab): void => {
     editor.settle();
@@ -24,7 +24,7 @@ export const FormRawControls = ({editor, path, tab, formDisabled, onTab}: Props)
         <button type="button" className={tab === "raw" ? "btn btn-ink" : "btn"} aria-pressed={tab === "raw"} onClick={() => show("raw")}>{t.tabRaw}</button>
       </span>
       <button type="button" className="btn" disabled={!editor.dirty || editor.busy} onClick={() => setReverting(true)}>{t.revert}</button>
-      <button type="button" className="btn btn-primary" disabled={!editor.dirty || editor.busy} onClick={() => void editor.run({kind: "save"})}>
+      <button type="button" className={primarySave ? "btn btn-primary" : "btn"} disabled={!editor.dirty || editor.busy} onClick={() => void editor.run({kind: "save"})}>
         {editor.busy ? t.saving : t.save}
       </button>
       {reverting && (

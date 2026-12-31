@@ -7,9 +7,9 @@ import {CloseDialog, CloseLabel, type CloseTarget} from "./CloseDialog";
 
 /** Opens the merge or discard dialog on what git says at that moment. `onToggle(false)`: the dialog is gone, whatever it did; read git again. */
 
-type Props = CloseTarget & {finish: boolean; disabled: boolean; onDone: (conflicts: string[]) => void; onToggle: (open: boolean) => void};
+type Props = CloseTarget & {finish: boolean; primary: boolean; disabled: boolean; onDone: (conflicts: string[]) => void; onToggle: (open: boolean) => void};
 
-export const CloseButton = ({finish, disabled, onDone, onToggle, ...target}: Props) => {
+export const CloseButton = ({finish, primary, disabled, onDone, onToggle, ...target}: Props) => {
   const {t} = useI18n();
   const {card, action} = target;
   const [info, setInfo] = useState<CloseInfo | null>(null);
@@ -19,7 +19,7 @@ export const CloseButton = ({finish, disabled, onDone, onToggle, ...target}: Pro
   };
   return (
     <>
-      <button type="button" className={action === "merge" || finish ? "btn btn-primary" : "btn"} disabled={disabled} onClick={open}>
+      <button type="button" className={primary ? "btn btn-primary" : "btn"} disabled={disabled} onClick={open}>
         <CloseLabel action={action} finish={finish} />
       </button>
       <ErrorLine error={error} />

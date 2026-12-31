@@ -344,7 +344,9 @@ sequenceDiagram
 
 ### Karttan çalışma (worktree)
 
-Her kartta "Başlat" (SPEC-003 A1); bitmiş kartta (akışın `merge` hedefinde) ikincil düğmedir. Yer seçilir: **worktree** (varsayılan) ya da ana klasör (o zaman branch ve klasör
+Her kartta "Başlat" (SPEC-003 A1). Kart sayfasında tek birincil düğme olur ([[KNW-004]]): kaydedilmemiş değişiklik varsa
+"Kaydet", yoksa yarım kalan merge ya da discard'ı bitiren düğme, o da yoksa "Başlat" (bitmiş kartta, akışın `merge`
+hedefinde, ikincil). Sınıfın rolü varsa üçü de ikincildir: önde insanın kendi işi (karar ver, itiraz, oturum) durur. Yer seçilir: **worktree** (varsayılan) ya da ana klasör (o zaman branch ve klasör
 açılmaz).
 
 - Worktree: branch `of/<KART>`, klasör `~/.orange-factory/worktrees/<proje>-<hash>/<KART>` (proje dışında). Ana
@@ -652,7 +654,7 @@ izin bekleyenler (yerinde onay / ret), harcama özeti, hesap limitleri (M2); bek
 
 **Git sayfası** (M2, RemotionLab'dan tam port): değişiklikler + diff (Monaco'nun editördeki renkleriyle; her hunk
 tarafı tek metin olarak renklenir), stage / commit, push, branch değiştir /
-oluştur, geçmiş (log + commit diff'i). Gizli yollar (aşağıda) değişiklik listesinde ve commit'in dosya listesinde
+oluştur, geçmiş (log + commit diff'i). Tek birincil düğme ([[KNW-004]]): stage'de dosya varsa "Commit", yoksa "Push". Gizli yollar (aşağıda) değişiklik listesinde ve commit'in dosya listesinde
 adıyla görünür, içerikleri (diff) hiç gösterilmez; gizli bir yoldan yeniden adlandırılan dosyanın diff'i de.
 
 **Komutlar sayfası** (SPEC-006; `server/just.ts`, `GET /api/recipes`): proje kökündeki justfile'ın tarifleri (ad, parametreler,

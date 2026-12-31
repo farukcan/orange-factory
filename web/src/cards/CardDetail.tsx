@@ -71,7 +71,8 @@ export const CardDetail = ({card, cls, index, movedAway, onDirtyChange, onDelete
       } buttons={
         <>
           <button type="button" className={historyOpen ? "btn btn-ink" : "btn"} aria-pressed={historyOpen} onClick={() => setHistoryOpen(!historyOpen)}>{t.backups}</button>
-          <FormRawControls editor={editor} path={card.path} tab={tab} formDisabled={schema === null} onTab={setTab} />
+          <FormRawControls editor={editor} path={card.path} tab={tab} formDisabled={schema === null}
+            primarySave={(cls.settings?.role ?? null) === null} onTab={setTab} />
         </>
       } />
       {movedAway && <p className="conflict">{t.cardMovedOnDisk(card.path)}</p>}
@@ -88,7 +89,7 @@ export const CardDetail = ({card, cls, index, movedAway, onDirtyChange, onDelete
               <ul className="error-list">{card.errors.map((error) => <li key={error}>{error}</li>)}</ul>
             </section>
           )}
-          <WorkPanel card={card} cls={cls} />
+          <WorkPanel card={card} cls={cls} dirty={editor.dirty} />
           <CardLinks card={card} index={index} />
           <CardActions card={card} editor={editor} onDeleted={onDeleted} />
           <Mentions key={card.id} card={card} />

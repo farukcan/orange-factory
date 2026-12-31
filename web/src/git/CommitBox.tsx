@@ -22,7 +22,7 @@ export const CommitBox = ({stagedCount, actions}: {stagedCount: number; actions:
             commit();
           }
         }} />
-      <button type="button" className="btn btn-primary" disabled={!ready} onClick={commit}>
+      <button type="button" className={stagedCount > 0 ? "btn btn-primary" : "btn"} disabled={!ready} onClick={commit}>
         {stagedCount === 0 ? t.gitNothingStaged : t.gitCommitButton(stagedCount)}
       </button>
     </div>

@@ -16,6 +16,8 @@ export const BranchBar = ({status, actions, onPush, onBranch}: Props) => {
   const behind = branch.behind ?? 0;
   // Push stays open without an upstream, and with one whose remote branch is gone (ahead null).
   const nothingToPush = branch.upstream !== null && branch.ahead === 0;
+  // One orange button on the page (KNW-004): with something staged it is Commit (CommitBox), else Push.
+  const staged = status.changes.some((change) => change.staged !== null);
   return (
     <div className="git-bar">
       <div className="git-bar-head">
@@ -28,7 +30,7 @@ export const BranchBar = ({status, actions, onPush, onBranch}: Props) => {
         <button type="button" className="btn" disabled={actions.busy || branch.upstream === null} onClick={() => actions.fire({endpoint: "fetch", body: {}})}>Fetch</button>
         <button type="button" className="btn" disabled={actions.busy || branch.upstream === null} onClick={() => actions.fire({endpoint: "pull", body: {}})}
           title={t.gitPullHint}>Pull{behind > 0 ? ` ↓${behind}` : ""}</button>
-        <button type="button" className="btn btn-primary" disabled={actions.busy || branch.name === null || nothingToPush}
+        <button type="button" className={staged ? "btn" : "btn btn-primary"} disabled={actions.busy || branch.name === null || nothingToPush}
           onClick={onPush}>Push{ahead > 0 ? ` ↑${ahead}` : ""}</button>
       </div>
     </div>

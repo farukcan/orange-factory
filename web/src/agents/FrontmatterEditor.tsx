@@ -33,7 +33,7 @@ export const FrontmatterEditor = ({path, schema, onDirtyChange}: Props) => {
           <p className="file-path">{path}</p>
           <p className="mono-id">{dateTime(editor.view.modifiedAt, t.locale)}</p>
         </>
-      } buttons={<FormRawControls editor={editor} path={path} tab={tab} formDisabled={false} onTab={setTab} />} />
+      } buttons={<FormRawControls editor={editor} path={path} tab={tab} formDisabled={false} primarySave onTab={setTab} />} />
       {editor.notice !== null && <p className="notice">{editor.notice}</p>}
       {tab === "form" ? <CardForm editor={editor} schema={schema} choicesFor={() => null} />
         : <FileBody editor={editor} mode="source" reveal={null} onOpen={() => undefined /* the raw tab is always the source */} />}

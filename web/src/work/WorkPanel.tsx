@@ -19,11 +19,14 @@ import {StartWorkDialog} from "./StartWorkDialog";
  * Beside a card: start work on it, its worktree (folder, branch, where it came from) and the
  * sessions that ran there, handing the work to review when the class's `work` map has that move, and
  * finishing a merge or discard that was cut off.
+ *
+ * One orange button on the card page (KNW-004): unsaved edits (Save) first, then finishing, then Start.
+ * On a card of a class with a role the human's part (RolePanel) leads, so none of these is primary.
  */
 
 const POLL_MS = 10_000;
 
-export const WorkPanel = ({card, cls}: {card: Card; cls: CardClass}) => {
+export const WorkPanel = ({card, cls, dirty}: {card: Card; cls: CardClass; dirty: boolean}) => {
   const {t} = useI18n();
   const {refresh} = useCards();
   const info = usePolled<WorkInfo>(`/api/work/${card.id}`, POLL_MS);
@@ -37,6 +40,7 @@ export const WorkPanel = ({card, cls}: {card: Card; cls: CardClass}) => {
   const review = cardMove(cls, card, "review");
   const forgotten = leftOpen(cls, card, info.data?.open === true);
   const outside = forgotten ? null : outsideFlow(cls, card);
+  const mayLead = !dirty && (cls.settings?.role ?? null) === null;
   const started = (result: StartedWork): void => {
     if (result.cardError === null) {
       return navigate(sessionHref(result.sessionId));
@@ -51,7 +55,7 @@ export const WorkPanel = ({card, cls}: {card: Card; cls: CardClass}) => {
     <section className="panel-section">
       <p className="label">{t.work}</p>
       <div className="row">
-        <button type="button" className={isFinished(cls, card) ? "btn" : "btn btn-primary"} disabled={info.data === null} onClick={() => setOpen(true)}>{t.startWork}</button>
+        <button type="button" className={mayLead && unfinished === null && !isFinished(cls, card) ? "btn btn-primary" : "btn"} disabled={info.data === null} onClick={() => setOpen(true)}>{t.startWork}</button>
         {info.data?.open === true && <a className="btn" href={reviewHref(card.id)} title={t.reviewTitle}>{t.review}</a>}
         {review !== null && !isWorking(sessions) && (
           <button type="button" className="btn" title={t.toReviewTitle(review.from, review.to)} onClick={toReview}>{t.toReview}</button>
@@ -68,7 +72,7 @@ export const WorkPanel = ({card, cls}: {card: Card; cls: CardClass}) => {
         <div className="conflict">
           <p>{t.closeUnfinished(unfinished)}</p>
           <div className="row">
-            <CloseButton card={card} cls={cls} sessions={sessions} action={unfinished} finish disabled={isWorking(sessions)}
+            <CloseButton card={card} cls={cls} sessions={sessions} action={unfinished} finish primary={mayLead} disabled={isWorking(sessions)}
               onDone={(conflicts) => { if (conflicts.length > 0) { navigate(reviewHref(card.id)); } }} onToggle={(shown) => { setFinishing(shown ? unfinished : null); if (!shown) { info.reload(); } }} />
           </div>
           {isWorking(sessions) && <p role="status">{t.closeWorking}</p>}
