@@ -3,7 +3,7 @@ import type {Ctx} from "@milkdown/kit/ctx";
 import {codeBlockSchema} from "@milkdown/kit/preset/commonmark";
 import {gfmTaskListItemToMarkdown} from "mdast-util-gfm-task-list-item";
 import {defaultHandlers, type Handle} from "mdast-util-to-markdown";
-import {isBlankLine} from "./blank-line";
+import {isBlankLine, joinBlankLine} from "./blank-line";
 import {writeEscapedDollar} from "./escaped-dollar";
 import {writeFormulas} from "./math-escapes";
 
@@ -30,9 +30,9 @@ export const keepReferences = (ctx: Ctx): void => ctx.update(remarkStringifyOpti
   const paragraph = gfmTaskListItemToMarkdown().handlers!.paragraph!;
   // An image's alt and a link's title are not text nodes. `peek` tells the writer what they start with.
   const {image, link} = defaultHandlers;
-  return {...options, handlers: {
+  return {...options, join: [...(options.join ?? []), joinBlankLine], handlers: {
     ...options.handlers,
-    paragraph: (...[node, parent, state, info]: Parameters<Handle>) => isBlankLine(node, parent, state) ? "" : paragraph(node, parent, state, info),
+    paragraph: (...[node, parent, state, info]: Parameters<Handle>) => isBlankLine(node, parent) ? "" : paragraph(node, parent, state, info),
     escapedDollar: writeEscapedDollar,
     text: (...args) => unescaped(writeText(...args)),
     image: Object.assign((...args: Parameters<typeof image>) => unescaped(image(...args)), {peek: image.peek}),

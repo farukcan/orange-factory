@@ -300,7 +300,7 @@ describe("visual editor empty paragraphs", () => {
     expect(read.textContent).toBe((await opened(core.replace("GONE", ""))).editor.action((ctx) => ctx.get(editorStateCtx).doc.textContent));
   });
 
-  it.each(["- a\n\nGONE\n\np", "- a\n\nGONE", "> p\n>\n> GONE", "> p\n>\n> GONE\n\nq", "> - a\n>\n> GONE", "- > p\n  >\n  > GONE"])(
+  it.each(["- a\n\nGONE\n\np", "- a\n\nGONE", "> p\n>\n> GONE", "> p\n>\n> GONE\n\nq", "- > p\n  >\n  > GONE"])(
     "are not written as <br /> after a list or at the end of a quote: %j", async (core) => {
       const written = await without(core, "GONE");
       expect(written).not.toContain("<br />");
@@ -309,11 +309,27 @@ describe("visual editor empty paragraphs", () => {
       expect(read).toBe((await opened(core.replace("GONE", ""))).editor.action((ctx) => meaning(ctx.get(editorStateCtx).doc)));
     });
 
-  // Known failure (JOB-193 QA): the blank lines left in the quote make the list loose. Make it `it` once fixed.
-  it.fails("keep a list of a quote tight when other content follows", async () => {
-    const written = await without("> - a\n>\n> GONE\n>\n> p", "GONE");
+  // Each with the same document as it reads back: without the empty paragraphs.
+  it.each([
+    ["> - a\n>\n> GONE\n>\n> p", "> - a\n>\n> p"],
+    ["> 1. a\n>\n> GONE\n>\n> p", "> 1. a\n>\n> p"],
+    ["> - [ ] a\n>\n> GONE\n>\n> p", "> - [ ] a\n>\n> p"],
+    ["> - a\n>   - b\n>\n> GONE\n>\n> p", "> - a\n>   - b\n>\n> p"],
+    ["> > - a\n> >\n> > GONE\n> >\n> > p", "> > - a\n> >\n> > p"],
+    ["- > - a\n  >\n  > GONE\n  >\n  > p", "- > - a\n  >\n  > p"],
+    ["> - a\n>\n> <br />\n>\n> GONE\n>\n> p", "> - a\n>\n> p"],
+    ["> - a\n>\n> GONE", "> - a"],
+    ["> - a\n>\n> GONE\n\nz", "> - a\n\nz"],
+    ["> - a\n>\n> <br />\n>\n> GONE\n\nz", "> - a\n\nz"],
+  ])("keep a list tight when other content follows: %j", async (core, same) => {
+    const written = await without(core, "GONE");
+    expect(written).not.toContain("<br />");
     const read = (await opened(written)).editor.action((ctx) => meaning(ctx.get(editorStateCtx).doc));
-    expect(read).toBe((await opened("> - a\n>\n> p")).editor.action((ctx) => meaning(ctx.get(editorStateCtx).doc)));
+    expect(read).toBe((await opened(same)).editor.action((ctx) => meaning(ctx.get(editorStateCtx).doc)));
+  });
+
+  it("leave one blank line after a list of a footnote", async () => {
+    expect(await without("T[^1]\n\n[^1]: n\n\n    - a\n\n    GONE\n\n    > q", "GONE")).toBe("T[^1]\n\n[^1]: n\n\n    - a\n\n    > q");
   });
 
   it("keep the lists of a quote apart", async () => {
