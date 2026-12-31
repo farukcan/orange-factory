@@ -1,179 +1,185 @@
 # Orange Factory
 
+Türkçe: [BENIOKU.md](BENIOKU.md)
+
 <img width="1752" height="2336" alt="Concept" src="https://github.com/user-attachments/assets/4fd86b25-6cf2-46c7-b003-dc34b4735d41" />
 
 
-Bir proje klasörüne `npx` ile eklenen, Claude Code ile çalışan **agentic proje paneli**. İşleri, kararları ve
-ürün bilgisini projenin içinde, şemalı markdown kartlar olarak tutar. Claude Code oturumlarını izler ve yönetir;
-agent'ların ve insanın birlikte çalışacağı yapıyı (agent rolleri, skill'ler, karar akışı) projeye kurar.
+An **agentic project panel** that you add to a project folder with `npx` and that works with Claude Code. It keeps
+work, decisions and product knowledge inside the project as markdown cards with a schema. It watches and manages
+Claude Code sessions, and sets up in the project the structure in which agents and the human work together (agent
+roles, skills, decision flow).
 
-- Panel kodu npm paketinde yaşar; projeye sadece veri yazılır (`.orange-factory/`, `.claude/`, kart klasörleri).
-- Yereldir: sadece `127.0.0.1`'i dinler, hesap ya da sunucu gerektirmez, dışarıya istek atmaz.
-- Arayüz Türkçe ve İngilizce.
+- The panel code lives in the npm package; only data is written to the project (`.orange-factory/`, `.claude/`, card folders).
+- It is local: it listens on `127.0.0.1` only, needs no account or server, and sends no requests outside.
+- The interface is in Turkish and English.
 
-Ayrıntılı tasarım ve kararlar: [docs/spec.md](docs/spec.md).
+Detailed design and decisions: [docs/spec.md](docs/spec.md) (Turkish).
 
-## Ne yapar
+## What it does
 
-| Bölüm | İş |
+| Section | Job |
 |---|---|
-| **Kartlar** | `schema.yaml` içeren her klasör bir kart sınıfıdır ve panele kendiliğinden sekme olarak eklenir. Tablo, kanban (sürükle-bırak, Alt+←/→; sütunda ilk 20 kart, "Tümünü göster"), ağaç ve timeline görünümleri. Kart detayında şemadan form ya da ham markdown, ilişkiler ve backlink'ler, `[[ID]]` wiki-link'leri, doğrulama hataları, yedekler. |
-| **Genel bakış** | Son değişen ve geçersiz kartlar, aktif oturumlar, bekleyen izinler ve insan kararları, harcama ve limit özeti. Init yapılmamışsa "Projeyi kur". |
-| **Kararlar** | Bekleyen insan kararları formla yerinde verilir; karar, kartı açan oturuma mesaj olarak gider. Toplantı ve agent kararları. |
-| **Oturumlar** | Projenin tüm Claude hesaplarındaki oturumları: timeline (mesajlar, tool kartları, diff'ler, görseller), subagent'lar, context analizi. Panelden oturum başlatma (hesap, model, agent, izin modu), izin ve soru onayları, terminaldeki oturuma mesaj. Ad ve mesajlarda arama; bir sonuç o mesaja atlar. |
-| **Karttan çalışma** | Kartta "Başlat": agent kendi git worktree'sinde (branch `of/<KART>`) çalışır, birden çok iş aynı anda yürür. Kartlar ortak kalır, ana klasördeki koda yazma engellenir, tur bitince kart `review`'a geçer. "İncele": kriterler ve diff yan yana, notla geri gönderilir. "Merge" işi tek commit yapar, conflict ana klasöre girmez; "Discard" siler ama kopyasını gizli bir git ref'inde saklar ([spec §4](docs/spec.md#karttan-çalışma-worktree)). |
-| **Agent & Skill** | Proje ve kullanıcı seviyesindeki agent ve skill'leri listeler, düzenler; boş, katalogdan ya da Claude ile yenisini açar. Paket güncellenince değişen şablonları diff'le gösterir, "Tümünü uygula" ile günceller. |
-| **Dosyalar** | Proje ağacı, ad ve içerik araması (Aa / tam kelime / regex; sonuç satırı seçili açılır), Monaco editör, markdown için görsel editör ve önizleme (frontmatter kartı, mermaid, kod renklendirme, görsel/video/ses, lightbox), kayıt öncesi yedek ve geri yükleme. |
-| **Git** | Değişiklikler ve diff, stage, commit, push, branch, geçmiş. |
-| **Harcama · Hesaplar** | Oturum ve model bazında token/maliyet; hesapların 5 saatlik ve 7 günlük limitleri. |
-| **Akış** | Her kart sınıfının aşamaları, aşama başına agent ve geçişler tek tabloda; kaydedince `schema.yaml` ve `index.yaml` yazılır. İşaretli aşamada agent, önceki tur bitince kendiliğinden başlar ([spec §3.2](docs/spec.md#32-sınıf-klasörü)). |
-| **Komutlar** | Proje kökündeki `justfile`'ın tarifleri: ad, parametreler, açıklama, grup. [`just`](https://just.systems) kurulu olmalı. Çalıştır, Durdur, canlı çıktı; parametre ya da onay isteyen tarif modal açar ([spec §7](docs/spec.md#7-panel-yapısı)). |
-| **Kartı anan oturumlar** | Kart sayfası, mesajlarında kart id'si geçen oturumları kendiliğinden listeler; bir sonuç o mesaja atlar ([spec §4](docs/spec.md#4-claude-oturumları)). |
-| **Tema** | Sistem / Açık / Koyu, sidebar'ın altında; Sistem işletim sisteminin temasını izler. |
-| **Proje değiştirici** | Başka projelerin panelleri de açıksa sidebar'daki proje adı listeye dönüşür, seçilen panele geçilir ([spec §7](docs/spec.md#7-panel-yapısı)). |
+| **Cards** | Every folder that contains a `schema.yaml` is a card class and shows up in the panel as a tab by itself. Table, kanban (drag and drop, Alt+←/→; the first 20 cards of a column, "Show all"), tree and timeline views. The card page has a form built from the schema or the raw markdown, links and backlinks, `[[ID]]` wiki-links, validation errors, backups. |
+| **Overview** | Recently changed and invalid cards, active sessions, pending permissions and human decisions, spend and limit summary. "Set up the project" if Init has not run. |
+| **Decisions** | Pending human decisions are answered in place with a form; the decision goes as a message to the session that opened the card. Meeting and agent decisions. |
+| **Sessions** | The project's sessions from all Claude accounts: timeline (messages, tool cards, diffs, images), subagents, context analysis. Start a session from the panel (account, model, agent, permission mode), approve permissions and answer questions, send a message to a session in a terminal. Search in names and messages; a result jumps to that message. |
+| **Working from a card** | "Start" on a card: the agent works in its own git worktree (branch `of/<CARD>`), so several jobs run at once. Cards stay shared, writing to the code in the main folder is blocked, and when the turn ends the card moves to `review`. "Review": criteria and diff side by side, sent back with a note. "Merge" makes the work a single commit, conflicts do not reach the main folder; "Discard" deletes it but keeps a copy in a hidden git ref ([spec §4](docs/spec.md#karttan-çalışma-worktree), Turkish). |
+| **Agent & Skill** | Lists and edits project and user level agents and skills; creates a new one empty, from the catalog or with Claude. When the package is updated, shows the changed templates as diffs and updates them with "Apply all". |
+| **Files** | Project tree, search by name and content (Aa / whole word / regex; a result opens with its line selected), Monaco editor, visual editor and preview for markdown (frontmatter card, mermaid, code highlighting, image/video/audio, lightbox), backup before saving and restore. |
+| **Git** | Changes and diff, stage, commit, push, branch, history. |
+| **Spend · Accounts** | Tokens and cost per session and model; the 5-hour and 7-day limits of the accounts. |
+| **Flow** | The stages of every card class, the agent per stage and the transitions in one table; saving writes `schema.yaml` and `index.yaml`. In a marked stage the agent starts by itself when the previous turn ends ([spec §3.2](docs/spec.md#32-sınıf-klasörü), Turkish). |
+| **Commands** | The recipes of the `justfile` in the project root: name, parameters, description, group. Needs [`just`](https://just.systems). Run, Stop, live output; a recipe that takes parameters or asks for confirmation opens a modal ([spec §7](docs/spec.md#7-panel-yapısı), Turkish). |
+| **Sessions mentioning a card** | The card page lists by itself the sessions whose messages contain the card id; a result jumps to that message ([spec §4](docs/spec.md#4-claude-oturumları), Turkish). |
+| **Theme** | System / Light / Dark, at the bottom of the sidebar; System follows the operating system's theme. |
+| **Project switcher** | If panels of other projects are also open, the project name in the sidebar turns into a list that takes you to the chosen panel ([spec §7](docs/spec.md#7-panel-yapısı), Turkish). |
 
-Sır dosyaları (`.env*`, `.npmrc`, `.netrc`, `*.pem`, `*.key`, SSH anahtarları…), `.git` ve `node_modules` panelde
-hiç görünmez, açılmaz ve yazılmaz ([spec §7](docs/spec.md#7-panel-yapısı)).
+Secret files (`.env*`, `.npmrc`, `.netrc`, `*.pem`, `*.key`, SSH keys…), `.git` and `node_modules` are never shown,
+opened or written by the panel ([spec §7](docs/spec.md#7-panel-yapısı), Turkish).
 
-## Kurulum
+## Installation
 
-Gereken: Node ≥ 22; oturumlar için [Claude Code](https://docs.claude.com/en/docs/claude-code) (`claude` PATH'te).
+Requirements: Node ≥ 22; for sessions, [Claude Code](https://docs.claude.com/en/docs/claude-code) (`claude` on the PATH).
 
 ```sh
-cd <proje>
+cd <project>
 npx orange-factory
 ```
 
-Panel terminalden açıldıysa tarayıcıyı da açar. Port proje yolundan türetilir (4300–4999), yani aynı proje hep
-aynı adreste açılır.
+If started from a terminal, the panel also opens the browser. The port is derived from the project path (4300–4999),
+so the same project always opens at the same address.
 
-Karttan çalışma (worktree) git reposu ve en az bir commit ister: klasör repo değilse `git init` çalıştır, Init'ten
-sonra da yazdığı dosyaları (kart klasörü, `.claude/agents/`, `.claude/skills/`, `.claude/settings.json`, `CLAUDE.md`, `.orange-factory/`) commit'le; commit'lenmeyen
-agent'lar worktree'ye gelmez.
+Working from a card (worktree) needs a git repository with at least one commit: if the folder is not a repository,
+run `git init`, and after Init commit the files it wrote (card folder, `.claude/agents/`, `.claude/skills/`, `.claude/settings.json`, `CLAUDE.md`, `.orange-factory/`); agents that are
+not committed do not reach the worktree.
 
-İlk açılışta Genel bakış **Projeyi kur** der. Init formu seçtiğin kart sınıflarını, agent rollerini ve
-`of-*` skill'lerini projeye kopyalar, `CLAUDE.md`'ye işaretli bir blok ekler ve `/of-init` röportaj oturumunu
-başlatır. Bu oturumda Claude eksik ürün bilgisini sorar, kartlara yazar ve projenin ilk insan kararlarını açar.
+On first launch the Overview says **Set up the project**. The Init form copies the card classes, agent roles and
+`of-*` skills you choose into the project, adds a marked block to `CLAUDE.md` and starts the `/of-init` interview
+session. In that session Claude asks for the missing product knowledge, writes it to cards and opens the project's
+first human decisions.
 
-Pakette gelen katalog:
+The catalog shipped with the package:
 
-- **Kart sınıfları** (TR / EN): `specs`, `features`, `stories`, `jobs`, `plans`, `ideas`, `knowledge`, karar ve
-  toplantı sınıfları.
-- **Agent rolleri**: architect, designer, developer, product-manager, qa, researcher.
-- **Skill'ler**: `of-card` (kart yazma), `of-decide` (karar), `of-meeting` (toplantı), `of-init` (ilk röportaj).
+- **Card classes** (TR / EN): `specs`, `features`, `stories`, `jobs`, `plans`, `ideas`, `knowledge`, decision and
+  meeting classes.
+- **Agent roles**: architect, designer, developer, product-manager, qa, researcher.
+- **Skills**: `of-card` (writing cards), `of-decide` (decisions), `of-meeting` (meetings), `of-init` (first interview).
 
-## Kart sistemi
+## Card system
 
-Bir kart sınıfı, şu üç dosyayı taşıyan herhangi bir klasördür; kartlar aynı klasördeki markdown dosyalarıdır:
+A card class is any folder that holds these three files; the cards are the markdown files in the same folder:
 
 ```
 docs/ideas/
-├── schema.yaml     # frontmatter'ın JSON Schema'sı (YAML)
-├── index.yaml      # başlık, id öneki, ikon, görünümler, kanban alanı, ilişki hedefleri, sidebar sayacı (badge)
-├── index.md        # sınıfın yazım kuralları (agent'lar kart yazmadan önce okur)
+├── schema.yaml     # JSON Schema of the frontmatter (YAML)
+├── index.yaml      # title, id prefix, icon, views, kanban field, link targets, sidebar counter (badge)
+├── index.md        # writing rules of the class (agents read it before writing a card)
 └── IDEA-001-gorsel-lightbox.md
 ```
 
 ```markdown
 ---
-title: Önizlemede görsel lightbox
+title: Image lightbox in the preview
 status: accepted
 created: 2026-12-14
 ---
 
-Markdown önizlemesindeki görsel tıklanınca büyük açılsın.
+Clicking an image in the markdown preview should open it large.
 ```
 
-Id'yi ve dosya adını CLI verir (`card new`); agent'lar da kartı bu komutla açar. Alt klasörler hiyerarşiyi
-belirler. Kartlar diskte değişince panel canlı güncellenir. Ayrıntı: [spec §3](docs/spec.md#3-kart-sistemi).
+The CLI assigns the id and the file name (`card new`); agents open cards with this command too. Subfolders define the
+hierarchy. The panel updates live when cards change on disk. Details: [spec §3](docs/spec.md#3-kart-sistemi) (Turkish).
 
-## Kararlar ve toplantılar
+## Decisions and meetings
 
-| Tür | Önek | Kim verir | Ne zaman |
+| Type | Prefix | Who decides | When |
 |---|---|---|---|
-| Agent kararı | `AD` | Tek agent | Agent'ın kendi alanı, önemsiz, geri alınabilir |
-| Toplantı kararı | `MD` | Agent toplantısı | Önemli, birden çok agent'ı ilgilendirir, insan gerektirmez |
-| İnsan kararı | `HD` | İnsan | Ürünün geleceğini etkiler, geri alınması pahalı |
-| Toplantı | `MTG` | — | Gündem, katılımcılar, tutanak |
+| Agent decision | `AD` | A single agent | The agent's own area, minor, reversible |
+| Meeting decision | `MD` | A meeting of agents | Important, concerns several agents, needs no human |
+| Human decision | `HD` | The human | Affects the future of the product, costly to undo |
+| Meeting | `MTG` | — | Agenda, participants, minutes |
 
-Agent'lar `of-decide` ile hangi türe gireceğine karar verip kartı açar. "Toplantı başlat" bir MTG kartı ve
-`/of-meeting` çalıştıran moderatör oturumu açar; agent'lar turlarla görüş bildirir, toplantı kart sayfasında
-canlı izlenir. Ayrıntı: [spec §5](docs/spec.md#5-kararlar-ve-toplantılar).
+With `of-decide`, agents choose which type applies and open the card. "Start a meeting" opens an MTG card and a
+moderator session that runs `/of-meeting`; the agents give their views in rounds, and the meeting is followed live on
+the card page. Details: [spec §5](docs/spec.md#5-kararlar-ve-toplantılar) (Turkish).
 
 ## CLI
 
 ```sh
-npx orange-factory                                # paneli başlat (serve)
-npx orange-factory validate [yol]                 # kartları şemaya ve ilişkilere göre doğrula; hata varsa exit 1
-npx orange-factory card new docs/ideas "Başlık"   # sıradaki id ile kart aç, yolunu yaz
-npx orange-factory work start JOB-012             # açık panelde kart işini worktree'de başlat, session id'yi yaz
-npx orange-factory hooks install                  # terminal oturumlarına panelden mesaj için hook'lar
-npx orange-factory decisions install [klasör] [tr|en]  # karar + toplantı sınıfları, of-decide / of-meeting
+npx orange-factory                                # start the panel (serve)
+npx orange-factory validate [path]                # validate cards against schema and links; exit 1 on errors
+npx orange-factory card new docs/ideas "Title"    # open a card with the next id, print its path
+npx orange-factory work start JOB-012             # start the card's work in a worktree on the open panel, print the session id
+npx orange-factory hooks install                  # hooks for messaging terminal sessions from the panel
+npx orange-factory decisions install [folder] [tr|en]  # decision + meeting classes, of-decide / of-meeting
 npx orange-factory --version
-npx orange-factory --help                         # kullanım satırı (-h de olur)
+npx orange-factory --help                         # usage line (-h works too)
 ```
 
-`work start` projenin paneli açıkken çalışır ve "Başlat" dialog'unun varsayılanlarını kullanır. Birden çok Claude hesabı
-varsa `--account ~/.claude-<ad>` zorunludur. Agent'lar da kullanabilir; onların başlattığı
-oturum ve onun zincirinde kendiliğinden başlayan oturumlar başka iş başlatamaz. Sonraki aşama insanınki gibi kendiliğinden başlar.
+`work start` works while the project's panel is open and uses the defaults of the "Start" dialog. With more than one
+Claude account, `--account ~/.claude-<name>` is required. Agents can use it too; a session they start, and the
+sessions that start by themselves along its chain, cannot start another job. The next stage starts by itself, just
+as it does for a human.
 
-Agent'ların kart komutu `node .orange-factory/cli.mjs`'tir; paketin sürümü yalnız bu dosyada sabitlenir. Yeni sürümle
-açılan panel dosyayı güncelleme listesinde gösterir. Dosyayı commit'le: worktree'ler onu git'ten alır.
-Ayrıntı: [spec §8](docs/spec.md#8-cli).
+The agents' card command is `node .orange-factory/cli.mjs`; the package version is pinned in that file only. A panel
+opened with a new version lists the file as an update. Commit the file: worktrees get it from git.
+Details: [spec §8](docs/spec.md#8-cli) (Turkish).
 
-## Güvenlik
+## Security
 
-Panelde şifre yoktur; dosya okur, yazar ve Claude oturumu başlatır. Bu yüzden:
+The panel has no password; it reads and writes files and starts Claude sessions. Therefore:
 
-- Sadece `127.0.0.1`'i dinler. Başka bir `Host` (DNS rebinding), başka siteden gelen istekler ve başka origin'den
-  yazmalar reddedilir. Tek istisna: başka bir yerel panelden bu panelin sayfasını açmak (proje değiştirici).
-- Proje dosyaları `Content-Security-Policy: sandbox` ile servis edilir: projedeki HTML ya da SVG panelde script
-  çalıştıramaz.
-- Karttan başlatılan worktree oturumunda Bash, Claude Code sandbox'ında çalışır. Kazayı önler, güvenlik sınırı değildir.
-- Proje dışına çıkan yollar ve symlink'ler reddedilir. Kayıt sürüm kontrolüyle yapılır ve öncesinde yedek alınır.
+- It listens on `127.0.0.1` only. A different `Host` (DNS rebinding), requests coming from other sites and writes
+  from other origins are rejected. The one exception: opening this panel's page from another local panel (project switcher).
+- Project files are served with `Content-Security-Policy: sandbox`: HTML or SVG in the project cannot run scripts in
+  the panel.
+- In a worktree session started from a card, Bash runs in the Claude Code sandbox. It prevents accidents; it is not a
+  security boundary.
+- Paths and symlinks that lead outside the project are rejected. Saving is version checked and takes a backup first.
 
-## Geliştirme
+## Development
 
 ```sh
-npm install          # prepare script'i server + web'i dist/'e derler
-npm run panel        # derle ve bu repo için paneli başlat
+npm install          # the prepare script builds server + web into dist/
+npm run panel        # build and start the panel for this repo
 npm test             # vitest
-npm run typecheck    # web + server tsconfig'leri
+npm run typecheck    # web + server tsconfigs
 ```
 
-| Klasör | İçerik |
+| Folder | Contents |
 |---|---|
-| `bin/` | CLI giriş noktası |
-| `server/` | Hono server: dosyalar, kartlar, oturumlar, git, katalog, hook'lar |
+| `bin/` | CLI entry point |
+| `server/` | Hono server: files, cards, sessions, git, catalog, hooks |
 | `web/` | Vite + React 19 panel |
-| `shared/` | Server ile web'in ortak tipleri ve saf fonksiyonları |
-| `templates/` | Init'in kopyaladığı katalog: kart sınıfları, agent'lar, skill'ler, `CLAUDE.md` bloğu |
+| `shared/` | Types and pure functions shared by server and web |
+| `templates/` | The catalog Init copies: card classes, agents, skills, `CLAUDE.md` block |
 | `test/` | vitest |
-| `docs/` | Bu repo'nun kendi kartları: plans, features, specs, stories, jobs, ideas, kararlar, toplantılar |
+| `docs/` | This repo's own cards (Turkish): plans, features, specs, stories, jobs, ideas, decisions, meetings |
 
-Repo kendi işini kendi paneliyle takip eder: her milestone bir `PLAN`, işleri `JOB` kartlarıdır.
+The repo tracks its own work with its own panel: every milestone is a `PLAN`, its work items are `JOB` cards.
 
-**Yayın:** main'e her push CI'da (`.github/workflows/ci.yml`) typecheck, test ve build'den geçer; sonra patch
-sürümü artırılıp npm'e yayınlanır (trusted publishing, token yok, provenance ile). Sürüm commit'ini CI attığı için
-push'tan önce `git pull` gerekir. Ayrıntı: [spec §8](docs/spec.md#8-cli).
+**Release:** every push to main goes through typecheck, test and build in CI (`.github/workflows/ci.yml`); then the
+patch version is bumped and published to npm (trusted publishing, no token, with provenance). CI makes the version
+commit, so `git pull` is needed before pushing. Details: [spec §8](docs/spec.md#8-cli) (Turkish).
 
-## Mimari
+## Architecture
 
 ```mermaid
 flowchart LR
   cli["bin/orange-factory.js<br/>serve · validate · card new · work start · hooks install · decisions install"] --> server["server/ (Hono, dist/server)"]
   cli -->|"decisions install"| catalog
-  server -->|"/api/files · /api/cards · /api/git"| files["proje dosyaları + kart sınıfları"]
+  server -->|"/api/files · /api/cards · /api/git"| files["project files + card classes"]
   server -->|"/api/decisions · /api/meetings"| files
-  server -->|"/api/init · /api/agent-skills · /api/catalog/updates"| catalog["templates/ katalog<br/>sınıflar · agent'lar · skill'ler"]
-  catalog -->|"Init · decisions install (takipli kopya)"| files
+  server -->|"/api/init · /api/agent-skills · /api/catalog/updates"| catalog["templates/ catalog<br/>classes · agents · skills"]
+  catalog -->|"Init · decisions install (tracked copy)"| files
   server -->|"/api/events (SSE, fs.watch)"| web
-  server -->|"statik"| web["web/ (Vite + React, dist/web)"]
-  server -->|"/api/sessions: transcript oku, ara, claude -p başlat"| claude["Claude Code<br/>~/.claude*/projects"]
+  server -->|"static"| web["web/ (Vite + React, dist/web)"]
+  server -->|"/api/sessions: read and search transcripts, start claude -p"| claude["Claude Code<br/>~/.claude*/projects"]
   claude -->|"permission bridge MCP"| server
-  hooks[".orange-factory/hooks<br/>panel-inbox · panel-wait"] -->|"inbox kuyruğu"| claude
+  hooks[".orange-factory/hooks<br/>panel-inbox · panel-wait"] -->|"inbox queue"| claude
 ```
 
-## Lisans
+## License
 
 MIT

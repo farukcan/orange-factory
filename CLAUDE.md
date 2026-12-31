@@ -13,3 +13,7 @@ This project is run with Orange Factory (a local panel: `npx orange-factory`).
 - Put the project's commands (install, run, test, build) in a `justfile` as recipes, each with a doc comment; the
   panel lists and runs them on its Commands page.
 <!-- orange-factory:end -->
+
+## Repository rules
+
+- `BENIOKU.md` is the Turkish translation of `README.md`: when one changes, update the other in the same commit.
