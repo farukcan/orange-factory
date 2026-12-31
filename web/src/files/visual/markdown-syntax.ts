@@ -1,8 +1,9 @@
 import {remarkStringifyOptionsCtx} from "@milkdown/kit/core";
 import type {Ctx} from "@milkdown/kit/ctx";
 import {codeBlockSchema} from "@milkdown/kit/preset/commonmark";
-import type {Parents} from "mdast";
-import {defaultHandlers, type Handle, type State} from "mdast-util-to-markdown";
+import {gfmTaskListItemToMarkdown} from "mdast-util-gfm-task-list-item";
+import {defaultHandlers, type Handle} from "mdast-util-to-markdown";
+import {isBlankLine} from "./blank-line";
 import {writeEscapedDollar} from "./escaped-dollar";
 import {writeFormulas} from "./math-escapes";
 
@@ -19,26 +20,19 @@ const ESCAPED_ALERT = /\\\[(![A-Za-z]+)\](?!:)/g;
 
 export const unescaped = (written: string): string => written.replace(ESCAPED_CARD, "[[$1]]").replace(ESCAPED_ALERT, "[$1]");
 
-// Milkdown writes an empty paragraph as "<br />", which the preview shows as text. Only one between top-level
-// blocks, or after other content of a footnote, can go: an empty task ("- [ ]") would read back as text, two
-// lists without it as one list (`bulletLastUsed` is set right after a list), and a footnote that starts with
-// a blank line loses the rest. `indexStack[1]` is the paragraph's place in the footnote.
-const isBlankLine = (value: string, parent: Parents | undefined, {stack, indexStack, bulletLastUsed}: State): boolean => {
-  const isDroppable = stack[0] === "paragraph" || (stack[0] === "footnoteDefinition" && stack[1] === "paragraph" && indexStack[1]! > 0);
-  return value === "<br />" && parent?.type === "paragraph" && parent.children.length === 1 && isDroppable && bulletLastUsed === undefined;
-};
-
 export const keepReferences = (ctx: Ctx): void => ctx.update(remarkStringifyOptionsCtx, (options) => {
   const text = options.handlers?.text;
   if (!text) {
     throw new Error("Milkdown's markdown writer has no text handler to wrap");
   }
   const writeText = writeFormulas(text);
+  // Ours replaces GFM's paragraph handler, which writes the check of a task.
+  const paragraph = gfmTaskListItemToMarkdown().handlers!.paragraph!;
   // An image's alt and a link's title are not text nodes. `peek` tells the writer what they start with.
-  const {html, image, link} = defaultHandlers;
+  const {image, link} = defaultHandlers;
   return {...options, handlers: {
     ...options.handlers,
-    html: Object.assign((...[node, parent, state]: Parameters<Handle>) => isBlankLine(node.value, parent, state) ? "" : html(node), {peek: html.peek}),
+    paragraph: (...[node, parent, state, info]: Parameters<Handle>) => isBlankLine(node, parent, state) ? "" : paragraph(node, parent, state, info),
     escapedDollar: writeEscapedDollar,
     text: (...args) => unescaped(writeText(...args)),
     image: Object.assign((...args: Parameters<typeof image>) => unescaped(image(...args)), {peek: image.peek}),

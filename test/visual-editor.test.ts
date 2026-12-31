@@ -287,6 +287,24 @@ describe("visual editor empty paragraphs", () => {
     expect(await without("T[^1]\n\n[^1]: note\n\n    ![](a.png)\n\n    GONE", "GONE")).toBe("T[^1]\n\n[^1]: note\n\n    ![](a.png)");
   });
 
+  it.each([
+    ["T[^1]\n\n[^1]: n\n\n    - a\n\n    GONE"],
+    ["T[^1]\n\n[^1]: n\n\n    - a\n\n    GONE\n\n    more"],
+    ["> T[^1]\n>\n> [^1]: n\n>\n>     GONE"],
+    ["> T[^1]\n>\n> [^1]: n\n>\n>     - a\n>\n>     GONE"],
+    ["- T[^1]\n\n  [^1]: n\n\n      - a\n\n      GONE"],
+  ])("are not written as <br /> after a list or in an embedded footnote: %j", async (core) => {
+    const written = await without(core, "GONE");
+    expect(written).not.toContain("<br />");
+    const read = (await opened(written)).editor.action((ctx) => ctx.get(editorStateCtx).doc);
+    expect(read.textContent).toBe((await opened(core.replace("GONE", ""))).editor.action((ctx) => ctx.get(editorStateCtx).doc.textContent));
+  });
+
+  it("keep the lists of a footnote apart", async () => {
+    const written = await without("T[^1]\n\n[^1]: n\n\n    - a\n\n    GONE\n\n    - b", "GONE");
+    expect(written).toContain("<br />");
+  });
+
   it("keep the placeholder that starts a footnote, which would lose the rest without it", async () => {
     expect(await without("T[^1]\n\n[^1]: GONE\n\n    more", "GONE")).toBe("T[^1]\n\n[^1]: <br />\n\n    more");
   });
