@@ -11,6 +11,8 @@ import {table} from "@milkdown/crepe/feature/table";
 import {toolbar} from "@milkdown/crepe/feature/toolbar";
 import {editorViewOptionsCtx} from "@milkdown/kit/core";
 import {uploadPlugin} from "@milkdown/kit/plugin/upload";
+import {$remark} from "@milkdown/kit/utils";
+import {remarkFootnoteIndent} from "../footnote-indent";
 import {imageSrc} from "../preview/links";
 import {cardLinksPlugin, type CardLinkOptions} from "./card-links";
 import {CODE_LANGUAGES, CODE_THEME} from "./code-highlight";
@@ -73,6 +75,7 @@ export const visualBuilder = ({root, path, markdown, labelledBy, locale, mediaOf
     .config((ctx) => ctx.update(editorViewOptionsCtx, (options) => ({...options, scrollThreshold: scrollSides(root, 0), scrollMargin: scrollSides(root, 5)})))
     // As editor props they come before the plugins: the clipboard's would paste a copied file's name, or the HTML beside it.
     .config((ctx) => ctx.update(editorViewOptionsCtx, (options) => ({...options, ...imageHandlers(images)})))
+    .use($remark("footnoteIndent", () => remarkFootnoteIndent))
     .use(mathEscapes)
     .use(escapedDollarMark)
     .use(codeWithoutEscapes)

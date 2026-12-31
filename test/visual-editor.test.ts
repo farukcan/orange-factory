@@ -260,6 +260,22 @@ describe("visual editor line endings", () => {
   });
 });
 
+describe("visual editor lists of a footnote", () => {
+  it.each(["> x", "```\n      x\n      ```"])("keep a tight item with %j as it is when text after it changes", async (block) => {
+    const core = `T[^1]\n\n[^1]: n\n\n    - a\n      ${block}\n\n    > OLD`;
+    const builder = await opened(core);
+    builder.editor.action((ctx) => {
+      const state = ctx.get(editorStateCtx);
+      let at = -1;
+      state.doc.descendants((node, pos) => {
+        at = node.text === "OLD" ? pos : at;
+      });
+      ctx.set(editorStateCtx, state.apply(state.tr.insertText("NEW", at, at + 3)));
+    });
+    expect(builder.getMarkdown().trimEnd()).toBe(core.replace("OLD", "NEW"));
+  });
+});
+
 describe("visual editor empty paragraphs", () => {
   /** What is written once the first text equal to `text` is deleted. */
   const without = async (core: string, text: string): Promise<string> => {

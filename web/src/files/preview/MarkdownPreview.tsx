@@ -8,6 +8,7 @@ import {CardRefLink} from "./CardRefLink";
 import {CodeBlock} from "./CodeBlock";
 import {FileRefLink} from "./FileRefLink";
 import {isMarkdown, splitMarkdown} from "../../../../shared/markdown";
+import {remarkFootnoteIndent} from "../footnote-indent";
 import {FrontmatterCard} from "./FrontmatterCard";
 import {remarkHtmlImages} from "./htmlImages";
 import {DATA_IMAGE, linkTarget} from "./links";
@@ -97,7 +98,7 @@ export const MarkdownPreview = ({path, text, onOpen}: MarkdownPreviewProps) => {
   // Parsing a long doc is the expensive part: kept while the text is unchanged, so re-renders
   // redraw neither the markdown nor the mermaid diagrams in it.
   const rendered = useMemo(() => (
-    <Markdown remarkPlugins={[remarkGfm, remarkWikiLinks, remarkHtmlImages]} rehypePlugins={[[rehypeSlug, {prefix: SLUG_PREFIX}]]} components={components} urlTransform={urlTransform}>{body}</Markdown>
+    <Markdown remarkPlugins={[remarkGfm, remarkFootnoteIndent, remarkWikiLinks, remarkHtmlImages]} rehypePlugins={[[rehypeSlug, {prefix: SLUG_PREFIX}]]} components={components} urlTransform={urlTransform}>{body}</Markdown>
   ), [body, components]);
   return (
     <div className="md-preview" ref={root}>
