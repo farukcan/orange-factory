@@ -16,7 +16,7 @@ export const OverviewDecisions = () => {
       {pending.length > 0 && (
         <section className="panel-section">
           <p className="label">{t.decisionsWaiting(pending.length)}</p>
-          {pending.map((card) => <HumanDecisionForm key={card.path} card={card}><DecisionContext card={card} /></HumanDecisionForm>)}
+          {pending.map((card) => <HumanDecisionForm key={card.path} card={card} primary={false}><DecisionContext card={card} /></HumanDecisionForm>)}
         </section>
       )}
     </>

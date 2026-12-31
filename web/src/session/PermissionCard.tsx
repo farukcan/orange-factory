@@ -31,7 +31,7 @@ export const PermissionCard = ({request}: {request: PermissionRequest}) => {
         : <QuestionsForm id={request.id} questions={questions} busy={busy} onAnswer={(answers) => decide({behavior: "answer", answers})} />}
       <input type="text" placeholder={t.denyReason} value={reason} onChange={(event) => setReason(event.target.value)} />
       <div className="row">
-        {questions === null && <button type="button" className="btn btn-primary" disabled={busy} onClick={() => decide({behavior: "allow"})}>{t.allow}</button>}
+        {questions === null && <button type="button" className="btn" disabled={busy} onClick={() => decide({behavior: "allow"})}>{t.allow}</button>}
         <button type="button" className="btn btn-ink" disabled={busy}
           onClick={() => decide({behavior: "deny", message: reason.trim() === "" ? t.denyDefault : reason.trim()})}>{t.deny}</button>
       </div>

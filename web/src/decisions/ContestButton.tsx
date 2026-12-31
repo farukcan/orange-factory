@@ -26,7 +26,7 @@ export const ContestButton = ({card}: {card: Card}) => {
   return (
     <span className="contest">
       <input type="text" aria-label={t.contestNote} placeholder={t.contestNote} value={note} onChange={(event) => setNote(event.target.value)} />
-      <button type="button" className="btn btn-primary" disabled={busy || note.trim() === ""} onClick={send}>{t.sendContest}</button>
+      <button type="button" className="btn" disabled={busy || note.trim() === ""} onClick={send}>{t.sendContest}</button>
       <ErrorLine error={error} />
     </span>
   );

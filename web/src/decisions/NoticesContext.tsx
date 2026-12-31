@@ -43,7 +43,7 @@ const NoticeRow = ({entry}: {entry: Entry}) => {
     <div className="notice spread">
       <span>{text}</span>
       <span className="row">
-        {notice.kind === "waiting" && <button type="button" className="btn btn-primary" onClick={() => setResuming(true)}>{t.resumeWithDecision}</button>}
+        {notice.kind === "waiting" && <button type="button" className="btn" onClick={() => setResuming(true)}>{t.resumeWithDecision}</button>}
         <button type="button" className="btn" onClick={() => dismiss(cardId)}>{t.dismiss}</button>
       </span>
       <ErrorLine error={error} />

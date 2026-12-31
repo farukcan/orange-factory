@@ -58,7 +58,7 @@ export const QuestionsForm = ({id, questions, busy, onAnswer}: {id: string; ques
             onChange={(event) => update(index, {...choices[index], own: event.target.value})} />
         </fieldset>
       ))}
-      <button type="button" className="btn btn-primary" disabled={busy || !complete}
+      <button type="button" className="btn" disabled={busy || !complete}
         onClick={() => onAnswer(Object.fromEntries(questions.map((question, index) => [question.question, answerOf(choices[index])])))}>{t.sendAnswers}</button>
     </div>
   );

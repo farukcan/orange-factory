@@ -55,7 +55,7 @@ export const CardClassPage = ({classPath, view, creating}: {classPath: string; v
       <PageHead label={`${settings.prefix} / ${cls.path}`} title={settings.title}
         actions={<>{toggle}{isMeeting && <StartMeetingButton classPath={cls.path} creating={creating} />}
           {settings.role === null && <button type="button" className="btn" onClick={() => setWriting(true)}>{t.writeCard}</button>}
-          <button type="button" className="btn btn-primary" onClick={newCard.show}>{t.newCard}</button></>} />
+          <button type="button" className={isMeeting ? "btn" : "btn btn-primary"} onClick={newCard.show}>{t.newCard}</button></>} />
       {cards.length === 0 ? <Empty text={t.noCards} />
         : shown === "table" ? <CardTable cards={cards} schema={schema} />
           : shown === "kanban" ? <Kanban key={cls.path} cls={cls} cards={cards} schema={schema} field={settings.kanban?.field ?? ""} />

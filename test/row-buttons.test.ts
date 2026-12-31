@@ -9,6 +9,7 @@ import {BranchBar} from "../web/src/git/BranchBar";
 import {CommitBox} from "../web/src/git/CommitBox";
 import type {GitActions} from "../web/src/git/useGitActions";
 import {RecipeTable} from "../web/src/commands/RecipeTable";
+import {ReviewActions} from "../web/src/work/ReviewActions";
 import {WorkPanel} from "../web/src/work/WorkPanel";
 
 // The router reads the address when it loads; rendering needs nothing else of the browser.
@@ -18,6 +19,8 @@ vi.mock("../web/src/cards/CardsContext", () => ({useCards: () => ({refresh: () =
 vi.mock("../web/src/session/SessionsContext", () => ({useSessions: () => ({sessions: {data: []}})}));
 const work = vi.hoisted((): {info: unknown} => ({info: null})); // what GET /api/work/:id answered
 vi.mock("../web/src/api", async (original) => ({...await original<object>(), usePolled: () => ({data: work.info, error: null, reload: () => {}})}));
+
+vi.mock("../web/src/session/SessionFields", () => ({useSessionFields: () => ({view: null, settings: () => ({})})}));
 
 const render = (element: ReactElement): string => renderToStaticMarkup(createElement(I18nProvider, null, element));
 
@@ -71,6 +74,20 @@ describe("primary button rule", () => {
       expect(primaries(false)[0]).not.toBe("Start");
       expect(primaries(true)).toHaveLength(0);
     }
+    work.info = null;
+  });
+
+  it("gives the review's orange button to Send back while the note has text, else to Merge", () => {
+    const cls = {path: "docs/jobs", settings: {}, schema: {properties: {qa: {enum: ["passed", "failed"]}}}} as unknown as CardClass;
+    // A disabled one is grey, not orange: only enabled ones count.
+    const primaries = (qa: string): string[] => [...render(createElement(ReviewActions,
+      {card: {id: "JOB-001", data: {qa}} as unknown as Card, cls, sessions: [], root: "/r", stamp: "", onClose: () => {}}))
+      .matchAll(/class="btn btn-primary">(.*?)<\/button>/g)].map((match) => match[1] ?? "");
+    work.info = {base: "main", unfinished: null, secured: false, mainBranch: "main", onOwnBranch: true, conflicts: []};
+    // A failed QA pre-fills the note; a passed one leaves it empty.
+    expect(primaries("failed")).toEqual(["Send back"]);
+    expect(primaries("passed")).toHaveLength(1);
+    expect(primaries("passed")[0]).toContain("Merge");
     work.info = null;
   });
 });

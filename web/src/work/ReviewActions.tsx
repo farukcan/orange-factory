@@ -1,3 +1,4 @@
+import {useState} from "react";
 import type {Card, CardClass} from "../../../shared/cards";
 import {closeBlock, type CloseInfo, type Closing} from "../../../shared/closing";
 import type {SessionSummary} from "../../../shared/sessions";
@@ -42,6 +43,9 @@ export const ReviewActions = ({card, cls, sessions, root, stamp, onClose}: Props
   const conflicts = info?.conflicts ?? [];
   const qa = qaResult(cls, card);
   const note = [...(qa === "failed" ? [t.qaNote] : []), ...(info === null || conflicts.length === 0 ? [] : [t.conflictNote(info.base, conflicts)])].join("\n\n");
+  const [typed, setTyped] = useState<string | null>(null);
+  // One primary button on the page: with a note to send it is "send back", else the close action.
+  const noted = (typed ?? note).trim() !== "";
   const reasons = info === null ? [] : ACTIONS.map((action) => whyBlocked(action, info, isWorking(sessions), `of/${card.id}`, t));
   const done = (files: string[]): void => {
     if (files.length === 0) {
@@ -57,7 +61,7 @@ export const ReviewActions = ({card, cls, sessions, root, stamp, onClose}: Props
         </section>
       )}
       {qa !== null && <p className={qa === "failed" ? "conflict" : "panel-section"} role="status">{t.qaResult[qa]}</p>}
-      <SendBack card={card} cls={cls} sessions={sessions} root={root} firstNote={note} />
+      <SendBack card={card} cls={cls} sessions={sessions} root={root} firstNote={note} typed={typed} onType={setTyped} />
       <section className="panel-section">
         <p className="label">{t.closeWork}</p>
         <ErrorLine error={error} />
@@ -66,7 +70,7 @@ export const ReviewActions = ({card, cls, sessions, root, stamp, onClose}: Props
             {info.unfinished !== null && <p className="conflict">{t.closeUnfinished(info.unfinished)}</p>}
             <div className="row">
               {ACTIONS.map((action, i) => (
-                <CloseButton key={action} card={card} cls={cls} sessions={sessions} action={action} finish={info.unfinished === action} primary={action === (info.unfinished ?? "merge")} disabled={reasons[i] !== null} onDone={done}
+                <CloseButton key={action} card={card} cls={cls} sessions={sessions} action={action} finish={info.unfinished === action} primary={!noted && action === (info.unfinished ?? "merge")} disabled={reasons[i] !== null} onDone={done}
                   onToggle={(open) => { if (!open) { onClose(); } }} />
               ))}
             </div>

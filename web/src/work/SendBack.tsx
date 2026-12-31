@@ -16,8 +16,8 @@ import {agentMove, cardMove, isWorking, sendBackTarget, stageAgent} from "./card
  */
 
 type Target = {card: Card; cls: CardClass; sessions: SessionSummary[]; root: string};
-/** `firstNote`: what the box holds until the human types in it (the conflicts of a merge), else empty. */
-type Props = Target & {firstNote: string};
+/** `typed`: what the human wrote, null until then: the box holds `firstNote` (the conflicts of a merge), else empty. */
+type Props = Target & {firstNote: string; typed: string | null; onType: (note: string) => void};
 
 type SendProps = Target & {target: SessionSummary | null; note: string; onSent: (sent: StartedWork) => void};
 
@@ -60,10 +60,9 @@ const Send = ({card, cls, sessions, root, target, note, onSent}: SendProps) => {
   );
 };
 
-export const SendBack = ({firstNote, ...props}: Props) => {
+export const SendBack = ({firstNote, typed, onType, ...props}: Props) => {
   const {t} = useI18n();
   const {card, cls, sessions} = props;
-  const [typed, setTyped] = useState<string | null>(null);
   const note = typed ?? firstNote;
   const [targetId, setTargetId] = useState(sendBackTarget(cls, card, sessions)?.sessionId ?? "");
   const [sent, setSent] = useState<StartedWork | null>(null);
@@ -81,7 +80,7 @@ export const SendBack = ({firstNote, ...props}: Props) => {
   return (
     <section className="panel-section">
       <label className="label" htmlFor="review-note">{t.sendBackNote}</label>
-      <textarea id="review-note" rows={5} value={note} placeholder={t.sendBackPlaceholder} onChange={(event) => setTyped(event.target.value)} />
+      <textarea id="review-note" rows={5} value={note} placeholder={t.sendBackPlaceholder} onChange={(event) => onType(event.target.value)} />
       <label className="label" htmlFor="review-target">{t.sendBackTo}</label>
       <select id="review-target" value={target === null ? "" : targetId} onChange={(event) => setTargetId(event.target.value)}>
         {[...sessions].reverse().map((session) => (

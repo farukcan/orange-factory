@@ -13,7 +13,7 @@ export const InitBanner = () => {
     <section className="panel-section init-banner">
       <p className="label">{t.initTitle}</p>
       <p>{t.initBannerBody}</p>
-      <a className="btn btn-primary" href="#/init">{t.initTitle}</a>
+      <a className="btn" href="#/init">{t.initTitle}</a>
     </section>
   );
 };

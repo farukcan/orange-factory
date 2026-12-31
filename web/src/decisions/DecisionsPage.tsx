@@ -34,7 +34,7 @@ export const DecisionsPage = () => {
         {id: "meeting", label: t.tabMeeting}, {id: "agent", label: t.tabAgent},
       ]} />
       {tab === "pending" && (pending.length === 0 ? <Empty text={t.noPending} />
-        : pending.map((card) => <HumanDecisionForm key={card.path} card={card}><DecisionContext card={card} /></HumanDecisionForm>))}
+        : pending.map((card) => <HumanDecisionForm key={card.path} card={card} primary={false}><DecisionContext card={card} /></HumanDecisionForm>))}
       {tab === "decided" && <DecidedTable cards={decided} />}
       {tab === "meeting" && <MeetingDecisionTable cards={cardsWithRole(index, "meeting-decision").sort(byRecent)} />}
       {tab === "agent" && <AgentDecisionTable cards={cardsWithRole(index, "agent-decision").sort(byRecent)} />}

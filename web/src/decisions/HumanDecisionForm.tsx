@@ -12,12 +12,12 @@ import {useNotices} from "./NoticesContext";
 /**
  * A pending human decision answered in place: one of the agent's options (its recommendation
  * marked, nothing chosen for the human) or the human's own answer, with an optional note. Each option shows
- * its media; `children` go under the title (the card's context where the card itself is not on screen).
+ * its media. `primary`: it is the only form on its page; `children` go under the title (the card's context where the card itself is not on screen).
  */
 
 const OWN = -1;
 
-export const HumanDecisionForm = ({card, children}: {card: Card; children: ReactNode}) => {
+export const HumanDecisionForm = ({card, primary, children}: {card: Card; primary: boolean; children: ReactNode}) => {
   const {t} = useI18n();
   const {add} = useNotices();
   const options = optionsOf(card);
@@ -67,7 +67,7 @@ export const HumanDecisionForm = ({card, children}: {card: Card; children: React
       {choice === OWN && <textarea className="textarea" placeholder={t.ownAnswerPlaceholder} value={own} onChange={(event) => setOwn(event.target.value)} />}
       <input type="text" aria-label={t.decisionNote} placeholder={t.decisionNote} value={note} onChange={(event) => setNote(event.target.value)} />
       <div className="row">
-        <button type="button" className="btn btn-primary" disabled={busy || decision === ""} onClick={decide}>{t.decide}</button>
+        <button type="button" className={primary ? "btn btn-primary" : "btn"} disabled={busy || decision === ""} onClick={decide}>{t.decide}</button>
       </div>
       <ErrorLine error={error} />
     </section>

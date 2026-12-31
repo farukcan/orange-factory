@@ -59,7 +59,7 @@ const InitForm = ({options}: {options: InitOptions}) => {
       </div>
       <p className="muted">{t.initSessionHint}</p>
       {fields.view}
-      <button type="button" className="btn btn-primary" disabled={busy || name.trim() === "" || cardsDir.trim() === ""} onClick={run}>{t.initStart}</button>
+      <button type="button" className={result === null ? "btn btn-primary" : "btn"} disabled={busy || name.trim() === "" || cardsDir.trim() === ""} onClick={run}>{t.initStart}</button>
       <ErrorLine error={error} />
       {result !== null && (
         <>
