@@ -16,18 +16,31 @@ import {readFileView} from "./view.js";
 
 export type SaveOutcome = {saved: SaveFileResult} | {conflict: SaveConflict};
 
-/** `prepare` turns the sent text into the one to write, once the version is checked and before the file is touched. */
+/** The conflict a save from `baseVersion` meets right now, or null; fails if the file is no editable text. */
+const conflictOf = async (rel: string, baseVersion: string): Promise<SaveConflict | null> => {
+  const current = await readFileView(rel);
+  if (current.kind !== "text" || current.version === null) {
+    return fail(400, `${rel} is not an editable text file (${current.tooLarge ? "too large" : current.kind})`);
+  }
+  return current.version === baseVersion ? null : {reason: "changed_on_disk", currentVersion: current.version};
+};
+
+/**
+ * `prepare` turns the sent text into the one to write, once the version is checked and before the file is touched.
+ * It can take seconds (large images), so the version is checked again right before the write.
+ */
 const guardedSave = async (request: SaveFileRequest, prepare: (rel: string, text: string) => Promise<string>): Promise<SaveOutcome> => {
   const target = await resolveAllowed(request.path);
-  const current = await readFileView(target.rel);
-  if (current.kind !== "text" || current.version === null) {
-    return fail(400, `${target.rel} is not an editable text file (${current.tooLarge ? "too large" : current.kind})`);
+  const early = await conflictOf(target.rel, request.baseVersion);
+  if (early !== null) {
+    return {conflict: early};
   }
-  if (current.version !== request.baseVersion) {
-    return {conflict: {reason: "changed_on_disk", currentVersion: current.version}};
-  }
-  // shortcut: check and write are not atomic, two saves racing from one base can both land; add a per-path lock if agents save through this API.
   const text = await prepare(target.rel, request.text);
+  const late = await conflictOf(target.rel, request.baseVersion);
+  if (late !== null) {
+    return {conflict: late};
+  }
+  // shortcut: check and write are not atomic, a write landing during the backup (another save or an outside process) is overwritten; add a per-path lock if agents save through this API.
   const backupId = await backupFile(target.real, target.rel);
   await writeFile(target.real, text, "utf8");
   const info = await stat(target.real);

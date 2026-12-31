@@ -1,5 +1,5 @@
 import {createHash} from "node:crypto";
-import {mkdir, readdir, readFile, rm, symlink, writeFile} from "node:fs/promises";
+import {access, mkdir, readdir, readFile, rm, symlink, writeFile} from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import {afterAll, beforeAll, describe, expect, it} from "vitest";
@@ -117,6 +117,22 @@ describe("base64 images on save", () => {
     expect(await readdir(outside)).toEqual([]);
     expect(await readFile(linked, "utf8")).toBe("old\n");
     await rm(outside, {recursive: true});
+  });
+
+  it("refuses a save when the file changes on disk while the images are being written", {timeout: 30_000}, async () => {
+    const rel = await fresh("late", "old\n");
+    const saving = save(rel, `![a](${url("png", Buffer.concat([PNG, Buffer.alloc(9 * 1024 * 1024)]))})\n`);
+    // assets/ appears once the first version check has passed, before the image is in it.
+    const assets = `${path.dirname(rel)}/assets`;
+    const appeared = async (): Promise<boolean> => access(assets).then(() => true, () => false);
+    for (let tries = 0; tries < 20_000 && !await appeared(); tries += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 1));
+    }
+    await writeFile(rel, "from outside\n");
+    const response = await saving;
+    expect(response.status).toBe(409);
+    expect(await response.json()).toEqual({reason: "changed_on_disk", currentVersion: (await view(rel)).version});
+    expect(await readFile(rel, "utf8")).toBe("from outside\n");
   });
 
   it("converts a new card, but not a field write or a restore", async () => {
