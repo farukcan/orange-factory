@@ -95,6 +95,11 @@
 .queue { display: flex; flex-direction: column; gap: 1px; background: var(--line); border: 1px solid var(--line); }
 .queue-item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 6px 8px; background: var(--hatch), var(--alu); }
 .queue-text { background: var(--cell); padding: 2px 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 760px) {
+  .queue-item { grid-template-columns: auto minmax(0, 1fr); }
+  .queue-item > .btn { justify-self: end; }
+  .queue-text { grid-area: 2 / 1 / auto / -1; }
+}
 .composer { border-top: 1px solid var(--line); padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
 .message-field { display: flex; flex-direction: column; gap: 8px; }
 .dropping { outline: 2px solid var(--accent); outline-offset: -2px; }
