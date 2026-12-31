@@ -321,6 +321,7 @@ describe("visual editor empty paragraphs", () => {
     ["> - a\n>\n> GONE", "> - a"],
     ["> - a\n>\n> GONE\n\nz", "> - a\n\nz"],
     ["> - a\n>\n> <br />\n>\n> GONE\n\nz", "> - a\n\nz"],
+    ["T[^1]\n\n[^1]: n\n\n    - a\n\n    GONE\n\n    > q", "T[^1]\n\n[^1]: n\n\n    - a\n\n    > q"],
   ])("keep a list tight when other content follows: %j", async (core, same) => {
     const written = await without(core, "GONE");
     expect(written).not.toContain("<br />");
