@@ -1,6 +1,6 @@
 ---
 title: M13 · Unutulmayan iş, karttan daha kısa yol, medya görüntüleyici
-status: planned
+status: done
 created: 2026-12-24
 ---
 

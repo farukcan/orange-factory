@@ -1,5 +1,5 @@
 ---
-status: planned
+status: done
 created: 2026-12-24
 title: "M15 · Agent'ın modeli, uzayan editör, terminalden iş başlatma, mesaj ekleri"
 ---

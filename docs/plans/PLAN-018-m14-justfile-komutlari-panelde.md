@@ -1,6 +1,6 @@
 ---
 title: M14 · justfile komutları panelde
-status: planned
+status: done
 created: 2026-12-24
 ---
 

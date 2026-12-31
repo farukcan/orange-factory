@@ -1,6 +1,6 @@
 ---
 title: M16 · Panelin görsel düzeni, erişilebilirlik ve kısayollar
-status: planned
+status: done
 created: 2026-12-27
 ---
 
@@ -32,3 +32,5 @@ flowchart LR
 **Kapsam dışı:** yeni tema, font ya da animasyon; yeni UI kütüphanesi; ⌘K paleti ([[IDEA-018]]); şema etiketleri ([[IDEA-019]]).
 
 **Bitti tanımı:** işlerin kabul ölçütleri açık ve koyu temada, 1440 ve 390px'te denenmiş; typecheck, test, build ve `validate docs` temiz; `docs/spec.md` güncel.
+
+**Kapanış (2026-12-31, [[MD-049]]):** bağlı işlerin hepsi `done`.

@@ -1,6 +1,6 @@
 ---
 title: Mesaja görsel ve dosya ekleme
-status: planned
+status: done
 created: 2026-12-24
 plan: PLAN-019
 ---
@@ -10,3 +10,5 @@ plan: PLAN-019
 **Kapsam:** oturum mesajında ve Başlat dialog'larında görsel yapıştırma, dosya sürükleme ve seçme ([[STORY-015]], [[MD-033]]).
 
 **Kapsam dışı:** ekran görüntüsü alma, görsel üstüne çizim, klasör ekleme, karta ek.
+
+**Kapandı (2026-12-31):** [[STORY-015]] `done`, ölçütlerinin hepsi işaretli.

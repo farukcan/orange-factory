@@ -1,6 +1,6 @@
 ---
 title: M11 · Oturum-kart bağı, dark mode, proje değiştirici
-status: active
+status: done
 created: 2026-12-22
 start: 2026-12-22
 ---

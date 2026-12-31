@@ -11,6 +11,6 @@ Tema RemotionLab'ın industrial-mono'su, açık ve koyu (Sistem / Açık / Koyu)
 - Panel kodu pakette, projeye yalnız veri yazılır; kartlar projenin içindedir ve git'tedir.
 - Panelin bir kartta yaptığı statü değişikliği ve başaramadığı otomatik başlatma kartta iz bırakır (`- panel: …`).
 - Panel yerel: sır dosyaları (`.env*`, `*.key`, SSH anahtarları…), `.git` ve `node_modules` görünmez ve yazılmaz.
-- Agent'ların çalıştırdığı komut sürüme sabit (`npx -y orange-factory@<sürüm>`, [[HD-002]]).
+- Agent'ların çalıştırdığı komut sürüme sabit ([[HD-002]]): `node .orange-factory/cli.mjs`; pin yalnız o dosyada.
 
 **Karar verildi, uygulanmadı:** kod dosyaları 100 satırı geçmez, geçiyorsa dosyada nedeni yazılır ([[HD-010]]). Henüz projenin CLAUDE.md'sine girmedi; 17 dosya bu sınırı aşıyor.

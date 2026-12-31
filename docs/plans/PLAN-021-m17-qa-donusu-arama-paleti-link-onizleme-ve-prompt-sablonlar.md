@@ -1,6 +1,6 @@
 ---
 title: M17 · QA dönüşü, arama paleti, link önizleme ve prompt şablonları
-status: planned
+status: active
 created: 2026-12-27
 ---
 
@@ -30,3 +30,5 @@ flowchart LR
 **Kapsam dışı:** otomatik merge, kanal desteği ([[FEAT-015]], ayrı yürür), şema etiketi.
 
 **Bitti tanımı:** hikâyelerin ölçütleri denenmiş; typecheck, test, build ve `validate docs` temiz; `docs/spec.md` güncel.
+
+**Etkin plan (2026-12-31):** bitmemiş tek plan. Kalan işleri ([[JOB-165]], [[JOB-166]], [[JOB-167]], [[JOB-170]], [[JOB-171]], [[JOB-172]]) `blocked`: [[HD-026]] gereği [[JOB-179]] geçince açılır.

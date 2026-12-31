@@ -1,6 +1,6 @@
 ---
 title: M12 · Sidebar'dan oluşturma, şemaya özgü kart formu, görsel markdown editörü
-status: planned
+status: done
 created: 2026-12-23
 ---
 
@@ -27,3 +27,5 @@ Plan `planned`: aynı anda tek plan `active` olabilir, [[PLAN-015]] hâlâ `acti
 
 **Bitti tanımı:** üç hikâyenin kabul ölçütleri tarayıcıda denenmiş; typecheck, test, build ve `validate docs` temiz; `docs/spec.md` güncel.
 Spike geçmezse 006 ve 007 yine yayınlanır, 008 ayrılır.
+
+**Kapanış (2026-12-31, [[MD-049]]):** bağlı işlerin hepsi `done`. [[STORY-016]] plana bağlı değil; açık kalan hatası [[JOB-190]].
