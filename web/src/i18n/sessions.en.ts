@@ -131,6 +131,8 @@ export const sessionsEn: typeof sessionsTr = {
   windowNotReported: "this window was not reported",
   noReset: "no reset time",
   resetsAt: (at: string, left: string) => `resets ${at} (${left})`,
+  nowFiveHours: (elapsed: string) => `Now: ${elapsed} of 5h`,
+  nowSevenDays: (day: number) => `Now: day ${day} of 7`,
   checkedAt: (at: string) => `checked ${at}`,
   fiveHours: "5 hours",
   sevenDays: "7 days",

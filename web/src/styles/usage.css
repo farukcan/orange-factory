@@ -6,3 +6,7 @@
 .limit { display: flex; flex-direction: column; gap: 6px; }
 .limit-head { display: flex; justify-content: space-between; align-items: baseline; }
 .limit-head strong { font-size: 20px; font-weight: 300; }
+.limit-bar { position: relative; }
+/* The "now" mark: how much of the window has passed. The halo keeps it apart from any fill in both themes. */
+.limit-now { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--ink); box-shadow: 0 0 0 1px var(--cell); }
+.limit-now-text { position: relative; align-self: flex-start; white-space: nowrap; font-size: 12px; }

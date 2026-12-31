@@ -132,6 +132,8 @@ export const sessionsTr = {
   windowNotReported: "bu pencere raporlanmadı",
   noReset: "sıfırlanma zamanı yok",
   resetsAt: (at: string, left: string) => `sıfırlanma ${at} (${left})`,
+  nowFiveHours: (elapsed: string) => `Şimdi: ${elapsed} / 5sa`,
+  nowSevenDays: (day: number) => `Şimdi: ${day}. gün / 7`,
   checkedAt: (at: string) => `kontrol ${at}`,
   fiveHours: "5 saat",
   sevenDays: "7 gün",

@@ -71,3 +71,7 @@ export const timeLeft = (iso: string, nowMs: number, units: TimeUnits): string =
   const rest = seconds % SECONDS_PER_DAY;
   return days > 0 ? `${days}${units.day} ${Math.floor(rest / 3600)}${units.hour}` : duration(rest, units);
 };
+
+/** How far into a limit window `nowMs` is, in seconds: 0 to the window's length, from the time it resets. */
+export const windowElapsed = (resetsAt: string, nowMs: number, windowSeconds: number): number =>
+  Math.min(windowSeconds, Math.max(0, windowSeconds - (new Date(resetsAt).getTime() - nowMs) / 1000));
