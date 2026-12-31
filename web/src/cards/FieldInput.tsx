@@ -1,5 +1,7 @@
 import {useId} from "react";
 import type {Card, SchemaProperty} from "../../../shared/cards";
+import {keyLabel} from "../files/preview/keyLabel";
+import {instant} from "../format";
 import {useI18n} from "../i18n/context";
 import {valueText} from "./cells";
 import {isReadOnly, isRecord, numberError, parseList, parseNumber, typeOf} from "./field-value";
@@ -71,12 +73,15 @@ export const FieldInput = ({name, property, value, choices, note, error, errorRo
   const badNumber = numberError(property, value);
   const shownError = error ?? (badNumber === null ? null : t[badNumber]);
   const objects = isReadOnly(property, value) && Array.isArray(value) && value.some(isRecord) ? value : null;
+  const label = keyLabel(name);
+  // The box keeps the stored text: the readable time stands beside the name.
+  const when = typeof value === "string" ? instant(value, t.locale) : null;
   // A <label> may not hold a list, and there is no control to name.
   const Row = objects === null ? "label" : "div";
   return (
     <div className={objects === null ? "field" : "field field-wide"}>
       <Row className="field" title={property.description}>
-        <span id={`${errorId}-name`}><span className="label" lang="en">{name}</span>{note !== null && <span className="mono-id"> · {note}</span>}</span>
+        <span id={`${errorId}-name`}><span className="label" lang="en" title={label === name ? undefined : [name, property.description].filter(Boolean).join(" · ")}>{label}</span>{when !== null && <span className="mono-id"> · {when}</span>}{note !== null && <span className="mono-id"> · {note}</span>}</span>
         {objects !== null ? <ObjectList items={objects} labelledBy={`${errorId}-name`} hint={readOnlyHint} />
           : <Control property={property} value={value} choices={choices} readOnlyHint={readOnlyHint} onChange={onChange} onTyping={onTyping}
             invalid={shownError === null ? null : {"aria-invalid": true, "aria-describedby": errorId}} />}

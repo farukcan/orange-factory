@@ -1,3 +1,4 @@
+import {keyLabel} from "../files/preview/keyLabel";
 import {useI18n} from "../i18n/context";
 import {valueText} from "./cells";
 import {isRecord} from "./field-value";
@@ -14,10 +15,10 @@ const Entry = ({entry}: {entry: Record<string, unknown>}) => {
       {Object.entries(entry).filter(([key]) => key !== "title" || title === null).flatMap(([key, value]) => {
         const items = [value].flat() as unknown[];
         const known = Object.hasOwn(labels, key);
-        // An empty list still shows its key. A raw key is data: not upper-cased the UI language's way (tr: "medİa").
+        // An empty list still shows its key. A key is data: not upper-cased the UI language's way (tr: "medİa").
         return (items.length > 0 ? items : [""]).map((item, position) => (
           <div key={`${key}:${position}`}>
-            <span className="label" lang={known ? undefined : "en"}>{known ? labels[key] : key}</span> {isRecord(item) ? <Entry entry={item} /> : valueText(item, t.yes, t.no)}
+            <span className="label" lang={known ? undefined : "en"} title={known ? undefined : key}>{known ? labels[key] : keyLabel(key)}</span> {isRecord(item) ? <Entry entry={item} /> : valueText(item, t.yes, t.no)}
           </div>
         ));
       })}

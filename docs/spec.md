@@ -153,7 +153,10 @@ yenisini ekle, kartları taşı, eskisini sil.
 
 ### 3.4 View'lar ve kart detayı
 
-- **Tablo**: kolon = şema alanları, filtre, sıralama.
+- **Tablo**: kolon = şema alanları, filtre, sıralama. Tabloda ve formda alan adı okunur yazılır (`decided_at` →
+  "decided at", `web/src/files/preview/keyLabel.ts`), ham anahtar ipucunda kalır ([[MD-046]]). Saat dilimli zaman
+  değeri tabloda panelin tarih biçimiyle görünür (ham metin ipucunda), formda alan adının yanında yazılır; kutudaki ve
+  dosyadaki metin değişmez.
 - **Kanban**: `kanban.field` enum'u sütun; sütun içinde son değişen üstte. Sürükle-bırak sadece alanı yazar
   (YAML yorumları, alan sırası ve diğer alanların yazımı korunur); kendi sütununa bırakmak bir şey yazmaz. Klavyeyle:
   kart linki odaktayken Alt+←/→ komşu sütuna taşır, odak kartta kalır ve taşıma ekran okuyucuya duyurulur.

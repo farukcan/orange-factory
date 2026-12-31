@@ -6,6 +6,7 @@ import {isToApply, parseList, parseNumber, takesNumbers} from "../web/src/cards/
 import {FieldInput} from "../web/src/cards/FieldInput.js";
 import {OnBlur, type Invalid} from "../web/src/cards/OnBlur.js";
 import {dropOneLine, oneLine} from "../web/src/cards/one-line.js";
+import {dateTime} from "../web/src/format.js";
 import {I18nProvider} from "../web/src/i18n/context.js";
 
 // The router reads the address when it loads, so these must exist before the imports run.
@@ -95,7 +96,7 @@ describe("list field in the card form", () => {
     expect(html).toContain("<ol");
     expect(html).not.toContain("<label");
     expect(html.replace(/<[^>]*>/g, " ")).not.toMatch(/[{}[\]]|&quot;/);
-    ["<strong>A</strong>", "fast", "dear", "a.png", 'lang="en">name<', ">extra<", ">toString<", "B", ">size<", "2", ">pro<", ">con<", ">title<", "7"].forEach((part) => expect(html).toContain(part));
+    ["<strong>A</strong>", "fast", "dear", "a.png", 'title="toString">to string<', ">extra<", ">name<", "B", ">size<", "2", ">pro<", ">con<", ">title<", "7"].forEach((part) => expect(html).toContain(part));
   });
 
   it.each([[["developer", "qa"], "developer, qa"], [undefined, ""]])("stays a comma box for plain texts: %j", (value, shown) => {
@@ -167,5 +168,14 @@ describe("the error's line", () => {
     expect(field(null, true)).toContain("\u00a0</p>");
     expect(field(null, true)).not.toContain("aria-invalid");
     expect(field(null, false)).not.toContain("<p");
+  });
+});
+
+describe("a time in the card form (JOB-172)", () => {
+  it("keeps the stored text in the box and shows the readable time beside the name", () => {
+    const stored = "2026-12-26T20:24:09.545+03:00";
+    const html = render({type: "string", format: "date-time"}, stored);
+    expect(html).toContain(`>${stored}</textarea>`);
+    expect(html).toContain(`<span class="mono-id"> · ${dateTime(stored, "en-GB")}</span>`);
   });
 });

@@ -10,6 +10,12 @@ export const bytes = (value: number): string => {
 export const dateTime = (iso: string, locale: string): string =>
   new Date(iso).toLocaleString(locale, {day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit"});
 
+const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
+
+/** A card value that is a timestamp with its zone, in the panel's date format; null for any other text. */
+export const instant = (text: string, locale: string): string | null =>
+  INSTANT.test(text) && !Number.isNaN(Date.parse(text)) ? dateTime(text, locale) : null;
+
 export const time = (iso: string, locale: string): string =>
   new Date(iso).toLocaleTimeString(locale, {hour: "2-digit", minute: "2-digit", second: "2-digit"});
 
