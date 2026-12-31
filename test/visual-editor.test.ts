@@ -349,6 +349,20 @@ describe("visual editor empty paragraphs", () => {
     expect(await without("T[^1]\n\n[^1]: n\n\n    - a\n\n    GONE\n\n    > q", "GONE")).toBe("T[^1]\n\n[^1]: n\n\n    - a\n\n    > q");
   });
 
+  it.each([["- a", "- b"], ["1. a", "2. b"]])("leave a loose list of a footnote loose: %s, %s", async (first, second) => {
+    const core = `T[^1]\n\n[^1]: n\n\n    ${first}\n\n    ${second}\n\n    GONE\n\n    p`;
+    expect(await without(core, "GONE")).toBe(core.replace("    GONE\n\n", ""));
+  });
+
+  it("leave a tight list of a footnote tight", async () => {
+    expect(await without("T[^1]\n\n[^1]: n\n\n    - a\n    - b\n\n    GONE", "GONE")).toBe("T[^1]\n\n[^1]: n\n\n    - a\n    - b");
+  });
+
+  it.each(["- a\n\n      c\n    - b", "- a\n      - x\n\n      - y\n    - b"])("add no blank line between the items of a footnote list: %j", async (list) => {
+    const core = `T[^1]\n\n[^1]: n\n\n    ${list}\n\n    GONE`;
+    expect(await without(core, "GONE")).toBe(core.replace("\n\n    GONE", ""));
+  });
+
   it("keep the lists of a quote apart", async () => {
     expect(await without("> - a\n>\n> GONE\n>\n> - b", "GONE")).toContain("<br />");
   });
