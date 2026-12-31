@@ -1,7 +1,7 @@
 import type {AccountUsage, LimitWindow} from "../../../shared/sessions";
 import {usePolled} from "../api";
 import {Chip, Empty, ErrorLine, Fill, Loading, PageHead} from "../components/ui";
-import {dateTime, limitColor, time, timeLeft} from "../format";
+import {dateTime, limitColor, percent, time, timeLeft} from "../format";
 import {useI18n} from "../i18n/context";
 
 /**
@@ -18,7 +18,7 @@ const Meter = ({label, limit, checkedAt}: {label: string; limit: LimitWindow | n
   <div className="limit">
     <div className="limit-head">
       <span className="muted">{label}</span>
-      <strong>{limit === null ? "—" : `%${Math.round(limit.percent)}`}</strong>
+      <strong>{limit === null ? "—" : percent(limit.percent, 0, t.locale)}</strong>
     </div>
     <div className="bar" aria-hidden="true">
       {limit !== null && <span style={{width: `${Math.min(100, limit.percent)}%`, background: limitColor(limit.percent)}} />}

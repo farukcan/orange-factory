@@ -1,7 +1,7 @@
 import type {ReactNode} from "react";
 import type {AccountUsage, SessionStatus} from "../../../shared/sessions";
 import {usePolled} from "../api";
-import {limitLevel, tokens, type LimitLevel} from "../format";
+import {limitLevel, percent, tokens, type LimitLevel} from "../format";
 import {useI18n} from "../i18n/context";
 import type {Dict} from "../i18n/tr";
 import {BackgroundList} from "./BackgroundList";
@@ -37,10 +37,10 @@ const shortDir = (dir: string): string => {
 // The fill of a limit's percentage block: green and yellow carry --on-bright, orange --on-accent.
 const LEVEL_CLASS: Record<LimitLevel, string> = {ok: "sl-pct sl-pct-ok", warn: "sl-pct sl-pct-warn", high: "sl-pct sl-pct-high"};
 
-const limitCell = (key: string, label: string, percent: number, reset: string | null): ReactNode => (
+const limitCell = (key: string, label: string, used: number, reset: string | null, locale: string): ReactNode => (
   <span key={key} className="sl-cell">
     <span className="sl-glyph">{label}</span>
-    <span className={LEVEL_CLASS[limitLevel(percent)]}>%{Math.round(percent)}</span>
+    <span className={LEVEL_CLASS[limitLevel(used)]}>{percent(used, 0, locale)}</span>
     {reset !== null && <span className="sl-glyph">↺{reset}</span>}
   </span>
 );
@@ -54,8 +54,8 @@ const limitCells = (usage: AccountUsage | undefined, t: Dict): ReactNode[] => {
   }
   const {fiveHour, sevenDay} = usage;
   return [
-    fiveHour !== null && limitCell("5h", "5h", fiveHour.percent, fiveHour.resetsAt === null ? null : minutesUntil(fiveHour.resetsAt)),
-    sevenDay !== null && limitCell("7d", "7d", sevenDay.percent, sevenDay.resetsAt === null ? null : hoursUntil(sevenDay.resetsAt)),
+    fiveHour !== null && limitCell("5h", "5h", fiveHour.percent, fiveHour.resetsAt === null ? null : minutesUntil(fiveHour.resetsAt), t.locale),
+    sevenDay !== null && limitCell("7d", "7d", sevenDay.percent, sevenDay.resetsAt === null ? null : hoursUntil(sevenDay.resetsAt), t.locale),
   ];
 };
 

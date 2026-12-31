@@ -24,6 +24,10 @@ export const usd = (value: number | null): string => (value === null ? "—" : `
 export const tokens = (value: number): string =>
   value >= 1e6 ? `${(value / 1e6).toFixed(1)}M` : value >= 1e3 ? `${Math.round(value / 1e3)}K` : String(value);
 
+/** A 0-100 share as the language writes it: "%5" in tr-TR, "5%" in en-GB. */
+export const percent = (value: number, digits: number, locale: string): string =>
+  (value / 100).toLocaleString(locale, {style: "percent", minimumFractionDigits: digits, maximumFractionDigits: digits});
+
 export const shortId = (id: string): string => id.slice(0, 8);
 
 // Mirrors DEFAULT_CONFIG_DIR in server/claude/config.ts, a node module the web build cannot import.

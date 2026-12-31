@@ -1,7 +1,7 @@
 import type {CardClass} from "../../../shared/cards";
 import {flowOf, type Flow} from "../../../shared/flow";
 import {useCards} from "../cards/CardsContext";
-import {Empty, ErrorLine, Loading, PageHead, Tabs} from "../components/ui";
+import {Empty, ErrorLine, Help, Loading, PageHead, Tabs} from "../components/ui";
 import {useI18n} from "../i18n/context";
 import {flowHref, navigate} from "../router";
 import {FlowEditor} from "./FlowEditor";
@@ -26,8 +26,7 @@ export const FlowPage = ({classPath}: {classPath: string | null}) => {
   const active = flows.find((item) => item.cls.path === (classPath ?? flows[0]?.cls.path));
   return (
     <>
-      <PageHead label={null} title={t.navFlow} actions={null} />
-      <p className="muted">{t.flowIntro}</p>
+      <PageHead label={null} title={t.navFlow} actions={<Help label={t.flowHelp} text={t.flowIntro} />} />
       {flows.length === 0 ? <Empty text={t.flowNone} /> : (
         <>
           <Tabs tabs={flows.map(({cls}) => ({id: cls.path, label: cls.settings?.title ?? cls.path}))} active={active?.cls.path ?? ""}

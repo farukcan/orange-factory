@@ -32,7 +32,7 @@ const byModel = (sessions: SessionSummary[]): ModelUsage[] => {
 const costOf = (sessions: SessionSummary[]): number => sessions.reduce((sum, session) => sum + (session.costUSD ?? 0), 0);
 
 /** All-time and this month's spend; a session counts in the month of its last activity. */
-export const spendTotals = (sessions: SessionSummary[]): {total: number; thisMonth: number} => {
+const spendTotals = (sessions: SessionSummary[]): {total: number; thisMonth: number} => {
   const month = new Date().toISOString().slice(0, 7);
   return {total: costOf(sessions), thisMonth: costOf(sessions.filter((session) => session.lastActivityAt.startsWith(month)))};
 };

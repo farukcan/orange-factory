@@ -1,4 +1,4 @@
-import type {ReactNode} from "react";
+import {useId, type ReactNode} from "react";
 import {useI18n} from "../i18n/context";
 
 /** The small building blocks of the industrial-mono look. */
@@ -21,6 +21,17 @@ export const Count = ({className, value, label}: {className: string; value: numb
     <span className="sr-only">{label}</span>
   </span>
 );
+
+/** An explanation behind a "?": a native popover, so Enter/Space open and close it and Esc closes it. */
+export const Help = ({label, text}: {label: string; text: string}) => {
+  const id = useId();
+  return (
+    <>
+      <button type="button" className="btn help-button" popoverTarget={id} aria-label={label} title={label}>?</button>
+      <p id={id} popover="auto" className="help-text">{text}</p>
+    </>
+  );
+};
 
 export const Empty = ({text}: {text: string}) => (
   <div className="empty"><span>{text}</span></div>

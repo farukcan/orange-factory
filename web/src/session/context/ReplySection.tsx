@@ -1,5 +1,5 @@
 import type {ApiUsage, ContextUsage} from "../../../../shared/context";
-import {tokens} from "../../format";
+import {percent, tokens} from "../../format";
 import {useI18n} from "../../i18n/context";
 
 /**
@@ -9,9 +9,9 @@ import {useI18n} from "../../i18n/context";
 
 const TOKENS_PER_MILLION = 1_000_000;
 
-const cacheHit = (api: ApiUsage): string => {
+const cacheHit = (api: ApiUsage, locale: string): string => {
   const input = api.input_tokens + api.cache_creation_input_tokens + api.cache_read_input_tokens;
-  return input === 0 ? "—" : `%${((api.cache_read_input_tokens / input) * 100).toFixed(1)}`;
+  return input === 0 ? "—" : percent((api.cache_read_input_tokens / input) * 100, 1, locale);
 };
 
 const Cell = ({label, value}: {label: string; value: string}) => (
@@ -33,12 +33,12 @@ export const ReplySection = ({usage}: {usage: ContextUsage}) => {
           <Cell label={t.ctxReply.cacheWrite} value={tokens(api.cache_creation_input_tokens)} />
           <Cell label={t.ctxReply.input} value={tokens(api.input_tokens)} />
           <Cell label={t.ctxReply.output} value={tokens(api.output_tokens)} />
-          <Cell label={t.ctxReply.cacheHit} value={cacheHit(api)} />
+          <Cell label={t.ctxReply.cacheHit} value={cacheHit(api, t.locale)} />
         </div>
       )}
       {quota !== undefined && (
-        <p className="muted">{t.ctxColdResume(((usage.totalTokens / TOKENS_PER_MILLION) * quota.percentPerMillionTokens).toFixed(1),
-          quota.percentPerMillionTokens, quota.minPercent)}</p>
+        <p className="muted">{t.ctxColdResume(((usage.totalTokens / TOKENS_PER_MILLION) * quota.percentPerMillionTokens).toLocaleString(t.locale, {minimumFractionDigits: 1, maximumFractionDigits: 1}),
+          quota.percentPerMillionTokens.toLocaleString(t.locale), quota.minPercent.toLocaleString(t.locale))}</p>
       )}
     </>
   );

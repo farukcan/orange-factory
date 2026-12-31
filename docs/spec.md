@@ -657,7 +657,7 @@ ilk Tab'da "İçeriğe geç" düğmesi (hash route yüzünden link değil). Canl
 daire çalışıyor, üçgen izin bekliyor; `prefers-reduced-motion`'da yanıp sönmez. Menü sayaçları ekran okuyucuya cümle olarak
 okunur. Turuncu üstündeki yazı iki temada koyu (`--on-accent`), kırmızı üstü `--on-red`.
 Genel bakış (açılış sayfası): son değişen kartlar, geçersiz kartlar ve hatalı sınıflar (M1); aktif oturumlar,
-izin bekleyenler (yerinde onay / ret), harcama özeti, hesap limitleri (M2); bekleyen insan kararları (M3).
+izin bekleyenler (yerinde onay / ret), hesap limitleri (M2); bekleyen insan kararları (M3).
 
 **Git sayfası** (M2, RemotionLab'dan tam port): değişiklikler + diff (Monaco'nun editördeki renkleriyle; her hunk
 tarafı tek metin olarak renklenir), stage / commit, push, branch değiştir /

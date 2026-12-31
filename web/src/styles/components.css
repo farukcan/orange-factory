@@ -10,6 +10,8 @@
 .btn-primary { background: var(--accent); color: var(--on-accent); font-weight: 500; }
 .btn-primary:hover { background: #ff6a33; }
 .btn-primary:disabled { background: var(--alu); color: var(--muted); opacity: 1; } /* faded orange reads as brown or unreadable */
+.help-button { width: 32px; height: 32px; justify-content: center; padding: 0; }
+.help-text { margin: auto; width: min(480px, calc(100vw - 32px)); padding: 16px; color: var(--ink); background: var(--cell); border: 1px solid var(--line); }
 .btn-ink { background: var(--fill); color: var(--on-fill); }
 .btn-ink:hover { background: var(--fill-hover); }
 .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
@@ -72,11 +74,10 @@ main.main:focus { outline: none; }
 /* A label that wraps its input, with a note beside it: lined up with the cells that are labels themselves. */
 .cell > label.label { display: block; }
 .cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-/* Stat cells: their big numbers need the width (.cols-3 and .cols-4 hold nothing else). */
+/* Stat cells: their big numbers need the width (.cols-4 holds nothing else). */
 @media (max-width: 1100px) { .cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 760px) { .cols-2, .cols-3, .cols-4 { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) { .cols-2, .cols-4 { grid-template-columns: minmax(0, 1fr); } }
 .filler { background: var(--hatch), var(--alu); box-shadow: none; }
 
 /* Section heading: uppercase title, rule to the edge. */

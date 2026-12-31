@@ -42,7 +42,7 @@ export const contextEn: typeof contextTr = {
   ctxOff: "off",
   ctxNoReply: "No finished reply yet.",
   ctxReply: {cacheRead: "Cache read", cacheWrite: "Cache write", input: "New input", output: "Output", cacheHit: "Cache hit"},
-  ctxColdResume: (percent: string, perMillion: number, min: number) =>
+  ctxColdResume: (percent: string, perMillion: string, min: string) =>
     `Resuming once the cache has expired re-sends this context: ≈ ${percent}% of the 5-hour limit (1M tokens = ${perMillion}%; Claude Code does not mention anything under ${min}%).`,
   ctxFirst: (count: number) => `first ${count}`,
   ctxAll: (count: number) => `all (${count})`,

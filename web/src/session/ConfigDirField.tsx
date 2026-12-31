@@ -2,6 +2,7 @@ import {useState} from "react";
 import type {AccountUsage, LimitWindow} from "../../../shared/sessions";
 import {usePolled} from "../api";
 import {ErrorLine} from "../components/ui";
+import {percent} from "../format";
 import {useI18n} from "../i18n/context";
 import type {Dict} from "../i18n/tr";
 
@@ -37,11 +38,11 @@ export const AccountLimit = ({configDir}: {configDir: string | null}) => {
   const {t} = useI18n();
   const usage = usePolled<AccountUsage[]>("/api/claude-configs/usage", 0);
   const account = usage.data?.find((candidate) => candidate.configDir === configDir);
-  const percent = (limit: LimitWindow | null): string => (limit === null ? "—" : `%${Math.round(limit.percent)}`);
+  const share = (limit: LimitWindow | null): string => (limit === null ? "—" : percent(limit.percent, 0, t.locale));
   return (
     <p className="muted">
       {usage.error !== null || account?.status === "error" ? t.limitsUnreadable : account === undefined ? t.readingLimits
-        : account.status === "no_plan" ? t.noPlan : `${t.fiveHours} ${percent(account.fiveHour)} · ${t.sevenDays} ${percent(account.sevenDay)}`}
+        : account.status === "no_plan" ? t.noPlan : `${t.fiveHours} ${share(account.fiveHour)} · ${t.sevenDays} ${share(account.sevenDay)}`}
     </p>
   );
 };

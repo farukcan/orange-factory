@@ -1,5 +1,6 @@
 import {useRef, useState} from "react";
 import {ModalFrame} from "../components/ModalFrame";
+import {percent} from "../format";
 import {useI18n} from "../i18n/context";
 import {useZoom} from "./useZoom";
 import "../styles/lightbox.css";
@@ -53,7 +54,7 @@ export const ImageViewer = ({pictures, start, onClose}: Props) => {
             </span>
           )}
           <span className="mode-toggle">
-            <span className="lb-readout">{view !== null && `${Math.round(view.scale * 100)}%`}</span>
+            <span className="lb-readout">{view !== null && percent(view.scale * 100, 0, t.locale)}</span>
             <button type="button" className="btn" onClick={zoom.zoomOut} aria-label={t.zoomOut} title={t.zoomOut}>−</button>
             <button type="button" className="btn" onClick={zoom.zoomIn} aria-label={t.zoomIn} title={t.zoomIn}>+</button>
             <button type="button" className="btn" onClick={zoom.fit} aria-pressed={view === null}>{t.zoomFit}</button>

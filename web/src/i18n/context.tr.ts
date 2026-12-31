@@ -40,7 +40,7 @@ export const contextTr = {
   ctxOff: "kapalı",
   ctxNoReply: "Henüz tamamlanmış bir yanıt yok.",
   ctxReply: {cacheRead: "Cache okuma", cacheWrite: "Cache yazma", input: "Yeni girdi", output: "Çıktı", cacheHit: "Cache isabeti"},
-  ctxColdResume: (percent: string, perMillion: number, min: number) =>
+  ctxColdResume: (percent: string, perMillion: string, min: string) =>
     `Cache süresi dolduktan sonra devam etmek bu context'i yeniden gönderir: 5 saatlik limitin ≈ %${percent}'i (1M token = %${perMillion}; Claude Code %${min} altını söylemeye değer bulmaz).`,
   ctxFirst: (count: number) => `ilk ${count}`,
   ctxAll: (count: number) => `tümü (${count})`,

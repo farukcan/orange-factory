@@ -1,6 +1,6 @@
 import type {ContextUsage} from "../../../../shared/context";
 import {StackedBar} from "../../components/ui";
-import {dateTime, tokens} from "../../format";
+import {dateTime, percent, tokens} from "../../format";
 import {useI18n} from "../../i18n/context";
 import type {Dict} from "../../i18n/tr";
 import {categoryColor, windowParts} from "./context-categories";
@@ -15,14 +15,14 @@ const compactNote = (usage: ContextUsage, t: Dict): string =>
   !usage.isAutoCompactEnabled || usage.autoCompactThreshold === undefined ? t.ctxCompactOff
     : t.ctxCompactAt(tokens(usage.autoCompactThreshold), tokens(Math.max(0, usage.autoCompactThreshold - usage.totalTokens)));
 
-const windowShare = (value: number, window: number): string => `%${((value / window) * 100).toFixed(1)}`;
+const windowShare = (value: number, window: number, locale: string): string => percent((value / window) * 100, 1, locale);
 
 export const WindowSection = ({usage}: {usage: ContextUsage}) => {
   const {t} = useI18n();
   return (
   <>
     <div className="ctx-hero">
-      <strong className="ctx-pct">%{Math.round(usage.percentage)}</strong>
+      <strong className="ctx-pct">{percent(usage.percentage, 0, t.locale)}</strong>
       <span>{tokens(usage.totalTokens)} / {tokens(usage.maxTokens)} token</span>
       <span className="muted">{compactNote(usage, t)}</span>
       {usage.rawMaxTokens !== usage.maxTokens && <span className="muted">{t.ctxModelWindow(tokens(usage.rawMaxTokens))}</span>}
@@ -38,7 +38,7 @@ export const WindowSection = ({usage}: {usage: ContextUsage}) => {
               <td><span className="swatch" style={{background: categoryColor(category)}} />{category.name}</td>
               <td className="muted">{t.ctxKind[category.kind]}</td>
               <td className="num">{tokens(category.tokens)}</td>
-              <td className="num">{category.kind === "deferred" ? "—" : windowShare(category.tokens, usage.maxTokens)}</td>
+              <td className="num">{category.kind === "deferred" ? "—" : windowShare(category.tokens, usage.maxTokens, t.locale)}</td>
             </tr>
           ))}
         </tbody>
