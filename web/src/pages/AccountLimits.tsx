@@ -1,6 +1,6 @@
 import type {AccountUsage, LimitWindow} from "../../../shared/sessions";
 import {usePolled} from "../api";
-import {Chip, Empty, ErrorLine, Fill, Loading, PageHead} from "../components/ui";
+import {Chip, Empty, ErrorLine, Fill, Help, Loading, PageHead} from "../components/ui";
 import {dateTime, duration, limitColor, percent, time, timeLeft, windowElapsed} from "../format";
 import {useI18n} from "../i18n/context";
 
@@ -97,8 +97,7 @@ export const AccountsPage = () => {
   const {t} = useI18n();
   return (
     <>
-      <PageHead label={null} title={t.navAccounts} actions={null} />
-      <p className="muted">{t.accountsNote}</p>
+      <PageHead label={null} title={t.navAccounts} actions={<Help label={t.accountsHelp} text={t.accountsNote} />} />
       <AccountLimits />
     </>
   );

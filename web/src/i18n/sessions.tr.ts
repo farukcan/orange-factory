@@ -128,6 +128,7 @@ export const sessionsTr = {
   costedSessions: (count: number) => `${count} maliyetli oturum`,
   byModel: "Modele göre",
   bySession: "Oturuma göre",
+  costHelp: "Maliyet hakkında",
   costSource: "Maliyet transcript'teki cost-state satırlarından gelir (API liste fiyatı); çalışan bir panel oturumunun maliyeti oturum bitince görünür.",
   windowNotReported: "bu pencere raporlanmadı",
   noReset: "sıfırlanma zamanı yok",
@@ -139,5 +140,6 @@ export const sessionsTr = {
   sevenDays: "7 gün",
   noPlan: "Abonelik limiti yok: hesapta oturum açılmamış ya da API key ile çalışıyor.",
   noAccountFound: "Claude hesabı bulunamadı",
+  accountsHelp: "Hesaplar hakkında",
   accountsNote: "~/.claude ve .claude.json içeren her ~/.claude-* klasörü bir hesaptır; limitler dakikada en çok bir kez sorulur.",
 };

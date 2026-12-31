@@ -127,6 +127,7 @@ export const sessionsEn: typeof sessionsTr = {
   costedSessions: (count: number) => `${count} costed sessions`,
   byModel: "By model",
   bySession: "By session",
+  costHelp: "About cost",
   costSource: "Cost comes from the cost-state lines in each transcript (API list price); a running panel session's cost shows once it ends.",
   windowNotReported: "this window was not reported",
   noReset: "no reset time",
@@ -138,5 +139,6 @@ export const sessionsEn: typeof sessionsTr = {
   sevenDays: "7 days",
   noPlan: "No subscription limits: the account is not logged in, or it runs on an API key.",
   noAccountFound: "No Claude account found",
+  accountsHelp: "About accounts",
   accountsNote: "~/.claude and every ~/.claude-* folder holding a .claude.json is an account; limits are asked at most once a minute.",
 };

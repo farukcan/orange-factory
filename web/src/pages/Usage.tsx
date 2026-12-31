@@ -1,6 +1,6 @@
 import type {ModelUsage, SessionSummary} from "../../../shared/sessions";
 import {SessionName} from "../components/SessionName";
-import {Empty, Loading, PageHead, SectionTitle, Stat, StackedBar} from "../components/ui";
+import {Empty, Help, Loading, PageHead, SectionTitle, Stat, StackedBar} from "../components/ui";
 import {dateTime, tokens, usd} from "../format";
 import {useI18n} from "../i18n/context";
 import {navigate, sessionHref} from "../router";
@@ -49,7 +49,7 @@ export const Usage = () => {
   const costed = sessions.filter((session) => session.costUSD !== null).length;
   return (
     <>
-      <PageHead label={null} title={t.navUsage} actions={null} />
+      <PageHead label={null} title={t.navUsage} actions={<Help label={t.costHelp} text={t.costSource} />} />
       <div className="grid cols-4">
         <Stat label={t.total} value={usd(total)} note={t.totalNote} />
         <Stat label={t.thisMonth} value={usd(thisMonth)} note={t.thisMonthNote} />
@@ -92,7 +92,6 @@ export const Usage = () => {
           </table>
         </div>
       )}
-      <p className="muted">{t.costSource}</p>
     </>
   );
 };
