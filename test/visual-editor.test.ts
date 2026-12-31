@@ -300,6 +300,26 @@ describe("visual editor empty paragraphs", () => {
     expect(read.textContent).toBe((await opened(core.replace("GONE", ""))).editor.action((ctx) => ctx.get(editorStateCtx).doc.textContent));
   });
 
+  it.each(["- a\n\nGONE\n\np", "- a\n\nGONE", "> p\n>\n> GONE", "> p\n>\n> GONE\n\nq", "> - a\n>\n> GONE", "- > p\n  >\n  > GONE"])(
+    "are not written as <br /> after a list or at the end of a quote: %j", async (core) => {
+      const written = await without(core, "GONE");
+      expect(written).not.toContain("<br />");
+      const read = (await opened(written)).editor.action((ctx) => meaning(ctx.get(editorStateCtx).doc));
+      // Without the empty paragraph, which the file no longer has.
+      expect(read).toBe((await opened(core.replace("GONE", ""))).editor.action((ctx) => meaning(ctx.get(editorStateCtx).doc)));
+    });
+
+  // Known failure (JOB-193 QA): the blank lines left in the quote make the list loose. Make it `it` once fixed.
+  it.fails("keep a list of a quote tight when other content follows", async () => {
+    const written = await without("> - a\n>\n> GONE\n>\n> p", "GONE");
+    const read = (await opened(written)).editor.action((ctx) => meaning(ctx.get(editorStateCtx).doc));
+    expect(read).toBe((await opened("> - a\n>\n> p")).editor.action((ctx) => meaning(ctx.get(editorStateCtx).doc)));
+  });
+
+  it("keep the lists of a quote apart", async () => {
+    expect(await without("> - a\n>\n> GONE\n>\n> - b", "GONE")).toContain("<br />");
+  });
+
   it("keep the lists of a footnote apart", async () => {
     const written = await without("T[^1]\n\n[^1]: n\n\n    - a\n\n    GONE\n\n    - b", "GONE");
     expect(written).toContain("<br />");
@@ -313,6 +333,10 @@ describe("visual editor empty paragraphs", () => {
     const written = await without(`${first}\n\nGONE\n\n${second}`, "GONE");
     const lists = (await opened(written)).editor.action((ctx) => ctx.get(editorStateCtx).doc.children.filter(({type}) => type.name.endsWith("_list")));
     expect(lists).toHaveLength(2);
+  });
+
+  it("keep an indented HTML block out of the list before it", async () => {
+    expect(await without("- a\n\nGONE\n\n  <!-- c -->", "GONE")).toContain("<br />");
   });
 
   it("keep the placeholder in a task, which would read back as text without it", async () => {
