@@ -2,7 +2,7 @@ import {createHash} from "node:crypto";
 import {mkdir, readFile, writeFile} from "node:fs/promises";
 import path from "node:path";
 import type {InstallReport} from "../../shared/catalog.js";
-import {CLI, ROOT, TEMPLATES_DIR} from "../config.js";
+import {CLI, ROOT, TEMPLATES_DIR, VERSION} from "../config.js";
 import {USER_PREFIX} from "../files/paths.js";
 import {statOrNull, textOrNull} from "../fs-utils.js";
 import {fail} from "../http.js";
@@ -28,17 +28,17 @@ export const requireProjectFolder = (folder: string): void => {
 };
 
 export const CARD_NEW_RULE = `Bash(${CLI} card new:*)`;
-// The rule as earlier versions wrote it; the github: one from before npm stays (M5 decision).
+// The rule as versions that pinned in the command wrote it; the github: one from before npm stays (M5 decision).
 const OLD_CARD_NEW_RULE = /^Bash\(npx -y orange-factory@\S+ card new:\*\)$/;
 
-/** `settings` allowing this version's card command instead of an earlier version's. */
+/** `settings` allowing the card command instead of an earlier version's pinned one. */
 export const withCardNewRule = (settings: Settings): Settings => {
   const allow = (settings.permissions?.allow ?? []).filter((rule) => rule === CARD_NEW_RULE || !OLD_CARD_NEW_RULE.test(rule));
   return withAllowRule({...settings, permissions: {...settings.permissions, allow}}, CARD_NEW_RULE);
 };
 
 export const renderTemplate = async (template: string, dir: string): Promise<string> =>
-  (await readFile(path.join(TEMPLATES_DIR, template), "utf8")).replaceAll("{{dir}}", dir).replaceAll("{{cli}}", CLI);
+  (await readFile(path.join(TEMPLATES_DIR, template), "utf8")).replaceAll("{{dir}}", dir).replaceAll("{{cli}}", CLI).replaceAll("{{version}}", VERSION);
 
 export const sha256 = (text: string): string => createHash("sha256").update(text).digest("hex");
 

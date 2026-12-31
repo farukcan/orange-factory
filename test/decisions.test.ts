@@ -38,7 +38,7 @@ afterAll(async () => {
 describe("decisions install", () => {
   it("copies the four classes and two skills once, naming the chosen folder, and they load clean", async () => {
     const first = await installDecisions("kararlar", "tr");
-    expect(first.created).toHaveLength(7);
+    expect(first.created).toHaveLength(8);
     expect(JSON.parse(await readFile(path.join(dir, ".claude/settings.json"), "utf8")))
       .toEqual({permissions: {allow: [CARD_NEW_RULE]}});
     expect(first.tracked).toEqual([]);

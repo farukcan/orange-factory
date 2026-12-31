@@ -3,11 +3,12 @@ import path from "node:path";
 import {HTTPException} from "hono/http-exception";
 import type {TemplateUpdate, TemplateUpdateRequest} from "../../shared/catalog.js";
 import {loadClass, newAjv} from "../cards/classes.js";
-import {ROOT, TEMPLATES_DIR} from "../config.js";
+import {CLI, ROOT, TEMPLATES_DIR} from "../config.js";
 import {backupFile} from "../files/history.js";
 import {resolveAllowed, resolveNew} from "../files/paths.js";
 import {statOrNull, textOrNull} from "../fs-utils.js";
 import {fail} from "../http.js";
+import {ensureCliScript} from "./cli-script.js";
 import {readConfig, writeConfig, type InstalledFile} from "./config.js";
 import {renderTemplate, sha256} from "./install.js";
 import {managedUpdates} from "./managed.js";
@@ -16,7 +17,7 @@ import {managedUpdates} from "./managed.js";
  * Template updates (docs/spec.md §6): a tracked file whose template, rendered as it was installed, no longer
  * matches the recorded sha256. Applying backs the local file up and writes the new version; skipping keeps the
  * local file. Both record the new template's hash. A local file changed since the list was read is refused (409).
- * The CLAUDE.md block and the allow rule come from managed.ts: applied like the others, never skipped.
+ * The CLI script, the CLAUDE.md block and the allow rule come from managed.ts: applied like the others, never skipped.
  * Past 100 lines on purpose: list, apply and skip share one notion of a pending update.
  */
 
@@ -40,7 +41,8 @@ const updateOf = async (file: string, entry: InstalledFile): Promise<TemplateUpd
 
 export const listTemplateUpdates = async (): Promise<TemplateUpdate[]> => {
   const updates = await Promise.all(Object.entries((await readConfig()).installed).map(([file, entry]) => updateOf(file, entry)));
-  return [...updates.filter((update) => update !== null), ...await managedUpdates()];
+  // Managed first: "apply all" writes the script before any file that names it.
+  return [...await managedUpdates(), ...updates.filter((update) => update !== null)];
 };
 
 /** The update as the list showed it, or 404 / 409: not pending, or the local file changed since. */
@@ -65,7 +67,7 @@ const recordSeen = async (update: TemplateUpdate): Promise<void> => {
 
 const writeUpdate = async (update: TemplateUpdate): Promise<void> => {
   if (update.managed) {
-    // A fixed project path (CLAUDE.md, .claude/settings.json): its folder may have been removed since Init.
+    // A fixed project path (the script, CLAUDE.md, .claude/settings.json): its folder may have been removed since Init.
     await mkdir(path.dirname(path.join(ROOT, update.path)), {recursive: true});
   }
   if (update.local === null) {
@@ -75,6 +77,9 @@ const writeUpdate = async (update: TemplateUpdate): Promise<void> => {
     const target = await resolveAllowed(update.path);
     await backupFile(target.real, target.rel);
     await writeFile(target.real, update.next);
+  }
+  if (update.next.includes(CLI)) {
+    await ensureCliScript();
   }
   if (!update.managed) {
     await recordSeen(update);

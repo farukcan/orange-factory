@@ -15,8 +15,10 @@ const PACKAGE_DIR = path.resolve(import.meta.dirname, path.basename(path.dirname
 // Card classes and skills a project gets copies of (docs/spec.md §5, §6).
 export const TEMPLATES_DIR = path.join(PACKAGE_DIR, "templates");
 export const VERSION = (JSON.parse(readFileSync(path.join(PACKAGE_DIR, "package.json"), "utf8")) as {version: string}).version;
-// The command templates write for agents (`{{cli}}`): pinned, so what runs without asking is a known version (HD-002).
-export const CLI = `npx -y orange-factory@${VERSION}`;
+// The script that pins the version, so what runs without asking is a known one (HD-002). Committed with the project.
+export const CLI_SCRIPT = ".orange-factory/cli.mjs";
+// The command templates write for agents (`{{cli}}`): the same in every version.
+export const CLI = `node ${CLI_SCRIPT}`;
 
 /** Creates the cache folder with a `*` .gitignore inside, so the project never commits it. */
 export const ensureCacheDir = async (): Promise<string> => {

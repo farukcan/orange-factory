@@ -3,6 +3,7 @@ import path from "node:path";
 import type {AgentSkill, CatalogCopyRequest, NewAgentSkillRequest} from "../../shared/agent-skills.js";
 import type {InstallReport} from "../../shared/catalog.js";
 import {withFields} from "../../shared/markdown.js";
+import {ensureCliScript} from "../catalog/cli-script.js";
 import {readConfig} from "../catalog/config.js";
 import {installItems} from "../catalog/install.js";
 import {agentItem, catalogNames, skillItem} from "../catalog/items.js";
@@ -45,5 +46,8 @@ export const copyFromCatalog = async (request: CatalogCopyRequest): Promise<Inst
   if (project === undefined) {
     return fail(409, "the project is not set up yet: run Init first (catalog agents and skills name its card folder)");
   }
-  return installItems([request.kind === "agent" ? agentItem(request.name) : skillItem(request.name)], project.cardsDir);
+  const report = await installItems([request.kind === "agent" ? agentItem(request.name) : skillItem(request.name)], project.cardsDir);
+  // A project set up by an older version has no script yet, and the copy's commands name it.
+  await ensureCliScript();
+  return report;
 };

@@ -1,3 +1,4 @@
+import {spawnSync} from "node:child_process";
 import {mkdir, mkdtemp, readFile, rm, writeFile} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import path from "node:path";
@@ -84,6 +85,7 @@ describe("template updates", () => {
     const {sha256} = await import("../server/catalog/install");
     const {applyTemplateUpdate, listTemplateUpdates, skipTemplateUpdate} = await import("../server/catalog/updates");
     const {allowCardNew} = await import("../server/catalog/install");
+    await (await import("../server/catalog/cli-script")).writeCliScript();
     await allowCardNew();
     await installItems([agentItem("researcher"), agentItem("designer")], "docs");
     // As if both were installed from an older template: "old" then; the designer was edited locally since.
@@ -104,18 +106,55 @@ describe("template updates", () => {
     await expect(applyTemplateUpdate({path: designer.path, localSha256: designer.localSha256})).rejects.toMatchObject({status: 404});
   });
 
-  it("renders the card command pinned to this version", async () => {
+  it("renders one command in every version and pins only in the script", async () => {
     const {CLI, VERSION} = await import("../server/config");
-    expect(CLI).toBe(`npx -y orange-factory@${VERSION}`);
+    const {cliScript} = await import("../server/catalog/cli-script");
+    expect(CLI).toBe("node .orange-factory/cli.mjs");
+    expect(await cliScript()).toContain(`"orange-factory@${VERSION}"`);
     const skill = await renderTemplate("skills/of-card/SKILL.md", "docs");
     expect(skill).toContain(`${CLI} card new docs/<class>`);
-    expect(skill).not.toMatch(/\{\{|github:/);
+    expect(skill).not.toMatch(/\{\{|github:|orange-factory@/);
+  });
+
+  it("lists only the script when only the version differs, and a template whose content changed", async () => {
+    const {CLI_SCRIPT, VERSION} = await import("../server/config");
+    const {sha256} = await import("../server/catalog/install");
+    const {cliScript, writeCliScript} = await import("../server/catalog/cli-script");
+    const {readConfig, writeConfig} = await import("../server/catalog/config");
+    const {listTemplateUpdates} = await import("../server/catalog/updates");
+    await writeCliScript();
+    expect(await listTemplateUpdates()).toEqual([]);
+    await writeFile(path.join(dir, CLI_SCRIPT), (await cliScript()).replace(VERSION, "0.0.1"));
+    expect((await listTemplateUpdates()).map((update) => [update.path, update.managed])).toEqual([[CLI_SCRIPT, true]]);
+    // The path every release takes: the older script is there and applying replaces it.
+    const [old] = await listTemplateUpdates();
+    await (await import("../server/catalog/updates")).applyTemplateUpdate({path: old.path, localSha256: old.localSha256});
+    expect(await readFile(path.join(dir, CLI_SCRIPT), "utf8")).toBe(await cliScript());
+    expect(await listTemplateUpdates()).toEqual([]);
+    await writeFile(path.join(dir, CLI_SCRIPT), old.local ?? "");
+    const config = await readConfig();
+    const file = ".claude/agents/researcher.md";
+    await writeConfig({...config, installed: {...config.installed, [file]: {...config.installed[file], sha256: sha256("older content")}}});
+    expect((await listTemplateUpdates()).map((update) => update.path)).toEqual([CLI_SCRIPT, file]);
+    await writeConfig(config);
+    await writeCliScript();
+  });
+
+  it("passes the script's arguments and exit code through to the pinned npx", async () => {
+    const {CLI_SCRIPT, VERSION} = await import("../server/config");
+    const bin = path.join(dir, "fake-bin");
+    await mkdir(bin);
+    await writeFile(path.join(bin, "npx"), "#!/bin/sh\nprintf '%s|' \"$@\"\nexit 3\n", {mode: 0o755});
+    const env = {...process.env, PATH: `${bin}${path.delimiter}${process.env.PATH}`};
+    expect(spawnSync(process.execPath, [CLI_SCRIPT, "card", "new", "a b & c"], {env, encoding: "utf8"}))
+      .toMatchObject({status: 3, stdout: `-y|orange-factory@${VERSION}|card|new|a b & c|`});
   });
 
   it("keeps the CLAUDE.md block and the allow rule in step, applies all but what changed locally", async () => {
     const {readConfig, writeConfig} = await import("../server/catalog/config");
     const {CARD_NEW_RULE, sha256} = await import("../server/catalog/install");
-    const {applyAllTemplateUpdates, listTemplateUpdates, skipTemplateUpdate} = await import("../server/catalog/updates");
+    const {CLI_SCRIPT} = await import("../server/config");
+    const {applyAllTemplateUpdates, applyTemplateUpdate, listTemplateUpdates, skipTemplateUpdate} = await import("../server/catalog/updates");
     const config = await readConfig();
     const old = (file: string) => ({...config.installed[file], sha256: sha256("old")});
     await writeConfig({...config, project: {name: "Demo", language: "en", cardsDir: "docs"},
@@ -125,14 +164,23 @@ describe("template updates", () => {
     const github = "Bash(npx -y github:farukcan/orange-factory card new:*)";
     await writeFile(path.join(dir, ".claude/settings.json"), JSON.stringify({permissions: {allow: [github, "Bash(npx -y orange-factory@0.0.1 card new:*)", "Bash(ls:*)"]}}));
     await writeFile(path.join(dir, ".claude/agents/designer.md"), "mine again");
+    // Installed by a version that pinned in the command: no script yet.
+    await rm(path.join(dir, CLI_SCRIPT));
     const updates = await listTemplateUpdates();
-    expect(updates.map((update) => [update.path, update.changedLocally, update.managed])).toEqual([[".claude/agents/researcher.md", false, false],
-      [".claude/agents/designer.md", true, false], ["CLAUDE.md", false, true], [".claude/settings.json", false, true]]);
-    await expect(skipTemplateUpdate({path: "CLAUDE.md", localSha256: updates[2].localSha256})).rejects.toMatchObject({status: 400});
+    expect(updates.map((update) => [update.path, update.changedLocally, update.managed])).toEqual([[CLI_SCRIPT, false, true], ["CLAUDE.md", false, true],
+      [".claude/settings.json", false, true], [".claude/agents/researcher.md", false, false], [".claude/agents/designer.md", true, false]]);
+    await expect(skipTemplateUpdate({path: "CLAUDE.md", localSha256: updates[1].localSha256})).rejects.toMatchObject({status: 400});
+    // One row on its own brings the script its command needs.
+    await applyTemplateUpdate({path: updates[3].path, localSha256: updates[3].localSha256});
+    expect(await readFile(path.join(dir, CLI_SCRIPT), "utf8")).toBe(updates[0].next);
+    await rm(path.join(dir, CLI_SCRIPT));
     expect(await applyAllTemplateUpdates()).toBe(3);
     expect(await readFile(path.join(dir, "CLAUDE.md"), "utf8")).toMatch(/^# Mine\n\n<!-- orange-factory:start -->\n## Orange Factory[\s\S]*card new docs\/<class>/);
     expect(JSON.parse(await readFile(path.join(dir, ".claude/settings.json"), "utf8")).permissions.allow).toEqual([github, "Bash(ls:*)", CARD_NEW_RULE]);
     expect((await listTemplateUpdates()).map((update) => update.path)).toEqual([".claude/agents/designer.md"]);
+    await rm(path.join(dir, CLI_SCRIPT));
+    await (await import("../server/claude/create")).copyFromCatalog({kind: "agent", name: "qa"});
+    expect(await readFile(path.join(dir, CLI_SCRIPT), "utf8")).toContain("orange-factory@");
   });
 
   it("leaves an index.yaml alone when the class's own schema.yaml does not have the statuses it names", async () => {

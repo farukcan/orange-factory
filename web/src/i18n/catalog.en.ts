@@ -42,7 +42,7 @@ export const catalogEn: typeof catalogTr = {
   newRecipe: "What should it do? A short recipe; Claude writes the file",
   catalogPick: "Catalog",
   templateUpdates: (count: number) => `Template updates · ${count}`,
-  templateUpdatesBody: "The catalog version of installed class templates, agents or skills changed. Apply: the local file is backed up and the new one written. Skip: the local file stays. The CLAUDE.md block and the allow rule go with the templates: they are not skipped.",
+  templateUpdatesBody: "The catalog version of installed class templates, agents or skills changed. Apply: the local file is backed up and the new one written. Skip: the local file stays. The CLI script (.orange-factory/cli.mjs), the CLAUDE.md block and the allow rule go with the templates: they are not skipped.",
   applyAll: (count: number) => `Apply all · ${count}`,
   applyAllHint: "The ones you have not changed; the ones you changed stay listed for their diff.",
   changedLocally: "changed locally",

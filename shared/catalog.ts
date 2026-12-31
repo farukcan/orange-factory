@@ -34,7 +34,7 @@ export type InitResult = {report: InstallReport; sessionId: string};
 /**
  * An installed template file whose catalog version changed. `local`: the file now (null: deleted), and
  * `localSha256` the version applying must start from; `changedLocally`: it differs from what was installed.
- * `managed`: the CLAUDE.md block or the card command's allow rule, kept in step with the templates (never skipped).
+ * `managed`: the CLI script, the CLAUDE.md block or the card command's allow rule, kept in step with the templates (never skipped).
  */
 export type TemplateUpdate = {
   path: string; template: string; local: string | null; localSha256: string | null; next: string; changedLocally: boolean; managed: boolean;

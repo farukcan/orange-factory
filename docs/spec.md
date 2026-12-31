@@ -10,7 +10,7 @@ RemotionLab admin panelinden (industrial-mono) gelir; generic modülleri oradan 
 
 | Konu | Karar |
 |---|---|
-| Dağıtım | Panel kodu pakette yaşar; projeye sadece veri yazılır. npm'de public `orange-factory` (MIT): panel `npx orange-factory` (sürümsüz), agent'ların kart komutu `npx -y orange-factory@<sürüm>` (exact pin, HD-002). Yayın CI'dan (§8) |
+| Dağıtım | Panel kodu pakette yaşar; projeye sadece veri yazılır. npm'de public `orange-factory` (MIT): panel `npx orange-factory` (sürümsüz), agent'ların kart komutu `node .orange-factory/cli.mjs`, o da `npx -y orange-factory@<sürüm>` çağırır (exact pin, HD-002). Yayın CI'dan (§8) |
 | Kod kaynağı | RemotionLab `admin/` generic kısımları port edilir; jobs/gates/videos/channels çıkar. RemotionLab'a dokunulmaz |
 | Stack (varsayım) | Node ≥ 22, Hono, Vite + React 19 + TS. Server derlenmiş JS olarak paketlenir |
 | Editör | Monaco: her dilde renklendirme. Language service yalnız JSON'da (renk + sözdizimi hatası; worker ilk JSON dosyasında yüklenir); TS / CSS / HTML / YAML'da yok. Markdown'da ayrıca görsel editör: Milkdown Crepe (§3.4), kendi chunk'ında, ilk açılışta yüklenir |
@@ -50,6 +50,7 @@ flowchart LR
 <proje>/
 ├── .orange-factory/
 │   ├── config.yaml     # proje adı, dil, kart klasörü, kurulu şablon dosyalarının sha256'sı
+│   ├── cli.mjs         # agent'ların çağırdığı komut; sürüm pin'i yalnız burada (commit edilir)
 │   ├── hooks/          # panelin "Kur"duğu plain-node hook script'leri (gitignore; her tool call'da çalışır, hızlı olmalı)
 │   └── cache/          # gitignore: inbox, attachments (mesaj ekleri), history (dosya yedekleri), panel-sessions, agent-started, panel-language, waiters, probe kopyaları
 ├── .claude/skills/of-*/, .claude/agents/*.md, .claude/settings.json (`card new` allow kuralı),
@@ -492,10 +493,10 @@ Her karar bir karttır (AD dahil). Hangi kararın hangi tipe gireceğinin kurall
 **Kurulum** (Init aynı kodu kullanır): `orange-factory decisions install [klasör] [tr|en]` ya da Kararlar
 sayfasındaki "Kur" butonu, eksik sınıfları `<klasör>/`'e, `of-decide` / `of-meeting` skill'lerini
 `.claude/skills/`'e kopyalar. Var olan dosyanın üstüne yazmaz; şablonla birebir aynıysa takibe alır (§6). Skill'lerdeki
-sınıf yolu kurarken yazılır. Skill'ler kartı `npx -y orange-factory@<sürüm> card new <sınıf> "<başlık>"` ile açar
-(sıradaki id), oturum id'si skill'de `${CLAUDE_SESSION_ID}` ile gelir. Kurulum `.claude/settings.json`
-`permissions.allow`'a `Bash(npx -y orange-factory@<sürüm> card new:*)` ekler (önceki sürümün kuralının yerine; npm öncesi
-`github:` kuralına dokunmaz): agent'lar hangi permission
+sınıf yolu kurarken yazılır. Skill'ler kartı `node .orange-factory/cli.mjs card new <sınıf> "<başlık>"` ile açar
+(sıradaki id), oturum id'si skill'de `${CLAUDE_SESSION_ID}` ile gelir. Kurulum `.orange-factory/cli.mjs`'i yazar ve
+`.claude/settings.json` `permissions.allow`'a `Bash(node .orange-factory/cli.mjs card new:*)` ekler (eski pin'li kuralın
+yerine; npm öncesi `github:` kuralına dokunmaz): agent'lar hangi permission
 mode'da olursa olsun kartı sorusuz açar (yalnız bu komut; başka Bash çağrısı moda göre sorulur).
 
 **Human-decision akışı** (agent beklemez, başka işe geçer):
@@ -554,7 +555,7 @@ Kopyalama işini kod yapar (deterministik), içerik işini Claude yapar. Şablon
 - Form: proje adı, kısa ürün tanımı, hedef kitle, stack, dil (tr / en), kart klasörü (varsayılan `docs/`),
   kart sınıfları (hepsi seçili), agent rolleri, `/of-init` oturumunun ayarları (hesap, model, mode, effort).
 - Kurulum: seçilen sınıflar `<klasör>/`'e, agent'lar `.claude/agents/`'a, OF skill'leri `.claude/skills/`'e;
-  `.claude/settings.json`'a `card new` allow kuralı; `CLAUDE.md`'ye işaretli Orange Factory bloğu (yoksa dosya
+  `.orange-factory/cli.mjs`; `.claude/settings.json`'a `card new` allow kuralı; `CLAUDE.md`'ye işaretli Orange Factory bloğu (yoksa dosya
   oluşur; blok varsa güncellenir): sınıflar nerede, kart `card new` ile açılır, kararlar `of-decide` ile.
 - Aynı adda var olan sınıf / agent / skill'e dokunulmaz: içeriği şablonla birebir aynıysa takibe alınır, değilse
   yerel sayılır (takip edilmez).
@@ -579,12 +580,15 @@ Kopyalama işini kod yapar (deterministik), içerik işini Claude yapar. Şablon
   "yerelde değişti" işaretiyle; uygula = yedek + üzerine yaz, atla = yerel kalır. İkisi de yeni hash'i kaydeder;
   liste okunduktan sonra yerel dosya değiştiyse 409. Kapsam: OF skill'leri, agent rolleri, kart sınıfı şablonları
   (`schema.yaml` değişince kartlar geçersiz olabilir: uygulamadan sonra geçersiz kart sayısı gösterilir).
-- Şablonlar `{{dir}}` (kart klasörü) ve `{{cli}}` (`npx -y orange-factory@<paketin sürümü>`) ile yazılır: her sürüm
-  kart komutunu değiştirdiği için her yeni sürümde takipli dosyaların hepsi güncelleme olur. Panel de sürümsüz
-  başladığı için yükseltme yolu budur: yeni panel, eski pin'li dosyaları güncelleme listesine getirir.
-- Listede iki yönetilen satır daha: `CLAUDE.md`'nin işaretli bloğu (dosyada blok varsa) ve `.claude/settings.json`'daki
-  kart komutu allow kuralı (takipli dosya varsa). Hash ile takip edilmez, uygulanır ama atlanmaz: blok panelin, kural
-  olmadan şablonlardaki komut izin sorar.
+- Şablonlar `{{dir}}` (kart klasörü) ve `{{cli}}` (`node .orange-factory/cli.mjs`) ile yazılır: komut her sürümde
+  aynıdır, sürüm yalnız `cli.mjs`'tedir (`templates/cli.mjs`; argümanları ve exit code'u aynen geçirir). Yeni sürümle
+  yalnız içeriği değişen şablonlar ve `cli.mjs` güncelleme olur. Panel de sürümsüz başladığı için yükseltme yolu budur.
+  `cli.mjs` git'e girer (worktree'de de bulunsun); allow kuralı agent'ın da değiştirebildiği bu dosyaya izin verir.
+  Pin'i komutta taşıyan eski kurulumda dosyaların hepsi bir kez güncelleme olur.
+- Listede üç yönetilen satır daha: `.orange-factory/cli.mjs` ve `.claude/settings.json`'daki kart komutu allow kuralı
+  (takipli dosya varsa), `CLAUDE.md`'nin işaretli bloğu (dosyada blok varsa). Hash ile takip edilmez, uygulanır ama
+  atlanmaz: script ve blok panelin, kural olmadan komut izin sorar. Komutu anan bir satır tek başına uygulanınca eksik
+  `cli.mjs` de yazılır.
 - Liste kapalı gelir: tek satırda sayı, yerelde değişenlerin sayısı ve "Tümünü uygula" ([[MD-041]]).
 - "Tümünü uygula": yerelde değişmemiş güncellemelerin hepsi (yönetilenler dahil) sırayla; yerelde değişenler diff
   için listede kalır. `work:` haritası yerelde değişmiş `schema.yaml`'da olmayan bir statü kullanan `index.yaml` da kalır.
@@ -732,9 +736,9 @@ flowchart LR
 | `orange-factory [serve]` | Paneli başlat (port: yol hash'i); terminalden (TTY) çalıştıysa tarayıcıyı aç |
 | `orange-factory validate [yol]` | Kartları şemaya ve ilişkilere göre doğrula (yol verilirse sadece altındakiler); her hata bir satır, hata ya da bozuk sınıf varsa exit 1 |
 | `orange-factory card new <sınıf-yolu> "<başlık>"` | Sıradaki id ile kart dosyası oluştur, yolu yaz (`of-card` bunu kullanır). Örn. `card new docs/ideas "Fikir"` |
-| `orange-factory decisions install [klasör] [tr\|en]` | Karar + toplantı sınıflarını `<klasör>/`'e (varsayılan `docs`, dil `tr`), `of-decide` / `of-meeting` skill'lerini `.claude/skills/`'e kopyala, `.claude/settings.json`'a `card new` allow kuralını ekle; var olanı ezmez, şablonla aynıysa takibe alır |
+| `orange-factory decisions install [klasör] [tr\|en]` | Karar + toplantı sınıflarını `<klasör>/`'e (varsayılan `docs`, dil `tr`), `of-decide` / `of-meeting` skill'lerini `.claude/skills/`'e kopyala, `.orange-factory/cli.mjs`'i yaz, `.claude/settings.json`'a `card new` allow kuralını ekle; var olan sınıf ve skill'i ezmez, şablonla aynıysa takibe alır |
 | `orange-factory work start <KART> [--account <klasör>]` | Açık panele kart işini worktree'de başlattır (MD-032); stdout'a yalnız session id yazar |
-| `orange-factory --version` | Paketin sürümü (kart komutunun pin'i) |
+| `orange-factory --version` | Paketin sürümü (`cli.mjs`'teki pin) |
 | `orange-factory --help` \| `-h` | Kullanım satırı, stdout'a, exit 0. Herhangi bir argüman `--help` / `-h` ise komut çalışmaz (başlığı tam olarak bu olan kart CLI'dan açılamaz). Yanlış kullanım stderr'e yazar, exit 2 |
 | `orange-factory hooks install` | Terminal inbox hook'larını `.orange-factory/hooks/`'a kopyala, `.claude/settings.local.json`'a kaydet (panelin "Kur" butonuyla aynı iş) |
 
@@ -747,7 +751,7 @@ publisher (repo `farukcan/orange-factory`, workflow `ci.yml`, doğrudan `npm pub
 yapmalı) → push. Sıra bozulursa CI sürüm commit'ini ve tag'i iter ama yayınlayamaz.
 Bu repo'nun kendi içinde `npx -y orange-factory@<package.json'daki sürüm>` `command not found` verir: npm kök
 paketi o sürümün kurulu hâli sayar, bin'i `node_modules/.bin`'de arar. Repo içinde `node bin/orange-factory.js`
-kullanılır; buradaki pin güncellemeleri ancak bir sonraki release commit'i çekildikten sonra çalışır.
+kullanılır; bu yüzden buradaki `cli.mjs` de ancak pin'lediği sürüm `package.json`'dakinden farklıyken çalışır.
 
 **`work start`** (`server/commands/work-start.ts` → `POST /api/work/<KART>/start-default`, `server/work/start-default.ts`):
 
@@ -774,7 +778,7 @@ flowchart LR
   check --> bump["npm version patch<br/>commit + tag → main"]
   bump -- "main ilerlemiş" --> stop["dur: yayın yok"]
   bump -- "push OK" --> pub["npm publish (OIDC)"]
-  pub --> proj["projeler: npx orange-factory<br/>→ pin'li dosyalar güncelleme listesinde"]
+  pub --> proj["projeler: npx orange-factory<br/>→ cli.mjs güncelleme listesinde"]
 ```
 
 ## 9. Milestone'lar

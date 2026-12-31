@@ -3,12 +3,13 @@ import path from "node:path";
 import {parse} from "yaml";
 import {z} from "zod";
 import type {InitOptions, InitRequest, InitResult} from "../../shared/catalog.js";
-import {ROOT, TEMPLATES_DIR} from "../config.js";
+import {CLI_SCRIPT, ROOT, TEMPLATES_DIR} from "../config.js";
 import {resolveAllowed, resolveNew} from "../files/paths.js";
 import {statOrNull} from "../fs-utils.js";
 import {fail} from "../http.js";
 import {planStart, startPlanned} from "../sessions/start-request.js";
 import {writeClaudeMdBlock} from "./claude-md.js";
+import {writeCliScript} from "./cli-script.js";
 import {readConfig, writeConfig} from "./config.js";
 import {allowCardNew, CARD_NEW_RULE, installItems, requireProjectFolder} from "./install.js";
 import {agentItem, catalogNames, classItem, skillItem} from "./items.js";
@@ -68,7 +69,7 @@ export const initProject = async (request: InitRequest, panelUrl: string): Promi
     ...request.agents.map(agentItem),
     ...options.skills.map(skillItem),
   ], dir);
-  const extra = [...await allowCardNew() ? [`.claude/settings.json ${CARD_NEW_RULE}`] : [], ...await writeClaudeMdBlock(dir, request.language) ? ["CLAUDE.md"] : []];
+  const extra = [...await writeCliScript() ? [CLI_SCRIPT] : [], ...await allowCardNew() ? [`.claude/settings.json ${CARD_NEW_RULE}`] : [], ...await writeClaudeMdBlock(dir, request.language) ? ["CLAUDE.md"] : []];
   await writeConfig({...await readConfig(), project: {name: request.name, language: request.language, cardsDir: dir}});
   const sessionId = await startPlanned(start, plan, panelUrl);
   return {report: {...report, created: [...report.created, ...extra]}, sessionId};

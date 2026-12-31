@@ -117,8 +117,8 @@ npx orange-factory --help                         # kullanım satırı (-h de ol
 varsa `--account ~/.claude-<ad>` zorunludur. Agent'lar da kullanabilir; onların başlattığı
 oturum ve onun zincirinde kendiliğinden başlayan oturumlar başka iş başlatamaz. Sonraki aşama insanınki gibi kendiliğinden başlar.
 
-Agent'ların kart komutu paketin sürümüne sabitlenir (`npx -y orange-factory@<sürüm>`). Yeni sürümle açılan
-panel, bu pin'i içeren dosyaları (`CLAUDE.md` bloğu, skill'ler, allow kuralı) güncelleme listesinde gösterir.
+Agent'ların kart komutu `node .orange-factory/cli.mjs`'tir; paketin sürümü yalnız bu dosyada sabitlenir. Yeni sürümle
+açılan panel dosyayı güncelleme listesinde gösterir. Dosyayı commit'le: worktree'ler onu git'ten alır.
 Ayrıntı: [spec §8](docs/spec.md#8-cli).
 
 ## Güvenlik

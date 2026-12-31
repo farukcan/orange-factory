@@ -10,7 +10,7 @@ import {useI18n} from "../i18n/context";
  * Template updates (docs/spec.md §6): tracked class templates, agents and skills whose catalog version
  * changed. Each shows local ↔ new; apply backs up and overwrites, skip keeps the local file. A new schema
  * can make cards invalid: the count shows after applying. Apply all takes every update not changed locally; the
- * CLAUDE.md block and the allow rule (managed) are never skipped. Nothing is shown while there is no update.
+ * CLI script, the CLAUDE.md block and the allow rule (managed) are never skipped. Nothing is shown while there is no update.
  * The list starts closed, so it does not push the agents and skills off the screen.
  */
 

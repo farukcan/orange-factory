@@ -41,7 +41,7 @@ export const catalogTr = {
   newRecipe: "Ne yapsın? Kısa tarif; dosyayı Claude yazar",
   catalogPick: "Katalog",
   templateUpdates: (count: number) => `Şablon güncellemeleri · ${count}`,
-  templateUpdatesBody: "Kurulan sınıf şablonlarının, agent'ların ve skill'lerin katalogdaki sürümü değişti. Uygula: yerel dosya yedeklenir, yenisi yazılır. Atla: yerel dosya kalır. CLAUDE.md bloğu ve allow rule şablonlarla birlikte gider: atlanmaz.",
+  templateUpdatesBody: "Kurulan sınıf şablonlarının, agent'ların ve skill'lerin katalogdaki sürümü değişti. Uygula: yerel dosya yedeklenir, yenisi yazılır. Atla: yerel dosya kalır. CLI script'i (.orange-factory/cli.mjs), CLAUDE.md bloğu ve allow rule şablonlarla birlikte gider: atlanmaz.",
   applyAll: (count: number) => `Tümünü uygula · ${count}`,
   applyAllHint: "Yerelde değiştirmediklerin; değiştirdiklerin fark için listede kalır.",
   changedLocally: "yerelde değişti",
