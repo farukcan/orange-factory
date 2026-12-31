@@ -8,7 +8,6 @@ const list = (items: string[]): string => (items.length === 0 ? "-" : items.join
 export const catalogEn: typeof catalogTr = {
   cardLanguage: "Card language",
   initTitle: "Set up the project",
-  initPageTitle: "card classes, agents, interview",
   initBannerBody: "Orange Factory is not set up in this project. Setup copies the card classes, agent roles and skills, adds a short section to CLAUDE.md, then starts the /of-init interview.",
   initAgain: "The project is set up. Running it again installs what is missing, leaves what is there, and updates the CLAUDE.md section and the setup.",
   initName: "Project name",
@@ -22,7 +21,6 @@ export const catalogEn: typeof catalogTr = {
   initStart: "Set up and start the interview",
   openInterview: "Go to the interview",
   navAgentSkills: "Agent & Skill",
-  agentSkillsTitle: "project and user level",
   agentsHeading: "Agents",
   skillsHeading: "Skills",
   colName: "Name",

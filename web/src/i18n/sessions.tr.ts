@@ -99,7 +99,6 @@ export const sessionsTr = {
   permissionsWaiting: (count: number) => `${count} izin isteği bekliyor`,
   sessionsRunning: (count: number) => `${count} oturum çalışıyor`,
   sessionsIdle: (count: number) => `${count} aktif oturum seni bekliyor`,
-  sessionsTitle: "claude code oturumları",
   newSession: "Yeni oturum",
   searchSessions: "Ad, id, hesap ya da mesajlarda ara",
   searchingMessages: "Mesajlarda aranıyor…",
@@ -120,7 +119,6 @@ export const sessionsTr = {
   rename: "Adlandır",
   renameSession: "Oturumu yeniden adlandır",
   sessionMeta: (first: string, last: string, cost: string, account: string) => `İlk görülme ${first} · son etkinlik ${last} · ${cost} · hesap ${account}`,
-  usageTitle: "claude kullanımı",
   total: "Toplam",
   totalNote: "API eşdeğeri, tüm oturumlar",
   thisMonth: "Bu ay",
@@ -139,6 +137,5 @@ export const sessionsTr = {
   sevenDays: "7 gün",
   noPlan: "Abonelik limiti yok: hesapta oturum açılmamış ya da API key ile çalışıyor.",
   noAccountFound: "Claude hesabı bulunamadı",
-  accountsTitle: "claude hesapları ve limitler",
   accountsNote: "~/.claude ve .claude.json içeren her ~/.claude-* klasörü bir hesaptır; limitler dakikada en çok bir kez sorulur.",
 };

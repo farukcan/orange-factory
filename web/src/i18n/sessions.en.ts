@@ -98,7 +98,6 @@ export const sessionsEn: typeof sessionsTr = {
   permissionsWaiting: (count: number) => `${count} permission prompt(s) waiting`,
   sessionsRunning: (count: number) => `${count} session(s) running`,
   sessionsIdle: (count: number) => `${count} active session(s) waiting for you`,
-  sessionsTitle: "claude code sessions",
   newSession: "New session",
   searchSessions: "Search name, id, account or messages",
   searchingMessages: "Searching messages…",
@@ -119,7 +118,6 @@ export const sessionsEn: typeof sessionsTr = {
   rename: "Rename",
   renameSession: "Rename session",
   sessionMeta: (first: string, last: string, cost: string, account: string) => `First seen ${first} · last activity ${last} · ${cost} · account ${account}`,
-  usageTitle: "claude usage",
   total: "Total",
   totalNote: "API equivalent, all sessions",
   thisMonth: "This month",
@@ -138,6 +136,5 @@ export const sessionsEn: typeof sessionsTr = {
   sevenDays: "7 days",
   noPlan: "No subscription limits: the account is not logged in, or it runs on an API key.",
   noAccountFound: "No Claude account found",
-  accountsTitle: "claude accounts and limits",
   accountsNote: "~/.claude and every ~/.claude-* folder holding a .claude.json is an account; limits are asked at most once a minute.",
 };

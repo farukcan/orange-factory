@@ -1,4 +1,4 @@
-import {CircleUser, Coins, Folder, GitBranch, LayoutDashboard, Play, Scale, Sparkles, SquareTerminal, Workflow, type LucideIcon} from "lucide-react";
+import {CircleUser, Coins, Folder, GitBranch, LayoutDashboard, Play, Puzzle, Scale, SquareTerminal, Workflow, type LucideIcon} from "lucide-react";
 import {useRef, useState} from "react";
 import type {ProjectInfo} from "../../../shared/api";
 import {useCards} from "../cards/CardsContext";
@@ -31,7 +31,7 @@ const ITEMS: Item[] = [
   {href: "#/", icon: LayoutDashboard, label: (t) => t.navOverview, pages: ["overview"], lang: undefined, create: null},
   {href: "#/decisions", icon: Scale, label: (t) => t.navDecisions, pages: ["decisions"], lang: undefined, create: null},
   {href: "#/sessions", icon: SquareTerminal, label: (t) => t.navSessions, pages: ["sessions", "session"], lang: undefined, create: (t) => t.newSession},
-  {href: "#/agents", icon: Sparkles, label: (t) => t.navAgentSkills, pages: ["agents", "agent", "init"], lang: "en", create: (t) => t.newAgentSkill},
+  {href: "#/agents", icon: Puzzle, label: (t) => t.navAgentSkills, pages: ["agents", "agent", "init"], lang: "en", create: (t) => t.newAgentSkill},
   {href: "#/files", icon: Folder, label: (t) => t.navFiles, pages: ["files"], lang: undefined, create: null},
   {href: "#/git", icon: GitBranch, label: (t) => t.navGit, pages: ["git"], lang: "en", create: null},
   {href: "#/usage", icon: Coins, label: (t) => t.navUsage, pages: ["usage"], lang: undefined, create: null},

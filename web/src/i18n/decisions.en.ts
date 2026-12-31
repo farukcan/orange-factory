@@ -4,7 +4,6 @@ import type {decisionsTr} from "./decisions.tr";
 
 export const decisionsEn: typeof decisionsTr = {
   navDecisions: "Decisions",
-  decisionsTitle: "waiting for you, and made",
   decisionsWaiting: (count: number) => `${count} decision${count === 1 ? "" : "s"} waiting for you`,
   tabPending: (count: number) => `Pending · ${count}`,
   tabDecided: "Decided",

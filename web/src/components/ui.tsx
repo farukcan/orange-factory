@@ -3,11 +3,11 @@ import {useI18n} from "../i18n/context";
 
 /** The small building blocks of the industrial-mono look. */
 
-// `label` may carry its own lang: an English name ("Agent & Skill") must not uppercase the Turkish way.
-export const PageHead = ({label, title, actions}: {label: ReactNode; title: string; actions: ReactNode}) => (
+/** The title is the page's name in the menu; `label` is a real path above it (class folder, session), or null. */
+export const PageHead = ({label, title, actions}: {label: string | null; title: string; actions: ReactNode}) => (
   <header className="page-head">
     <div>
-      <p className="label">{label}</p>
+      {label !== null && <p className="label">{label}</p>}
       <h1>{title}</h1>
     </div>
     <div className="row">{actions}</div>
@@ -30,20 +30,16 @@ export const ErrorLine = ({error}: {error: string | null}) => (error === null ? 
 
 export const Loading = () => <Empty text={useI18n().t.loading} />;
 
-export const SectionTitle = ({letter, title}: {letter: string; title: string}) => (
+export const SectionTitle = ({title}: {title: string}) => (
   <h2 className="section-title">
-    <span className="letter">{letter}</span>
     <span>{title}</span>
     <span className="rule" aria-hidden="true" />
   </h2>
 );
 
-export const Stat = ({index, label, value, note, dot}: {index: number; label: string; value: string; note: string; dot: number}) => (
+export const Stat = ({label, value, note}: {label: string; value: string; note: string}) => (
   <div className="cell stat">
-    <div className="stat-top">
-      <span className="label">{String(index).padStart(2, "0")} / {label}</span>
-      <span className={`dot dot-${dot % 4}`} aria-hidden="true" />
-    </div>
+    <span className="label">{label}</span>
     <p className="stat-value">{value}</p>
     <p className="muted">{note}</p>
   </div>

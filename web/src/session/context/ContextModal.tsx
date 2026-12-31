@@ -30,13 +30,13 @@ const ContextBody = ({report}: {report: ContextReport}) => {
         <span className="muted">{t.ctxMeasured(time(report.checkedAt, t.locale))}</span>
       </div>
       <p className="muted">{t.ctxSourceNote[report.source]}</p>
-      <SectionTitle letter="A" title={t.ctxSections.window} />
+      <SectionTitle title={t.ctxSections.window} />
       <WindowSection usage={report.usage} />
-      <SectionTitle letter="B" title={t.ctxSections.conversation} />
+      <SectionTitle title={t.ctxSections.conversation} />
       <MessageSection breakdown={report.usage.messageBreakdown} />
-      <SectionTitle letter="C" title={t.ctxSections.load} />
+      <SectionTitle title={t.ctxSections.load} />
       <LoadSection usage={report.usage} />
-      <SectionTitle letter="D" title={t.ctxSections.reply} />
+      <SectionTitle title={t.ctxSections.reply} />
       <ReplySection usage={report.usage} />
     </>
   );

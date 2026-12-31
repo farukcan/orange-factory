@@ -2,7 +2,6 @@
 
 export const commandsTr = {
   navCommands: "Komutlar",
-  commandsTitle: "justfile tarifleri",
   commandsName: "Komut",
   commandsDoc: "Açıklama",
   commandsGroup: "Grup",

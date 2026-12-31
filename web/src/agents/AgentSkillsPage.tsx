@@ -40,7 +40,7 @@ export const AgentSkillsPage = ({creating}: {creating: boolean}) => {
   const of = (kind: AgentSkill["kind"]): AgentSkill[] => (list.data ?? []).filter((item) => item.kind === kind);
   return (
     <>
-      <PageHead label={<span lang="en">{t.navAgentSkills}</span>} title={t.agentSkillsTitle}
+      <PageHead label={null} title={t.navAgentSkills}
         actions={<><a className="btn" href="#/init">{t.initTitle}</a><NewAgentSkillButton creating={creating} /></>} />
       <TemplateUpdates />
       <ErrorLine error={list.error} />

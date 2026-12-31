@@ -2,7 +2,6 @@
 
 export const decisionsTr = {
   navDecisions: "Kararlar",
-  decisionsTitle: "insanı bekleyenler ve verilenler",
   decisionsWaiting: (count: number) => `${count} karar seni bekliyor`,
   tabPending: (count: number) => `Bekleyen · ${count}`,
   tabDecided: "Verilmiş",

@@ -51,7 +51,6 @@ export const tr = {
   shortcutMoveCard: "Kanban: odaktaki kartı taşı",
   singleKeys: "Tek tuşlu kısayollar (/ ve ?) açık",
   // Files page
-  filesTitle: "proje dosyaları",
   searchFiles: (count: number): string => `${count} dosyada ara`,
   searchLimited: (limit: number): string => `İlk ${limit} eşleşme gösteriliyor.`,
   treeTruncated: "Liste sınıra ulaştı; dosyaların hepsi gösterilmiyor ve içerik aramasına girmiyor.",
@@ -101,7 +100,6 @@ export const tr = {
   unknownIcon: (name: string): string => `"${name}" bir Lucide ikonu değil; index.yaml'daki icon'u düzelt`,
   invalidCount: (count: number): string => `${count} hata`,
   badgeCount: (count: number, field: string, values: string[]): string => `${count} kart: ${field} = ${values.join(" | ")}`,
-  overviewTitle: "projede neler var",
   brokenClasses: (count: number): string => `Hatalı sınıflar · ${count}`,
   invalidCards: (count: number): string => `Geçersiz kartlar · ${count}`,
   recentCards: "Son değişen kartlar",

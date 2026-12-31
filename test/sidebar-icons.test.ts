@@ -32,8 +32,9 @@ describe("page menu", () => {
     }
   });
 
-  it("puts only the page's name above its title", () => {
-    const html = renderToStaticMarkup(createElement(PageHead, {label: "Git", title: "git", actions: null}));
-    expect(html).toContain('<p class="label">Git</p>');
+  it("puts nothing above a title without a path", () => {
+    const html = renderToStaticMarkup(createElement(PageHead, {label: null, title: "Git", actions: null}));
+    expect(html).toContain("<h1>Git</h1>");
+    expect(html).not.toContain('class="label"');
   });
 });

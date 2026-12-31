@@ -1,7 +1,6 @@
 /** Turkish strings of the Git page (spread into tr.ts). */
 
 export const gitTr = {
-  gitLabel: "Sürüm kontrol",
   gitUncommitted: (count: string) => `${count} dosya commitlenmedi`,
   gitChanges: (count: number) => `Değişiklikler · ${count}`,
   gitHistory: "Geçmiş",

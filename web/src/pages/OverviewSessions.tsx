@@ -41,11 +41,11 @@ export const OverviewSessions = () => {
         ))}
       </section>
       <div className="grid cols-3">
-        <Stat index={1} label={t.total} value={usd(total)} note={t.totalNote} dot={0} />
-        <Stat index={2} label={t.thisMonth} value={usd(thisMonth)} note={t.thisMonthNote} dot={1} />
-        <Stat index={3} label={t.navSessions} value={String(all.length)} note={t.sessionsNote} dot={2} />
+        <Stat label={t.total} value={usd(total)} note={t.totalNote} />
+        <Stat label={t.thisMonth} value={usd(thisMonth)} note={t.thisMonthNote} />
+        <Stat label={t.navSessions} value={String(all.length)} note={t.sessionsNote} />
       </div>
-      <SectionTitle letter="L" title={t.accountsTitle} />
+      <SectionTitle title={t.navAccounts} />
       <AccountLimits />
     </>
   );

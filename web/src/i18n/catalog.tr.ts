@@ -7,7 +7,6 @@ const list = (items: string[]): string => (items.length === 0 ? "-" : items.join
 export const catalogTr = {
   cardLanguage: "Kart dili",
   initTitle: "Projeyi kur",
-  initPageTitle: "kart sınıfları, agent'lar, röportaj",
   initBannerBody: "Bu projede Orange Factory kurulu değil. Kurulum kart sınıflarını, agent rollerini ve skill'leri kopyalar, CLAUDE.md'ye kısa bir bölüm ekler, sonra /of-init röportajını başlatır.",
   initAgain: "Proje kurulu. Tekrar çalıştırmak eksikleri kurar, var olanlara dokunmaz, CLAUDE.md bölümünü ve kurulum ayarlarını günceller.",
   initName: "Proje adı",
@@ -21,7 +20,6 @@ export const catalogTr = {
   initStart: "Kur ve röportajı başlat",
   openInterview: "Röportaja git",
   navAgentSkills: "Agent & Skill",
-  agentSkillsTitle: "proje ve kullanıcı seviyesi",
   agentsHeading: "Agent'lar",
   skillsHeading: "Skill'ler",
   colName: "Ad",

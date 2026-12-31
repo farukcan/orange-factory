@@ -79,17 +79,12 @@ main.main:focus { outline: none; }
 @media (max-width: 760px) { .cols-2, .cols-3, .cols-4 { grid-template-columns: minmax(0, 1fr); } }
 .filler { background: var(--hatch), var(--alu); box-shadow: none; }
 
-/* Section heading: letter box, uppercase title, rule to the edge. */
+/* Section heading: uppercase title, rule to the edge. */
 .section-title { display: flex; align-items: center; gap: 12px; font-size: 13px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; }
-.section-title .letter { background: var(--accent); color: var(--on-accent); padding: 1px 8px; }
 .section-title .rule { flex: 1; height: 2px; background: var(--line); }
 
-/* Stat cell: label + synth-button dot + thin big number. */
+/* Stat cell: label + thin big number. */
 .stat { display: flex; flex-direction: column; gap: 10px; }
-.stat-top { display: flex; justify-content: space-between; align-items: center; }
-.dot { width: 14px; height: 14px; border-radius: 50%; flex: none; }
-.dot-0 { background: var(--accent); } .dot-1 { background: var(--blue); } .dot-2 { background: var(--yellow); }
-.dot-3 { background: var(--alu); border: 1px solid var(--line); }
 .stat-value { font-size: 34px; font-weight: 300; line-height: 1; }
 
 .chip { display: inline-block; padding: 2px 8px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; border: 1px solid var(--line); white-space: nowrap; }

@@ -63,7 +63,7 @@
 .visual-editor .milkdown .ProseMirror strong { font-weight: 500; color: var(--ink); }
 /* A [[card reference]]: the preview's link, but the text cursor stays, as one click edits it. */
 .visual-editor .milkdown .ProseMirror .card-ref { color: var(--blue); text-decoration: underline; text-underline-offset: 2px; }
-.visual-editor .milkdown .ProseMirror blockquote::before { background: var(--accent); border-radius: 0; }
+.visual-editor .milkdown .ProseMirror blockquote::before { width: 1px; background: var(--line); border-radius: 0; }
 .visual-editor .milkdown .ProseMirror :is(video, audio, .md-image-off) { max-width: 100%; }
 .visual-editor .milkdown .ProseMirror > :is(video, audio, .md-image-off) { display: block; margin: 4px 0; }
 /* Not on the players: a sound has no content width, it would be 0 wide. */

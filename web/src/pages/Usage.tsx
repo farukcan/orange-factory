@@ -49,14 +49,14 @@ export const Usage = () => {
   const costed = sessions.filter((session) => session.costUSD !== null).length;
   return (
     <>
-      <PageHead label={t.navUsage} title={t.usageTitle} actions={null} />
+      <PageHead label={null} title={t.navUsage} actions={null} />
       <div className="grid cols-4">
-        <Stat index={1} label={t.total} value={usd(total)} note={t.totalNote} dot={0} />
-        <Stat index={2} label={t.thisMonth} value={usd(thisMonth)} note={t.thisMonthNote} dot={1} />
-        <Stat index={3} label={t.navSessions} value={String(sessions.length)} note={t.sessionsNote} dot={2} />
-        <Stat index={4} label={t.perSession} value={usd(costed === 0 ? null : total / costed)} note={t.costedSessions(costed)} dot={3} />
+        <Stat label={t.total} value={usd(total)} note={t.totalNote} />
+        <Stat label={t.thisMonth} value={usd(thisMonth)} note={t.thisMonthNote} />
+        <Stat label={t.navSessions} value={String(sessions.length)} note={t.sessionsNote} />
+        <Stat label={t.perSession} value={usd(costed === 0 ? null : total / costed)} note={t.costedSessions(costed)} />
       </div>
-      <SectionTitle letter="A" title={t.byModel} />
+      <SectionTitle title={t.byModel} />
       <StackedBar parts={models.map((usage, index) => ({key: usage.model, label: usage.model, value: usage.costUSD, color: MODEL_COLORS[index % MODEL_COLORS.length]}))} />
       <div className="table-scroll">
         <table className="table">
@@ -73,7 +73,7 @@ export const Usage = () => {
           </tbody>
         </table>
       </div>
-      <SectionTitle letter="B" title={t.bySession} />
+      <SectionTitle title={t.bySession} />
       {ranked.length === 0 ? <Empty text={t.noSessions} /> : (
         <div className="table-scroll">
           <table className="table">

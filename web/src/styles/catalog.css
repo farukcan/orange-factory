@@ -1,5 +1,5 @@
 /* Init and Agent & Skill pages. */
-.init-banner { border-left: 3px solid var(--accent); }
+.init-banner { border: 1px solid var(--accent); }
 .init-form { display: flex; flex-direction: column; gap: 12px; max-width: 860px; }
 .init-form textarea, .init-form input[type="text"], .init-form select { width: 100%; }
 .checklist { border: 0; margin: 0; display: flex; flex-direction: column; gap: 4px; }

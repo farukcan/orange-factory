@@ -56,7 +56,7 @@ main.main { padding: 28px 32px 48px; display: flex; flex-direction: column; gap:
 .nav a.active { background: var(--fill); color: var(--on-fill); box-shadow: var(--active-mark); }
 .sidebar-foot { padding: 10px 20px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
 
-/* Page heading: label line, then a thin lowercase title. */
+/* Page heading: an optional path line, then a thin lowercase title. */
 .page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
 .page-head h1 { font-size: 30px; font-weight: 300; line-height: 1.1; text-transform: lowercase; margin-top: 6px; }
 .label { text-transform: uppercase; letter-spacing: 0.1em; font-size: 11px; color: var(--muted); }

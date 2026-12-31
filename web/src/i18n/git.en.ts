@@ -3,7 +3,6 @@ import type {gitTr} from "./git.tr";
 /** English strings of the Git page. */
 
 export const gitEn: typeof gitTr = {
-  gitLabel: "Version control",
   gitUncommitted: (count: string) => `${count} uncommitted file(s)`,
   gitChanges: (count: number) => `Changes · ${count}`,
   gitHistory: "History",

@@ -36,7 +36,7 @@ export const CardClassPage = ({classPath, view, creating}: {classPath: string; v
   if (settings === null || schema === null) {
     return (
       <>
-        <PageHead label={`${cls.path} / ${t.navCards}`} title={cls.path} actions={null} />
+        <PageHead label={null} title={cls.path} actions={null} />
         <ErrorLine error={t.classBroken(cls.error ?? "")} />
         <TreeList cards={cards} />
       </>

@@ -9,7 +9,7 @@ export const ProjectFiles = () => {
   const files = useGuardedOpen();
   return (
     <>
-      <PageHead label={t.navFiles} title={t.filesTitle} actions={null} />
+      <PageHead label={null} title={t.navFiles} actions={null} />
       <FileBrowser files={files} />
       {files.dialog}
     </>

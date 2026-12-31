@@ -4,7 +4,6 @@ import type {commandsTr} from "./commands.tr";
 
 export const commandsEn: typeof commandsTr = {
   navCommands: "Commands",
-  commandsTitle: "justfile recipes",
   commandsName: "Command",
   commandsDoc: "Description",
   commandsGroup: "Group",

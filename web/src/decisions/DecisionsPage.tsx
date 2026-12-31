@@ -26,7 +26,7 @@ export const DecisionsPage = () => {
     .sort((a, b) => fieldText(b.data.decided_at).localeCompare(fieldText(a.data.decided_at)));
   return (
     <>
-      <PageHead label={t.navDecisions} title={t.decisionsTitle} actions={null} />
+      <PageHead label={null} title={t.navDecisions} actions={null} />
       {!index.classes.some((cls) => cls.settings?.role === "human-decision") && <InstallDecisions />}
       <NoticeList />
       <Tabs active={tab} onChange={setTab} tabs={[

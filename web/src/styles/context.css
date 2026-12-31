@@ -8,7 +8,7 @@
 .ctx-hero { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; }
 .ctx-pct { font-size: 40px; font-weight: 300; line-height: 1; }
 .ctx-window .bar { height: 26px; }
-.ctx-modal .bar > span + span, .ctx-row-bar > span + span { border-left: 2px solid var(--cell); }
+.ctx-modal .bar > span + span, .ctx-row-bar > span + span { border-left: 1px solid var(--cell); }
 .ctx-table td .swatch { vertical-align: -1px; margin-right: 8px; }
 
 /* B, C: ranked lists, two to a row. */

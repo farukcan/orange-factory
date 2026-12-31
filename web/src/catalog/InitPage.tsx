@@ -76,7 +76,7 @@ export const InitPage = () => {
   const options = usePolled<InitOptions>("/api/init", 0);
   return (
     <>
-      <PageHead label={t.initTitle} title={t.initPageTitle} actions={null} />
+      <PageHead label={null} title={t.initTitle} actions={null} />
       <ErrorLine error={options.error} />
       {options.data === null ? <Loading /> : <InitForm options={options.data} />}
     </>
